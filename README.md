@@ -1,8 +1,8 @@
 # PERPLEX Studios (`pjgrspe/perplex-studio`)
 
-> **One shared Brand Project File. Six specialized agent roles. Code-rendered carousels and 9:16 Reels.**
+> **Lock your own art direction once. Route it across posts, TikToks/Reels, 16:9 launch videos, websites, brand apps, and funnels.**
 
-A portable, token-optimized cross-agent content, branding, and promo machine for **Claude Code**, **Antigravity / Gemini**, **Codex**, **Cursor**, and **OpenCode**.
+A portable, brand-agnostic, token-optimized cross-agent marketing & promo studio for **Claude Code**, **Antigravity / Gemini**, **Codex**, **Cursor**, and **OpenCode**.
 
 <table>
   <tr>
@@ -81,7 +81,8 @@ Works as a native slash command in **Claude Code** (`.claude/commands/studio.md`
 | `/studio plan <campaign>` | 2. Creative Director | Slide-by-slide template & widget map -> `02_storyboard.json` |
 | `/studio write <campaign>` | 3. Copywriter | Slide copy + `caption.txt` + mechanical lint check -> `03_copy.json` |
 | `/studio assets <campaign>` | 4. Visual Director | Locked-palette hero art -> `04_assets/` |
-| `/studio render <campaign>` | 5. Code Editor | 1080×1350 PNG slides, 30fps MP4 cards, 9:16 Reel -> `05_out/` |
+| `/studio render <campaign>` | 5A. Video & Visual Editor | Bespoke Remotion posts (`4:5`/`1:1`), TikToks/Reels (`9:16`), and launch videos (`16:9`) -> `05_out/` |
+| `/studio web <project>` | 5B. Web & App Builder | Token-locked drop pages, websites, storefronts, or interactive brand mini-apps |
 | `/studio package <campaign>` | 6. Funnel Packager | DM autoresponder, lead magnet, offer copy -> `06_funnel/` |
 | `/studio verify <campaign>` | Linter | Enforces zero em-dashes, zero AI clichés, word budgets, 1 accent word |
 | `/studio ship <topic>` | Full Pipeline | Runs Roles 1-6 end-to-end with checkpoints after Strategy and Copy |

@@ -58,6 +58,7 @@ install_skill_to_dir() {
     "references/role-copywriter.md" \
     "references/role-visuals.md" \
     "references/role-editor.md" \
+    "references/role-web-app.md" \
     "references/role-funnel.md"; do
     install_file ".agents/skills/$SKILL_NAME/$rel" "$skill_dir/$rel" "true"
   done

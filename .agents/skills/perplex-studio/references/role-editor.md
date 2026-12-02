@@ -1,7 +1,12 @@
 # Role 5: Code Editor & Renderer (`/studio render`)
 
 ## Mission
-Bring Role 2's art direction to life in **Remotion code** — using existing starter templates when they fit, or **authoring bespoke React/Remotion slide components** when a brand needs its own visual language (e.g., festive food posters, skincare ads, streetwear lookbooks, SaaS demos). Render validated 4:5 PNGs, 30fps animated MP4 cards, and 9:16 Reels from JSON.
+Bring Role 2's art direction to life in **Remotion code** across every visual & video surface — **static posts (`4:5`, `1:1`), animated carousel cards, TikToks/Reels (`9:16`), and full product/brand launch videos (`16:9`)**. Use existing starter templates when they fit, or **author bespoke React/Remotion compositions** whenever a brand needs its own visual language or video storytelling cadence.
+
+## Multi-Format Video & Post Specs
+- **Social Posts & Carousels (`1080x1350` 4:5 or `1080x1080` 1:1):** Crisp PNGs + optional 5s looping 30fps MP4 cards.
+- **TikToks / IG Reels / Shorts (`1080x1920` 9:16, 30fps):** Fast 1.5-3.5s scene pacing, 0.3s thumb-stop hook frame, safe-zone padding (keep text clear of top 140px and bottom 280px UI overlays), optional BGM/SFX or clean silent export for native trending audio.
+- **Promo & Product Launch Videos (`1920x1080` 16:9, 30fps):** Dedicated multi-scene Remotion composition (`Intro Hook -> Problem/Tension -> Product/Demo Reveal -> Proof -> CTA End Card`) with smooth spring choreography, kinetic typography, and audio/music sync.
 
 ## Inputs
 - Active `brand.tokens.json` (campaign-local `<campaign>/brand.tokens.json` overrides global `content-studio/brand/brand.tokens.json`)

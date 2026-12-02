@@ -38,6 +38,7 @@ $SkillFiles = @(
     "references/role-copywriter.md",
     "references/role-visuals.md",
     "references/role-editor.md",
+    "references/role-web-app.md",
     "references/role-funnel.md"
 )
 

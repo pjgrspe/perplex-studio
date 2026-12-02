@@ -840,12 +840,16 @@ html, body {
         </select>
       </div>
       <div class="field full">
-        <label for="in-format">Campaign Format</label>
+        <label for="in-format">Primary Deliverable / Surface</label>
         <select id="in-format">
-          <option value="3-slide-promo">3-Slide Conversion Promo (Hero + Menu/Offer + How to Order)</option>
-          <option value="1-slide-poster">Single High-Impact 4:5 Poster Ad</option>
-          <option value="5-7-slide-carousel">5-7 Slide Editorial Story Carousel</option>
-          <option value="reel-9x16">9:16 Vertical Reel + Carousel Bundle</option>
+          <option value="3-slide-promo">Social Promo Carousel (3 Slides — Hero + Menu/Offer + Order)</option>
+          <option value="1-slide-poster">Single High-Impact Social Ad (4:5 or 1:1 Poster)</option>
+          <option value="5-7-slide-carousel">Editorial Story Carousel (5-7 Slides)</option>
+          <option value="reel-9x16">TikTok / IG Reel / Short (9:16 Vertical Video)</option>
+          <option value="launch-video-16x9">Product / Brand Launch Video (16:9 Widescreen)</option>
+          <option value="landing-drop-page">Website / Mobile Drop Page (Email or Order Capture)</option>
+          <option value="interactive-brand-app">Interactive Brand Mini-App / Tool / Storefront</option>
+          <option value="full-brand-launch">Full Multi-Surface Launch (Posts + Reel + Website + Funnel)</option>
         </select>
       </div>
     </div>
@@ -1015,6 +1019,16 @@ function renderLivePreview() {
     sugs.push('<li>3-Slide Promo Arc: Slide 1 Craving Hero + Price → Slide 2 Menu/Offer → Slide 3 How to Order (' + state.dmKeyword + ').</li>');
   } else if (state.format === "5-7-slide-carousel") {
     sugs.push('<li>Editorial Carousel Arc: Cover Hook → 3–5 Focused Plates (1 hero idea per slide) → Clean Monogram CTA.</li>');
+  } else if (state.format === "reel-9x16") {
+    sugs.push('<li>9:16 TikTok/Reel Spec: Keep key text inside safe zones (away from top/bottom UI) with fast 2–3s visual cuts.</li>');
+  } else if (state.format === "launch-video-16x9") {
+    sugs.push('<li>16:9 Launch Video Arc: 3s Visual Hook → Problem Tension → Live Product Reveal → Proof → Brand End Card.</li>');
+  } else if (state.format === "landing-drop-page") {
+    sugs.push('<li>Drop Page Spec: Mobile-first 390x844 above-the-fold CTA + Netlify Forms email/order capture using these exact CSS tokens.</li>');
+  } else if (state.format === "interactive-brand-app") {
+    sugs.push('<li>Brand App Spec: Map these exact palette &amp; font tokens into CSS variables so the interactive app matches your social identity 1:1.</li>');
+  } else if (state.format === "full-brand-launch") {
+    sugs.push('<li>Full Launch Spec: One Brand Project File powers your Carousel + 9:16 Reel + Mobile Drop Page + DM Automation together.</li>');
   }
   document.getElementById("suggestions-list").innerHTML = sugs.join("");
 }
