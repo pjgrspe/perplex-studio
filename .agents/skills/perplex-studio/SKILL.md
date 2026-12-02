@@ -39,7 +39,7 @@ Route directly to one mode without asking:
    - Role 5 (`/studio render`) -> [role-editor.md](./references/role-editor.md)
    - Role 6 (`/studio package`) -> [role-funnel.md](./references/role-funnel.md)
 4. **Mechanical Enforcement (Trust Pyramid):** Always run `node content-studio/scripts/validate-campaign.mjs <campaign-dir>` after writing copy and before rendering. Never render a campaign with lint errors.
-5. **Visual Proof Before Done:** After rendering, inspect at least the cover slide, a middle step card, and the CTA slide visually before declaring a campaign ready to post.
+5. **Visual Proof Before Done (Inspect Every Slide):** After rendering, visually inspect **every rendered slide (`slide-01.png` through final CTA)** before encoding MP4/Reel or declaring done — checking campaign coherence, role-title hierarchy, header contrast over photos, orphan words, and zero fake clip-art overlays.
 
 ## Campaign Directory Contract
 Every campaign lives in `content-studio/campaigns/<NNN>-<slug>/`:
