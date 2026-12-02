@@ -3,7 +3,7 @@ import { Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig }
 import type { BrandTokens } from "./types";
 
 /**
- * Fine 35mm silver-gelatin monochrome film grain (subtle gallery texture)
+ * Fine 35mm silver-gelatin monochrome film grain
  */
 export const FilmGrain: React.FC<{ opacity: number }> = ({ opacity }) => {
   const frame = useCurrentFrame();
@@ -19,7 +19,7 @@ export const FilmGrain: React.FC<{ opacity: number }> = ({ opacity }) => {
         pointerEvents: "none",
         opacity,
         mixBlendMode: "overlay",
-        zIndex: 50,
+        zIndex: 55,
       }}
     >
       <filter id={`perplex-grain-${seed}`}>
@@ -63,23 +63,274 @@ export const PerplexGlobeMark: React.FC<{
 };
 
 /**
- * Subtle Off-White monochrome 45-degree architectural diagonal stripe micro-trim
+ * Off-White monochrome 45-degree architectural diagonal runway stripe bar
  */
 export const DiagonalRunwayTrim: React.FC<{
-  width?: number;
+  width?: number | string;
   height?: number;
   dark?: boolean;
-}> = ({ width = 88, height = 8, dark = false }) => {
-  const stripe = dark ? "rgba(247, 247, 245, 0.78)" : "#0A0A0A";
+  opacity?: number;
+}> = ({ width = 88, height = 10, dark = false, opacity = 1 }) => {
+  const stripe = dark ? "rgba(247, 247, 245, 0.85)" : "#0A0A0A";
   return (
     <div
       style={{
         width,
         height,
-        backgroundImage: `repeating-linear-gradient(-45deg, ${stripe} 0px, ${stripe} 5px, transparent 5px, transparent 11px)`,
+        opacity,
+        backgroundImage: `repeating-linear-gradient(-45deg, ${stripe} 0px, ${stripe} 6px, transparent 6px, transparent 13px)`,
         flexShrink: 0,
       }}
     />
+  );
+};
+
+/**
+ * Halftone dot-matrix graphic print field (Cosmos / Pinterest risograph DNA)
+ */
+export const HalftoneField: React.FC<{
+  width: number;
+  height: number;
+  color: string;
+  opacity?: number;
+  style?: React.CSSProperties;
+}> = ({ width, height, color, opacity = 0.14, style }) => {
+  return (
+    <div
+      style={{
+        width,
+        height,
+        opacity,
+        backgroundImage: `radial-gradient(${color} 1.6px, transparent 1.6px)`,
+        backgroundSize: "9px 9px",
+        pointerEvents: "none",
+        ...style,
+      }}
+    />
+  );
+};
+
+/**
+ * Industrial garment hang-tag SVG barcode (Off-White / archival streetwear spec)
+ */
+export const GarmentBarcode: React.FC<{
+  color: string;
+  code?: string;
+  fontFamily: string;
+  width?: number;
+}> = ({ color, code = "PRX-001-2026", fontFamily, width = 126 }) => {
+  const bars = [3, 1, 2, 1, 4, 1, 1, 2, 3, 1, 2, 2, 1, 3, 1, 2, 1, 4, 1, 2, 1, 3, 2, 1, 2, 1, 3];
+  let x = 0;
+
+  return (
+    <div style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
+      <svg width={width} height="28" viewBox="0 0 112 28" style={{ display: "block" }}>
+        {bars.map((w, i) => {
+          const curX = x;
+          x += w + 1.6;
+          return <rect key={i} x={curX} y={0} width={w} height={28} fill={color} />;
+        })}
+      </svg>
+      <span
+        style={{
+          fontFamily,
+          fontSize: 10,
+          fontWeight: 500,
+          letterSpacing: "0.22em",
+          color,
+          opacity: 0.78,
+        }}
+      >
+        {code}
+      </span>
+    </div>
+  );
+};
+
+/**
+ * Vertical rotated streetwear side-rail metadata (Stussy / Protect LDN / Goodwill Basement)
+ */
+export const VerticalSideRail: React.FC<{
+  text: string;
+  brand: BrandTokens;
+  dark: boolean;
+  side?: "left" | "right";
+}> = ({ text, brand, dark, side = "left" }) => {
+  const fg = dark ? "rgba(247,247,245,0.44)" : "rgba(10,10,10,0.44)";
+  const rule = dark ? "rgba(247,247,245,0.14)" : "rgba(10,10,10,0.14)";
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: 106,
+        bottom: 106,
+        [side]: 14,
+        width: 24,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        borderRight: side === "left" ? `1px solid ${rule}` : "none",
+        borderLeft: side === "right" ? `1px solid ${rule}` : "none",
+        zIndex: 22,
+        pointerEvents: "none",
+      }}
+    >
+      <div
+        style={{
+          writingMode: "vertical-rl",
+          transform: side === "left" ? "rotate(180deg)" : "none",
+          fontFamily: brand.typography.mono,
+          fontSize: 11,
+          fontWeight: 500,
+          letterSpacing: "0.24em",
+          color: fg,
+          textTransform: "uppercase",
+          whiteSpace: "nowrap",
+        }}
+      >
+        {text}
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Circular archival streetwear seal stamp (HSO / Off-White / Japanese print DNA)
+ */
+export const CircularArchiveStamp: React.FC<{
+  topText: string;
+  bottomText: string;
+  centerText: string;
+  color: string;
+  bg?: string;
+  fontFamily: string;
+  size?: number;
+  rotate?: number;
+}> = ({
+  topText,
+  bottomText,
+  centerText,
+  color,
+  bg = "transparent",
+  fontFamily,
+  size = 114,
+  rotate = -10,
+}) => {
+  return (
+    <div
+      style={{
+        width: size,
+        height: size,
+        borderRadius: "50%",
+        border: `1.5px solid ${color}`,
+        background: bg,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        textAlign: "center",
+        transform: `rotate(${rotate}deg)`,
+        padding: 8,
+        position: "relative",
+        flexShrink: 0,
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          inset: 5,
+          borderRadius: "50%",
+          border: `1px dashed ${color}`,
+          opacity: 0.55,
+        }}
+      />
+      <span
+        style={{
+          fontFamily,
+          fontSize: 9.5,
+          fontWeight: 600,
+          letterSpacing: "0.14em",
+          color,
+          textTransform: "uppercase",
+        }}
+      >
+        {topText}
+      </span>
+      <span
+        style={{
+          fontFamily,
+          fontSize: 18,
+          fontWeight: 700,
+          letterSpacing: "0.06em",
+          color,
+          margin: "2px 0",
+          textTransform: "uppercase",
+        }}
+      >
+        {centerText}
+      </span>
+      <span
+        style={{
+          fontFamily,
+          fontSize: 9.5,
+          fontWeight: 600,
+          letterSpacing: "0.14em",
+          color,
+          textTransform: "uppercase",
+        }}
+      >
+        {bottomText}
+      </span>
+    </div>
+  );
+};
+
+/**
+ * Colossal cropped background poster typography (PRESSURE / BOHDI maximalist print scale)
+ */
+export const GhostPosterType: React.FC<{
+  lines: string[];
+  brand: BrandTokens;
+  color: string;
+  opacity?: number;
+  fontSize?: number;
+  top?: number;
+  right?: number;
+  left?: number;
+}> = ({ lines, brand, color, opacity = 0.055, fontSize = 235, top = 210, left = -14, right }) => {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top,
+        left,
+        right,
+        pointerEvents: "none",
+        userSelect: "none",
+        zIndex: 4,
+        overflow: "hidden",
+      }}
+    >
+      {lines.map((line) => (
+        <div
+          key={line}
+          style={{
+            fontFamily: brand.typography.display,
+            fontSize,
+            fontWeight: 700,
+            lineHeight: 0.82,
+            letterSpacing: "-0.055em",
+            color,
+            opacity,
+            textTransform: "uppercase",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {line}
+        </div>
+      ))}
+    </div>
   );
 };
 
@@ -93,7 +344,7 @@ export const Crosshair: React.FC<{ color: string }> = ({ color }) => (
       fontSize: 16,
       lineHeight: 1,
       color,
-      opacity: 0.45,
+      opacity: 0.5,
       userSelect: "none",
     }}
   >
@@ -102,7 +353,7 @@ export const Crosshair: React.FC<{ color: string }> = ({ color }) => (
 );
 
 /**
- * Whisper-quiet high-fashion streetwear top bar (Stussy / MN+LA / Off-White restraint)
+ * High-fashion streetwear architectural top header bar
  */
 export const GalleryHeader: React.FC<{
   brand: BrandTokens;
@@ -110,31 +361,31 @@ export const GalleryHeader: React.FC<{
   slideIndexLabel?: string;
 }> = ({ brand, dark, slideIndexLabel }) => {
   const fg = dark ? "#F7F7F5" : brand.palette.ink;
-  const muted = dark ? "rgba(247, 247, 245, 0.56)" : brand.palette.muted;
-  const rule = dark ? "rgba(247, 247, 245, 0.16)" : brand.palette.border;
+  const muted = dark ? "rgba(247, 247, 245, 0.58)" : brand.palette.muted;
+  const rule = dark ? "rgba(247, 247, 245, 0.22)" : brand.palette.ink;
 
   return (
     <div
       style={{
         position: "absolute",
-        top: 40,
-        left: 56,
-        right: 56,
+        top: 34,
+        left: 54,
+        right: 54,
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        paddingBottom: 18,
-        borderBottom: `1px solid ${rule}`,
+        paddingBottom: 15,
+        borderBottom: `1.5px solid ${rule}`,
         zIndex: 30,
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <Crosshair color={fg} />
         <span
           style={{
             fontFamily: brand.typography.mono,
-            fontSize: 14,
-            fontWeight: 600,
+            fontSize: 13,
+            fontWeight: 500,
             letterSpacing: "0.14em",
             color: muted,
             textTransform: "uppercase",
@@ -148,10 +399,10 @@ export const GalleryHeader: React.FC<{
         <PerplexGlobeMark width={58} variant={dark ? "light" : "ink"} />
         <span
           style={{
-            fontFamily: brand.typography.sans,
-            fontSize: 15,
+            fontFamily: brand.typography.display,
+            fontSize: 16,
             fontWeight: 700,
-            letterSpacing: "0.22em",
+            letterSpacing: "0.18em",
             color: fg,
             textTransform: "uppercase",
           }}
@@ -160,11 +411,11 @@ export const GalleryHeader: React.FC<{
         </span>
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <span
           style={{
             fontFamily: brand.typography.mono,
-            fontSize: 14,
+            fontSize: 13,
             fontWeight: 600,
             letterSpacing: "0.14em",
             color: fg,
@@ -179,7 +430,7 @@ export const GalleryHeader: React.FC<{
 };
 
 /**
- * Surgical woven-label / Off-White zip-tie micro-tag (<2% crimson hit)
+ * Surgical woven-label / Off-White zip-tie micro-tag (<3% crimson hit)
  */
 export const WovenZipTag: React.FC<{
   text: string;
@@ -205,8 +456,8 @@ export const WovenZipTag: React.FC<{
   const border = accent
     ? brand.palette.accent
     : dark
-      ? "rgba(247,247,245,0.22)"
-      : brand.palette.border;
+      ? "rgba(247,247,245,0.28)"
+      : brand.palette.ink;
 
   return (
     <div
@@ -219,8 +470,8 @@ export const WovenZipTag: React.FC<{
         border: `1px solid ${border}`,
         color: fg,
         fontFamily: brand.typography.mono,
-        fontSize: 14,
-        fontWeight: 700,
+        fontSize: 13,
+        fontWeight: 600,
         letterSpacing: "0.14em",
         textTransform: "uppercase",
         opacity: enter,
@@ -243,7 +494,7 @@ export const WovenZipTag: React.FC<{
 };
 
 /**
- * Minimal MN+LA-style 1px boxed official logo colophon (top-right on teaching slides)
+ * Top-right architectural garment hang-tag module (Official Logo + Barcode + Spec Code)
  */
 export const HouseColophon: React.FC<{
   stepIndex: number;
@@ -254,48 +505,46 @@ export const HouseColophon: React.FC<{
       style={{
         display: "flex",
         flexDirection: "column",
-        alignItems: "flex-end",
-        gap: 8,
+        alignItems: "stretch",
+        border: `1.5px solid ${brand.palette.ink}`,
+        background: brand.palette.surface,
         flexShrink: 0,
+        width: 152,
       }}
     >
       <div
         style={{
-          padding: "11px 16px",
-          border: `1px solid ${brand.palette.ink}`,
-          background: brand.palette.surface,
+          padding: "11px 14px",
+          display: "flex",
+          justifyContent: "center",
+          borderBottom: `1px solid ${brand.palette.ink}`,
         }}
       >
-        <PerplexGlobeMark width={96} variant="ink" />
+        <PerplexGlobeMark width={104} variant="ink" />
       </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <span
-          style={{
-            width: 5,
-            height: 5,
-            background: brand.palette.accent,
-            display: "inline-block",
-          }}
+      <div
+        style={{
+          padding: "8px 10px",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 5,
+          background: brand.palette.paper,
+        }}
+      >
+        <GarmentBarcode
+          color={brand.palette.ink}
+          code={`ROLE-0${stepIndex}-26`}
+          fontFamily={brand.typography.mono}
+          width={118}
         />
-        <span
-          style={{
-            fontFamily: brand.typography.mono,
-            fontSize: 13,
-            fontWeight: 600,
-            letterSpacing: "0.16em",
-            color: brand.palette.muted,
-            textTransform: "uppercase",
-          }}
-        >
-          SPEC // 0{stepIndex}
-        </span>
       </div>
     </div>
   );
 };
 
 /**
- * Deadpan tight Helvetica grotesque headline with Virgil Abloh conceptual quotation option
+ * Crisp Inter Tight display headline with conceptual quotation framing
  */
 export const HeadlineText: React.FC<{
   headline: string;
@@ -313,10 +562,10 @@ export const HeadlineText: React.FC<{
   brand,
   color,
   fontSize,
-  lineHeight = 0.94,
+  lineHeight = 0.92,
   uppercase = true,
   quoteAccent = true,
-  weight = 600,
+  weight = 700,
 }) => {
   const baseStyle: React.CSSProperties = {
     fontFamily: brand.typography.display,
@@ -366,7 +615,7 @@ export const BodyText: React.FC<{
   const baseStyle: React.CSSProperties = {
     fontFamily: brand.typography.sans,
     fontSize,
-    lineHeight: 1.48,
+    lineHeight: 1.44,
     fontWeight: 400,
     color,
     margin: 0,
@@ -400,30 +649,30 @@ export const BodyText: React.FC<{
 };
 
 /**
- * Quiet gallery-grade tabular footer nav (Stussy / MN+LA / Off-White)
+ * Architectural tabular footer nav with monochrome diagonal trim accent
  */
 export const ProgressNavBar: React.FC<{
   tabs: string[];
   activeIndex: number;
   brand: BrandTokens;
   swipeLabel?: string;
-}> = ({ tabs, activeIndex, brand, swipeLabel = "\"SWIPE\"" }) => {
+}> = ({ tabs, activeIndex, brand, swipeLabel = '"SWIPE" →' }) => {
   return (
     <div
       style={{
         position: "absolute",
-        bottom: 42,
-        left: 56,
-        right: 56,
+        bottom: 36,
+        left: 54,
+        right: 54,
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        borderTop: `1px solid ${brand.palette.border}`,
-        paddingTop: 20,
+        borderTop: `1.5px solid ${brand.palette.ink}`,
+        paddingTop: 18,
         zIndex: 25,
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 26 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
         {tabs.map((tab, i) => {
           const isActive = i === activeIndex;
           return (
@@ -432,17 +681,15 @@ export const ProgressNavBar: React.FC<{
               style={{
                 display: "flex",
                 alignItems: "center",
-                gap: 7,
+                gap: 6,
                 fontFamily: brand.typography.mono,
-                fontSize: 14,
-                fontWeight: isActive ? 700 : 500,
+                fontSize: 13,
+                fontWeight: isActive ? 600 : 400,
                 letterSpacing: "0.12em",
                 textTransform: "uppercase",
-                color: isActive ? brand.palette.ink : brand.palette.muted,
-                borderBottom: isActive
-                  ? `1.5px solid ${brand.palette.ink}`
-                  : "1.5px solid transparent",
-                paddingBottom: 5,
+                color: isActive ? "#FFFFFF" : brand.palette.muted,
+                background: isActive ? brand.palette.ink : "transparent",
+                padding: isActive ? "6px 11px" : "6px 2px",
               }}
             >
               {isActive && (
@@ -464,12 +711,12 @@ export const ProgressNavBar: React.FC<{
       <div
         style={{
           fontFamily: brand.typography.mono,
-          fontSize: 14,
-          fontWeight: 700,
+          fontSize: 13,
+          fontWeight: 600,
           letterSpacing: "0.14em",
           color: "#FFFFFF",
           background: brand.palette.ink,
-          padding: "9px 18px",
+          padding: "8px 16px",
           textTransform: "uppercase",
         }}
       >
