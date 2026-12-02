@@ -63,7 +63,10 @@ export type SlideTemplate =
   | "arthouse-manuscript"
   | "arthouse-cinema-bleed"
   | "arthouse-monolith"
-  | "arthouse-cta";
+  | "arthouse-cta"
+  | "promo-hero"
+  | "promo-menu"
+  | "promo-order";
 
 export type WidgetType =
   | "outliers-table"
@@ -121,6 +124,7 @@ export interface SlideData {
   stepBadge?: string;
   activeNavIndex?: number;
   assetUrl?: string;
+  secondaryAssetUrl?: string;
   avatarUrl?: string;
   pills?: string[];
   eyebrow?: string;
@@ -134,6 +138,15 @@ export interface SlideData {
   mediumLabel?: string;
   ctaLead?: string;
   ctaAction?: string;
+  ctaBanner?: string;
+  ctaKeyword?: string;
+  priceBadge?: string;
+  priceSub?: string;
+  priceUnit?: string;
+  photoCaptionLeft?: string;
+  photoCaptionRight?: string;
+  menuItems?: Array<{ name: string; price: string; detail?: string; tag?: string }>;
+  orderSteps?: string[];
   stamp?: string;
   swipeLabel?: string;
   widgetType?: WidgetType;

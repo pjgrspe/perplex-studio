@@ -19,6 +19,7 @@ import {
   ProgressNavBar,
   WovenZipTag,
 } from "./EditorialChrome";
+import { FoodPromoSlide } from "./FoodPromoTemplates";
 import { ProofWidget } from "./ProofWidgets";
 import type { SingleSlideProps } from "./types";
 
@@ -167,6 +168,17 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
     fps,
     config: { damping: 20, stiffness: 160 },
   });
+
+  // =========================================================================
+  // BESPOKE COMMERCE / FOOD PROMO TEMPLATES (Zero streetwear quotes or jargon)
+  // =========================================================================
+  if (
+    slide.template === "promo-hero" ||
+    slide.template === "promo-menu" ||
+    slide.template === "promo-order"
+  ) {
+    return <FoodPromoSlide brand={brand} navTabs={navTabs} slide={slide} isReel={isReel} />;
+  }
 
   // =========================================================================
   // ART-HOUSE MIXED-MEDIUMS MAGAZINE TEMPLATES (Zero SVG gimmicks, pure art)

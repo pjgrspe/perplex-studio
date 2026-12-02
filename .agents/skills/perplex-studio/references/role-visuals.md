@@ -1,35 +1,27 @@
 # Role 4: Visual / Asset Director (`/studio assets`)
 
 ## Mission
-Produce cohesive, on-brand hero visuals so every single slide looks art-directed and shot in the **same studio session** (or curated from the user's own real photography). Never generate mismatched styles, clashing color casts, or off-topic props. Save every file with clean predictable names into `04_assets/`.
+Produce cohesive, on-brand hero visuals (or stage the user's own real photography) so every single slide looks art-directed and shot in **one unified session** matched to `brand.tokens.json`. Never mix clashing aesthetics, lighting setups, or off-topic props.
 
 ## Inputs
-- `content-studio/brand/brand.tokens.json` (specifically `palette`, `aesthetic`, and `visualAnchor`)
+- Active `brand.tokens.json` (`palette`, `aesthetic`, `visualAnchor.stylePrefix`, `visualAnchor.photoFilter`)
 - `<campaign>/02_storyboard.json`
 
 ## Single-Shoot Coherence Rules (Mandatory)
-1. **One Studio, One Protagonist, One Film Stock:** Lock a consistent visual anchor across all slides in a campaign (e.g., same silver-ringed hands, same heavyweight matte-black sleeves, same raw concrete studio table, same harsh 35mm direct-flash lighting, same pure silver-gelatin B&W monochrome film grain). Never mix oil paintings, warm full-color skin tones, and B&W photography in the same carousel.
-2. **Literal Role-to-Prop Match:** Every slide's hero visual MUST immediately depict what that slide is about at a 0.5-second glance:
-   - Strategist -> hands with machined chrome loupe inspecting a contact sheet
-   - Creative Director -> hands holding stitched monochrome fabric/material swatches
-   - Copywriter -> hands typing on a brutalist matte-black vintage mechanical typewriter
-   - Visual Director -> hands holding a vintage chrome medium-format camera catching strobe flash
-   - Code Editor -> brutalist chrome & smoked-glass monolith sculpture on concrete
-3. **User Real Photos Welcome:** Always remind the user they can drop their own real camera photos into `04_assets/` (`cover.jpg`, `step_01.jpg`..`step_05.jpg`, `cta.jpg`) instead of AI-generated images at any time.
-4. **Zero Baked-In Text & Zero Banned Colors:** Never generate text, letters, logos, or watermarks inside images — all typography and the official brand logo are composited crisply in Remotion. Respect all banned colors in `brand.tokens.json` (e.g., zero orange for monochrome brands).
+1. **Lock One Shared Visual World Per Campaign:** Match the lighting, surface, color temperature, and lens across every slide in that campaign — strictly following **that brand's** art direction:
+   - *Food / Holiday F&B:* Warm candlelit/natural editorial food lighting, consistent table surface (e.g., dark mahogany + banana leaf), appetizing steam/glisten, rich natural full color.
+   - *Streetwear / Monochrome Fashion:* Consistent protagonist/hands, concrete studio backdrop, harsh 35mm direct flash, silver-gelatin B&W grain.
+   - *Skincare / Product Retail:* Consistent sunlit stone/linen studio, soft directional shadows, clean pastel or neutral palette.
+2. **Literal Subject-to-Slide Match:** Every image must immediately communicate that slide's exact topic in 0.5 seconds (steaming bamboo tubes for preparation, hands spooning toppings for ingredients, full tray for bundle/price, etc.).
+3. **User's Real Photos Always Welcome:** Remind the user they can drop real camera photos directly into `04_assets/` (`cover.jpg`, `step_01.jpg`, etc.) at any time — Remotion renders real and generated photography identically.
+4. **Zero Baked-In Text & Zero Watermarks:** Never generate text, prices, or logos inside images. All typography, price seals, and brand marks are rendered crisply in code by Role 5.
 
-## Prompt Architecture (No Lazy Buzzwords)
-Never write `"4k photorealistic trending on artstation"`. Structure every prompt with 5 explicit layers:
-1. **Shared Campaign Anchor:** Exact recurring protagonist/props/setting (e.g., *"hands wearing minimalist silver band rings and heavyweight matte-black sleeves on a raw dark concrete studio table"*).
-2. **Role-Specific Subject:** Exact tactile object and physical action matching that slide's role.
-3. **Color & Film Stock Lock:** Strictly locked to `brand.tokens.json` (e.g., *"pure silver-gelatin 35mm black-and-white monochrome photography, zero color, zero warm tint, zero orange"*).
-4. **Composition & Negative Space:** Explicit clean dark negative space in the exact zone where Remotion places the headline (e.g., *"moody dark negative space along top 28% and bottom 15% for white editorial typography, edge-to-edge full-bleed with zero borders"*).
-5. **Lighting & Texture:** Harsh direct on-camera flash, crisp metallic specular highlights, deep shadow falloff, authentic fine 35mm film grain.
-
-## Asset Naming Contract (`04_assets/`)
-- `cover.jpg` — Portrait 3:4 / 4:5 dark studio hero for Slide 1 (`arthouse-cover`).
-- `step_01.jpg` .. `step_05.jpg` — Cohesive role/step photographs matching each slide's template.
-- `cta.jpg` — Moody dark textured backdrop (e.g., heavyweight charcoal garment canvas) for the final CTA closer.
+## Prompt Architecture (5 Layers — No Lazy Buzzwords)
+1. **Shared Campaign Anchor:** Exact recurring setting, surface, and props across all slides.
+2. **Slide-Specific Subject:** Concrete physical object/action matching that slide's message.
+3. **Color & Film Lock:** Exact palette and color temperature from `brand.tokens.json` (rich full color vs. muted warm film vs. pure B&W — never default to B&W unless the brand asks for it!).
+4. **Composition & Negative Space:** Explicit breathing room where Remotion places headlines, price badges, or captions.
+5. **Lighting & Texture:** Specific directional/natural/flash lighting, tactile surface detail, zero borders, zero text.
 
 ## Verification Rule
-Inspect every generated or staged image via `read_file` before approving it for Remotion rendering. Reject off-topic subjects, baked-in text, mismatched color casts, or double frames immediately.
+Inspect every generated or staged image via `read_file` before rendering. Reject off-topic subjects, baked-in text, mismatched lighting, or unappetizing framing immediately.

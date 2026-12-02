@@ -108,6 +108,10 @@ const mergedSlides = storyboard.slides.map((sb) => {
     sb.asset && fs.existsSync(path.join(stagedAssetsDir, sb.asset))
       ? `studio-assets/${campaignId}/${sb.asset}`
       : undefined;
+  const secondaryAssetUrl =
+    sb.secondaryAsset && fs.existsSync(path.join(stagedAssetsDir, sb.secondaryAsset))
+      ? `studio-assets/${campaignId}/${sb.secondaryAsset}`
+      : undefined;
   const avatarUrl =
     sb.avatar && fs.existsSync(path.join(stagedAssetsDir, sb.avatar))
       ? `studio-assets/${campaignId}/${sb.avatar}`
@@ -118,6 +122,7 @@ const mergedSlides = storyboard.slides.map((sb) => {
     ...cp,
     totalSlides,
     assetUrl,
+    secondaryAssetUrl,
     avatarUrl,
   };
 });

@@ -31,6 +31,9 @@ const VALID_TEMPLATES = new Set([
   "arthouse-cinema-bleed",
   "arthouse-monolith",
   "arthouse-cta",
+  "promo-hero",
+  "promo-menu",
+  "promo-order",
 ]);
 
 const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
