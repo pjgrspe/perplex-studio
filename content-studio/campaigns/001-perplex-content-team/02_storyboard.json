@@ -1,0 +1,82 @@
+{
+  "campaignId": "001-perplex-content-team",
+  "aspectRatio": "4:5",
+  "fps": 30,
+  "cardDurationSec": 5,
+  "reelFramesPerSlide": 110,
+  "navTabs": ["Strategy", "Brand", "Copy", "Visuals", "Code"],
+  "slides": [
+    {
+      "index": 1,
+      "id": "cover",
+      "template": "cover-hook",
+      "theme": "dark",
+      "asset": "cover.jpg",
+      "pills": ["Strategy", "Brand File", "Remotion"],
+      "swipeLabel": "SWIPE ->"
+    },
+    {
+      "index": 2,
+      "id": "step-1-strategist",
+      "template": "step-card",
+      "theme": "paper",
+      "stepBadge": "1/5",
+      "activeNavIndex": 0,
+      "widgetType": "outliers-table",
+      "widgetTitle": "01_brief.json · Outlier angles",
+      "swipeLabel": "SWIPE ->"
+    },
+    {
+      "index": 3,
+      "id": "step-2-creative",
+      "template": "step-card",
+      "theme": "paper",
+      "stepBadge": "2/5",
+      "activeNavIndex": 1,
+      "widgetType": "brand-spec",
+      "widgetTitle": "brand.tokens.json · Single source of truth",
+      "swipeLabel": "SWIPE ->"
+    },
+    {
+      "index": 4,
+      "id": "step-3-copywriter",
+      "template": "step-card",
+      "theme": "paper",
+      "stepBadge": "3/5",
+      "activeNavIndex": 2,
+      "widgetType": "copy-linter",
+      "widgetTitle": "validate-campaign.mjs · Mechanical copy gate",
+      "swipeLabel": "SWIPE ->"
+    },
+    {
+      "index": 5,
+      "id": "step-4-visuals",
+      "template": "step-card",
+      "theme": "paper",
+      "stepBadge": "4/5",
+      "activeNavIndex": 3,
+      "widgetType": "asset-finder",
+      "widgetTitle": "Visual Director · Locked style prompt",
+      "swipeLabel": "SWIPE ->"
+    },
+    {
+      "index": 6,
+      "id": "step-5-editor",
+      "template": "step-card",
+      "theme": "paper",
+      "stepBadge": "5/5",
+      "activeNavIndex": 4,
+      "widgetType": "render-progress",
+      "widgetTitle": "Remotion · Code-rendered output",
+      "swipeLabel": "SWIPE ->"
+    },
+    {
+      "index": 7,
+      "id": "cta",
+      "template": "cta-closer",
+      "theme": "dark",
+      "asset": "cta.jpg",
+      "stamp": "FREE"
+    }
+  ]
+}

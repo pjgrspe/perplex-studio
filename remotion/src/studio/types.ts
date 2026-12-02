@@ -1,0 +1,131 @@
+export interface BrandPalette {
+  paper: string;
+  ink: string;
+  accent: string;
+  surface: string;
+  muted: string;
+  darkSurface: string;
+  border: string;
+  darkBorder: string;
+}
+
+export interface BrandTokens {
+  brandName: string;
+  wordmark: string;
+  handle: string;
+  palette: BrandPalette;
+  typography: {
+    display: string;
+    sans: string;
+    mono: string;
+  };
+  rules: {
+    oneAccentWordOnly: boolean;
+    grainOpacity: number;
+    logoPosition: string;
+    banEmDash: boolean;
+    maxWordsPerHeadline: number;
+    maxWordsPerSlideBody: number;
+    bannedPhrases: string[];
+  };
+  funnel: {
+    defaultPsLine: string;
+    followLeft: string;
+    followRight: string;
+  };
+}
+
+export type SlideTemplate =
+  | "cover-hook"
+  | "step-card"
+  | "terminal-proof"
+  | "before-after"
+  | "cta-closer";
+
+export type WidgetType =
+  | "outliers-table"
+  | "brand-spec"
+  | "copy-linter"
+  | "asset-finder"
+  | "render-progress"
+  | "skill-tree"
+  | "terminal-run"
+  | "split-compare";
+
+export interface OutlierRow {
+  post: string;
+  metric: string;
+  multiplier: string;
+  highlight?: boolean;
+}
+
+export interface CopyLinterWidgetData {
+  filename: string;
+  hookLine: string;
+  hookAnnotation: string;
+  lines: string[];
+  stampText: string;
+  statusBadge: string;
+}
+
+export interface AssetFinderWidgetData {
+  pills: string[];
+  promptText: string;
+  folderName: string;
+  files: Array<{ name: string; tag: string; color: string }>;
+}
+
+export interface RenderProgressWidgetData {
+  command: string;
+  totalFrames: number;
+  cards: Array<{ label: string; dark?: boolean }>;
+  destination: string;
+}
+
+export interface SkillTreeWidgetData {
+  rootPath: string;
+  entries: Array<{ name: string; role: string }>;
+  agents: string[];
+}
+
+export interface SlideData {
+  index: number;
+  id: string;
+  template: SlideTemplate;
+  theme: "dark" | "paper";
+  stepBadge?: string;
+  activeNavIndex?: number;
+  assetUrl?: string;
+  avatarUrl?: string;
+  pills?: string[];
+  eyebrow?: string;
+  headline: string;
+  accentWord?: string;
+  body?: string;
+  boldPhrase?: string;
+  subline?: string;
+  stamp?: string;
+  swipeLabel?: string;
+  widgetType?: WidgetType;
+  widgetTitle?: string;
+  outliers?: OutlierRow[];
+  brandRules?: string[];
+  copyLinter?: CopyLinterWidgetData;
+  assetFinder?: AssetFinderWidgetData;
+  renderProgress?: RenderProgressWidgetData;
+  skillTree?: SkillTreeWidgetData;
+}
+
+export type SingleSlideProps = {
+  brand: BrandTokens;
+  navTabs: string[];
+  slide: SlideData;
+  isReel?: boolean;
+};
+
+export type ReelCampaignProps = {
+  brand: BrandTokens;
+  navTabs: string[];
+  slides: SlideData[];
+  framesPerSlide: number;
+};

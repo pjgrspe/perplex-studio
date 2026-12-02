@@ -1,0 +1,51 @@
+{
+  "brandName": "PERPLEX Studios",
+  "wordmark": "PERPLEX STUDIOS",
+  "handle": "@perplexstudios",
+  "palette": {
+    "paper": "#E8E4DC",
+    "ink": "#111113",
+    "accent": "#FF4D1C",
+    "surface": "#F5F2EC",
+    "muted": "#5E5B55",
+    "darkSurface": "#1A1A1F",
+    "border": "#D3CEC3",
+    "darkBorder": "#2A2A32"
+  },
+  "typography": {
+    "display": "Georgia, 'Instrument Serif', 'Times New Roman', serif",
+    "sans": "'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif",
+    "mono": "'Cascadia Code', 'JetBrains Mono', Consolas, monospace"
+  },
+  "rules": {
+    "oneAccentWordOnly": true,
+    "grainOpacity": 0.055,
+    "logoPosition": "top-center",
+    "banEmDash": true,
+    "maxWordsPerHeadline": 9,
+    "maxWordsPerSlideBody": 28,
+    "bannedPhrases": [
+      "delve",
+      "unlock",
+      "elevate",
+      "revolutionize",
+      "game-changer",
+      "seamlessly",
+      "supercharge",
+      "unleash",
+      "next-level",
+      "skyrocket",
+      "tapestry",
+      "leverage the power",
+      "in today's fast-paced world"
+    ]
+  },
+  "visualAnchor": {
+    "stylePrefix": "Editorial studio macro photography, matte obsidian ceramic and brushed dark anodized aluminum modular hardware sculpture with a subtle glowing electric vermilion #FF4D1C optical accent, dramatic sculptural rim lighting, deep charcoal studio void, subtle 35mm Kodak film grain, zero text, zero watermarks"
+  },
+  "funnel": {
+    "defaultPsLine": "P.S. check your DM requests",
+    "followLeft": "FOLLOW",
+    "followRight": "FOR MORE"
+  }
+}

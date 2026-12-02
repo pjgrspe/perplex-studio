@@ -1,0 +1,7 @@
+node_modules/
+remotion/node_modules/
+remotion/public/studio-assets/
+content-studio/campaigns/*/05_out/
+.DS_Store
+Thumbs.db
+*.log

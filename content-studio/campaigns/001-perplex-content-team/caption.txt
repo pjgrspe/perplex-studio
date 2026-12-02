@@ -1,0 +1,9 @@
+Most people use one AI chat to write strategy, pick colors, draft captions, and design slides. That is why every post looks random.
+
+At PERPLEX Studios, we split it into five jobs instead. Every role has its own skill file, and every role reads the exact same brand.tokens.json file. Then a mechanical linter checks for dashes and clichés before Remotion renders every PNG slide and 9:16 reel in code.
+
+You do not need all five on day one. Start with the brand file and the copy linter, and your posts already look twice as sharp.
+
+Comment STUDIO and I will send you the free PERPLEX Studios starter skill kit for Claude Code, Gemini, and Codex.
+
+P.S. check your DM requests

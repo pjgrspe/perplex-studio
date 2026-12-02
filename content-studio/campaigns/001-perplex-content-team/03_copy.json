@@ -1,0 +1,104 @@
+{
+  "campaignId": "001-perplex-content-team",
+  "slides": [
+    {
+      "id": "cover",
+      "eyebrow": "CLAUDE CODE · GEMINI · CODEX",
+      "headline": "How to build a content team in code",
+      "accentWord": "code",
+      "body": "One brand file. Five agent roles. Zero generic AI slop."
+    },
+    {
+      "id": "step-1-strategist",
+      "headline": "Strategist",
+      "body": "Finds proven angles before you design a single slide. Maps your real product into one sharp hook and proof artifact.",
+      "boldPhrase": "one sharp hook and proof artifact",
+      "outliers": [
+        {
+          "post": "Split one AI chat into 5 specialized jobs",
+          "metric": "Carousel",
+          "multiplier": "HIGH SAVE",
+          "highlight": true
+        },
+        {
+          "post": "Replace Canva with a Remotion code renderer",
+          "metric": "Reel + PNG",
+          "multiplier": "HIGH SHARE"
+        },
+        {
+          "post": "One skill folder for Claude, Gemini, and Codex",
+          "metric": "Carousel",
+          "multiplier": "HIGH DM"
+        }
+      ]
+    },
+    {
+      "id": "step-2-creative",
+      "headline": "Creative Director",
+      "body": "Locks your look inside one project file. Your fonts, your three colors, and your layout rules never drift.",
+      "boldPhrase": "one project file",
+      "brandRules": [
+        "One accent word only",
+        "Light grain on every frame",
+        "Wordmark top center",
+        "Zero em dashes"
+      ]
+    },
+    {
+      "id": "step-3-copywriter",
+      "headline": "Copywriter",
+      "body": "Writes hooks, slide copy, and captions in your voice. Simple enough for a 12 year old, checked by a real linter.",
+      "boldPhrase": "checked by a real linter",
+      "copyLinter": {
+        "filename": "03_copy.json + caption.txt",
+        "hookLine": "Most AI posts fail because one chat does five jobs.",
+        "hookAnnotation": "the hook (10 words, zero fluff)",
+        "lines": [
+          "Split the workflow into clean JSON handoffs.",
+          "Fail the build if an em dash or AI cliché sneaks in."
+        ],
+        "stampText": "NO DASHES",
+        "statusBadge": "PASS · 4/4 LINT CHECKS"
+      }
+    },
+    {
+      "id": "step-4-visuals",
+      "headline": "Visual Director",
+      "body": "Uses one locked style prefix for every hero visual. Saves cleanly named files straight into your campaign folder.",
+      "boldPhrase": "one locked style prefix",
+      "assetFinder": {
+        "pills": ["Style Lock", "4:5 Portrait", "35mm Grain"],
+        "promptText": "Matte obsidian ceramic studio sculpture, #FF4D1C rim glow, clean bottom space -> save to 04_assets/",
+        "folderName": "001-perplex-content-team/04_assets",
+        "files": [
+          { "name": "cover.jpg", "tag": "4:5 HERO", "color": "#FF4D1C" },
+          { "name": "cta.jpg", "tag": "4:5 CLOSER", "color": "#E8E4DC" },
+          { "name": "emblem_01.svg", "tag": "ROLE ICON", "color": "#D97706" },
+          { "name": "emblem_02.svg", "tag": "ROLE ICON", "color": "#2563EB" }
+        ]
+      }
+    },
+    {
+      "id": "step-5-editor",
+      "headline": "Code Editor",
+      "body": "Builds every carousel card and 9:16 reel in Remotion. Renders every frame from JSON so you only give feedback.",
+      "boldPhrase": "Renders every frame from JSON",
+      "renderProgress": {
+        "command": "node render-campaign.mjs 001",
+        "totalFrames": 150,
+        "cards": [
+          { "label": "Content team in code", "dark": true },
+          { "label": "1/5 Strategist", "dark": false },
+          { "label": "2/5 Brand file", "dark": false },
+          { "label": "comment STUDIO", "dark": true }
+        ],
+        "destination": "05_out/slides + reel-9x16.mp4"
+      }
+    },
+    {
+      "id": "cta",
+      "headline": "STUDIO",
+      "subline": "AND I WILL SEND YOU THE PERPLEX STUDIOS SKILL KIT"
+    }
+  ]
+}
