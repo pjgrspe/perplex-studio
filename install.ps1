@@ -1,4 +1,4 @@
-﻿# PERPLEX Studios Cross-Agent Installer (PowerShell 5.1+ & 7+)
+# PERPLEX Studios Cross-Agent Installer (PowerShell 5.1+ and 7+)
 # Works BOTH via `irm https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.ps1 | iex`
 # AND locally via `.\install.ps1 [-Scope Project|Global] [-TargetDir PATH] [-WithRemotion] [-Force]`
 
