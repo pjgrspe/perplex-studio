@@ -56,7 +56,7 @@ $RemotionFiles = @(
     "remotion/public/fonts/IBMPlexMono-600.woff2",
     "remotion/src/index.ts",
     "remotion/src/Root.tsx",
-    "remotion/src/studio/fonts.ts",
+    "remotion/src/studio/fonts.tsx",
     "remotion/src/studio/types.ts",
     "remotion/src/studio/EditorialChrome.tsx",
     "remotion/src/studio/ProofWidgets.tsx",

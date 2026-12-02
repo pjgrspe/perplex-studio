@@ -1,10 +1,8 @@
 import React from "react";
 import { AbsoluteFill, Sequence, interpolate, useCurrentFrame } from "remotion";
-import { ensureStudioFontsLoaded } from "./fonts";
+import { StudioFontStyles } from "./fonts";
 import { SlideRenderer } from "./SlideRenderer";
 import type { BrandTokens, ReelCampaignProps, SingleSlideProps, SlideData } from "./types";
-
-ensureStudioFontsLoaded();
 
 export const DEFAULT_BRAND_TOKENS: BrandTokens = {
   brandName: "PERPLEX Studios",
@@ -62,7 +60,12 @@ export const PerplexSlideCard: React.FC<SingleSlideProps> = ({
   navTabs,
   slide,
 }) => {
-  return <SlideRenderer brand={brand} navTabs={navTabs} slide={slide} isReel={false} />;
+  return (
+    <>
+      <StudioFontStyles />
+      <SlideRenderer brand={brand} navTabs={navTabs} slide={slide} isReel={false} />
+    </>
+  );
 };
 
 export const PerplexReel9x16: React.FC<ReelCampaignProps> = ({
@@ -80,6 +83,7 @@ export const PerplexReel9x16: React.FC<ReelCampaignProps> = ({
 
   return (
     <AbsoluteFill style={{ backgroundColor: brand.palette.ink }}>
+      <StudioFontStyles />
       {slides.map((slide, idx) => (
         <Sequence
           key={slide.id}
