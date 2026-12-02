@@ -1,9 +1,17 @@
-Most people use one AI chat to write strategy, pick colors, draft captions, and design slides. That is why every post looks random.
+I built a 5-person AI marketing team that runs my entire brand.
 
-At PERPLEX Studios, we split it into five jobs instead. Every role has its own skill file, and every role reads the exact same brand.tokens.json file. Then a mechanical linter checks for dashes and clichés before Remotion renders every PNG slide and 9:16 reel in code.
+Most people open one chat and ask it to do everything at once. By slide 3, it forgets your aesthetic and sounds like every generic AI post on the feed.
 
-You do not need all five on day one. Start with the brand file and the copy linter, and your posts already look twice as sharp.
+So I split my workflow into 5 specialized agents that all read from one shared brand file:
 
-Comment STUDIO and I will send you the free PERPLEX Studios starter skill kit for Claude Code, Gemini, and Codex.
+01 / The Strategist: finds hooks people actually stop for.
+02 / The Creative Director: locks colors, fonts, and aesthetic across every drop.
+03 / The Copywriter: writes like a human and blocks every AI cliche.
+04 / The Visual Director: art-directs every frame from scratch across real mediums.
+05 / The Editor: renders carousels, animations, and 9:16 reels straight from code. Zero Canva.
+
+Runs inside Claude Code, Antigravity, Cursor, and Codex.
+
+Comment STUDIO and I'll DM you the free open-source setup.
 
 P.S. check your DM requests

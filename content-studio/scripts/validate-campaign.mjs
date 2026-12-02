@@ -23,6 +23,14 @@ const VALID_TEMPLATES = new Set([
   "terminal-proof",
   "before-after",
   "cta-closer",
+  "arthouse-cover",
+  "arthouse-gallery-plate",
+  "arthouse-split-editorial",
+  "arthouse-ink-poster",
+  "arthouse-manuscript",
+  "arthouse-cinema-bleed",
+  "arthouse-monolith",
+  "arthouse-cta",
 ]);
 
 const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
@@ -55,7 +63,14 @@ function collectStrings(value, prefix = "", out = []) {
     value.forEach((item, idx) => collectStrings(item, `${prefix}[${idx}]`, out));
   } else if (value && typeof value === "object") {
     for (const [k, v] of Object.entries(value)) {
-      if (k === "id" || k === "asset" || k === "template" || k === "theme" || k === "widgetType") {
+      if (
+        k === "id" ||
+        k === "asset" ||
+        k === "template" ||
+        k === "theme" ||
+        k === "widgetType" ||
+        k === "slashedWords"
+      ) {
         continue;
       }
       collectStrings(v, prefix ? `${prefix}.${k}` : k, out);

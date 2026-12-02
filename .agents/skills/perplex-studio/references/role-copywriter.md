@@ -10,7 +10,7 @@ Write punchy hooks, slide headlines, body lines, widget micro-copy, and the post
 - `<campaign>/02_storyboard.json`
 
 ## Hard Copywriting Rules (Mechanically Linted)
-1. **12-Year-Old Clarity:** Short declarative sentences. Plain concrete verbs (`splits`, `reads`, `catches`, `renders`).
+1. **Gen Z Scroll-Velocity Clarity (1 Thought Per Slide):** Every slide must be understood in **under 1 second**. Aim for **4-8 words per headline** and zero walls of technical jargon (`01_BRIEF.JSON`, `MODULE 01`, multi-column spec tables) unless writing a deep technical breakdown. Speak like a sharp, funny builder friend.
 2. **NO EM-DASHES (`—` or `–`):** Never use em-dashes or en-dashes in headlines, slide copy, annotations, or captions. Use periods or commas.
 3. **One Accent Word Only:** Each slide headline specifies at most ONE `accentWord` (exact substring of `headline`) to receive the brand accent treatment.
 4. **Word Budgets:**

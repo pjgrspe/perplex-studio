@@ -3,102 +3,67 @@
   "slides": [
     {
       "id": "cover",
-      "eyebrow": "CLAUDE CODE · GEMINI · CODEX",
-      "headline": "How to build a content team in code",
-      "accentWord": "code",
-      "body": "One brand file. Five agent roles. Zero generic AI slop."
+      "eyebrow": "01 - 05 // AI MARKETING TEAM",
+      "headline": "I built a 5-person AI marketing team.",
+      "accentWord": "team.",
+      "body": "Zero employees. Runs my entire brand.",
+      "swipeLabel": "SWIPE ->"
     },
     {
-      "id": "step-1-strategist",
-      "headline": "Strategist",
-      "body": "Finds proven angles before you design a single slide. Maps your real product into one sharp hook and proof artifact.",
-      "boldPhrase": "one sharp hook and proof artifact",
-      "outliers": [
-        {
-          "post": "Split one AI chat into 5 specialized jobs",
-          "metric": "Carousel",
-          "multiplier": "HIGH SAVE",
-          "highlight": true
-        },
-        {
-          "post": "Replace Canva with a Remotion code renderer",
-          "metric": "Reel + PNG",
-          "multiplier": "HIGH SHARE"
-        },
-        {
-          "post": "One skill folder for Claude, Gemini, and Codex",
-          "metric": "Carousel",
-          "multiplier": "HIGH DM"
-        }
-      ]
+      "id": "strategist",
+      "roleNumber": "01",
+      "roleLabel": "AGENT 01",
+      "mediumLabel": "35MM CONTACT SHEET",
+      "headline": "The Strategist.",
+      "accentWord": "Strategist.",
+      "subline": "Finds hooks people actually stop for.",
+      "body": "Maps the angle, pacing, and story before anyone writes a word."
     },
     {
-      "id": "step-2-creative",
-      "headline": "Creative Director",
-      "body": "Locks your look inside one project file. Your fonts, your three colors, and your layout rules never drift.",
-      "boldPhrase": "one project file",
-      "brandRules": [
-        "One accent word only",
-        "Light grain on every frame",
-        "Wordmark top center",
-        "Zero em dashes"
-      ]
+      "id": "creative",
+      "roleNumber": "02",
+      "roleLabel": "AGENT 02",
+      "mediumLabel": "35MM TEXTILE STUDY",
+      "headline": "Creative Director.",
+      "accentWord": "Director.",
+      "subline": "Locks the whole brand aesthetic.",
+      "body": "Colors, fonts, and mood stay consistent across every single drop."
     },
     {
-      "id": "step-3-copywriter",
-      "headline": "Copywriter",
-      "body": "Writes hooks, slide copy, and captions in your voice. Simple enough for a 12 year old, checked by a real linter.",
-      "boldPhrase": "checked by a real linter",
-      "copyLinter": {
-        "filename": "03_copy.json + caption.txt",
-        "hookLine": "Most AI posts fail because one chat does five jobs.",
-        "hookAnnotation": "the hook (10 words, zero fluff)",
-        "lines": [
-          "Split the workflow into clean JSON handoffs.",
-          "Fail the build if an em dash or AI cliché sneaks in."
-        ],
-        "stampText": "NO DASHES",
-        "statusBadge": "PASS · 4/4 LINT CHECKS"
-      }
+      "id": "copywriter",
+      "roleNumber": "03",
+      "roleLabel": "AGENT 03",
+      "mediumLabel": "EDITORIAL MANUSCRIPT",
+      "headline": "The Copywriter.",
+      "accentWord": "Copywriter.",
+      "subline": "Writes like a human, not ChatGPT.",
+      "body": "Cuts every robotic cliche before it ever hits your feed."
     },
     {
-      "id": "step-4-visuals",
-      "headline": "Visual Director",
-      "body": "Uses one locked style prefix for every hero visual. Saves cleanly named files straight into your campaign folder.",
-      "boldPhrase": "one locked style prefix",
-      "assetFinder": {
-        "pills": ["B&W 35mm", "Monochrome", "Zero Text"],
-        "promptText": "High-fashion B&W medium-format brutalist concrete gallery, dramatic overhead light, fine silver-gelatin grain -> save to 04_assets/",
-        "folderName": "001-perplex-content-team/04_assets",
-        "files": [
-          { "name": "cover.jpg", "tag": "4:5 LOOKBOOK", "color": "#0B0B0C" },
-          { "name": "cta.jpg", "tag": "4:5 CLOSER", "color": "#F2F0EB" },
-          { "name": "perplex-logo.png", "tag": "P-GLOBE", "color": "#C8102E" },
-          { "name": "grain_mask.svg", "tag": "35MM FILM", "color": "#72706B" }
-        ]
-      }
+      "id": "visuals",
+      "roleNumber": "04",
+      "roleLabel": "AGENT 04",
+      "mediumLabel": "35MM DIRECT FLASH",
+      "headline": "Visual Director.",
+      "accentWord": "Director.",
+      "subline": "Art-directs every visual from scratch.",
+      "body": "Shoots, paints, and styles every frame so nothing looks like stock."
     },
     {
-      "id": "step-5-editor",
-      "headline": "Code Editor",
-      "body": "Builds every carousel card and 9:16 reel in Remotion. Renders every frame from JSON so you only give feedback.",
-      "boldPhrase": "Renders every frame from JSON",
-      "renderProgress": {
-        "command": "node render-campaign.mjs 001",
-        "totalFrames": 150,
-        "cards": [
-          { "label": "Content team in code", "dark": true },
-          { "label": "1/5 Strategist", "dark": false },
-          { "label": "2/5 Brand file", "dark": false },
-          { "label": "comment STUDIO", "dark": true }
-        ],
-        "destination": "05_out/slides + reel-9x16.mp4"
-      }
+      "id": "editor",
+      "roleNumber": "05",
+      "roleLabel": "AGENT 05",
+      "mediumLabel": "CHROME & SMOKED GLASS",
+      "headline": "The Editor.",
+      "accentWord": "Editor.",
+      "subline": "Renders posts & reels automatically.",
+      "body": "Carousels, motion graphics, and 9:16 video straight from code. Zero Canva."
     },
     {
       "id": "cta",
+      "ctaLead": "Want my AI team?",
       "headline": "STUDIO",
-      "subline": "AND I WILL SEND YOU THE PERPLEX STUDIOS SKILL KIT"
+      "body": "I'll DM you the free setup."
     }
   ]
 }

@@ -601,7 +601,6 @@ export const HeadlineText: React.FC<{
                 fontWeight: 400,
                 fontSize: Math.round(fontSize * 1.38),
                 letterSpacing: "-0.015em",
-                textTransform: "lowercase",
                 lineHeight: 0.82,
                 color,
               }

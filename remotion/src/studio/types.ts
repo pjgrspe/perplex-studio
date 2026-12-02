@@ -46,7 +46,15 @@ export type SlideTemplate =
   | "step-card"
   | "terminal-proof"
   | "before-after"
-  | "cta-closer";
+  | "cta-closer"
+  | "arthouse-cover"
+  | "arthouse-gallery-plate"
+  | "arthouse-split-editorial"
+  | "arthouse-ink-poster"
+  | "arthouse-manuscript"
+  | "arthouse-cinema-bleed"
+  | "arthouse-monolith"
+  | "arthouse-cta";
 
 export type WidgetType =
   | "outliers-table"
@@ -110,6 +118,10 @@ export interface SlideData {
   body?: string;
   boldPhrase?: string;
   subline?: string;
+  roleNumber?: string;
+  roleLabel?: string;
+  mediumLabel?: string;
+  ctaLead?: string;
   stamp?: string;
   swipeLabel?: string;
   widgetType?: WidgetType;

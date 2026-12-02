@@ -7,7 +7,7 @@ A portable, token-optimized cross-agent content, branding, and promo machine for
 <table>
   <tr>
     <td><img src="docs/preview/slide-01.png" alt="Cover Hook Slide" width="280" /></td>
-    <td><img src="docs/preview/slide-03.png" alt="Brand Project File Slide" width="280" /></td>
+    <td><img src="docs/preview/slide-04.png" alt="Copywriter Editorial Manuscript Slide" width="280" /></td>
     <td><img src="docs/preview/slide-07.png" alt="CTA Closer Slide" width="280" /></td>
   </tr>
 </table>

@@ -1,87 +1,59 @@
 {
   "campaignId": "001-perplex-content-team",
+  "stylePack": "arthouse-mixed-mediums",
   "aspectRatio": "4:5",
   "fps": 30,
   "cardDurationSec": 5,
-  "reelFramesPerSlide": 110,
-  "navTabs": ["Strategy", "Brand", "Copy", "Visuals", "Code"],
+  "reelFramesPerSlide": 100,
+  "navTabs": ["Strategist", "Creative", "Copy", "Visuals", "Editor"],
   "slides": [
     {
       "index": 1,
       "id": "cover",
-      "template": "cover-hook",
+      "template": "arthouse-cover",
       "theme": "dark",
-      "asset": "cover.jpg",
-      "pills": ["Strategy", "Brand File", "Remotion"],
-      "swipeLabel": "\"SWIPE\" →"
+      "asset": "cover.jpg"
     },
     {
       "index": 2,
-      "id": "step-1-strategist",
-      "template": "step-card",
-      "theme": "dark",
-      "asset": "step_01.jpg",
-      "stepBadge": "1/5",
-      "activeNavIndex": 0,
-      "widgetType": "outliers-table",
-      "widgetTitle": "01_brief.json · Outlier angles",
-      "swipeLabel": "\"SWIPE\" →"
+      "id": "strategist",
+      "template": "arthouse-gallery-plate",
+      "theme": "paper",
+      "asset": "step_01.jpg"
     },
     {
       "index": 3,
-      "id": "step-2-creative",
-      "template": "step-card",
-      "theme": "paper",
-      "asset": "step_02.jpg",
-      "stepBadge": "2/5",
-      "activeNavIndex": 1,
-      "widgetType": "brand-spec",
-      "widgetTitle": "brand.tokens.json · Single source of truth",
-      "swipeLabel": "\"SWIPE\" →"
+      "id": "creative",
+      "template": "arthouse-split-editorial",
+      "theme": "dark",
+      "asset": "step_02.jpg"
     },
     {
       "index": 4,
-      "id": "step-3-copywriter",
-      "template": "step-card",
-      "theme": "dark",
-      "asset": "step_03.jpg",
-      "stepBadge": "3/5",
-      "activeNavIndex": 2,
-      "widgetType": "copy-linter",
-      "widgetTitle": "validate-campaign.mjs · Mechanical copy gate",
-      "swipeLabel": "\"SWIPE\" →"
+      "id": "copywriter",
+      "template": "arthouse-manuscript",
+      "theme": "dark"
     },
     {
       "index": 5,
-      "id": "step-4-visuals",
-      "template": "step-card",
+      "id": "visuals",
+      "template": "arthouse-ink-poster",
       "theme": "paper",
-      "asset": "step_04.jpg",
-      "stepBadge": "4/5",
-      "activeNavIndex": 3,
-      "widgetType": "asset-finder",
-      "widgetTitle": "Visual Director · Locked style prompt",
-      "swipeLabel": "\"SWIPE\" →"
+      "asset": "step_04.jpg"
     },
     {
       "index": 6,
-      "id": "step-5-editor",
-      "template": "step-card",
+      "id": "editor",
+      "template": "arthouse-monolith",
       "theme": "dark",
-      "asset": "step_05.jpg",
-      "stepBadge": "5/5",
-      "activeNavIndex": 4,
-      "widgetType": "render-progress",
-      "widgetTitle": "Remotion · Code-rendered output",
-      "swipeLabel": "\"SWIPE\" →"
+      "asset": "step_05.jpg"
     },
     {
       "index": 7,
       "id": "cta",
-      "template": "cta-closer",
+      "template": "arthouse-cta",
       "theme": "dark",
-      "asset": "cta.jpg",
-      "stamp": "FREE"
+      "asset": "cta.jpg"
     }
   ]
 }
