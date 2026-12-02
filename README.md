@@ -75,8 +75,8 @@ Works as a native slash command in **Claude Code** (`.claude/commands/studio.md`
 
 | Command | Role | Output |
 | :--- | :--- | :--- |
-| `/studio taste [links\|folder]` | 0. Taste Synthesizer | Extracts visual DNA from your moodboard images/links & anti-references -> updates `taste-profile.json`, `BRAND.md`, `brand.tokens.json` |
-| `/studio init` | Brand Setup | Generates `content-studio/brand/BRAND.md` + `brand.tokens.json` |
+| `/studio taste [links\|folder]` | 0. Taste Synthesizer | Extracts visual DNA from your moodboard images/links & opens the interactive **Visual Art-Direction Picker** (`studio-picker.mjs`) -> locks `taste-profile.json`, `BRAND.md`, `brand.tokens.json` |
+| `/studio init` | 0. Interactive Picker | Launches `node content-studio/scripts/studio-picker.mjs` in your browser to compare visual directions, tweak colors/fonts/format live, review smart contrast recommendations, add custom instructions, and lock `BRAND.md` + `brand.tokens.json` |
 | `/studio scout <topic>` | 1. Strategist | Outlier angles, hooks, proof artifacts -> `01_brief.json` |
 | `/studio plan <campaign>` | 2. Creative Director | Slide-by-slide template & widget map -> `02_storyboard.json` |
 | `/studio write <campaign>` | 3. Copywriter | Slide copy + `caption.txt` + mechanical lint check -> `03_copy.json` |

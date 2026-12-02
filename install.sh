@@ -72,6 +72,7 @@ if [[ "$SCOPE" == "project" ]]; then
 
   install_file "content-studio/scripts/validate-campaign.mjs" "$TARGET_DIR/content-studio/scripts/validate-campaign.mjs" "true"
   install_file "content-studio/scripts/render-campaign.mjs" "$TARGET_DIR/content-studio/scripts/render-campaign.mjs" "true"
+  install_file "content-studio/scripts/studio-picker.mjs" "$TARGET_DIR/content-studio/scripts/studio-picker.mjs" "true"
   install_file "content-studio/brand/BRAND.md" "$TARGET_DIR/content-studio/brand/BRAND.md" "$FORCE"
   install_file "content-studio/brand/brand.tokens.json" "$TARGET_DIR/content-studio/brand/brand.tokens.json" "$FORCE"
 

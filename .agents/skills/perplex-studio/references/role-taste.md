@@ -19,13 +19,14 @@ Build a genuinely original visual identity from the user's own references (scree
    - **Voice & Attitude:** Blunt streetwear manifesto, dry wit, deadpan builder, etc.
 3. **Log Anti-References Explicitly:** Record what is banned forever (e.g., glossy 3D toys, neon purple AI gradients, soft SaaS rounded shadows, generic Canva icons).
 
-## Workflow
-1. Inspect every image in `content-studio/brand/moodboard/` and any user-provided links.
+## Workflow (Interactive Visual Picker First)
+1. Inspect every image in `content-studio/brand/moodboard/` and any user-provided links (or the user's product/niche brief).
 2. Present a concise DNA extraction showing the overlapping threads across references.
-3. Propose **3 distinct original visual directions** (never copies of one reference) with exact hex palettes, typography specs, visual anchors, and motion personality.
-4. Wait for the user to pick or blend a direction.
-5. Write and lock:
-   - `content-studio/brand/taste-profile.json` (curated references, borrow/ignore map, anti-references, chosen direction)
-   - `content-studio/brand/BRAND.md` (updated human-readable bible)
-   - `content-studio/brand/brand.tokens.json` (updated machine tokens read by linter and Remotion)
-6. Run `node content-studio/scripts/validate-campaign.mjs` on existing campaigns to confirm compatibility.
+3. Author a tailored `proposals.json` with **3-4 distinct original visual directions** (never copies of one reference) including exact hex palettes, typography presets, photo grade, format, and a `recommended: true` rationale for each.
+4. **Launch the Interactive Art-Direction Picker** so the user can visually compare all options, tweak colors/fonts/photo grade live, read contrast & niche recommendations, type specific instructions & anti-references, and click **LOCK ART DIRECTION & SAVE**:
+   ```bash
+   node content-studio/scripts/studio-picker.mjs --out <brand-or-campaign-dir> --proposals <proposals.json>
+   ```
+   *(If running headless or in an environment without browser access, fall back to a concise multi-choice selection and write the same files directly.)*
+5. Read the locked `brand.tokens.json`, `BRAND.md`, and `art-direction-selection.json` written by the picker, optionally archive moodboard notes in `taste-profile.json`, and proceed to Role 1 (Strategist) with 100% visual alignment.
+6. Run `node content-studio/scripts/validate-campaign.mjs` on campaigns to confirm schema & copy compatibility.

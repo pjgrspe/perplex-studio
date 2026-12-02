@@ -17,8 +17,8 @@ description: >-
 
 ## Commands (`/studio <cmd>`)
 Route directly to one mode:
-- `/studio init` -> **Role 0 (Brand & Art Direction Setup):** Interview user on niche, offer, audience, visual direction, and format -> create `BRAND.md` + `brand.tokens.json`
-- `/studio taste [links|folder]` -> **Role 0 (Taste Synthesizer):** Extract visual DNA from user's moodboard images/links & anti-references -> update `taste-profile.json`, `BRAND.md`, `brand.tokens.json`
+- `/studio init` -> **Role 0 (Interactive Art-Direction Picker):** Generate 3-4 tailored visual directions for the user's product & launch `node content-studio/scripts/studio-picker.mjs` in the browser so the user can visually compare, tweak colors/fonts/format, read smart recommendations, add custom instructions, and lock `BRAND.md` + `brand.tokens.json`
+- `/studio taste [links|folder]` -> **Role 0 (Taste Synthesizer):** Extract visual DNA from user's moodboard images/links & anti-references -> launch `studio-picker.mjs` with tailored visual proposals -> lock `taste-profile.json`, `BRAND.md`, `brand.tokens.json`
 - `/studio scout <topic|product>` -> **Role 1 (Strategist):** Niche-native sales/content angles, pricing/offer hooks, and proof list -> `01_brief.json`
 - `/studio plan <campaign>` -> **Role 2 (Creative Director):** Format & bespoke visual layout storyboard tailored to this brand -> `02_storyboard.json`
 - `/studio write <campaign>` -> **Role 3 (Copywriter):** Slide copy, caption, CTA -> `03_copy.json` + `caption.txt` + run mechanical linter

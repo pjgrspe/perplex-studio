@@ -1,61 +1,76 @@
 # Brand Project File Schema (`BRAND.md` + `brand.tokens.json`)
 
-Every role in PERPLEX Studios reads these two files before generating anything. Together they form the Single Source of Truth that prevents AI drift.
+Every role in `/studio` reads these files before generating anything. They can live globally at `content-studio/brand/` OR per-campaign at `content-studio/campaigns/<NNN>-<slug>/brand.tokens.json` (which automatically overrides global tokens for multi-brand work).
 
-## 1. `content-studio/brand/BRAND.md` (Human-Readable Voice & Positioning)
-Include these exact sections:
-- **Identity:** Brand name, handle, wordmark, 1-line mission, target audience.
-- **Products & Offers:** Free lead magnets, open-source/starter kits, paid packs/bundles, and how each solves a concrete pain.
-- **Voice & Tone:** Grade 6-8 readability, short declarative sentences, engineer-to-builder clarity, zero hype.
-- **Hard Rules (Non-Negotiable):**
-  1. One accent word per headline, never mixed.
-  2. Light photographic grain on every hero visual.
-  3. Wordmark top center (`PERPLEX STUDIOS`) on every slide.
-  4. Zero em-dashes in slide copy or captions.
-  5. Zero invented metrics or unverified claims.
-  6. Show real proof artifacts (code, diffs, folder trees, live renders) on teaching slides.
-- **Visual Anchor Style:** Prompt prefix used by the Visual Director so every generated cover/mascot/texture belongs to the same world.
+## Fast Setup via Interactive Visual Picker (Recommended)
+Run Role 0 (`/studio init`) by launching the zero-dependency browser picker:
+```bash
+node content-studio/scripts/studio-picker.mjs --out content-studio/brand
+```
+Pass `--proposals <proposals.json>` to load 3-4 custom visual directions tailored to the user's exact product. Clicking **LOCK ART DIRECTION & SAVE** writes `brand.tokens.json`, `BRAND.md`, and `art-direction-selection.json` directly to `--out`.
 
-## 2. `content-studio/brand/brand.tokens.json` (Machine-Readable Tokens)
-Required JSON shape enforced by `validate-campaign.mjs` and read by Remotion:
+## 1. `BRAND.md` (Human-Readable Voice & Art Direction)
+Include these sections:
+- **Core Offer & Identity:** Brand name, handle, product/price, chosen visual direction, target format, DM keyword.
+- **Visual Tokens:** 3-color palette (Canvas/Paper, Ink/Dark, Accent), typography pairing, photo color grade.
+- **Visual Shoot Anchor:** Prompt prefix used by Role 4 so every generated or staged photo belongs to one cohesive session.
+- **Custom Art-Direction Notes:** Specific instructions from the user.
+- **Anti-References:** Banned colors, clichés, or aesthetics never to use.
+
+## 2. `brand.tokens.json` (Machine-Readable Tokens)
+Enforced by `validate-campaign.mjs` and read dynamically by Remotion (100% white-label — zero hardcoded brand leaks):
 ```json
 {
-  "brandName": "PERPLEX Studios",
-  "wordmark": "PERPLEX STUDIOS",
-  "handle": "@perplexstudios",
+  "brandName": "Your Brand",
+  "wordmark": "YOUR BRAND™",
+  "handle": "@yourbrand",
+  "aesthetic": "your-chosen-direction",
+  "stylePack": "commerce-promo",
+  "logo": {
+    "ink": "brand/your-logo-ink.png",
+    "light": "brand/your-logo-light.png"
+  },
+  "ghostLines": ["YOUR", "BRAND"],
   "palette": {
-    "paper": "#E8E4DC",
-    "ink": "#111113",
-    "accent": "#FF4D1C",
-    "surface": "#F5F2EC",
-    "muted": "#5C5A55",
-    "darkSurface": "#1A1A1E"
+    "paper": "#FAF3E6",
+    "ink": "#1E1113",
+    "accent": "#A81C3B",
+    "surface": "#FFFFFF",
+    "muted": "#7A6A6E",
+    "darkSurface": "#26171C",
+    "border": "#E5D8C5",
+    "darkBorder": "#3C282F"
   },
   "typography": {
-    "display": "Georgia, 'Instrument Serif', 'Playfair Display', serif",
-    "sans": "'Inter', 'Segoe UI', system-ui, sans-serif",
-    "mono": "'JetBrains Mono', 'Cascadia Code', Consolas, monospace"
+    "display": "'Inter Tight', sans-serif",
+    "editorial": "'Instrument Serif', Georgia, serif",
+    "sans": "'Inter', sans-serif",
+    "mono": "'IBM Plex Mono', monospace"
   },
   "rules": {
     "oneAccentWordOnly": true,
-    "grainOpacity": 0.06,
-    "logoPosition": "top-center",
+    "quoteAccent": false,
+    "showPriceSeal": true,
+    "grainOpacity": 0.035,
+    "logoPosition": "top-left",
     "banEmDash": true,
     "maxWordsPerHeadline": 9,
     "maxWordsPerSlideBody": 28,
     "bannedPhrases": [
       "delve", "unlock", "elevate", "revolutionize", "game-changer",
       "seamlessly", "supercharge", "unleash", "next-level", "skyrocket",
-      "tapestry", "in today's fast-paced world", "leverage the power"
+      "tapestry"
     ]
   },
   "visualAnchor": {
-    "stylePrefix": "Studio macro product photography, matte ceramic and anodized aluminum modular hardware sculpture, dramatic directional studio lighting, subtle 35mm film grain, clean minimalist background, high contrast editorial art direction"
+    "stylePrefix": "Cohesive editorial studio photography matched to your brand's lighting and surfaces, zero text, zero watermarks",
+    "photoFilter": "none"
   },
   "funnel": {
     "defaultPsLine": "P.S. check your DM requests",
-    "followLeft": "FOLLOW",
-    "followRight": "FOR MORE"
+    "followLeft": "YOUR BRAND™",
+    "followRight": "FOLLOW FOR MORE"
   }
 }
 ```
+*(Omit `logo` if you don't have PNG logos yet — Remotion automatically renders your clean typographic `wordmark` instead.)*

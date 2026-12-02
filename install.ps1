@@ -122,6 +122,7 @@ if ($Scope -eq "Project") {
 
     Install-StudioFile -RepoRelativePath "content-studio/scripts/validate-campaign.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\validate-campaign.mjs") -AllowOverwrite $true
     Install-StudioFile -RepoRelativePath "content-studio/scripts/render-campaign.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\render-campaign.mjs") -AllowOverwrite $true
+    Install-StudioFile -RepoRelativePath "content-studio/scripts/studio-picker.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\studio-picker.mjs") -AllowOverwrite $true
 
     Install-StudioFile -RepoRelativePath "content-studio/brand/BRAND.md" -DestinationPath (Join-Path $resolvedTarget "content-studio\brand\BRAND.md") -AllowOverwrite $Force
     Install-StudioFile -RepoRelativePath "content-studio/brand/brand.tokens.json" -DestinationPath (Join-Path $resolvedTarget "content-studio\brand\brand.tokens.json") -AllowOverwrite $Force

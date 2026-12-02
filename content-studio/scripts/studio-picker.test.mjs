@@ -1,0 +1,108 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import test from "node:test";
+import {
+  buildBrandArtifacts,
+  computeContrastRatio,
+  DEFAULT_PROPOSALS,
+  startPickerServer,
+} from "./studio-picker.mjs";
+
+test("computeContrastRatio calculates WCAG ratios accurately", () => {
+  assert.equal(computeContrastRatio("#FFFFFF", "#000000"), 21);
+  assert.ok(computeContrastRatio("#FAF3E6", "#1E1113") > 14);
+  assert.ok(computeContrastRatio("#EEEEEE", "#FFFFFF") < 1.5);
+});
+
+test("buildBrandArtifacts outputs valid white-label brand tokens and BRAND.md", () => {
+  const { tokens, brandMarkdown, selectionRecord } = buildBrandArtifacts({
+    directionId: "warm-artisanal-food",
+    directionName: "Warm Artisanal Promo",
+    stylePack: "commerce-promo",
+    brandName: "Simbang Kusina",
+    handle: "simbangkusina",
+    product: "Christmas Puto Bumbong",
+    price: "₱70",
+    dmKeyword: "puto!",
+    palette: { paper: "#FAF3E6", ink: "#1E1113", accent: "#A81C3B" },
+    typographyPreset: "heritage-editorial",
+    photoGrade: "full-color",
+    format: "3-slide-promo",
+    quoteAccent: false,
+    showPriceSeal: true,
+    customInstructions: "Make ₱70 huge on Slide 1",
+    antiReferences: "No orange, no monochrome streetwear quotes",
+  });
+
+  assert.equal(tokens.brandName, "Simbang Kusina");
+  assert.equal(tokens.handle, "@simbangkusina");
+  assert.equal(tokens.palette.accent, "#A81C3B");
+  assert.equal(tokens.rules.quoteAccent, false);
+  assert.equal(tokens.rules.showPriceSeal, true);
+  assert.equal(tokens.visualAnchor.photoFilter, "contrast(1.06) saturate(1.08)");
+  assert.equal(selectionRecord.dmKeyword, "PUTO");
+  assert.match(brandMarkdown, /Make ₱70 huge on Slide 1/);
+  assert.match(brandMarkdown, /No orange, no monochrome streetwear quotes/);
+});
+
+test("studio-picker HTTP server serves UI and locks art direction to disk", async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "perplex-picker-test-"));
+  let lockedPayload = null;
+  const { server, url } = await startPickerServer({
+    outDir: tmpDir,
+    proposals: DEFAULT_PROPOSALS,
+    port: 0,
+    onLocked: (payload) => {
+      lockedPayload = payload;
+    },
+  });
+
+  try {
+    const htmlRes = await fetch(url);
+    assert.equal(htmlRes.status, 200);
+    const html = await htmlRes.text();
+    assert.match(html, /ART-DIRECTION PICKER/);
+    assert.match(html, /LOCK ART DIRECTION/);
+
+    const postRes = await fetch(`${url}/api/lock`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        directionId: "warm-artisanal-food",
+        directionName: "Warm Artisanal Promo",
+        stylePack: "commerce-promo",
+        brandName: "Holiday Kakanin",
+        product: "Puto Bumbong",
+        price: "₱70",
+        dmKeyword: "PUTO",
+        palette: { paper: "#FAF3E6", ink: "#1E1113", accent: "#A81C3B" },
+        typographyPreset: "heritage-editorial",
+        photoGrade: "full-color",
+        format: "3-slide-promo",
+        quoteAccent: false,
+        showPriceSeal: true,
+        customInstructions: "Warm golden parol bokeh",
+        antiReferences: "No streetwear quotes",
+      }),
+    });
+
+    assert.equal(postRes.status, 200);
+    const json = await postRes.json();
+    assert.equal(json.ok, true);
+    assert.ok(lockedPayload);
+    assert.ok(fs.existsSync(path.join(tmpDir, "brand.tokens.json")));
+    assert.ok(fs.existsSync(path.join(tmpDir, "BRAND.md")));
+    assert.ok(fs.existsSync(path.join(tmpDir, "art-direction-selection.json")));
+
+    const savedTokens = JSON.parse(
+      fs.readFileSync(path.join(tmpDir, "brand.tokens.json"), "utf8")
+    );
+    assert.equal(savedTokens.brandName, "Holiday Kakanin");
+    assert.equal(savedTokens.stylePack, "commerce-promo");
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
