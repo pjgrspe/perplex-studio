@@ -261,11 +261,12 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
             accentWord={slide.accentWord}
             brand={brand}
             color="#F7F7F5"
-            fontSize={isReel ? 94 : 88}
-            lineHeight={0.92}
+            fontSize={isReel ? 74 : 68}
+            lineHeight={0.95}
             uppercase
             quoteAccent
-            weight={700}
+            editorialAccent
+            weight={800}
           />
 
           <div
@@ -458,10 +459,10 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
           <div
             style={{
               fontFamily: brand.typography.display,
-              fontSize: 78,
-              fontWeight: 600,
-              lineHeight: 0.94,
-              letterSpacing: "-0.03em",
+              fontSize: 56,
+              fontWeight: 700,
+              lineHeight: 1.0,
+              letterSpacing: "0.08em",
               color: "rgba(247,247,245,0.68)",
               textTransform: "uppercase",
             }}
@@ -470,19 +471,19 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
           </div>
           <div
             style={{
-              fontFamily: brand.typography.display,
-              fontSize: 136,
-              fontWeight: 700,
-              lineHeight: 0.92,
-              letterSpacing: "-0.035em",
+              fontFamily: brand.typography.editorial ?? "'Instrument Serif', Georgia, serif",
+              fontStyle: "italic",
+              fontSize: 178,
+              fontWeight: 400,
+              lineHeight: 0.88,
+              letterSpacing: "-0.02em",
               color: "#FFFFFF",
-              textTransform: "uppercase",
-              marginTop: 6,
+              marginTop: 4,
             }}
           >
-            <span style={{ color: brand.palette.accent }}>&ldquo;</span>
+            <span style={{ color: brand.palette.accent, fontStyle: "normal" }}>&ldquo;</span>
             {slide.headline}
-            <span style={{ color: brand.palette.accent }}>&rdquo;</span>
+            <span style={{ color: brand.palette.accent, fontStyle: "normal" }}>&rdquo;</span>
           </div>
 
           {slide.subline && (
@@ -658,14 +659,15 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
               </div>
 
               <HeadlineText
-                headline={`"${slide.headline}"`}
+                headline={slide.headline}
                 brand={brand}
                 color={brand.palette.ink}
-                fontSize={74}
-                lineHeight={0.93}
+                fontSize={slide.headline.length > 12 ? 56 : 68}
+                lineHeight={0.94}
                 uppercase
                 quoteAccent={false}
-                weight={700}
+                editorialAccent={false}
+                weight={800}
               />
 
               {/* Off-White c/o technical micro-caption under headline */}

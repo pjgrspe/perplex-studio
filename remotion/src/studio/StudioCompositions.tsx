@@ -22,7 +22,8 @@ export const DEFAULT_BRAND_TOKENS: BrandTokens = {
     darkBorder: "#262629",
   },
   typography: {
-    display: "'Inter Tight', sans-serif",
+    display: "'Syne', 'Inter Tight', sans-serif",
+    editorial: "'Instrument Serif', Georgia, serif",
     sans: "'Inter', sans-serif",
     mono: "'IBM Plex Mono', monospace",
   },

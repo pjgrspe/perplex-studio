@@ -555,6 +555,7 @@ export const HeadlineText: React.FC<{
   lineHeight?: number;
   uppercase?: boolean;
   quoteAccent?: boolean;
+  editorialAccent?: boolean;
   weight?: number;
 }> = ({
   headline,
@@ -565,14 +566,15 @@ export const HeadlineText: React.FC<{
   lineHeight = 0.92,
   uppercase = true,
   quoteAccent = true,
-  weight = 700,
+  editorialAccent = true,
+  weight = 800,
 }) => {
   const baseStyle: React.CSSProperties = {
     fontFamily: brand.typography.display,
     fontSize,
     fontWeight: weight,
     lineHeight,
-    letterSpacing: "-0.032em",
+    letterSpacing: "-0.04em",
     color,
     margin: 0,
     textTransform: uppercase ? "uppercase" : "none",
@@ -585,16 +587,32 @@ export const HeadlineText: React.FC<{
   const idx = headline.indexOf(accentWord);
   const before = headline.slice(0, idx);
   const after = headline.slice(idx + accentWord.length);
+  const editorialFont = brand.typography.editorial ?? "'Instrument Serif', Georgia, serif";
 
   return (
     <h1 style={baseStyle}>
       {before}
-      <span style={{ color }}>
+      <span
+        style={
+          editorialAccent
+            ? {
+                fontFamily: editorialFont,
+                fontStyle: "italic",
+                fontWeight: 400,
+                fontSize: Math.round(fontSize * 1.38),
+                letterSpacing: "-0.015em",
+                textTransform: "lowercase",
+                lineHeight: 0.82,
+                color,
+              }
+            : { color }
+        }
+      >
         {quoteAccent ? (
           <>
-            <span style={{ color: brand.palette.accent }}>&ldquo;</span>
+            <span style={{ color: brand.palette.accent, fontStyle: "normal" }}>&ldquo;</span>
             {accentWord}
-            <span style={{ color: brand.palette.accent }}>&rdquo;</span>
+            <span style={{ color: brand.palette.accent, fontStyle: "normal" }}>&rdquo;</span>
           </>
         ) : (
           accentWord

@@ -227,37 +227,39 @@ export const ProofWidget: React.FC<{
             <div
               style={{
                 fontFamily: brand.typography.display,
-                fontSize: 40,
-                fontWeight: 700,
-                letterSpacing: "-0.03em",
+                fontSize: 38,
+                fontWeight: 800,
+                letterSpacing: "-0.04em",
                 color: brand.palette.ink,
-                lineHeight: 0.98,
+                lineHeight: 0.96,
                 textTransform: "uppercase",
-                marginBottom: 14,
-              }}
-            >
-              &ldquo;INTER TIGHT&rdquo;
-            </div>
-            <div
-              style={{
-                fontFamily: brand.typography.sans,
-                fontSize: 18,
-                fontWeight: 500,
-                color: brand.palette.muted,
                 marginBottom: 8,
               }}
             >
-              Inter · Gallery Body Sans
+              SYNE 800
+            </div>
+            <div
+              style={{
+                fontFamily: brand.typography.editorial ?? "'Instrument Serif', Georgia, serif",
+                fontStyle: "italic",
+                fontSize: 38,
+                fontWeight: 400,
+                color: brand.palette.ink,
+                lineHeight: 1.0,
+                marginBottom: 10,
+              }}
+            >
+              &ldquo;Instrument Serif&rdquo;
             </div>
             <div
               style={{
                 fontFamily: brand.typography.mono,
-                fontSize: 15,
+                fontSize: 14,
                 fontWeight: 500,
-                color: brand.palette.ink,
+                color: brand.palette.muted,
               }}
             >
-              IBM Plex Mono · Technical Spec
+              Inter · IBM Plex Mono
             </div>
           </div>
 

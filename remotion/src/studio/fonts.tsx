@@ -2,14 +2,18 @@ import React, { useEffect, useState } from "react";
 import { continueRender, delayRender, staticFile } from "remotion";
 
 const FONT_DEFINITIONS = [
-  { family: "Inter Tight", weight: 600, file: "fonts/InterTight-600.woff2" },
-  { family: "Inter Tight", weight: 700, file: "fonts/InterTight-700.woff2" },
-  { family: "Inter", weight: 400, file: "fonts/Inter-400.woff2" },
-  { family: "Inter", weight: 500, file: "fonts/Inter-500.woff2" },
-  { family: "Inter", weight: 600, file: "fonts/Inter-600.woff2" },
-  { family: "IBM Plex Mono", weight: 400, file: "fonts/IBMPlexMono-400.woff2" },
-  { family: "IBM Plex Mono", weight: 500, file: "fonts/IBMPlexMono-500.woff2" },
-  { family: "IBM Plex Mono", weight: 600, file: "fonts/IBMPlexMono-600.woff2" },
+  { family: "Syne", weight: 700, style: "normal", file: "fonts/Syne-700.woff2" },
+  { family: "Syne", weight: 800, style: "normal", file: "fonts/Syne-800.woff2" },
+  { family: "Instrument Serif", weight: 400, style: "normal", file: "fonts/InstrumentSerif-400.woff2" },
+  { family: "Instrument Serif", weight: 400, style: "italic", file: "fonts/InstrumentSerif-400i.woff2" },
+  { family: "Inter Tight", weight: 600, style: "normal", file: "fonts/InterTight-600.woff2" },
+  { family: "Inter Tight", weight: 700, style: "normal", file: "fonts/InterTight-700.woff2" },
+  { family: "Inter", weight: 400, style: "normal", file: "fonts/Inter-400.woff2" },
+  { family: "Inter", weight: 500, style: "normal", file: "fonts/Inter-500.woff2" },
+  { family: "Inter", weight: 600, style: "normal", file: "fonts/Inter-600.woff2" },
+  { family: "IBM Plex Mono", weight: 400, style: "normal", file: "fonts/IBMPlexMono-400.woff2" },
+  { family: "IBM Plex Mono", weight: 500, style: "normal", file: "fonts/IBMPlexMono-500.woff2" },
+  { family: "IBM Plex Mono", weight: 600, style: "normal", file: "fonts/IBMPlexMono-600.woff2" },
 ] as const;
 
 export const StudioFontStyles: React.FC = () => {
@@ -31,7 +35,7 @@ export const StudioFontStyles: React.FC = () => {
 
     Promise.all(
       FONT_DEFINITIONS.map((f) =>
-        document.fonts.load(`${f.weight} 16px "${f.family}"`)
+        document.fonts.load(`${f.style} ${f.weight} 16px "${f.family}"`)
       )
     )
       .then(() => document.fonts.ready)
@@ -46,7 +50,7 @@ export const StudioFontStyles: React.FC = () => {
   const css = FONT_DEFINITIONS.map(
     (f) => `@font-face {
   font-family: '${f.family}';
-  font-style: normal;
+  font-style: ${f.style};
   font-weight: ${f.weight};
   font-display: block;
   src: url('${staticFile(f.file)}') format('woff2');

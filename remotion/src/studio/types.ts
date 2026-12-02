@@ -21,6 +21,7 @@ export interface BrandTokens {
   palette: BrandPalette;
   typography: {
     display: string;
+    editorial?: string;
     sans: string;
     mono: string;
   };
