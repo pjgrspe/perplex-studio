@@ -1,55 +1,56 @@
 {
   "brand": "PERPLEX Studios",
-  "direction": "Hybrid PERPLEX Streetwear Heritage + Swiss Risograph Print",
+  "direction": "High-Fashion Monochrome Streetwear (Off-White™ / Virgil Abloh × Stüssy × MN+LA × HSO × Protect LDN × PERPLEX Clothing Co.)",
   "references": [
     {
       "id": "ref-01-perplex-clothing",
       "source": "content-studio/brand/moodboard/ref-01-perplex-clothing.jpg",
       "type": "founder-heritage",
       "borrow": [
-        "Stretched wireframe oval globe enclosing bold italic P emblem",
-        "Ultra-tight heavy grotesque all-caps wordmark (PERPLEX THE WORLD™)",
-        "Grainy 35mm candid street photography and lived-in underground attitude",
-        "Manifesto stamps (© / ™ / Disrupt the ordinary.)"
+        "Official stretched wireframe oval globe + slanted P logo",
+        "PERPLEX THE WORLD™ / Disrupt the ordinary. manifesto",
+        "Raw grainy 35mm street authenticity"
       ],
       "ignore": [
-        "Apparel-only sizing and shipping copy"
+        "Loud saturated color pops"
       ]
     },
     {
-      "id": "ref-02-cosmos-design-aesthetics-04",
-      "source": "https://www.cosmos.so/elicoleman/design-aesthetics-04",
-      "type": "moodboard-link",
+      "id": "ref-02-off-white-virgil-abloh",
+      "source": "User direction: Off-White™ / Virgil Abloh high-fashion streetwear",
+      "type": "luxury-streetwear-direction",
       "borrow": [
-        "Flat 2-to-3 spot-ink print contrast (black + vermilion orange, bone + black halftone)",
-        "Swiss hairline metadata tables anchoring bold poster graphics (Teurastamo Jazz, BUDANG)",
-        "Micro-ticker strips and modular folded-paper cyber-print framing (BOHDI, Goodwill Basement)",
-        "Raw halftone/risograph grain and print-border structure"
+        "98% pure monochrome architectural palette (Gallery White #F7F7F5 + Obsidian #0A0A0A + Concrete Grey)",
+        "Surgical <2% archival crimson zip-tie woven tag accent (#C8102E)",
+        "Deadpan tight Helvetica + conceptual quotation marks (\"CODE\", \"STUDIO\", \"FREE\")",
+        "c/o industrial stencil spec blocks, registration crosshairs (+), subtle monochrome 45-degree diagonal trim"
       ],
       "ignore": [
-        "Illegible death-metal blackletter body copy",
-        "Cluttered multi-font flyer chaos that breaks mobile readability"
+        "Any orange branding",
+        "Chunky drop shadows or cluttered flyer noise"
       ]
     },
     {
-      "id": "ref-03-pinterest-board",
-      "source": "content-studio/brand/moodboard/ref-03-pinterest-posters.jpg",
-      "type": "moodboard-screenshot",
+      "id": "ref-03-streetwear-houses-5-sites",
+      "source": "trendtvision.com, stussy.com, protectldn.com, hso.com.ph, mn-la.com",
+      "type": "brand-and-garment-audit",
       "borrow": [
-        "Edge-to-edge tight grotesque poster typography with bold line breaks (NOT EVERYTHING HAS A MEANING, PRESSURE)",
-        "Warm chalk/stone paper + crisp black type + single electric cyan/vermilion risograph stamp (no rest for the creative)",
-        "Dry self-aware wit and Japanese risograph/screenprint materiality"
+        "Gallery-white / stark neutral negative space as luxury status (Stüssy, MN+LA, HSO, Protect)",
+        "Whisper-quiet uppercase micro-nav typography and sharp 0px corners with 1px architectural hairlines",
+        "Woven neck/hem micro-tag restraint and garment spec callouts (800 FILL / 320 GSM -> 30 FPS / JSON)",
+        "Heavyweight tactile textile & B&W lookbook photography contrast"
       ],
       "ignore": [
-        "Multi-color novelty sticker clutter"
+        "Trendt Vision burnt-orange promo accents",
+        "E-commerce discount badges and loud banners"
       ]
     }
   ],
   "antiReferences": [
-    "Glossy 3D cartoon toy robots (avoid cloning @ohneis652)",
-    "Polite luxury editorial serifs",
-    "Purple/blue neon SaaS AI gradients",
-    "Soft rounded shadow Bento UI cards",
-    "Generic Canva stock icons and corporate hype copy"
+    "Orange branding of any kind",
+    "Chunky cartoon offset shadows or loud scrolling neon ticker bars",
+    "Glossy 3D cartoon robots",
+    "Purple/teal AI SaaS gradients or rounded pill UI buttons",
+    "Generic Canva templates"
   ]
 }

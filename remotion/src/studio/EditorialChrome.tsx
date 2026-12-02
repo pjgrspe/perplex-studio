@@ -3,11 +3,11 @@ import { Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig }
 import type { BrandTokens } from "./types";
 
 /**
- * Tactile 35mm / Risograph paper grain with subtle 12fps stop-motion boil
+ * Fine 35mm silver-gelatin monochrome film grain (subtle gallery texture)
  */
 export const FilmGrain: React.FC<{ opacity: number }> = ({ opacity }) => {
   const frame = useCurrentFrame();
-  const seed = Math.floor(frame / 3) % 12;
+  const seed = Math.floor(frame / 4) % 10;
 
   return (
     <svg
@@ -25,8 +25,8 @@ export const FilmGrain: React.FC<{ opacity: number }> = ({ opacity }) => {
       <filter id={`perplex-grain-${seed}`}>
         <feTurbulence
           type="fractalNoise"
-          baseFrequency="0.86"
-          numOctaves="3"
+          baseFrequency="0.82"
+          numOctaves="2"
           seed={seed + 1}
           stitchTiles="stitch"
         />
@@ -38,16 +38,15 @@ export const FilmGrain: React.FC<{ opacity: number }> = ({ opacity }) => {
 };
 
 /**
- * Official PERPLEX stretched wireframe globe + P logo (pixel-perfect transparent PNGs)
+ * Official PERPLEX logo (strictly monochrome ink or chalk light — zero orange)
  */
 export const PerplexGlobeMark: React.FC<{
   width?: number;
-  variant?: "ink" | "light" | "vermilion";
+  variant?: "ink" | "light";
 }> = ({ width = 128, variant = "ink" }) => {
   const fileMap = {
     ink: "brand/perplex-logo-ink.png",
     light: "brand/perplex-logo-light.png",
-    vermilion: "brand/perplex-logo-vermilion.png",
   } as const;
 
   return (
@@ -64,52 +63,95 @@ export const PerplexGlobeMark: React.FC<{
 };
 
 /**
- * Swiss-meets-streetwear top header bar (Catalog code | P-Globe + Wordmark | Slide Index)
+ * Subtle Off-White monochrome 45-degree architectural diagonal stripe micro-trim
  */
-export const PosterHeader: React.FC<{
+export const DiagonalRunwayTrim: React.FC<{
+  width?: number;
+  height?: number;
+  dark?: boolean;
+}> = ({ width = 88, height = 8, dark = false }) => {
+  const stripe = dark ? "rgba(247, 247, 245, 0.78)" : "#0A0A0A";
+  return (
+    <div
+      style={{
+        width,
+        height,
+        backgroundImage: `repeating-linear-gradient(-45deg, ${stripe} 0px, ${stripe} 5px, transparent 5px, transparent 11px)`,
+        flexShrink: 0,
+      }}
+    />
+  );
+};
+
+/**
+ * Architectural corner registration crosshair (+)
+ */
+export const Crosshair: React.FC<{ color: string }> = ({ color }) => (
+  <span
+    style={{
+      fontFamily: "monospace",
+      fontSize: 16,
+      lineHeight: 1,
+      color,
+      opacity: 0.45,
+      userSelect: "none",
+    }}
+  >
+    +
+  </span>
+);
+
+/**
+ * Whisper-quiet high-fashion streetwear top bar (Stussy / MN+LA / Off-White restraint)
+ */
+export const GalleryHeader: React.FC<{
   brand: BrandTokens;
   dark: boolean;
   slideIndexLabel?: string;
 }> = ({ brand, dark, slideIndexLabel }) => {
-  const fg = dark ? "#F7F5EF" : brand.palette.ink;
-  const borderCol = dark ? "rgba(247, 245, 239, 0.25)" : brand.palette.ink;
+  const fg = dark ? "#F7F7F5" : brand.palette.ink;
+  const muted = dark ? "rgba(247, 247, 245, 0.56)" : brand.palette.muted;
+  const rule = dark ? "rgba(247, 247, 245, 0.16)" : brand.palette.border;
 
   return (
     <div
       style={{
         position: "absolute",
-        top: 34,
-        left: 48,
-        right: 48,
+        top: 40,
+        left: 56,
+        right: 56,
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        paddingBottom: 16,
-        borderBottom: `2px solid ${borderCol}`,
+        paddingBottom: 18,
+        borderBottom: `1px solid ${rule}`,
         zIndex: 30,
       }}
     >
-      <span
-        style={{
-          fontFamily: brand.typography.mono,
-          fontSize: 16,
-          fontWeight: 700,
-          letterSpacing: "0.08em",
-          color: dark ? "rgba(247,245,239,0.72)" : brand.palette.muted,
-          textTransform: "uppercase",
-        }}
-      >
-        {brand.catalogCode ?? "CAT. 001 / © 2026"}
-      </span>
-
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <PerplexGlobeMark width={66} variant={dark ? "light" : "ink"} />
+      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+        <Crosshair color={fg} />
         <span
           style={{
-            fontFamily: brand.typography.display,
-            fontSize: 20,
-            fontWeight: 900,
-            letterSpacing: "-0.04em",
+            fontFamily: brand.typography.mono,
+            fontSize: 14,
+            fontWeight: 600,
+            letterSpacing: "0.14em",
+            color: muted,
+            textTransform: "uppercase",
+          }}
+        >
+          {brand.catalogCode ?? "CAT. 001 / ©2026"}
+        </span>
+      </div>
+
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <PerplexGlobeMark width={58} variant={dark ? "light" : "ink"} />
+        <span
+          style={{
+            fontFamily: brand.typography.sans,
+            fontSize: 15,
+            fontWeight: 700,
+            letterSpacing: "0.22em",
             color: fg,
             textTransform: "uppercase",
           }}
@@ -118,174 +160,95 @@ export const PosterHeader: React.FC<{
         </span>
       </div>
 
-      <span
-        style={{
-          fontFamily: brand.typography.mono,
-          fontSize: 16,
-          fontWeight: 700,
-          letterSpacing: "0.08em",
-          color: dark ? brand.palette.accent : brand.palette.ink,
-        }}
-      >
-        {slideIndexLabel ?? "ISSUE 01"}
-      </span>
-    </div>
-  );
-};
-
-/**
- * Scrolling underground streetwear micro-ticker strip
- */
-export const TickerStrip: React.FC<{
-  text: string;
-  brand: BrandTokens;
-  bg?: string;
-  color?: string;
-  top?: number;
-  bottom?: number;
-}> = ({ text, brand, bg, color, top, bottom }) => {
-  const frame = useCurrentFrame();
-  const shift = -((frame * 2.4) % 900);
-  const repeated = `${text}   ///   ${text}   ///   ${text}   ///   `;
-
-  return (
-    <div
-      style={{
-        position: "absolute",
-        left: 0,
-        right: 0,
-        top,
-        bottom,
-        height: 36,
-        background: bg ?? brand.palette.accent,
-        color: color ?? brand.palette.ink,
-        display: "flex",
-        alignItems: "center",
-        overflow: "hidden",
-        borderTop: `2px solid ${brand.palette.ink}`,
-        borderBottom: `2px solid ${brand.palette.ink}`,
-        zIndex: 35,
-      }}
-    >
-      <div
-        style={{
-          whiteSpace: "nowrap",
-          fontFamily: brand.typography.mono,
-          fontSize: 15,
-          fontWeight: 800,
-          letterSpacing: "0.14em",
-          textTransform: "uppercase",
-          transform: `translateX(${shift}px)`,
-        }}
-      >
-        {repeated}
+      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+        <span
+          style={{
+            fontFamily: brand.typography.mono,
+            fontSize: 14,
+            fontWeight: 600,
+            letterSpacing: "0.14em",
+            color: fg,
+          }}
+        >
+          {slideIndexLabel ?? "01 / 07"}
+        </span>
+        <Crosshair color={fg} />
       </div>
     </div>
   );
 };
 
 /**
- * High-contrast Risograph / Xerox rectangular ink stamp with crisp pop animation
+ * Surgical woven-label / Off-White zip-tie micro-tag (<2% crimson hit)
  */
-export const RisographStamp: React.FC<{
+export const WovenZipTag: React.FC<{
   text: string;
-  color: string;
-  fontFamily: string;
-  rotate?: number;
+  brand: BrandTokens;
+  accent?: boolean;
+  dark?: boolean;
   delay?: number;
-  filled?: boolean;
-}> = ({ text, color, fontFamily, rotate = -4, delay = 14, filled = false }) => {
+}> = ({ text, brand, accent = false, dark = false, delay = 8 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const pop = spring({
+  const enter = spring({
     frame: Math.max(0, frame - delay),
     fps,
-    config: { damping: 14, stiffness: 260 },
+    config: { damping: 20, stiffness: 200 },
   });
+
+  const bg = accent
+    ? brand.palette.accent
+    : dark
+      ? "rgba(247,247,245,0.08)"
+      : "#FFFFFF";
+  const fg = accent ? "#FFFFFF" : dark ? "#F7F7F5" : brand.palette.ink;
+  const border = accent
+    ? brand.palette.accent
+    : dark
+      ? "rgba(247,247,245,0.22)"
+      : brand.palette.border;
 
   return (
     <div
       style={{
         display: "inline-flex",
         alignItems: "center",
-        padding: "7px 16px",
-        border: `3px solid ${color}`,
-        background: filled ? color : "transparent",
-        color: filled ? "#F7F5EF" : color,
-        fontFamily,
-        fontSize: 20,
-        fontWeight: 800,
-        letterSpacing: "0.1em",
+        gap: 8,
+        padding: "6px 13px",
+        background: bg,
+        border: `1px solid ${border}`,
+        color: fg,
+        fontFamily: brand.typography.mono,
+        fontSize: 14,
+        fontWeight: 700,
+        letterSpacing: "0.14em",
         textTransform: "uppercase",
-        transform: `rotate(${rotate}deg) scale(${interpolate(pop, [0, 1], [1.28, 1])})`,
-        opacity: interpolate(pop, [0, 0.25, 1], [0, 1, 1]),
+        opacity: enter,
+        transform: `translateY(${interpolate(enter, [0, 1], [6, 0])}px)`,
       }}
     >
+      {!accent && (
+        <span
+          style={{
+            width: 6,
+            height: 6,
+            background: brand.palette.accent,
+            display: "inline-block",
+          }}
+        />
+      )}
       {text}
     </div>
   );
 };
 
 /**
- * Heavy brutalist step marker block (01/05) replacing soft doodle circle
+ * Minimal MN+LA-style 1px boxed official logo colophon (top-right on teaching slides)
  */
-export const PrintStepBadge: React.FC<{
-  label: string;
-  brand: BrandTokens;
-}> = ({ label, brand }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const snap = spring({
-    frame: Math.max(0, frame - 2),
-    fps,
-    config: { damping: 16, stiffness: 240 },
-  });
-
-  return (
-    <div
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 10,
-        transform: `translateX(${interpolate(snap, [0, 1], [-18, 0])}px)`,
-        opacity: snap,
-      }}
-    >
-      <span
-        style={{
-          fontFamily: brand.typography.mono,
-          fontSize: 22,
-          fontWeight: 800,
-          color: "#F7F5EF",
-          background: brand.palette.ink,
-          padding: "6px 14px",
-          letterSpacing: "0.06em",
-          border: `2px solid ${brand.palette.ink}`,
-          boxShadow: `4px 4px 0px ${brand.palette.accent}`,
-        }}
-      >
-        STEP {label}
-      </span>
-    </div>
-  );
-};
-
-/**
- * Top-right PERPLEX Globe Seal (replaces cartoon robot orb)
- */
-export const GlobeRoleSeal: React.FC<{
+export const HouseColophon: React.FC<{
   stepIndex: number;
   brand: BrandTokens;
 }> = ({ stepIndex, brand }) => {
-  const spotColors = [
-    brand.palette.accent,
-    brand.palette.spotCyan ?? "#1D8FE1",
-    brand.palette.ink,
-    brand.palette.accent,
-    brand.palette.spotCyan ?? "#1D8FE1",
-  ];
-  const spot = spotColors[(stepIndex - 1) % spotColors.length];
-
   return (
     <div
       style={{
@@ -298,35 +261,41 @@ export const GlobeRoleSeal: React.FC<{
     >
       <div
         style={{
-          padding: "12px 16px",
-          border: `2.5px solid ${brand.palette.ink}`,
+          padding: "11px 16px",
+          border: `1px solid ${brand.palette.ink}`,
           background: brand.palette.surface,
-          boxShadow: `5px 5px 0px ${spot}`,
         }}
       >
-        <PerplexGlobeMark
-          width={114}
-          variant={stepIndex === 1 || stepIndex === 4 ? "vermilion" : "ink"}
-        />
+        <PerplexGlobeMark width={96} variant="ink" />
       </div>
-      <span
-        style={{
-          fontFamily: brand.typography.mono,
-          fontSize: 13,
-          fontWeight: 800,
-          letterSpacing: "0.12em",
-          color: brand.palette.muted,
-          textTransform: "uppercase",
-        }}
-      >
-        ROLE // 0{stepIndex}
-      </span>
+      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <span
+          style={{
+            width: 5,
+            height: 5,
+            background: brand.palette.accent,
+            display: "inline-block",
+          }}
+        />
+        <span
+          style={{
+            fontFamily: brand.typography.mono,
+            fontSize: 13,
+            fontWeight: 600,
+            letterSpacing: "0.16em",
+            color: brand.palette.muted,
+            textTransform: "uppercase",
+          }}
+        >
+          SPEC // 0{stepIndex}
+        </span>
+      </div>
     </div>
   );
 };
 
 /**
- * Ultra-tight heavy grotesque display headline (PERPLEX THE WORLD™ energy)
+ * Deadpan tight Helvetica grotesque headline with Virgil Abloh conceptual quotation option
  */
 export const HeadlineText: React.FC<{
   headline: string;
@@ -336,21 +305,23 @@ export const HeadlineText: React.FC<{
   fontSize: number;
   lineHeight?: number;
   uppercase?: boolean;
+  quoteAccent?: boolean;
 }> = ({
   headline,
   accentWord,
   brand,
   color,
   fontSize,
-  lineHeight = 0.91,
+  lineHeight = 0.94,
   uppercase = true,
+  quoteAccent = true,
 }) => {
   const baseStyle: React.CSSProperties = {
     fontFamily: brand.typography.display,
     fontSize,
-    fontWeight: 900,
+    fontWeight: 800,
     lineHeight,
-    letterSpacing: "-0.055em",
+    letterSpacing: "-0.048em",
     color,
     margin: 0,
     textTransform: uppercase ? "uppercase" : "none",
@@ -367,7 +338,17 @@ export const HeadlineText: React.FC<{
   return (
     <h1 style={baseStyle}>
       {before}
-      <span style={{ color: brand.palette.accent }}>{accentWord}</span>
+      <span style={{ color }}>
+        {quoteAccent ? (
+          <>
+            <span style={{ color: brand.palette.accent }}>&ldquo;</span>
+            {accentWord}
+            <span style={{ color: brand.palette.accent }}>&rdquo;</span>
+          </>
+        ) : (
+          accentWord
+        )}
+      </span>
       {after}
     </h1>
   );
@@ -379,15 +360,15 @@ export const BodyText: React.FC<{
   brand: BrandTokens;
   color: string;
   fontSize?: number;
-}> = ({ body, boldPhrase, brand, color, fontSize = 30 }) => {
+}> = ({ body, boldPhrase, brand, color, fontSize = 28 }) => {
   const baseStyle: React.CSSProperties = {
     fontFamily: brand.typography.sans,
     fontSize,
-    lineHeight: 1.32,
-    fontWeight: 500,
+    lineHeight: 1.42,
+    fontWeight: 400,
     color,
     margin: 0,
-    letterSpacing: "-0.02em",
+    letterSpacing: "-0.015em",
   };
 
   if (!boldPhrase || !body.includes(boldPhrase)) {
@@ -403,10 +384,10 @@ export const BodyText: React.FC<{
       {before}
       <strong
         style={{
-          fontWeight: 800,
+          fontWeight: 700,
           color: brand.palette.ink,
-          background: "rgba(255, 59, 29, 0.14)",
-          padding: "0 5px",
+          borderBottom: `1.5px solid ${brand.palette.ink}`,
+          paddingBottom: 1,
         }}
       >
         {boldPhrase}
@@ -417,46 +398,61 @@ export const BodyText: React.FC<{
 };
 
 /**
- * Swiss hairline tabular progress footer (replaces rounded pill nav)
+ * Quiet gallery-grade tabular footer nav (Stussy / MN+LA / Off-White)
  */
 export const ProgressNavBar: React.FC<{
   tabs: string[];
   activeIndex: number;
   brand: BrandTokens;
   swipeLabel?: string;
-}> = ({ tabs, activeIndex, brand, swipeLabel = "SWIPE ->" }) => {
+}> = ({ tabs, activeIndex, brand, swipeLabel = "\"SWIPE\"" }) => {
   return (
     <div
       style={{
         position: "absolute",
-        bottom: 36,
-        left: 48,
-        right: 48,
+        bottom: 42,
+        left: 56,
+        right: 56,
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        borderTop: `2.5px solid ${brand.palette.ink}`,
-        paddingTop: 18,
+        borderTop: `1px solid ${brand.palette.border}`,
+        paddingTop: 20,
         zIndex: 25,
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 26 }}>
         {tabs.map((tab, i) => {
           const isActive = i === activeIndex;
           return (
             <div
               key={tab}
               style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 7,
                 fontFamily: brand.typography.mono,
-                fontSize: 17,
-                fontWeight: isActive ? 800 : 600,
-                letterSpacing: "0.04em",
+                fontSize: 14,
+                fontWeight: isActive ? 700 : 500,
+                letterSpacing: "0.12em",
                 textTransform: "uppercase",
-                color: isActive ? "#F7F5EF" : brand.palette.muted,
-                background: isActive ? brand.palette.ink : "transparent",
-                padding: isActive ? "6px 12px" : "6px 2px",
+                color: isActive ? brand.palette.ink : brand.palette.muted,
+                borderBottom: isActive
+                  ? `1.5px solid ${brand.palette.ink}`
+                  : "1.5px solid transparent",
+                paddingBottom: 5,
               }}
             >
+              {isActive && (
+                <span
+                  style={{
+                    width: 5,
+                    height: 5,
+                    background: brand.palette.accent,
+                    display: "inline-block",
+                  }}
+                />
+              )}
               0{i + 1} {tab}
             </div>
           );
@@ -466,14 +462,12 @@ export const ProgressNavBar: React.FC<{
       <div
         style={{
           fontFamily: brand.typography.mono,
-          fontSize: 17,
-          fontWeight: 800,
-          letterSpacing: "0.08em",
-          color: "#F7F5EF",
-          background: brand.palette.accent,
-          border: `2px solid ${brand.palette.ink}`,
-          boxShadow: `4px 4px 0px ${brand.palette.ink}`,
-          padding: "7px 16px",
+          fontSize: 14,
+          fontWeight: 700,
+          letterSpacing: "0.14em",
+          color: "#FFFFFF",
+          background: brand.palette.ink,
+          padding: "9px 18px",
           textTransform: "uppercase",
         }}
       >

@@ -10,15 +10,14 @@ import {
 } from "remotion";
 import {
   BodyText,
+  DiagonalRunwayTrim,
   FilmGrain,
-  GlobeRoleSeal,
+  GalleryHeader,
   HeadlineText,
+  HouseColophon,
   PerplexGlobeMark,
-  PosterHeader,
-  PrintStepBadge,
   ProgressNavBar,
-  RisographStamp,
-  TickerStrip,
+  WovenZipTag,
 } from "./EditorialChrome";
 import { ProofWidget } from "./ProofWidgets";
 import type { SingleSlideProps } from "./types";
@@ -47,20 +46,17 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
   const heroSrc = resolveAsset(slide.assetUrl);
   const vPad = isReel ? 120 : 0;
   const totalSlides = 7;
-  const indexTag = `[0${slide.index}/0${totalSlides}]`;
-  const ticker =
-    brand.tickerText ??
-    "PERPLEX STUDIOS™ /// DISRUPT THE ORDINARY /// CLAUDE CODE /// GEMINI /// CODEX";
+  const indexTag = `0${slide.index} / 0${totalSlides}`;
 
-  // 1. COVER HOOK SLIDE — Raw 35mm Street-Print Poster + Tight Grotesque + Wireframe P Globe + Ticker
+  // 1. COVER HOOK SLIDE — High-Fashion B&W Gallery Lookbook + Off-White c/o Spec + Quoted Headline
   if (slide.template === "cover-hook") {
-    const heroScale = interpolate(frame, [0, 150], [1.01, 1.06], {
+    const heroScale = interpolate(frame, [0, 150], [1.01, 1.05], {
       extrapolateRight: "clamp",
     });
     const headlineSnap = spring({
       frame: Math.max(0, frame - 4),
       fps,
-      config: { damping: 18, stiffness: 180 },
+      config: { damping: 20, stiffness: 150 },
     });
 
     return (
@@ -80,132 +76,113 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
               height: "100%",
               objectFit: "cover",
               transform: `scale(${heroScale})`,
-              filter: "contrast(1.12)",
             }}
           />
-        ) : (
-          <div
-            style={{
-              position: "absolute",
-              inset: 0,
-              background: brand.palette.ink,
-            }}
-          />
-        )}
+        ) : null}
 
-        {/* Stark print-poster contrast wash */}
+        {/* Clean monochrome editorial vignette */}
         <div
           style={{
             position: "absolute",
             inset: 0,
             background:
-              "linear-gradient(180deg, rgba(17,17,17,0.82) 0%, rgba(17,17,17,0.22) 26%, rgba(17,17,17,0.28) 50%, rgba(17,17,17,0.94) 79%, rgba(17,17,17,0.99) 100%)",
+              "linear-gradient(180deg, rgba(10,10,10,0.78) 0%, rgba(10,10,10,0.14) 24%, rgba(10,10,10,0.18) 54%, rgba(10,10,10,0.92) 78%, rgba(10,10,10,0.99) 100%)",
           }}
         />
 
-        <PosterHeader brand={brand} dark slideIndexLabel={indexTag} />
+        <GalleryHeader brand={brand} dark slideIndexLabel={indexTag} />
 
-        {/* Brutalist framed role tags */}
-        {slide.pills && slide.pills.length > 0 && (
-          <div
-            style={{
-              position: "absolute",
-              top: 124 + vPad * 0.4,
-              left: 48,
-              right: 48,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              zIndex: 25,
-            }}
-          >
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              {slide.pills.map((pill, idx) => {
-                const p = spring({
-                  frame: Math.max(0, frame - (8 + idx * 5)),
-                  fps,
-                  config: { damping: 16, stiffness: 220 },
-                });
-                return (
-                  <div
-                    key={pill}
-                    style={{
-                      fontFamily: brand.typography.mono,
-                      fontSize: 16,
-                      fontWeight: 800,
-                      letterSpacing: "0.08em",
-                      textTransform: "uppercase",
-                      color: "#F7F5EF",
-                      background: "rgba(17, 17, 17, 0.85)",
-                      border: "2px solid #F7F5EF",
-                      padding: "7px 14px",
-                      opacity: p,
-                      transform: `translateY(${interpolate(p, [0, 1], [10, 0])}px)`,
-                    }}
-                  >
-                    [{pill}]
-                  </div>
-                );
-              })}
-            </div>
-
-            <RisographStamp
-              text={brand.manifesto ?? "DISRUPT THE ORDINARY."}
-              color={brand.palette.spotCyan ?? "#1D8FE1"}
-              fontFamily={brand.typography.mono}
-              rotate={2}
-              delay={12}
-              filled
-            />
-          </div>
-        )}
-
-        {/* Bottom-left colossal tight grotesque headline + hard SWIPE block */}
+        {/* Off-White™ style left-aligned c/o industrial spec block (top-left under header) */}
         <div
           style={{
             position: "absolute",
-            left: 48,
-            right: 48,
-            bottom: 84 + vPad,
+            top: 122 + vPad * 0.4,
+            left: 56,
+            right: 56,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "flex-start",
             zIndex: 25,
-            transform: `translateY(${interpolate(headlineSnap, [0, 1], [24, 0])}px)`,
+          }}
+        >
+          <div
+            style={{
+              fontFamily: brand.typography.mono,
+              fontSize: 14,
+              lineHeight: 1.65,
+              letterSpacing: "0.1em",
+              color: "rgba(247, 247, 245, 0.82)",
+              textTransform: "uppercase",
+            }}
+          >
+            <div style={{ fontWeight: 700, color: "#FFFFFF" }}>
+              PERPLEX STUDIOS™ c/o AGENT SYSTEMS
+            </div>
+            <div>{slide.eyebrow ?? "CLAUDE CODE · GEMINI · CODEX"}</div>
+            <div style={{ color: "rgba(247,247,245,0.55)" }}>
+              {brand.manifesto ?? "\"DISRUPT THE ORDINARY\""}
+            </div>
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 10 }}>
+            <DiagonalRunwayTrim width={84} height={8} dark />
+            {slide.pills && slide.pills.length > 0 && (
+              <div style={{ display: "flex", gap: 8 }}>
+                {slide.pills.map((pill) => (
+                  <span
+                    key={pill}
+                    style={{
+                      fontFamily: brand.typography.mono,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      letterSpacing: "0.12em",
+                      textTransform: "uppercase",
+                      color: "rgba(247,247,245,0.85)",
+                      border: "1px solid rgba(247,247,245,0.28)",
+                      padding: "4px 9px",
+                      background: "rgba(10,10,10,0.5)",
+                    }}
+                  >
+                    {pill}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Lower third: Deadpan tight Helvetica display headline + surgical red quote marks */}
+        <div
+          style={{
+            position: "absolute",
+            left: 56,
+            right: 56,
+            bottom: 58 + vPad,
+            zIndex: 25,
+            transform: `translateY(${interpolate(headlineSnap, [0, 1], [20, 0])}px)`,
             opacity: headlineSnap,
           }}
         >
-          {slide.eyebrow && (
-            <div
-              style={{
-                display: "inline-block",
-                fontFamily: brand.typography.mono,
-                fontSize: 17,
-                fontWeight: 800,
-                letterSpacing: "0.12em",
-                textTransform: "uppercase",
-                color: brand.palette.ink,
-                background: brand.palette.accent,
-                padding: "5px 12px",
-                marginBottom: 18,
-              }}
-            >
-              {slide.eyebrow}
-            </div>
-          )}
+          <div style={{ marginBottom: 18 }}>
+            <WovenZipTag text={'"LOOKBOOK // 001"'} brand={brand} accent delay={6} />
+          </div>
 
           <HeadlineText
             headline={slide.headline}
             accentWord={slide.accentWord}
             brand={brand}
-            color="#F7F5EF"
-            fontSize={isReel ? 98 : 90}
-            lineHeight={0.9}
+            color="#F7F7F5"
+            fontSize={isReel ? 90 : 84}
+            lineHeight={0.93}
             uppercase
+            quoteAccent
           />
 
           <div
             style={{
               marginTop: 28,
               paddingTop: 20,
-              borderTop: "2px solid rgba(247,245,239,0.28)",
+              borderTop: "1px solid rgba(247,247,245,0.22)",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
@@ -215,11 +192,12 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
             <div
               style={{
                 fontFamily: brand.typography.mono,
-                fontSize: 20,
-                fontWeight: 600,
-                color: "rgba(247, 245, 239, 0.85)",
-                maxWidth: 650,
-                lineHeight: 1.35,
+                fontSize: 17,
+                fontWeight: 500,
+                letterSpacing: "0.02em",
+                color: "rgba(247, 247, 245, 0.78)",
+                maxWidth: 660,
+                lineHeight: 1.4,
               }}
             >
               {slide.body ?? ""}
@@ -229,43 +207,33 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
               <div
                 style={{
                   fontFamily: brand.typography.mono,
-                  fontSize: 19,
-                  fontWeight: 900,
-                  letterSpacing: "0.08em",
+                  fontSize: 15,
+                  fontWeight: 700,
+                  letterSpacing: "0.14em",
                   color: brand.palette.ink,
-                  background: "#F7F5EF",
-                  border: `2px solid ${brand.palette.ink}`,
-                  boxShadow: `5px 5px 0px ${brand.palette.accent}`,
-                  padding: "11px 20px",
+                  background: "#F7F7F5",
+                  padding: "11px 22px",
                   flexShrink: 0,
                   textTransform: "uppercase",
                 }}
               >
-                {slide.swipeLabel ?? "SWIPE ->"}
+                &ldquo;SWIPE&rdquo; &rarr;
               </div>
             )}
           </div>
         </div>
-
-        <TickerStrip
-          text={ticker}
-          brand={brand}
-          bottom={0}
-          bg={brand.palette.accent}
-          color={brand.palette.ink}
-        />
 
         <FilmGrain opacity={brand.rules.grainOpacity} />
       </AbsoluteFill>
     );
   }
 
-  // 2. CTA CLOSER SLIDE — Streetwear Drop Closer with Stretched P Globe + Colossal Comment Trigger
+  // 2. CTA CLOSER SLIDE — Runway Obsidian + Heavyweight Garment Canvas + Official P Globe + Surgical Zip-Tie
   if (slide.template === "cta-closer") {
     const enter = spring({
       frame: Math.max(0, frame - 4),
       fps,
-      config: { damping: 16, stiffness: 180 },
+      config: { damping: 18, stiffness: 160 },
     });
 
     return (
@@ -284,8 +252,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
               width: "100%",
               height: "100%",
               objectFit: "cover",
-              opacity: 0.65,
-              filter: "contrast(1.15)",
+              opacity: 0.48,
             }}
           />
         ) : null}
@@ -295,17 +262,11 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
             position: "absolute",
             inset: 0,
             background:
-              "radial-gradient(circle at 50% 48%, rgba(17,17,17,0.58) 0%, rgba(17,17,17,0.92) 82%)",
+              "radial-gradient(circle at 50% 48%, rgba(10,10,10,0.52) 0%, rgba(10,10,10,0.92) 82%)",
           }}
         />
 
-        <TickerStrip
-          text={ticker}
-          brand={brand}
-          top={0}
-          bg={brand.palette.accent}
-          color={brand.palette.ink}
-        />
+        <GalleryHeader brand={brand} dark slideIndexLabel={indexTag} />
 
         <div
           style={{
@@ -315,36 +276,29 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
-            padding: "0 56px",
+            padding: "0 64px",
             textAlign: "center",
             zIndex: 20,
             opacity: enter,
-            transform: `scale(${interpolate(enter, [0, 1], [0.95, 1])})`,
+            transform: `scale(${interpolate(enter, [0, 1], [0.96, 1])})`,
           }}
         >
-          <div style={{ marginBottom: 28 }}>
-            <PerplexGlobeMark width={218} variant="light" />
+          <div style={{ marginBottom: 30 }}>
+            <PerplexGlobeMark width={206} variant="light" />
           </div>
 
-          <div style={{ marginBottom: 22 }}>
-            <RisographStamp
-              text={slide.stamp ?? "FREE DROP"}
-              color={brand.palette.accent}
-              fontFamily={brand.typography.mono}
-              rotate={-3}
-              delay={6}
-              filled
-            />
+          <div style={{ marginBottom: 24 }}>
+            <WovenZipTag text={`"${slide.stamp ?? "FREE DROP"}"`} brand={brand} accent delay={6} />
           </div>
 
           <div
             style={{
               fontFamily: brand.typography.display,
-              fontSize: 94,
-              fontWeight: 900,
-              lineHeight: 0.9,
-              letterSpacing: "-0.055em",
-              color: "#F7F5EF",
+              fontSize: 82,
+              fontWeight: 800,
+              lineHeight: 0.94,
+              letterSpacing: "-0.048em",
+              color: "rgba(247,247,245,0.72)",
               textTransform: "uppercase",
             }}
           >
@@ -353,33 +307,35 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
           <div
             style={{
               fontFamily: brand.typography.display,
-              fontSize: 132,
-              fontWeight: 900,
-              lineHeight: 0.9,
-              letterSpacing: "-0.06em",
-              color: brand.palette.accent,
+              fontSize: 124,
+              fontWeight: 800,
+              lineHeight: 0.94,
+              letterSpacing: "-0.055em",
+              color: "#FFFFFF",
               textTransform: "uppercase",
               marginTop: 6,
             }}
           >
-            &ldquo;{slide.headline}&rdquo;
+            <span style={{ color: brand.palette.accent }}>&ldquo;</span>
+            {slide.headline}
+            <span style={{ color: brand.palette.accent }}>&rdquo;</span>
           </div>
 
           {slide.subline && (
             <div
               style={{
-                marginTop: 32,
+                marginTop: 34,
                 fontFamily: brand.typography.mono,
-                fontSize: 21,
-                fontWeight: 800,
-                letterSpacing: "0.08em",
+                fontSize: 17,
+                fontWeight: 600,
+                letterSpacing: "0.14em",
                 textTransform: "uppercase",
-                color: "#F7F5EF",
-                border: "2px solid rgba(247,245,239,0.45)",
-                background: "rgba(17,17,17,0.8)",
+                color: "rgba(247,247,245,0.88)",
+                borderTop: "1px solid rgba(247,247,245,0.28)",
+                borderBottom: "1px solid rgba(247,247,245,0.28)",
                 padding: "14px 24px",
-                maxWidth: 780,
-                lineHeight: 1.4,
+                maxWidth: 760,
+                lineHeight: 1.5,
               }}
             >
               {slide.subline}
@@ -387,15 +343,14 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
           )}
         </div>
 
-        {/* Footer corner callouts + P.S. line */}
         <div
           style={{
             position: "absolute",
-            left: 48,
-            right: 48,
+            left: 56,
+            right: 56,
             bottom: 44 + vPad * 0.65,
             paddingTop: 18,
-            borderTop: "2px solid rgba(247,245,239,0.28)",
+            borderTop: "1px solid rgba(247,247,245,0.18)",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
@@ -404,11 +359,11 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
         >
           <span
             style={{
-              fontFamily: brand.typography.display,
-              fontSize: 18,
-              fontWeight: 900,
-              letterSpacing: "-0.03em",
-              color: "#F7F5EF",
+              fontFamily: brand.typography.mono,
+              fontSize: 14,
+              fontWeight: 700,
+              letterSpacing: "0.14em",
+              color: "#FFFFFF",
             }}
           >
             {brand.funnel.followLeft}
@@ -416,9 +371,10 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
           <span
             style={{
               fontFamily: brand.typography.mono,
-              fontSize: 17,
-              fontWeight: 700,
-              color: brand.palette.accent,
+              fontSize: 14,
+              fontWeight: 500,
+              letterSpacing: "0.08em",
+              color: "rgba(247,247,245,0.68)",
             }}
           >
             {brand.funnel.defaultPsLine}
@@ -426,10 +382,10 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
           <span
             style={{
               fontFamily: brand.typography.mono,
-              fontSize: 16,
-              fontWeight: 800,
-              letterSpacing: "0.1em",
-              color: "rgba(247, 245, 239, 0.85)",
+              fontSize: 14,
+              fontWeight: 700,
+              letterSpacing: "0.14em",
+              color: "rgba(247,247,245,0.88)",
             }}
           >
             {brand.funnel.followRight}
@@ -441,7 +397,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
     );
   }
 
-  // 3. STEP CARD — Xerox Chalk Stock + Swiss Hairline Frame + Tight Grotesque + Wireframe P Seal + Hard Print Card
+  // 3. STEP CARD — Gallery Off-White (#F7F7F5) + Luxury Whitespace + 1px Spec Sheet + Official Logo Colophon
   const stepNum = slide.activeNavIndex !== undefined ? slide.activeNavIndex + 1 : slide.index - 1;
 
   return (
@@ -451,15 +407,15 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
         overflow: "hidden",
       }}
     >
-      <PosterHeader brand={brand} dark={false} slideIndexLabel={indexTag} />
+      <GalleryHeader brand={brand} dark={false} slideIndexLabel={indexTag} />
 
       <div
         style={{
           position: "absolute",
-          top: 118 + vPad,
-          left: 48,
-          right: 48,
-          bottom: 124 + vPad,
+          top: 124 + vPad,
+          left: 56,
+          right: 56,
+          bottom: 126 + vPad,
           display: "flex",
           flexDirection: "column",
           justifyContent: "flex-start",
@@ -478,48 +434,41 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
             <div style={{ flex: 1 }}>
               {slide.stepBadge && (
                 <div style={{ marginBottom: 16 }}>
-                  <PrintStepBadge label={slide.stepBadge} brand={brand} />
+                  <WovenZipTag text={`STEP ${slide.stepBadge}`} brand={brand} />
                 </div>
               )}
 
               <HeadlineText
-                headline={slide.headline}
-                accentWord={slide.accentWord}
+                headline={`"${slide.headline}"`}
                 brand={brand}
                 color={brand.palette.ink}
-                fontSize={72}
-                lineHeight={0.92}
+                fontSize={66}
+                lineHeight={0.94}
                 uppercase
+                quoteAccent={false}
               />
 
-              {/* Crisp print accent rule */}
-              <div
-                style={{
-                  marginTop: 12,
-                  width: 140,
-                  height: 7,
-                  background: brand.palette.accent,
-                }}
-              />
+              <div style={{ marginTop: 14 }}>
+                <DiagonalRunwayTrim width={96} height={7} dark={false} />
+              </div>
             </div>
 
-            <GlobeRoleSeal stepIndex={Math.max(1, stepNum)} brand={brand} />
+            <HouseColophon stepIndex={Math.max(1, stepNum)} brand={brand} />
           </div>
 
           {slide.body && (
-            <div style={{ marginTop: 22, maxWidth: 920 }}>
+            <div style={{ marginTop: 24, maxWidth: 900 }}>
               <BodyText
                 body={slide.body}
                 boldPhrase={slide.boldPhrase}
                 brand={brand}
-                color="#2C2A27"
-                fontSize={30}
+                color="#363532"
+                fontSize={28}
               />
             </div>
           )}
         </div>
 
-        {/* Vertically balanced Swiss Print Proof Widget */}
         <div
           style={{
             flex: 1,
@@ -538,11 +487,11 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
           tabs={navTabs}
           activeIndex={slide.activeNavIndex}
           brand={brand}
-          swipeLabel={slide.swipeLabel}
+          swipeLabel={'"SWIPE" →'}
         />
       )}
 
-      <FilmGrain opacity={brand.rules.grainOpacity * 0.9} />
+      <FilmGrain opacity={brand.rules.grainOpacity * 0.85} />
     </AbsoluteFill>
   );
 };

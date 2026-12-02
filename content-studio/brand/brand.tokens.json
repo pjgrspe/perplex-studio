@@ -1,30 +1,29 @@
 {
   "brandName": "PERPLEX Studios",
   "wordmark": "PERPLEX STUDIOS™",
-  "manifesto": "DISRUPT THE ORDINARY.",
-  "catalogCode": "CAT. 001 / © 2026",
+  "creditLine": "PERPLEX STUDIOS™ c/o AGENT SYSTEMS",
+  "manifesto": "\"DISRUPT THE ORDINARY\"",
+  "catalogCode": "CAT. 001 / ©2026",
   "handle": "@perplexstudios",
-  "tickerText": "PERPLEX STUDIOS™ /// DISRUPT THE ORDINARY /// CLAUDE CODE /// GEMINI /// CODEX /// CURSOR",
-  "aesthetic": "perplex-streetwear-swiss-print",
+  "aesthetic": "off-white-monochrome-streetwear",
   "palette": {
-    "paper": "#ECE9E1",
-    "ink": "#111111",
-    "accent": "#FF3B1D",
-    "spotCyan": "#1D8FE1",
-    "surface": "#F7F5EF",
-    "muted": "#55524B",
-    "darkSurface": "#18181A",
-    "border": "#111111",
-    "darkBorder": "#2E2E32"
+    "paper": "#F7F7F5",
+    "ink": "#0A0A0A",
+    "accent": "#C8102E",
+    "surface": "#FFFFFF",
+    "muted": "#767672",
+    "darkSurface": "#121213",
+    "border": "#D9D8D2",
+    "darkBorder": "#262629"
   },
   "typography": {
-    "display": "'Arial Black', 'Helvetica Neue', 'Impact', 'Segoe UI', sans-serif",
+    "display": "'Helvetica Neue', 'Arial', 'Segoe UI', sans-serif",
     "sans": "'Helvetica Neue', 'Inter', 'Segoe UI', Arial, sans-serif",
     "mono": "'Cascadia Code', 'JetBrains Mono', Consolas, monospace"
   },
   "rules": {
     "oneAccentWordOnly": true,
-    "grainOpacity": 0.075,
+    "grainOpacity": 0.045,
     "logoPosition": "top-center",
     "banEmDash": true,
     "maxWordsPerHeadline": 9,
@@ -46,11 +45,11 @@
     ]
   },
   "visualAnchor": {
-    "stylePrefix": "Raw 35mm black-and-white monochrome street editorial photograph with heavy Kodak Tri-X film grain, high-contrast photocopy halftone texture, brutalist concrete and underground creative studio energy, subtle electric vermilion #FF3B1D risograph ink overprint accent, gritty authentic lived-in atmosphere, zero text, zero letters, zero watermarks"
+    "stylePrefix": "High-fashion medium-format black-and-white monochrome streetwear editorial photograph, brutalist raw concrete gallery architecture and heavyweight stitched canvas textile detail, dramatic sculptural lighting, fine 35mm silver-gelatin film grain, pure monochrome B&W only, zero orange, zero color, zero text, zero watermarks"
   },
   "funnel": {
     "defaultPsLine": "P.S. check your DM requests",
     "followLeft": "PERPLEX THE WORLD™",
-    "followRight": "FOLLOW FOR MORE"
+    "followRight": "\"FOLLOW FOR MORE\""
   }
 }
