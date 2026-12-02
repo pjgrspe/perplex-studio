@@ -276,7 +276,10 @@ if (isDirectRun) {
   const scriptDir = path.dirname(fileURLToPath(import.meta.url));
   const studioRoot = path.resolve(scriptDir, "..");
   const campaignDir = path.resolve(process.cwd(), campaignArg);
-  const brandTokensPath = path.join(studioRoot, "brand", "brand.tokens.json");
+  const localBrandTokens = path.join(campaignDir, "brand.tokens.json");
+  const brandTokensPath = fs.existsSync(localBrandTokens)
+    ? localBrandTokens
+    : path.join(studioRoot, "brand", "brand.tokens.json");
 
   const result = validateCampaign({ campaignDir, brandTokensPath, strictAssets });
 

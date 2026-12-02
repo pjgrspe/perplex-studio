@@ -84,7 +84,7 @@ const MonographHeader: React.FC<{
             color: dark ? "#F7F7F5" : "#0A0A0A",
           }}
         >
-          0{index} / 0{total}
+          {String(index).padStart(2, "0")} / {String(total).padStart(2, "0")}
         </span>
       </div>
     </div>
@@ -144,6 +144,9 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
+  const totalSlides = slide.totalSlides ?? 7;
+  const slideTotalLabel = String(totalSlides).padStart(2, "0");
+  const slideNumLabel = String(slide.index).padStart(2, "0");
   const heroSrc = resolveAsset(slide.assetUrl);
   const photoFilter = brand.visualAnchor?.photoFilter ?? "none";
   const ghostLines =
@@ -197,7 +200,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
           }}
         />
 
-        <MonographHeader brand={brand} dark index={slide.index} />
+        <MonographHeader brand={brand} dark index={slide.index} total={totalSlides} />
 
         <div
           style={{
@@ -310,7 +313,13 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
 
     return (
       <AbsoluteFill style={{ backgroundColor: brand.palette.paper, overflow: "hidden" }}>
-        <MonographHeader brand={brand} dark={false} index={slide.index} mediumLabel={slide.mediumLabel} />
+        <MonographHeader
+          brand={brand}
+          dark={slide.headerDark ?? false}
+          index={slide.index}
+          total={totalSlides}
+          mediumLabel={slide.mediumLabel}
+        />
 
         {/* Subtle oversized sculptural serif numeral watermark */}
         <div
@@ -494,7 +503,13 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
           />
         </div>
 
-        <MonographHeader brand={brand} dark={false} index={slide.index} mediumLabel={slide.mediumLabel} />
+        <MonographHeader
+          brand={brand}
+          dark={slide.headerDark ?? false}
+          index={slide.index}
+          total={totalSlides}
+          mediumLabel={slide.mediumLabel}
+        />
 
         {/* Bottom 42% Crisp Obsidian Editorial Panel */}
         <div
@@ -670,7 +685,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
 
     return (
       <AbsoluteFill style={{ backgroundColor: brand.palette.ink, overflow: "hidden" }}>
-        <MonographHeader brand={brand} dark index={slide.index} mediumLabel={slide.mediumLabel} />
+        <MonographHeader brand={brand} dark index={slide.index} total={totalSlides} mediumLabel={slide.mediumLabel} />
 
         {/* Subtle oversized sculptural serif numeral watermark */}
         <div
@@ -976,7 +991,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
           }}
         />
 
-        <MonographHeader brand={brand} dark index={slide.index} mediumLabel={slide.mediumLabel} />
+        <MonographHeader brand={brand} dark index={slide.index} total={totalSlides} mediumLabel={slide.mediumLabel} />
 
         {/* Top-Anchored Hero Role Title */}
         <div
@@ -1075,7 +1090,13 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
   if (slide.template === "arthouse-ink-poster") {
     return (
       <AbsoluteFill style={{ backgroundColor: brand.palette.paper, overflow: "hidden" }}>
-        <MonographHeader brand={brand} dark={false} index={slide.index} mediumLabel={slide.mediumLabel} />
+        <MonographHeader
+          brand={brand}
+          dark={slide.headerDark ?? false}
+          index={slide.index}
+          total={totalSlides}
+          mediumLabel={slide.mediumLabel}
+        />
 
         {/* Large Upper Gallery Fashion Print Plate */}
         {heroSrc && (
@@ -1228,7 +1249,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
           }}
         />
 
-        <MonographHeader brand={brand} dark index={slide.index} mediumLabel={slide.mediumLabel} />
+        <MonographHeader brand={brand} dark index={slide.index} total={totalSlides} mediumLabel={slide.mediumLabel} />
 
         <div
           style={{
@@ -1390,7 +1411,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
             zIndex: 35,
           }}
         >
-          0{slide.index} / 07
+          {slideNumLabel} / {slideTotalLabel}
         </div>
 
         <div
@@ -1436,7 +1457,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
               color: "rgba(247,247,245,0.82)",
             }}
           >
-            Comment
+            {slide.ctaAction ?? "Comment"}
           </div>
 
           <div
@@ -1523,8 +1544,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
   // =========================================================================
   // LEGACY / SPEC TEMPLATES (Preserved for technical deep-dive campaigns)
   // =========================================================================
-  const totalSlides = 7;
-  const indexTag = `0${slide.index} / 0${totalSlides}`;
+  const indexTag = `${slideNumLabel} / ${slideTotalLabel}`;
   const stepNum = slide.activeNavIndex !== undefined ? slide.activeNavIndex + 1 : slide.index - 1;
 
   if (slide.template === "cover-hook") {

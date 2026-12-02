@@ -53,7 +53,10 @@ const remotionDir =
   ) ?? candidateRemotionDirs.find((dir) => fs.existsSync(path.join(dir, "package.json")));
 
 const campaignDir = path.resolve(process.cwd(), campaignArg);
-const brandTokensPath = path.join(studioRoot, "brand", "brand.tokens.json");
+const localBrandTokens = path.join(campaignDir, "brand.tokens.json");
+const brandTokensPath = fs.existsSync(localBrandTokens)
+  ? localBrandTokens
+  : path.join(studioRoot, "brand", "brand.tokens.json");
 
 // 1. Preflight validation gate
 const check = validateCampaign({ campaignDir, brandTokensPath, strictAssets });
@@ -98,6 +101,7 @@ if (fs.existsSync(srcAssetsDir)) {
 }
 
 const copyById = new Map(copy.slides.map((s) => [s.id, s]));
+const totalSlides = storyboard.slides.length;
 const mergedSlides = storyboard.slides.map((sb) => {
   const cp = copyById.get(sb.id) ?? {};
   const assetUrl =
@@ -112,6 +116,7 @@ const mergedSlides = storyboard.slides.map((sb) => {
   return {
     ...sb,
     ...cp,
+    totalSlides,
     assetUrl,
     avatarUrl,
   };

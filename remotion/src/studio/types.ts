@@ -113,9 +113,11 @@ export interface SkillTreeWidgetData {
 
 export interface SlideData {
   index: number;
+  totalSlides?: number;
   id: string;
   template: SlideTemplate;
   theme: "dark" | "paper";
+  headerDark?: boolean;
   stepBadge?: string;
   activeNavIndex?: number;
   assetUrl?: string;
@@ -131,6 +133,7 @@ export interface SlideData {
   roleLabel?: string;
   mediumLabel?: string;
   ctaLead?: string;
+  ctaAction?: string;
   stamp?: string;
   swipeLabel?: string;
   widgetType?: WidgetType;
