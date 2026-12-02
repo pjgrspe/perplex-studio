@@ -1,15 +1,30 @@
-﻿param(
-    [ValidateSet("Project", "Global")]
-    [string]$Scope = "Project",
-
-    [string]$TargetDir = (Get-Location).Path,
-
-    [switch]$WithRemotion,
-
-    [switch]$Force
-)
+﻿# PERPLEX Studios Cross-Agent Installer (PowerShell 5.1+ & 7+)
+# Works BOTH via `irm https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.ps1 | iex`
+# AND locally via `.\install.ps1 [-Scope Project|Global] [-TargetDir PATH] [-WithRemotion] [-Force]`
 
 $ErrorActionPreference = "Stop"
+
+$Scope = if ($env:PERPLEX_SCOPE) { $env:PERPLEX_SCOPE } else { "Project" }
+$TargetDir = (Get-Location).Path
+$WithRemotion = ($env:PERPLEX_WITH_REMOTION -eq "1" -or $env:PERPLEX_WITH_REMOTION -eq "true")
+$Force = ($env:PERPLEX_FORCE -eq "1" -or $env:PERPLEX_FORCE -eq "true")
+
+for ($i = 0; $i -lt $args.Count; $i++) {
+    switch -Regex ([string]$args[$i]) {
+        '^-Scope$'        { if ($i + 1 -lt $args.Count) { $Scope = [string]$args[++$i] } }
+        '^-TargetDir$'    { if ($i + 1 -lt $args.Count) { $TargetDir = [string]$args[++$i] } }
+        '^-WithRemotion$' { $WithRemotion = $true }
+        '^-Force$'        { $Force = $true }
+        '^-h$|^--help$' {
+            Write-Host "Usage: install.ps1 [-Scope Project|Global] [-TargetDir PATH] [-WithRemotion] [-Force]"
+            return
+        }
+    }
+}
+
+if ($Scope -notin @("Project", "Global")) {
+    throw "Invalid -Scope '$Scope'. Expected 'Project' or 'Global'."
+}
 
 $RepoRawBase = "https://raw.githubusercontent.com/pjgrspe/perplex-studio/main"
 $SkillName = "perplex-studio"
@@ -81,7 +96,7 @@ function Install-SkillToDir {
     }
 }
 
-Write-Host "Installing PERPLEX Studios (/studio) — Scope: $Scope..." -ForegroundColor Cyan
+Write-Host "Installing PERPLEX Studios (/studio) - Scope: $Scope..." -ForegroundColor Cyan
 
 if ($Scope -eq "Project") {
     $resolvedTarget = (Resolve-Path $TargetDir).Path
@@ -90,13 +105,11 @@ if ($Scope -eq "Project") {
     Install-SkillToDir -SkillRootDir (Join-Path $resolvedTarget ".claude\skills\$SkillName")
     Install-StudioFile -RepoRelativePath ".claude/commands/studio.md" -DestinationPath (Join-Path $resolvedTarget ".claude\commands\studio.md") -AllowOverwrite $true
 
-    # Install mechanical copy linter + renderer scripts
     Install-StudioFile -RepoRelativePath "content-studio/scripts/validate-campaign.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\validate-campaign.mjs") -AllowOverwrite $true
     Install-StudioFile -RepoRelativePath "content-studio/scripts/render-campaign.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\render-campaign.mjs") -AllowOverwrite $true
 
-    # Upgrade-safe: never overwrite user's customized brand files unless -Force
-    Install-StudioFile -RepoRelativePath "content-studio/brand/BRAND.md" -DestinationPath (Join-Path $resolvedTarget "content-studio\brand\BRAND.md") -AllowOverwrite $Force.IsPresent
-    Install-StudioFile -RepoRelativePath "content-studio/brand/brand.tokens.json" -DestinationPath (Join-Path $resolvedTarget "content-studio\brand\brand.tokens.json") -AllowOverwrite $Force.IsPresent
+    Install-StudioFile -RepoRelativePath "content-studio/brand/BRAND.md" -DestinationPath (Join-Path $resolvedTarget "content-studio\brand\BRAND.md") -AllowOverwrite $Force
+    Install-StudioFile -RepoRelativePath "content-studio/brand/brand.tokens.json" -DestinationPath (Join-Path $resolvedTarget "content-studio\brand\brand.tokens.json") -AllowOverwrite $Force
 
     if ($WithRemotion) {
         foreach ($rel in $RemotionFiles) {
@@ -110,7 +123,7 @@ if ($Scope -eq "Project") {
     if ($WithRemotion) {
         Write-Host "  Remotion: run 'cd remotion && npm install' to enable PNG/MP4/Reel rendering."
     } else {
-        Write-Host "  Tip: pass -WithRemotion to also install the Remotion carousel & 9:16 reel templates."
+        Write-Host "  Tip: pass -WithRemotion (or set PERPLEX_WITH_REMOTION=1) to also install Remotion templates."
     }
 } else {
     $agySkillDir = Join-Path $HOME ".gemini\config\skills\$SkillName"
