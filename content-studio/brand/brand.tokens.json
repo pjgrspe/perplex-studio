@@ -1,25 +1,30 @@
 {
   "brandName": "PERPLEX Studios",
-  "wordmark": "PERPLEX STUDIOS",
+  "wordmark": "PERPLEX STUDIOS™",
+  "manifesto": "DISRUPT THE ORDINARY.",
+  "catalogCode": "CAT. 001 / © 2026",
   "handle": "@perplexstudios",
+  "tickerText": "PERPLEX STUDIOS™ /// DISRUPT THE ORDINARY /// CLAUDE CODE /// GEMINI /// CODEX /// CURSOR",
+  "aesthetic": "perplex-streetwear-swiss-print",
   "palette": {
-    "paper": "#E8E4DC",
-    "ink": "#111113",
-    "accent": "#FF4D1C",
-    "surface": "#F5F2EC",
-    "muted": "#5E5B55",
-    "darkSurface": "#1A1A1F",
-    "border": "#D3CEC3",
-    "darkBorder": "#2A2A32"
+    "paper": "#ECE9E1",
+    "ink": "#111111",
+    "accent": "#FF3B1D",
+    "spotCyan": "#1D8FE1",
+    "surface": "#F7F5EF",
+    "muted": "#55524B",
+    "darkSurface": "#18181A",
+    "border": "#111111",
+    "darkBorder": "#2E2E32"
   },
   "typography": {
-    "display": "Georgia, 'Instrument Serif', 'Times New Roman', serif",
-    "sans": "'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif",
+    "display": "'Arial Black', 'Helvetica Neue', 'Impact', 'Segoe UI', sans-serif",
+    "sans": "'Helvetica Neue', 'Inter', 'Segoe UI', Arial, sans-serif",
     "mono": "'Cascadia Code', 'JetBrains Mono', Consolas, monospace"
   },
   "rules": {
     "oneAccentWordOnly": true,
-    "grainOpacity": 0.055,
+    "grainOpacity": 0.075,
     "logoPosition": "top-center",
     "banEmDash": true,
     "maxWordsPerHeadline": 9,
@@ -41,11 +46,11 @@
     ]
   },
   "visualAnchor": {
-    "stylePrefix": "Editorial studio macro photography, matte obsidian ceramic and brushed dark anodized aluminum modular hardware sculpture with a subtle glowing electric vermilion #FF4D1C optical accent, dramatic sculptural rim lighting, deep charcoal studio void, subtle 35mm Kodak film grain, zero text, zero watermarks"
+    "stylePrefix": "Raw 35mm black-and-white monochrome street editorial photograph with heavy Kodak Tri-X film grain, high-contrast photocopy halftone texture, brutalist concrete and underground creative studio energy, subtle electric vermilion #FF3B1D risograph ink overprint accent, gritty authentic lived-in atmosphere, zero text, zero letters, zero watermarks"
   },
   "funnel": {
     "defaultPsLine": "P.S. check your DM requests",
-    "followLeft": "FOLLOW",
-    "followRight": "FOR MORE"
+    "followLeft": "PERPLEX THE WORLD™",
+    "followRight": "FOLLOW FOR MORE"
   }
 }

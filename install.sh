@@ -51,6 +51,7 @@ install_skill_to_dir() {
   local skill_dir="$1"
   for rel in \
     "SKILL.md" \
+    "references/role-taste.md" \
     "references/brand-file-schema.md" \
     "references/role-strategist.md" \
     "references/role-creative.md" \

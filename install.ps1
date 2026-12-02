@@ -31,6 +31,7 @@ $SkillName = "perplex-studio"
 
 $SkillFiles = @(
     "SKILL.md",
+    "references/role-taste.md",
     "references/brand-file-schema.md",
     "references/role-strategist.md",
     "references/role-creative.md",

@@ -67,14 +67,14 @@
       "body": "Uses one locked style prefix for every hero visual. Saves cleanly named files straight into your campaign folder.",
       "boldPhrase": "one locked style prefix",
       "assetFinder": {
-        "pills": ["Style Lock", "4:5 Portrait", "35mm Grain"],
-        "promptText": "Matte obsidian ceramic studio sculpture, #FF4D1C rim glow, clean bottom space -> save to 04_assets/",
+        "pills": ["35mm Tri-X", "Halftone", "Zero Text"],
+        "promptText": "Raw B&W 35mm street-studio flash photo, photocopy halftone grain, #FF3B1D risograph streak -> save to 04_assets/",
         "folderName": "001-perplex-content-team/04_assets",
         "files": [
-          { "name": "cover.jpg", "tag": "4:5 HERO", "color": "#FF4D1C" },
-          { "name": "cta.jpg", "tag": "4:5 CLOSER", "color": "#E8E4DC" },
-          { "name": "emblem_01.svg", "tag": "ROLE ICON", "color": "#D97706" },
-          { "name": "emblem_02.svg", "tag": "ROLE ICON", "color": "#2563EB" }
+          { "name": "cover.jpg", "tag": "4:5 HERO", "color": "#FF3B1D" },
+          { "name": "cta.jpg", "tag": "4:5 CLOSER", "color": "#ECE9E1" },
+          { "name": "globe_mark.svg", "tag": "P-GLOBE", "color": "#1D8FE1" },
+          { "name": "grain_mask.svg", "tag": "12FPS BOIL", "color": "#55524B" }
         ]
       }
     },

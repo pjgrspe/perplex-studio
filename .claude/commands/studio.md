@@ -1,10 +1,11 @@
 ---
-description: Run PERPLEX Studios content, branding, and promo workflows (init, scout, plan, write, assets, render, package, verify, ship)
-argument-hint: <init|scout|plan|write|assets|render|package|verify|ship> [campaign or topic]
+description: Run PERPLEX Studios content, branding, and promo workflows (taste, init, scout, plan, write, assets, render, package, verify, ship)
+argument-hint: <taste|init|scout|plan|write|assets|render|package|verify|ship> [campaign, links, or topic]
 ---
 
 Load `.agents/skills/perplex-studio/SKILL.md` (or `.claude/skills/perplex-studio/SKILL.md` / `~/.claude/skills/perplex-studio/SKILL.md`) and execute the subcommand requested in `$ARGUMENTS`:
 
+- `taste [links|folder]` -> Role 0 (Taste Synthesizer): analyze moodboard images/links & anti-references -> build original visual system in `taste-profile.json`, `BRAND.md`, `brand.tokens.json`
 - `init` -> Interview & generate `content-studio/brand/BRAND.md` + `brand.tokens.json`
 - `scout <topic|product>` -> Role 1 (Strategist): outlier angles & hooks -> `01_brief.json`
 - `plan <campaign>` -> Role 2 (Creative Director): slide storyboard & widgets -> `02_storyboard.json`

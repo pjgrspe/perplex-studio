@@ -75,6 +75,7 @@ Works as a native slash command in **Claude Code** (`.claude/commands/studio.md`
 
 | Command | Role | Output |
 | :--- | :--- | :--- |
+| `/studio taste [links\|folder]` | 0. Taste Synthesizer | Extracts visual DNA from your moodboard images/links & anti-references -> updates `taste-profile.json`, `BRAND.md`, `brand.tokens.json` |
 | `/studio init` | Brand Setup | Generates `content-studio/brand/BRAND.md` + `brand.tokens.json` |
 | `/studio scout <topic>` | 1. Strategist | Outlier angles, hooks, proof artifacts -> `01_brief.json` |
 | `/studio plan <campaign>` | 2. Creative Director | Slide-by-slide template & widget map -> `02_storyboard.json` |

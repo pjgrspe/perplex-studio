@@ -15,6 +15,7 @@ description: >-
 
 ## Commands (`/studio <cmd>`)
 Route directly to one mode without asking:
+- `/studio taste [links|folder]` -> **Role 0 (Taste Synthesizer):** Ingest moodboard images/links + anti-references -> synthesize original visual identity -> update `taste-profile.json`, `BRAND.md`, `brand.tokens.json`
 - `/studio init` -> Interview user and generate `content-studio/brand/BRAND.md` + `brand.tokens.json`
 - `/studio scout <topic|product>` -> **Role 1 (Strategist):** Outlier angles & hook hypotheses -> `01_brief.json`
 - `/studio plan <campaign>` -> **Role 2 (Creative Director):** Slide-by-slide layout & motion storyboard -> `02_storyboard.json`
@@ -29,6 +30,7 @@ Route directly to one mode without asking:
 1. **Single Source of Truth:** Every role MUST read `content-studio/brand/BRAND.md` and `content-studio/brand/brand.tokens.json` before producing output. Never invent off-brand colors, fonts, or claims.
 2. **Role Isolation:** Never let the Strategist write final slide copy, or let the Copywriter pick layouts. Each role reads the previous JSON artifact and writes only its own numbered file.
 3. **Lazy-Load References (Token Discipline):** Open ONLY the reference file needed for the active role:
+   - Taste / Moodboard (`/studio taste`) -> [role-taste.md](./references/role-taste.md)
    - Init / Brand setup -> [brand-file-schema.md](./references/brand-file-schema.md)
    - Role 1 (`/studio scout`) -> [role-strategist.md](./references/role-strategist.md)
    - Role 2 (`/studio plan`) -> [role-creative.md](./references/role-creative.md)

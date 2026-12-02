@@ -2,6 +2,7 @@ export interface BrandPalette {
   paper: string;
   ink: string;
   accent: string;
+  spotCyan?: string;
   surface: string;
   muted: string;
   darkSurface: string;
@@ -12,7 +13,11 @@ export interface BrandPalette {
 export interface BrandTokens {
   brandName: string;
   wordmark: string;
+  manifesto?: string;
+  catalogCode?: string;
   handle: string;
+  tickerText?: string;
+  aesthetic?: string;
   palette: BrandPalette;
   typography: {
     display: string;

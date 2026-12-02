@@ -1,0 +1,55 @@
+{
+  "brand": "PERPLEX Studios",
+  "direction": "Hybrid PERPLEX Streetwear Heritage + Swiss Risograph Print",
+  "references": [
+    {
+      "id": "ref-01-perplex-clothing",
+      "source": "content-studio/brand/moodboard/ref-01-perplex-clothing.jpg",
+      "type": "founder-heritage",
+      "borrow": [
+        "Stretched wireframe oval globe enclosing bold italic P emblem",
+        "Ultra-tight heavy grotesque all-caps wordmark (PERPLEX THE WORLD™)",
+        "Grainy 35mm candid street photography and lived-in underground attitude",
+        "Manifesto stamps (© / ™ / Disrupt the ordinary.)"
+      ],
+      "ignore": [
+        "Apparel-only sizing and shipping copy"
+      ]
+    },
+    {
+      "id": "ref-02-cosmos-design-aesthetics-04",
+      "source": "https://www.cosmos.so/elicoleman/design-aesthetics-04",
+      "type": "moodboard-link",
+      "borrow": [
+        "Flat 2-to-3 spot-ink print contrast (black + vermilion orange, bone + black halftone)",
+        "Swiss hairline metadata tables anchoring bold poster graphics (Teurastamo Jazz, BUDANG)",
+        "Micro-ticker strips and modular folded-paper cyber-print framing (BOHDI, Goodwill Basement)",
+        "Raw halftone/risograph grain and print-border structure"
+      ],
+      "ignore": [
+        "Illegible death-metal blackletter body copy",
+        "Cluttered multi-font flyer chaos that breaks mobile readability"
+      ]
+    },
+    {
+      "id": "ref-03-pinterest-board",
+      "source": "content-studio/brand/moodboard/ref-03-pinterest-posters.jpg",
+      "type": "moodboard-screenshot",
+      "borrow": [
+        "Edge-to-edge tight grotesque poster typography with bold line breaks (NOT EVERYTHING HAS A MEANING, PRESSURE)",
+        "Warm chalk/stone paper + crisp black type + single electric cyan/vermilion risograph stamp (no rest for the creative)",
+        "Dry self-aware wit and Japanese risograph/screenprint materiality"
+      ],
+      "ignore": [
+        "Multi-color novelty sticker clutter"
+      ]
+    }
+  ],
+  "antiReferences": [
+    "Glossy 3D cartoon toy robots (avoid cloning @ohneis652)",
+    "Polite luxury editorial serifs",
+    "Purple/blue neon SaaS AI gradients",
+    "Soft rounded shadow Bento UI cards",
+    "Generic Canva stock icons and corporate hype copy"
+  ]
+}
