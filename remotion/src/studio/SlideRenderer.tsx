@@ -938,9 +938,9 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
     );
   }
 
-  // 4. ARTHOUSE-CINEMA-BLEED — Full-Bleed Darkroom Proofing (Top Hero Role Title + Unobstructed Loupe Center + Bottom Line)
+  // 4. ARTHOUSE-CINEMA-BLEED — Full-Bleed 35mm Monochrome Photograph (Top Hero Role Title + Unobstructed Subject Center + Bottom Line)
   if (slide.template === "arthouse-cinema-bleed") {
-    const bleedZoom = interpolate(frame, [0, 150], [1.08, 1.13], {
+    const bleedZoom = interpolate(frame, [0, 150], [1.01, 1.06], {
       extrapolateRight: "clamp",
     });
 
@@ -955,19 +955,20 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
               width: "100%",
               height: "100%",
               objectFit: "cover",
-              objectPosition: "50% 56%",
+              objectPosition: "50% 68%",
+              filter: STUDIO_BW_GRADE,
               transform: `scale(${bleedZoom})`,
             }}
           />
         )}
 
-        {/* Top & bottom cinema framing vignettes leaving the ringed hands & loupe 100% crisp */}
+        {/* Top & bottom cinema framing vignettes leaving the typewriter & silver-ringed hands 100% crisp */}
         <div
           style={{
             position: "absolute",
             inset: 0,
             background:
-              "linear-gradient(180deg, rgba(10,10,10,0.92) 0%, rgba(10,10,10,0.72) 26%, rgba(10,10,10,0.06) 44%, rgba(10,10,10,0.08) 74%, rgba(10,10,10,0.94) 94%, rgba(10,10,10,0.99) 100%)",
+              "linear-gradient(180deg, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.82) 25%, rgba(10,10,10,0.12) 42%, rgba(10,10,10,0.06) 74%, rgba(10,10,10,0.94) 93%, rgba(10,10,10,0.99) 100%)",
           }}
         />
 

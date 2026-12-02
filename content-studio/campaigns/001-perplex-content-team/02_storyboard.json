@@ -31,8 +31,9 @@
     {
       "index": 4,
       "id": "copywriter",
-      "template": "arthouse-manuscript",
-      "theme": "dark"
+      "template": "arthouse-cinema-bleed",
+      "theme": "dark",
+      "asset": "step_03.jpg"
     },
     {
       "index": 5,
