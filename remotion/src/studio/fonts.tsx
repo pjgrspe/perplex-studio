@@ -2,8 +2,6 @@ import React, { useEffect, useState } from "react";
 import { continueRender, delayRender, staticFile } from "remotion";
 
 const FONT_DEFINITIONS = [
-  { family: "Syne", weight: 700, style: "normal", file: "fonts/Syne-700.woff2" },
-  { family: "Syne", weight: 800, style: "normal", file: "fonts/Syne-800.woff2" },
   { family: "Instrument Serif", weight: 400, style: "normal", file: "fonts/InstrumentSerif-400.woff2" },
   { family: "Instrument Serif", weight: 400, style: "italic", file: "fonts/InstrumentSerif-400i.woff2" },
   { family: "Inter Tight", weight: 600, style: "normal", file: "fonts/InterTight-600.woff2" },

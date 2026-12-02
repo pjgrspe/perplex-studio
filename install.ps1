@@ -46,8 +46,6 @@ $RemotionFiles = @(
     "remotion/tsconfig.json",
     "remotion/public/brand/perplex-logo-ink.png",
     "remotion/public/brand/perplex-logo-light.png",
-    "remotion/public/fonts/Syne-700.woff2",
-    "remotion/public/fonts/Syne-800.woff2",
     "remotion/public/fonts/InstrumentSerif-400.woff2",
     "remotion/public/fonts/InstrumentSerif-400i.woff2",
     "remotion/public/fonts/InterTight-600.woff2",

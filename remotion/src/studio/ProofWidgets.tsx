@@ -1,10 +1,10 @@
 import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { DiagonalRunwayTrim, WovenZipTag } from "./EditorialChrome";
+import { WovenZipTag } from "./EditorialChrome";
 import type { BrandTokens, SlideData } from "./types";
 
 /**
- * Museum-Grade Architectural 1px Spec Sheet Card (Zero Chunky Drop Shadows, Zero Orange)
+ * Museum-Grade Architectural 1px Spec Sheet Card (Clean, Zero Clutter)
  */
 const ArchitecturalSpecCard: React.FC<{
   title: string;
@@ -31,7 +31,6 @@ const ArchitecturalSpecCard: React.FC<{
         position: "relative",
       }}
     >
-      {/* Clean architectural hairline header */}
       <div
         style={{
           display: "flex",
@@ -42,13 +41,20 @@ const ArchitecturalSpecCard: React.FC<{
           background: brand.palette.paper,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <DiagonalRunwayTrim width={32} height={8} dark={false} />
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <span
+            style={{
+              width: 7,
+              height: 7,
+              background: brand.palette.ink,
+              display: "inline-block",
+            }}
+          />
           <span
             style={{
               fontFamily: brand.typography.mono,
-              fontSize: 15,
-              fontWeight: 700,
+              fontSize: 14,
+              fontWeight: 600,
               letterSpacing: "0.1em",
               color: brand.palette.ink,
               textTransform: "uppercase",
@@ -60,8 +66,8 @@ const ArchitecturalSpecCard: React.FC<{
         <span
           style={{
             fontFamily: brand.typography.mono,
-            fontSize: 13,
-            fontWeight: 600,
+            fontSize: 12,
+            fontWeight: 500,
             letterSpacing: "0.14em",
             color: brand.palette.muted,
           }}
@@ -228,15 +234,15 @@ export const ProofWidget: React.FC<{
               style={{
                 fontFamily: brand.typography.display,
                 fontSize: 38,
-                fontWeight: 800,
-                letterSpacing: "-0.04em",
+                fontWeight: 700,
+                letterSpacing: "-0.035em",
                 color: brand.palette.ink,
                 lineHeight: 0.96,
                 textTransform: "uppercase",
                 marginBottom: 8,
               }}
             >
-              SYNE 800
+              INTER TIGHT
             </div>
             <div
               style={{
