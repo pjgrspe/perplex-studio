@@ -18,6 +18,15 @@ export interface BrandTokens {
   handle: string;
   tickerText?: string;
   aesthetic?: string;
+  logo?: {
+    ink?: string;
+    light?: string;
+  };
+  ghostLines?: string[];
+  visualAnchor?: {
+    stylePrefix?: string;
+    photoFilter?: string;
+  };
   palette: BrandPalette;
   typography: {
     display: string;

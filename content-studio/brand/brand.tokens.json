@@ -6,6 +6,11 @@
   "catalogCode": "CAT. 001 / ©2026",
   "handle": "@perplexstudios",
   "aesthetic": "off-white-monochrome-streetwear",
+  "logo": {
+    "ink": "brand/perplex-logo-ink.png",
+    "light": "brand/perplex-logo-light.png"
+  },
+  "ghostLines": ["PER", "PLEX"],
   "palette": {
     "paper": "#F7F7F5",
     "ink": "#0A0A0A",
@@ -46,7 +51,8 @@
     ]
   },
   "visualAnchor": {
-    "stylePrefix": "High-fashion medium-format black-and-white monochrome streetwear editorial photograph, brutalist raw concrete gallery architecture and heavyweight stitched canvas textile detail, dramatic sculptural lighting, fine 35mm silver-gelatin film grain, pure monochrome B&W only, zero orange, zero color, zero text, zero watermarks"
+    "stylePrefix": "High-fashion medium-format black-and-white monochrome streetwear editorial photograph, brutalist raw concrete gallery architecture and heavyweight stitched canvas textile detail, dramatic sculptural lighting, fine 35mm silver-gelatin film grain, pure monochrome B&W only, zero orange, zero color, zero text, zero watermarks",
+    "photoFilter": "grayscale(1) contrast(1.14) brightness(0.99)"
   },
   "funnel": {
     "defaultPsLine": "P.S. check your DM requests",

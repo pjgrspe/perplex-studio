@@ -22,8 +22,6 @@ import {
 import { ProofWidget } from "./ProofWidgets";
 import type { SingleSlideProps } from "./types";
 
-const STUDIO_BW_GRADE = "grayscale(1) contrast(1.14) brightness(0.99)";
-
 function resolveAsset(assetUrl?: string): string | undefined {
   if (!assetUrl) return undefined;
   if (
@@ -37,14 +35,15 @@ function resolveAsset(assetUrl?: string): string | undefined {
 }
 
 /**
- * Ultra-minimal high-fashion monograph header (official PERPLEX logo + subtle index)
+ * Ultra-minimal high-fashion monograph header (brand logo + subtle index)
  */
 const MonographHeader: React.FC<{
+  brand: SingleSlideProps["brand"];
   dark: boolean;
   index: number;
   total?: number;
   mediumLabel?: string;
-}> = ({ dark, index, total = 7, mediumLabel }) => {
+}> = ({ brand, dark, index, total = 7, mediumLabel }) => {
   const fg = dark ? "rgba(247,247,245,0.68)" : "rgba(10,10,10,0.52)";
   return (
     <div
@@ -59,7 +58,7 @@ const MonographHeader: React.FC<{
         zIndex: 35,
       }}
     >
-      <PerplexGlobeMark width={76} variant={dark ? "light" : "ink"} />
+      <PerplexGlobeMark width={76} variant={dark ? "light" : "ink"} brand={brand} />
 
       <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
         {mediumLabel && (
@@ -146,6 +145,11 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
   const { fps } = useVideoConfig();
 
   const heroSrc = resolveAsset(slide.assetUrl);
+  const photoFilter = brand.visualAnchor?.photoFilter ?? "none";
+  const ghostLines =
+    brand.ghostLines && brand.ghostLines.length > 0
+      ? brand.ghostLines
+      : brand.brandName.toUpperCase().split(/\s+/).slice(0, 2);
   const vPad = isReel ? 130 : 0;
   const heroScale = interpolate(frame, [0, 150], [1.01, 1.055], {
     extrapolateRight: "clamp",
@@ -178,7 +182,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
               width: "100%",
               height: "100%",
               objectFit: "cover",
-              filter: STUDIO_BW_GRADE,
+              filter: photoFilter,
               transform: `scale(${heroScale})`,
             }}
           />
@@ -193,7 +197,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
           }}
         />
 
-        <MonographHeader dark index={slide.index} />
+        <MonographHeader brand={brand} dark index={slide.index} />
 
         <div
           style={{
@@ -306,7 +310,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
 
     return (
       <AbsoluteFill style={{ backgroundColor: brand.palette.paper, overflow: "hidden" }}>
-        <MonographHeader dark={false} index={slide.index} mediumLabel={slide.mediumLabel} />
+        <MonographHeader brand={brand} dark={false} index={slide.index} mediumLabel={slide.mediumLabel} />
 
         {/* Subtle oversized sculptural serif numeral watermark */}
         <div
@@ -397,7 +401,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
                 height: "100%",
                 objectFit: "cover",
                 objectPosition: "50% 50%",
-                filter: STUDIO_BW_GRADE,
+                filter: photoFilter,
                 transform: `scale(${imgZoom})`,
               }}
             />
@@ -475,7 +479,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
                 height: "100%",
                 objectFit: "cover",
                 objectPosition: "50% 48%",
-                filter: STUDIO_BW_GRADE,
+                filter: photoFilter,
                 transform: `scale(${heroScale})`,
               }}
             />
@@ -490,7 +494,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
           />
         </div>
 
-        <MonographHeader dark={false} index={slide.index} mediumLabel={slide.mediumLabel} />
+        <MonographHeader brand={brand} dark={false} index={slide.index} mediumLabel={slide.mediumLabel} />
 
         {/* Bottom 42% Crisp Obsidian Editorial Panel */}
         <div
@@ -566,17 +570,17 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
               {slide.body}
             </span>
 
-            {/* Minimal 3-chip monochrome + crimson architectural palette swatch */}
+            {/* Minimal 3-chip brand palette swatch */}
             <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
               <span
                 style={{
                   width: 16,
                   height: 16,
-                  background: "#0A0A0A",
+                  background: brand.palette.ink,
                   border: "1px solid rgba(247,247,245,0.45)",
                 }}
               />
-              <span style={{ width: 16, height: 16, background: "#F7F7F5" }} />
+              <span style={{ width: 16, height: 16, background: brand.palette.paper }} />
               <span style={{ width: 16, height: 16, background: brand.palette.accent }} />
             </div>
           </div>
@@ -666,7 +670,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
 
     return (
       <AbsoluteFill style={{ backgroundColor: brand.palette.ink, overflow: "hidden" }}>
-        <MonographHeader dark index={slide.index} mediumLabel={slide.mediumLabel} />
+        <MonographHeader brand={brand} dark index={slide.index} mediumLabel={slide.mediumLabel} />
 
         {/* Subtle oversized sculptural serif numeral watermark */}
         <div
@@ -956,7 +960,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
               height: "100%",
               objectFit: "cover",
               objectPosition: "50% 68%",
-              filter: STUDIO_BW_GRADE,
+              filter: photoFilter,
               transform: `scale(${bleedZoom})`,
             }}
           />
@@ -972,7 +976,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
           }}
         />
 
-        <MonographHeader dark index={slide.index} mediumLabel={slide.mediumLabel} />
+        <MonographHeader brand={brand} dark index={slide.index} mediumLabel={slide.mediumLabel} />
 
         {/* Top-Anchored Hero Role Title */}
         <div
@@ -1071,7 +1075,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
   if (slide.template === "arthouse-ink-poster") {
     return (
       <AbsoluteFill style={{ backgroundColor: brand.palette.paper, overflow: "hidden" }}>
-        <MonographHeader dark={false} index={slide.index} mediumLabel={slide.mediumLabel} />
+        <MonographHeader brand={brand} dark={false} index={slide.index} mediumLabel={slide.mediumLabel} />
 
         {/* Large Upper Gallery Fashion Print Plate */}
         {heroSrc && (
@@ -1096,7 +1100,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
                 height: "100%",
                 objectFit: "cover",
                 objectPosition: "50% 45%",
-                filter: STUDIO_BW_GRADE,
+                filter: photoFilter,
                 transform: `scale(${heroScale})`,
               }}
             />
@@ -1209,7 +1213,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
               width: "100%",
               height: "100%",
               objectFit: "cover",
-              filter: STUDIO_BW_GRADE,
+              filter: photoFilter,
               transform: `scale(${heroScale})`,
             }}
           />
@@ -1224,7 +1228,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
           }}
         />
 
-        <MonographHeader dark index={slide.index} mediumLabel={slide.mediumLabel} />
+        <MonographHeader brand={brand} dark index={slide.index} mediumLabel={slide.mediumLabel} />
 
         <div
           style={{
@@ -1348,7 +1352,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
               height: "100%",
               objectFit: "cover",
               opacity: 0.5,
-              filter: STUDIO_BW_GRADE,
+              filter: photoFilter,
               transform: `scale(${heroScale})`,
             }}
           />
@@ -1364,7 +1368,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
         />
 
         <GhostPosterType
-          lines={["PER", "PLEX"]}
+          lines={ghostLines}
           brand={brand}
           color="#FFFFFF"
           opacity={0.045}
@@ -1405,7 +1409,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
           }}
         >
           <div style={{ marginBottom: 34 }}>
-            <PerplexGlobeMark width={210} variant="light" />
+            <PerplexGlobeMark width={210} variant="light" brand={brand} />
           </div>
 
           <div

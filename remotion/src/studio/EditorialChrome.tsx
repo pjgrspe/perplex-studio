@@ -38,20 +38,52 @@ export const FilmGrain: React.FC<{ opacity: number }> = ({ opacity }) => {
 };
 
 /**
- * Official PERPLEX logo (strictly monochrome ink or chalk light — zero orange)
+ * Brand logo mark (reads brand.logo.ink / brand.logo.light with clean typographic wordmark fallback for white-label users)
  */
 export const PerplexGlobeMark: React.FC<{
   width?: number;
   variant?: "ink" | "light";
-}> = ({ width = 128, variant = "ink" }) => {
-  const fileMap = {
-    ink: "brand/perplex-logo-ink.png",
-    light: "brand/perplex-logo-light.png",
-  } as const;
+  brand?: BrandTokens;
+}> = ({ width = 128, variant = "ink", brand }) => {
+  const configuredLogo = brand?.logo?.[variant];
+  const fallbackLogo =
+    brand === undefined
+      ? variant === "light"
+        ? "brand/perplex-logo-light.png"
+        : "brand/perplex-logo-ink.png"
+      : undefined;
+  const logoPath = configuredLogo ?? fallbackLogo;
+
+  if (!logoPath) {
+    const fg = variant === "light" ? "#F7F7F5" : (brand?.palette.ink ?? "#0A0A0A");
+    return (
+      <span
+        style={{
+          fontFamily: brand?.typography.display ?? "'Inter Tight', sans-serif",
+          fontSize: Math.max(15, Math.round(width * 0.2)),
+          fontWeight: 700,
+          letterSpacing: "0.14em",
+          textTransform: "uppercase",
+          color: fg,
+          whiteSpace: "nowrap",
+          flexShrink: 0,
+        }}
+      >
+        {brand?.wordmark ?? brand?.brandName ?? "STUDIO"}
+      </span>
+    );
+  }
+
+  const src =
+    logoPath.startsWith("http://") ||
+    logoPath.startsWith("https://") ||
+    logoPath.startsWith("data:")
+      ? logoPath
+      : staticFile(logoPath.replace(/^\/+/, ""));
 
   return (
     <Img
-      src={staticFile(fileMap[variant])}
+      src={src}
       style={{
         width,
         height: "auto",
@@ -396,7 +428,7 @@ export const GalleryHeader: React.FC<{
       </div>
 
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <PerplexGlobeMark width={58} variant={dark ? "light" : "ink"} />
+        <PerplexGlobeMark width={58} variant={dark ? "light" : "ink"} brand={brand} />
         <span
           style={{
             fontFamily: brand.typography.display,
@@ -520,7 +552,7 @@ export const HouseColophon: React.FC<{
           borderBottom: `1px solid ${brand.palette.ink}`,
         }}
       >
-        <PerplexGlobeMark width={104} variant="ink" />
+        <PerplexGlobeMark width={104} variant="ink" brand={brand} />
       </div>
       <div
         style={{
