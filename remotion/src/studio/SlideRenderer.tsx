@@ -56,12 +56,12 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
   const vPad = isReel ? 120 : 0;
   const totalSlides = 7;
   const indexTag = `0${slide.index} / 0${totalSlides}`;
+  const heroScale = interpolate(frame, [0, 150], [1.01, 1.055], {
+    extrapolateRight: "clamp",
+  });
 
-  // 1. COVER HOOK — Clean High-Fashion Lookbook + Ghost Type + Barcode + Inter Tight + Instrument Serif Accent
+  // 1. COVER HOOK — Direct-Flash Streetwear Model + Surreal Chrome Cube + Inter Tight / Instrument Serif
   if (slide.template === "cover-hook") {
-    const heroScale = interpolate(frame, [0, 150], [1.01, 1.05], {
-      extrapolateRight: "clamp",
-    });
     const headlineSnap = spring({
       frame: Math.max(0, frame - 4),
       fps,
@@ -69,12 +69,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
     });
 
     return (
-      <AbsoluteFill
-        style={{
-          backgroundColor: brand.palette.ink,
-          overflow: "hidden",
-        }}
-      >
+      <AbsoluteFill style={{ backgroundColor: brand.palette.ink, overflow: "hidden" }}>
         {heroSrc ? (
           <Img
             src={heroSrc}
@@ -94,24 +89,22 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
             position: "absolute",
             inset: 0,
             background:
-              "linear-gradient(180deg, rgba(10,10,10,0.80) 0%, rgba(10,10,10,0.16) 24%, rgba(10,10,10,0.20) 52%, rgba(10,10,10,0.92) 77%, rgba(10,10,10,0.99) 100%)",
+              "linear-gradient(180deg, rgba(10,10,10,0.78) 0%, rgba(10,10,10,0.08) 22%, rgba(10,10,10,0.12) 54%, rgba(10,10,10,0.92) 79%, rgba(10,10,10,0.99) 100%)",
           }}
         />
 
-        {/* Colossal ghost poster lettering */}
         <GhostPosterType
           lines={["PERPLEX", "SYSTEM"]}
           brand={brand}
           color="#FFFFFF"
-          opacity={0.075}
+          opacity={0.065}
           fontSize={250}
-          top={240 + vPad * 0.4}
+          top={230 + vPad * 0.4}
           left={-18}
         />
 
         <GalleryHeader brand={brand} dark slideIndexLabel={indexTag} />
 
-        {/* Clean top-left c/o credit + top-right garment barcode */}
         <div
           style={{
             position: "absolute",
@@ -130,7 +123,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
               fontSize: 13,
               lineHeight: 1.68,
               letterSpacing: "0.1em",
-              color: "rgba(247, 247, 245, 0.85)",
+              color: "rgba(247, 247, 245, 0.88)",
               textTransform: "uppercase",
               borderLeft: `2px solid ${brand.palette.accent}`,
               paddingLeft: 14,
@@ -140,7 +133,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
               PERPLEX STUDIOS™ c/o AGENT SYSTEMS
             </div>
             <div>{slide.eyebrow ?? "CLAUDE CODE · GEMINI · CODEX"}</div>
-            <div style={{ color: "rgba(247,247,245,0.58)" }}>
+            <div style={{ color: "rgba(247,247,245,0.62)" }}>
               {brand.manifesto ?? '"DISRUPT THE ORDINARY"'}
             </div>
           </div>
@@ -161,13 +154,12 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
           </div>
         </div>
 
-        {/* Lower third: Inter Tight Bold + Instrument Serif Italic on the 1 accent word */}
         <div
           style={{
             position: "absolute",
             left: 56,
             right: 56,
-            bottom: 52 + vPad,
+            bottom: 50 + vPad,
             zIndex: 25,
             transform: `translateY(${interpolate(headlineSnap, [0, 1], [20, 0])}px)`,
             opacity: headlineSnap,
@@ -192,7 +184,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
 
           <div
             style={{
-              marginTop: 26,
+              marginTop: 24,
               paddingTop: 18,
               borderTop: "1px solid rgba(247,247,245,0.24)",
               display: "flex",
@@ -206,7 +198,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
                 fontFamily: brand.typography.mono,
                 fontSize: 16,
                 fontWeight: 400,
-                color: "rgba(247, 247, 245, 0.80)",
+                color: "rgba(247, 247, 245, 0.84)",
                 maxWidth: 660,
                 lineHeight: 1.4,
               }}
@@ -239,7 +231,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
     );
   }
 
-  // 2. CTA CLOSER — Clean Runway Closer + Ghost Poster Type + Barcode + Official Logo + Instrument Serif "STUDIO"
+  // 2. CTA CLOSER — Heavyweight Stitched Canvas + Official Logo + Giant Instrument Serif "STUDIO"
   if (slide.template === "cta-closer") {
     const enter = spring({
       frame: Math.max(0, frame - 4),
@@ -248,12 +240,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
     });
 
     return (
-      <AbsoluteFill
-        style={{
-          backgroundColor: brand.palette.ink,
-          overflow: "hidden",
-        }}
-      >
+      <AbsoluteFill style={{ backgroundColor: brand.palette.ink, overflow: "hidden" }}>
         {heroSrc ? (
           <Img
             src={heroSrc}
@@ -289,7 +276,6 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
 
         <GalleryHeader brand={brand} dark slideIndexLabel={indexTag} />
 
-        {/* Top-right barcode only */}
         <div
           style={{
             position: "absolute",
@@ -435,25 +421,170 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
     );
   }
 
-  // 3. STEP CARD — Clean High-Fashion Poster: Ghost Type + Official Logo & Barcode Hang-Tag + Crisp Inter Tight + 1px Spec Card
+  // 3A. DARK FULL-BLEED FLASH EDITORIAL STEP SLIDE (Slides 2, 4, 6)
+  // Full-bleed bespoke 35mm flash photograph + floating smoked-glass chrome code HUD
   const stepNum = slide.activeNavIndex !== undefined ? slide.activeNavIndex + 1 : slide.index - 1;
   const ghostLines = GHOST_WORDS[stepNum] ?? [`0${stepNum}`, "PERPLEX"];
 
+  if (slide.theme === "dark" && heroSrc) {
+    return (
+      <AbsoluteFill style={{ backgroundColor: brand.palette.ink, overflow: "hidden" }}>
+        <Img
+          src={heroSrc}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            transform: `scale(${heroScale})`,
+          }}
+        />
+
+        {/* Editorial flash vignette keeping upper-middle photography punchy and lower HUD crisp */}
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            background:
+              "linear-gradient(180deg, rgba(10,10,10,0.82) 0%, rgba(10,10,10,0.18) 22%, rgba(10,10,10,0.16) 44%, rgba(10,10,10,0.82) 66%, rgba(10,10,10,0.96) 100%)",
+          }}
+        />
+
+        <GhostPosterType
+          lines={ghostLines}
+          brand={brand}
+          color="#FFFFFF"
+          opacity={0.055}
+          fontSize={260}
+          top={180 + vPad * 0.4}
+          left={-18}
+        />
+
+        <GalleryHeader brand={brand} dark slideIndexLabel={indexTag} />
+
+        {/* Top-left Step tag + Top-right Barcode floating cleanly over the flash photo */}
+        <div
+          style={{
+            position: "absolute",
+            top: 112 + vPad * 0.4,
+            left: 56,
+            right: 56,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "flex-start",
+            zIndex: 25,
+          }}
+        >
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {slide.stepBadge && (
+              <WovenZipTag text={`STEP ${slide.stepBadge}`} brand={brand} accent />
+            )}
+            <span
+              style={{
+                fontFamily: brand.typography.mono,
+                fontSize: 12,
+                fontWeight: 500,
+                letterSpacing: "0.14em",
+                color: "rgba(247,247,245,0.72)",
+                textTransform: "uppercase",
+              }}
+            >
+              PERPLEX STUDIOS™ c/o MODULE 0{stepNum}
+            </span>
+          </div>
+
+          <div
+            style={{
+              background: "rgba(10,10,10,0.68)",
+              border: "1px solid rgba(247,247,245,0.24)",
+              padding: "9px 12px",
+            }}
+          >
+            <GarmentBarcode
+              color="#F7F7F5"
+              code={`ROLE-0${stepNum}-26`}
+              fontFamily={brand.typography.mono}
+              width={112}
+            />
+          </div>
+        </div>
+
+        {/* Lower Editorial Zone: Crisp White Headline + Copy + Smoked-Glass Code HUD */}
+        <div
+          style={{
+            position: "absolute",
+            left: 56,
+            right: 56,
+            bottom: 106 + vPad,
+            display: "flex",
+            flexDirection: "column",
+            gap: 18,
+            zIndex: 25,
+          }}
+        >
+          <div>
+            <HeadlineText
+              headline={slide.headline}
+              brand={brand}
+              color="#FFFFFF"
+              fontSize={70}
+              lineHeight={0.94}
+              uppercase
+              quoteAccent={false}
+              editorialAccent={false}
+              weight={700}
+            />
+            {slide.body && (
+              <div
+                style={{
+                  marginTop: 12,
+                  paddingLeft: 16,
+                  borderLeft: `2px solid ${brand.palette.accent}`,
+                  maxWidth: 840,
+                }}
+              >
+                <BodyText
+                  body={slide.body}
+                  boldPhrase={slide.boldPhrase}
+                  brand={brand}
+                  color="rgba(247,247,245,0.82)"
+                  boldColor="#FFFFFF"
+                  fontSize={22}
+                />
+              </div>
+            )}
+          </div>
+
+          <ProofWidget slide={slide} brand={brand} glass />
+        </div>
+
+        {!isReel && navTabs.length > 0 && slide.activeNavIndex !== undefined && (
+          <ProgressNavBar
+            tabs={navTabs}
+            activeIndex={slide.activeNavIndex}
+            brand={brand}
+            dark
+            swipeLabel={'"SWIPE" →'}
+          />
+        )}
+
+        <FilmGrain opacity={brand.rules.grainOpacity} />
+      </AbsoluteFill>
+    );
+  }
+
+  // 3B. GALLERY-WHITE EDITORIAL LOOKBOOK PLATE (Slides 3, 5)
+  // Stark Gallery Off-White wall + framed flash photograph plate + overlapping HUD
   return (
-    <AbsoluteFill
-      style={{
-        backgroundColor: brand.palette.paper,
-        overflow: "hidden",
-      }}
-    >
-      {/* Colossal cropped poster ghost typography filling the architectural negative space */}
+    <AbsoluteFill style={{ backgroundColor: brand.palette.paper, overflow: "hidden" }}>
       <GhostPosterType
         lines={ghostLines}
         brand={brand}
         color={brand.palette.ink}
-        opacity={0.058}
-        fontSize={275}
-        top={215 + vPad * 0.5}
+        opacity={0.055}
+        fontSize={270}
+        top={180 + vPad * 0.4}
         left={-18}
       />
 
@@ -462,16 +593,17 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
       <div
         style={{
           position: "absolute",
-          top: 118 + vPad,
+          top: 108 + vPad,
           left: 56,
           right: 56,
-          bottom: 120 + vPad,
+          bottom: 106 + vPad,
           display: "flex",
           flexDirection: "column",
-          justifyContent: "flex-start",
+          justifyContent: "space-between",
           zIndex: 15,
         }}
       >
+        {/* Top Row: Step + Headline + Hang-Tag Colophon */}
         <div>
           <div
             style={{
@@ -483,7 +615,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
           >
             <div style={{ flex: 1 }}>
               {slide.stepBadge && (
-                <div style={{ marginBottom: 14 }}>
+                <div style={{ marginBottom: 10 }}>
                   <WovenZipTag text={`STEP ${slide.stepBadge}`} brand={brand} />
                 </div>
               )}
@@ -492,7 +624,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
                 headline={slide.headline}
                 brand={brand}
                 color={brand.palette.ink}
-                fontSize={76}
+                fontSize={66}
                 lineHeight={0.94}
                 uppercase
                 quoteAccent={false}
@@ -500,54 +632,69 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
                 weight={700}
               />
 
-              <div
-                style={{
-                  marginTop: 12,
-                  fontFamily: brand.typography.mono,
-                  fontSize: 12,
-                  fontWeight: 500,
-                  letterSpacing: "0.14em",
-                  color: brand.palette.muted,
-                  textTransform: "uppercase",
-                }}
-              >
-                PERPLEX STUDIOS™ c/o MODULE 0{stepNum} // ISOLATED ROLE EXECUTION
-              </div>
+              {slide.body && (
+                <div
+                  style={{
+                    marginTop: 14,
+                    paddingLeft: 16,
+                    borderLeft: `2px solid ${brand.palette.ink}`,
+                    maxWidth: 740,
+                  }}
+                >
+                  <BodyText
+                    body={slide.body}
+                    boldPhrase={slide.boldPhrase}
+                    brand={brand}
+                    color="#292825"
+                    fontSize={22}
+                  />
+                </div>
+              )}
             </div>
 
             <HouseColophon stepIndex={Math.max(1, stepNum)} brand={brand} />
           </div>
+        </div>
 
-          {slide.body && (
+        {/* Center/Lower Editorial Plate + Overlapping Glass HUD (True Lookbook Depth!) */}
+        <div style={{ position: "relative", marginTop: 16, flex: 1, display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
+          {heroSrc && (
             <div
               style={{
-                marginTop: 22,
-                paddingLeft: 18,
-                borderLeft: `2px solid ${brand.palette.ink}`,
-                maxWidth: 860,
+                position: "absolute",
+                top: 0,
+                left: 0,
+                right: 0,
+                height: isReel ? 560 : 420,
+                border: `1px solid ${brand.palette.ink}`,
+                overflow: "hidden",
+                zIndex: 10,
               }}
             >
-              <BodyText
-                body={slide.body}
-                boldPhrase={slide.boldPhrase}
-                brand={brand}
-                color="#292825"
-                fontSize={25}
+              <Img
+                src={heroSrc}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  transform: `scale(${heroScale})`,
+                }}
+              />
+              <div
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  background:
+                    "linear-gradient(180deg, rgba(10,10,10,0) 50%, rgba(10,10,10,0.45) 100%)",
+                }}
               />
             </div>
           )}
-        </div>
 
-        <div
-          style={{
-            flex: 1,
-            display: "flex",
-            alignItems: "center",
-            paddingTop: 24,
-            paddingBottom: 12,
-          }}
-        >
-          <ProofWidget slide={slide} brand={brand} />
+          {/* Overlapping Architectural HUD anchored over the lower edge of the editorial photo */}
+          <div style={{ position: "relative", zIndex: 20, marginLeft: 18, marginRight: 18 }}>
+            <ProofWidget slide={slide} brand={brand} glass={false} />
+          </div>
         </div>
       </div>
 
@@ -556,6 +703,7 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
           tabs={navTabs}
           activeIndex={slide.activeNavIndex}
           brand={brand}
+          dark={false}
           swipeLabel={'"SWIPE" →'}
         />
       )}

@@ -4,29 +4,44 @@ import { WovenZipTag } from "./EditorialChrome";
 import type { BrandTokens, SlideData } from "./types";
 
 /**
- * Museum-Grade Architectural 1px Spec Sheet Card (Clean, Zero Clutter)
+ * Dual-Mode Spec HUD Shell:
+ * - glass=true (Dark Full-Bleed Flash Lookbook): Smoked-obsidian frosted glass + chrome specular top edge
+ * - glass=false (Gallery White Lookbook Plate): Frosted archival paper/white glass overlapping photo plate
  */
 const ArchitecturalSpecCard: React.FC<{
   title: string;
   specTag?: string;
   brand: BrandTokens;
+  glass?: boolean;
   children: React.ReactNode;
-}> = ({ title, specTag = "SPEC // VERIFIED", brand, children }) => {
+}> = ({ title, specTag = "SPEC // VERIFIED", brand, glass = false, children }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const enter = spring({
     frame: Math.max(0, frame - 6),
     fps,
-    config: { damping: 20, stiffness: 150 },
+    config: { damping: 20, stiffness: 155 },
   });
+
+  const bg = glass ? "rgba(10, 10, 11, 0.78)" : "rgba(255, 255, 255, 0.94)";
+  const borderCol = glass ? "rgba(247, 247, 245, 0.24)" : brand.palette.ink;
+  const headerBg = glass ? "rgba(255, 255, 255, 0.05)" : brand.palette.paper;
+  const headerBorder = glass ? "rgba(247, 247, 245, 0.14)" : brand.palette.border;
+  const titleCol = glass ? "#F7F7F5" : brand.palette.ink;
+  const tagCol = glass ? "rgba(247, 247, 245, 0.56)" : brand.palette.muted;
 
   return (
     <div
       style={{
         width: "100%",
-        background: brand.palette.surface,
-        border: `1px solid ${brand.palette.ink}`,
-        transform: `translateY(${interpolate(enter, [0, 1], [14, 0])}px)`,
+        background: bg,
+        backdropFilter: "blur(20px)",
+        WebkitBackdropFilter: "blur(20px)",
+        border: `1px solid ${borderCol}`,
+        boxShadow: glass
+          ? "0 24px 64px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.22)"
+          : "0 18px 46px rgba(10, 10, 10, 0.10)",
+        transform: `translateY(${interpolate(enter, [0, 1], [16, 0])}px)`,
         opacity: enter,
         position: "relative",
       }}
@@ -36,9 +51,9 @@ const ArchitecturalSpecCard: React.FC<{
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          padding: "13px 24px",
-          borderBottom: `1px solid ${brand.palette.border}`,
-          background: brand.palette.paper,
+          padding: "12px 22px",
+          borderBottom: `1px solid ${headerBorder}`,
+          background: headerBg,
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -46,17 +61,17 @@ const ArchitecturalSpecCard: React.FC<{
             style={{
               width: 7,
               height: 7,
-              background: brand.palette.ink,
+              background: glass ? brand.palette.accent : brand.palette.ink,
               display: "inline-block",
             }}
           />
           <span
             style={{
               fontFamily: brand.typography.mono,
-              fontSize: 14,
+              fontSize: 13,
               fontWeight: 600,
-              letterSpacing: "0.1em",
-              color: brand.palette.ink,
+              letterSpacing: "0.12em",
+              color: titleCol,
               textTransform: "uppercase",
             }}
           >
@@ -69,14 +84,14 @@ const ArchitecturalSpecCard: React.FC<{
             fontSize: 12,
             fontWeight: 500,
             letterSpacing: "0.14em",
-            color: brand.palette.muted,
+            color: tagCol,
           }}
         >
           {specTag}
         </span>
       </div>
 
-      <div style={{ padding: "24px 26px" }}>{children}</div>
+      <div style={{ padding: "20px 24px" }}>{children}</div>
     </div>
   );
 };
@@ -84,9 +99,15 @@ const ArchitecturalSpecCard: React.FC<{
 export const ProofWidget: React.FC<{
   slide: SlideData;
   brand: BrandTokens;
-}> = ({ slide, brand }) => {
+  glass?: boolean;
+}> = ({ slide, brand, glass = false }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+
+  const fg = glass ? "#F7F7F5" : brand.palette.ink;
+  const muted = glass ? "rgba(247, 247, 245, 0.58)" : brand.palette.muted;
+  const subtleRule = glass ? "rgba(247, 247, 245, 0.14)" : brand.palette.border;
+  const innerBg = glass ? "rgba(255, 255, 255, 0.05)" : brand.palette.paper;
 
   if (slide.widgetType === "outliers-table" && slide.outliers) {
     return (
@@ -94,18 +115,19 @@ export const ProofWidget: React.FC<{
         title={slide.widgetTitle ?? "01_brief.json · Outlier angles"}
         specTag="SIGNAL MATRIX"
         brand={brand}
+        glass={glass}
       >
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "1fr 130px 170px",
+            gridTemplateColumns: "1fr 125px 165px",
             fontFamily: brand.typography.mono,
-            fontSize: 13,
-            fontWeight: 700,
-            color: brand.palette.muted,
+            fontSize: 12,
+            fontWeight: 600,
+            color: muted,
             letterSpacing: "0.14em",
-            paddingBottom: 12,
-            borderBottom: `1px solid ${brand.palette.ink}`,
+            paddingBottom: 10,
+            borderBottom: `1px solid ${glass ? "rgba(247,247,245,0.28)" : brand.palette.ink}`,
           }}
         >
           <span>CONCEPT ANGLE</span>
@@ -120,16 +142,24 @@ export const ProofWidget: React.FC<{
               fps,
               config: { damping: 20, stiffness: 180 },
             });
+            const rowBg = row.highlight
+              ? glass
+                ? "rgba(255, 255, 255, 0.12)"
+                : brand.palette.ink
+              : "transparent";
+            const rowText = row.highlight ? "#FFFFFF" : fg;
+            const rowMetric = row.highlight ? "rgba(255,255,255,0.72)" : muted;
+
             return (
               <div
                 key={row.post}
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "1fr 130px 170px",
+                  gridTemplateColumns: "1fr 125px 165px",
                   alignItems: "center",
-                  padding: "20px 14px",
-                  background: row.highlight ? brand.palette.ink : "transparent",
-                  borderBottom: `1px solid ${brand.palette.border}`,
+                  padding: "16px 12px",
+                  background: rowBg,
+                  borderBottom: `1px solid ${subtleRule}`,
                   opacity: rowSpring,
                   transform: `translateY(${interpolate(rowSpring, [0, 1], [10, 0])}px)`,
                 }}
@@ -137,11 +167,11 @@ export const ProofWidget: React.FC<{
                 <span
                   style={{
                     fontFamily: brand.typography.sans,
-                    fontSize: 21,
-                    fontWeight: row.highlight ? 700 : 500,
-                    color: row.highlight ? "#FFFFFF" : brand.palette.ink,
-                    paddingRight: 16,
-                    letterSpacing: "-0.015em",
+                    fontSize: 19,
+                    fontWeight: row.highlight ? 600 : 400,
+                    color: rowText,
+                    paddingRight: 14,
+                    letterSpacing: "-0.01em",
                   }}
                 >
                   {row.post}
@@ -149,9 +179,9 @@ export const ProofWidget: React.FC<{
                 <span
                   style={{
                     fontFamily: brand.typography.mono,
-                    fontSize: 15,
-                    fontWeight: 600,
-                    color: row.highlight ? "rgba(255,255,255,0.68)" : brand.palette.muted,
+                    fontSize: 14,
+                    fontWeight: 500,
+                    color: rowMetric,
                     textAlign: "right",
                     whiteSpace: "nowrap",
                   }}
@@ -161,10 +191,10 @@ export const ProofWidget: React.FC<{
                 <span
                   style={{
                     fontFamily: brand.typography.mono,
-                    fontSize: 15,
-                    fontWeight: 700,
+                    fontSize: 13,
+                    fontWeight: 600,
                     letterSpacing: "0.1em",
-                    color: row.highlight ? "#FFFFFF" : brand.palette.ink,
+                    color: rowText,
                     textAlign: "right",
                     whiteSpace: "nowrap",
                   }}
@@ -207,25 +237,26 @@ export const ProofWidget: React.FC<{
     return (
       <ArchitecturalSpecCard
         title={slide.widgetTitle ?? "brand.tokens.json"}
-        specTag="SINGLE SOURCE"
+        specTag="ATELIER SPEC"
         brand={brand}
+        glass={glass}
       >
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
           <div
             style={{
-              background: brand.palette.paper,
-              padding: 20,
-              border: `1px solid ${brand.palette.border}`,
+              background: innerBg,
+              padding: 16,
+              border: `1px solid ${subtleRule}`,
             }}
           >
             <div
               style={{
                 fontFamily: brand.typography.mono,
-                fontSize: 13,
-                fontWeight: 700,
-                color: brand.palette.muted,
+                fontSize: 12,
+                fontWeight: 600,
+                color: muted,
                 letterSpacing: "0.14em",
-                marginBottom: 14,
+                marginBottom: 10,
               }}
             >
               TYPOGRAPHY
@@ -233,13 +264,13 @@ export const ProofWidget: React.FC<{
             <div
               style={{
                 fontFamily: brand.typography.display,
-                fontSize: 38,
+                fontSize: 34,
                 fontWeight: 700,
                 letterSpacing: "-0.035em",
-                color: brand.palette.ink,
+                color: fg,
                 lineHeight: 0.96,
                 textTransform: "uppercase",
-                marginBottom: 8,
+                marginBottom: 6,
               }}
             >
               INTER TIGHT
@@ -248,11 +279,11 @@ export const ProofWidget: React.FC<{
               style={{
                 fontFamily: brand.typography.editorial ?? "'Instrument Serif', Georgia, serif",
                 fontStyle: "italic",
-                fontSize: 38,
+                fontSize: 34,
                 fontWeight: 400,
-                color: brand.palette.ink,
+                color: fg,
                 lineHeight: 1.0,
-                marginBottom: 10,
+                marginBottom: 8,
               }}
             >
               &ldquo;Instrument Serif&rdquo;
@@ -260,9 +291,9 @@ export const ProofWidget: React.FC<{
             <div
               style={{
                 fontFamily: brand.typography.mono,
-                fontSize: 14,
+                fontSize: 13,
                 fontWeight: 500,
-                color: brand.palette.muted,
+                color: muted,
               }}
             >
               Inter · IBM Plex Mono
@@ -271,24 +302,24 @@ export const ProofWidget: React.FC<{
 
           <div
             style={{
-              background: brand.palette.paper,
-              padding: 20,
-              border: `1px solid ${brand.palette.border}`,
+              background: innerBg,
+              padding: 16,
+              border: `1px solid ${subtleRule}`,
             }}
           >
             <div
               style={{
                 fontFamily: brand.typography.mono,
-                fontSize: 13,
-                fontWeight: 700,
-                color: brand.palette.muted,
+                fontSize: 12,
+                fontWeight: 600,
+                color: muted,
                 letterSpacing: "0.14em",
-                marginBottom: 12,
+                marginBottom: 10,
               }}
             >
               MONOCHROME PALETTE
             </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               {swatches.map((sw, idx) => {
                 const s = spring({
                   frame: Math.max(0, frame - (10 + idx * 7)),
@@ -302,7 +333,7 @@ export const ProofWidget: React.FC<{
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "space-between",
-                      padding: "10px 13px",
+                      padding: "8px 12px",
                       background: sw.hex,
                       border: sw.darkText ? `1px solid ${brand.palette.border}` : "none",
                       opacity: s,
@@ -312,8 +343,8 @@ export const ProofWidget: React.FC<{
                     <span
                       style={{
                         fontFamily: brand.typography.mono,
-                        fontSize: 13,
-                        fontWeight: 700,
+                        fontSize: 12,
+                        fontWeight: 600,
                         letterSpacing: "0.08em",
                         color: sw.darkText ? brand.palette.ink : "#FFFFFF",
                       }}
@@ -323,8 +354,8 @@ export const ProofWidget: React.FC<{
                     <span
                       style={{
                         fontFamily: brand.typography.mono,
-                        fontSize: 13,
-                        fontWeight: 600,
+                        fontSize: 12,
+                        fontWeight: 500,
                         color: sw.darkText ? brand.palette.muted : "rgba(255,255,255,0.82)",
                       }}
                     >
@@ -339,14 +370,14 @@ export const ProofWidget: React.FC<{
 
         <div
           style={{
-            marginTop: 18,
-            paddingTop: 16,
-            borderTop: `1px solid ${brand.palette.border}`,
+            marginTop: 14,
+            paddingTop: 14,
+            borderTop: `1px solid ${subtleRule}`,
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
             flexWrap: "wrap",
-            gap: 10,
+            gap: 8,
           }}
         >
           {rules.map((rule) => (
@@ -354,13 +385,13 @@ export const ProofWidget: React.FC<{
               key={rule}
               style={{
                 fontFamily: brand.typography.mono,
-                fontSize: 14,
+                fontSize: 12,
                 fontWeight: 600,
                 letterSpacing: "0.06em",
-                color: brand.palette.ink,
-                background: brand.palette.paper,
-                border: `1px solid ${brand.palette.border}`,
-                padding: "7px 12px",
+                color: fg,
+                background: innerBg,
+                border: `1px solid ${subtleRule}`,
+                padding: "5px 10px",
                 textTransform: "uppercase",
               }}
             >
@@ -387,25 +418,26 @@ export const ProofWidget: React.FC<{
         title={slide.widgetTitle ?? data.filename}
         specTag="EXIT 0 GATE"
         brand={brand}
+        glass={glass}
       >
         <div
           style={{
-            background: brand.palette.paper,
-            padding: "24px 26px",
-            border: `1px solid ${brand.palette.border}`,
+            background: innerBg,
+            padding: "20px 22px",
+            border: `1px solid ${subtleRule}`,
           }}
         >
           <div
             style={{
               display: "inline-block",
               fontFamily: brand.typography.sans,
-              fontSize: 26,
-              fontWeight: 700,
-              letterSpacing: "-0.025em",
-              color: brand.palette.ink,
-              borderBottom: `2px solid ${brand.palette.ink}`,
-              paddingBottom: 5,
-              minHeight: 40,
+              fontSize: 23,
+              fontWeight: 600,
+              letterSpacing: "-0.02em",
+              color: fg,
+              borderBottom: `2px solid ${glass ? "#FFFFFF" : brand.palette.ink}`,
+              paddingBottom: 4,
+              minHeight: 36,
             }}
           >
             {visibleHook}
@@ -416,27 +448,27 @@ export const ProofWidget: React.FC<{
 
           <div
             style={{
-              marginTop: 10,
+              marginTop: 8,
               fontFamily: brand.typography.mono,
-              fontSize: 14,
-              fontWeight: 600,
+              fontSize: 13,
+              fontWeight: 500,
               letterSpacing: "0.1em",
-              color: brand.palette.muted,
+              color: muted,
               textTransform: "uppercase",
             }}
           >
             ^ {data.hookAnnotation}
           </div>
 
-          <div style={{ marginTop: 18, display: "flex", flexDirection: "column", gap: 8 }}>
+          <div style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 6 }}>
             {data.lines.map((line, i) => (
               <div
                 key={line}
                 style={{
                   fontFamily: brand.typography.sans,
-                  fontSize: 20,
-                  color: brand.palette.muted,
-                  lineHeight: 1.42,
+                  fontSize: 18,
+                  color: muted,
+                  lineHeight: 1.4,
                   opacity: interpolate(frame, [32 + i * 10, 44 + i * 10], [0, 1], {
                     extrapolateLeft: "clamp",
                     extrapolateRight: "clamp",
@@ -450,9 +482,9 @@ export const ProofWidget: React.FC<{
 
           <div
             style={{
-              marginTop: 22,
-              paddingTop: 16,
-              borderTop: `1px solid ${brand.palette.border}`,
+              marginTop: 18,
+              paddingTop: 14,
+              borderTop: `1px solid ${subtleRule}`,
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
@@ -461,12 +493,12 @@ export const ProofWidget: React.FC<{
             <span
               style={{
                 fontFamily: brand.typography.mono,
-                fontSize: 14,
-                fontWeight: 700,
+                fontSize: 13,
+                fontWeight: 600,
                 letterSpacing: "0.1em",
-                color: "#FFFFFF",
-                background: brand.palette.ink,
-                padding: "8px 14px",
+                color: glass ? brand.palette.ink : "#FFFFFF",
+                background: glass ? "#F7F7F5" : brand.palette.ink,
+                padding: "7px 13px",
                 textTransform: "uppercase",
               }}
             >
@@ -494,29 +526,30 @@ export const ProofWidget: React.FC<{
         title={slide.widgetTitle ?? "Visual Director · 04_assets"}
         specTag="LOOKBOOK LOCK"
         brand={brand}
+        glass={glass}
       >
         <div
           style={{
-            background: brand.palette.paper,
-            padding: "18px 20px",
-            border: `1px solid ${brand.palette.border}`,
-            marginBottom: 16,
+            background: innerBg,
+            padding: "14px 18px",
+            border: `1px solid ${subtleRule}`,
+            marginBottom: 14,
           }}
         >
-          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 12 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}>
             <div style={{ display: "flex", gap: 8 }}>
               {data.pills.map((pill) => (
                 <span
                   key={pill}
                   style={{
                     fontFamily: brand.typography.mono,
-                    fontSize: 13,
+                    fontSize: 12,
                     fontWeight: 600,
                     letterSpacing: "0.08em",
-                    color: brand.palette.ink,
-                    background: "#FFFFFF",
-                    border: `1px solid ${brand.palette.border}`,
-                    padding: "4px 10px",
+                    color: fg,
+                    background: glass ? "rgba(255,255,255,0.08)" : "#FFFFFF",
+                    border: `1px solid ${subtleRule}`,
+                    padding: "3px 9px",
                     textTransform: "uppercase",
                   }}
                 >
@@ -527,12 +560,12 @@ export const ProofWidget: React.FC<{
             <span
               style={{
                 fontFamily: brand.typography.mono,
-                fontSize: 13,
-                fontWeight: 700,
+                fontSize: 12,
+                fontWeight: 600,
                 letterSpacing: "0.12em",
                 color: "#FFFFFF",
                 background: brand.palette.ink,
-                padding: "5px 14px",
+                padding: "4px 12px",
                 textTransform: "uppercase",
               }}
             >
@@ -543,10 +576,10 @@ export const ProofWidget: React.FC<{
           <div
             style={{
               fontFamily: brand.typography.mono,
-              fontSize: 17,
-              color: brand.palette.ink,
-              minHeight: 50,
-              lineHeight: 1.42,
+              fontSize: 15,
+              color: fg,
+              minHeight: 44,
+              lineHeight: 1.4,
             }}
           >
             {data.promptText.slice(0, typedLen)}
@@ -556,23 +589,23 @@ export const ProofWidget: React.FC<{
         <div
           style={{
             background: brand.palette.ink,
-            padding: "16px 20px",
+            padding: "14px 18px",
           }}
         >
           <div
             style={{
               fontFamily: brand.typography.mono,
-              fontSize: 13,
+              fontSize: 12,
               fontWeight: 600,
               letterSpacing: "0.14em",
               color: "rgba(255,255,255,0.55)",
-              marginBottom: 12,
+              marginBottom: 10,
               textTransform: "uppercase",
             }}
           >
             ARCHIVE // {data.folderName}
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
             {data.files.map((f, idx) => {
               const pop = spring({
                 frame: Math.max(0, frame - (44 + idx * 7)),
@@ -588,24 +621,24 @@ export const ProofWidget: React.FC<{
                     justifyContent: "space-between",
                     background: "#161618",
                     border: "1px solid rgba(255,255,255,0.14)",
-                    padding: "11px 14px",
+                    padding: "9px 12px",
                     opacity: pop,
                     transform: `translateY(${interpolate(pop, [0, 1], [8, 0])}px)`,
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
                     <div
                       style={{
-                        width: 8,
-                        height: 8,
+                        width: 7,
+                        height: 7,
                         background: f.color === "#0B0B0C" ? "#F7F7F5" : f.color,
                       }}
                     />
                     <span
                       style={{
                         fontFamily: brand.typography.mono,
-                        fontSize: 16,
-                        fontWeight: 600,
+                        fontSize: 14,
+                        fontWeight: 500,
                         color: "#F7F7F5",
                       }}
                     >
@@ -615,7 +648,7 @@ export const ProofWidget: React.FC<{
                   <span
                     style={{
                       fontFamily: brand.typography.mono,
-                      fontSize: 12,
+                      fontSize: 11,
                       letterSpacing: "0.1em",
                       color: "rgba(255,255,255,0.48)",
                     }}
@@ -644,21 +677,22 @@ export const ProofWidget: React.FC<{
         title={slide.widgetTitle ?? "Remotion · Code-rendered output"}
         specTag="30 FPS // JSON"
         brand={brand}
+        glass={glass}
       >
         <div
           style={{
             display: "flex",
             justifyContent: "space-between",
             alignItems: "baseline",
-            marginBottom: 14,
+            marginBottom: 12,
           }}
         >
           <span
             style={{
               fontFamily: brand.typography.mono,
-              fontSize: 17,
-              fontWeight: 700,
-              color: brand.palette.ink,
+              fontSize: 16,
+              fontWeight: 600,
+              color: fg,
             }}
           >
             $ {data.command}
@@ -666,9 +700,9 @@ export const ProofWidget: React.FC<{
           <span
             style={{
               fontFamily: brand.typography.mono,
-              fontSize: 18,
-              fontWeight: 700,
-              color: brand.palette.ink,
+              fontSize: 16,
+              fontWeight: 600,
+              color: fg,
             }}
           >
             FRAME {currentRenderedFrame} / {data.totalFrames}
@@ -678,22 +712,22 @@ export const ProofWidget: React.FC<{
         <div
           style={{
             width: "100%",
-            height: 8,
-            background: brand.palette.border,
+            height: 6,
+            background: subtleRule,
             overflow: "hidden",
-            marginBottom: 22,
+            marginBottom: 18,
           }}
         >
           <div
             style={{
               width: `${progress * 100}%`,
               height: "100%",
-              background: brand.palette.ink,
+              background: glass ? "#FFFFFF" : brand.palette.ink,
             }}
           />
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12 }}>
           {data.cards.map((card, i) => {
             const unlocked = progress >= (i + 0.5) / data.cards.length;
             return (
@@ -701,9 +735,15 @@ export const ProofWidget: React.FC<{
                 key={card.label}
                 style={{
                   aspectRatio: "4 / 5",
-                  background: card.dark ? brand.palette.ink : brand.palette.paper,
-                  border: `1px solid ${card.dark ? brand.palette.ink : brand.palette.border}`,
-                  padding: 14,
+                  background: card.dark
+                    ? glass
+                      ? "rgba(255,255,255,0.08)"
+                      : brand.palette.ink
+                    : glass
+                      ? "rgba(247,247,245,0.92)"
+                      : brand.palette.paper,
+                  border: `1px solid ${subtleRule}`,
+                  padding: 12,
                   display: "flex",
                   flexDirection: "column",
                   justifyContent: "space-between",
@@ -713,10 +753,10 @@ export const ProofWidget: React.FC<{
                 <span
                   style={{
                     fontFamily: brand.typography.mono,
-                    fontSize: 12,
+                    fontSize: 11,
                     fontWeight: 600,
                     letterSpacing: "0.1em",
-                    color: card.dark ? "rgba(255,255,255,0.52)" : brand.palette.muted,
+                    color: card.dark ? "rgba(255,255,255,0.55)" : brand.palette.muted,
                   }}
                 >
                   0{i + 1}
@@ -724,9 +764,9 @@ export const ProofWidget: React.FC<{
                 <span
                   style={{
                     fontFamily: brand.typography.display,
-                    fontSize: 16,
-                    fontWeight: 800,
-                    letterSpacing: "-0.03em",
+                    fontSize: 15,
+                    fontWeight: 700,
+                    letterSpacing: "-0.025em",
                     textTransform: "uppercase",
                     lineHeight: 1.05,
                     color: card.dark ? "#F7F7F5" : brand.palette.ink,
@@ -741,13 +781,13 @@ export const ProofWidget: React.FC<{
 
         <div
           style={{
-            marginTop: 18,
-            paddingTop: 14,
-            borderTop: `1px solid ${brand.palette.border}`,
+            marginTop: 16,
+            paddingTop: 12,
+            borderTop: `1px solid ${subtleRule}`,
             fontFamily: brand.typography.mono,
-            fontSize: 14,
-            fontWeight: 600,
-            color: brand.palette.muted,
+            fontSize: 13,
+            fontWeight: 500,
+            color: muted,
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
@@ -755,7 +795,7 @@ export const ProofWidget: React.FC<{
         >
           <span>OUT // {data.destination}</span>
           <WovenZipTag
-            text={progress >= 0.99 ? "\"READY\"" : "\"RENDERING\""}
+            text={progress >= 0.99 ? '"READY"' : '"RENDERING"'}
             brand={brand}
             accent={progress >= 0.99}
             delay={0}

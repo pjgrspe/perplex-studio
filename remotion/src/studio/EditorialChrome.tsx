@@ -628,8 +628,10 @@ export const BodyText: React.FC<{
   boldPhrase?: string;
   brand: BrandTokens;
   color: string;
+  boldColor?: string;
   fontSize?: number;
-}> = ({ body, boldPhrase, brand, color, fontSize = 25 }) => {
+}> = ({ body, boldPhrase, brand, color, boldColor, fontSize = 25 }) => {
+  const strongCol = boldColor ?? brand.palette.ink;
   const baseStyle: React.CSSProperties = {
     fontFamily: brand.typography.sans,
     fontSize,
@@ -654,8 +656,8 @@ export const BodyText: React.FC<{
       <strong
         style={{
           fontWeight: 600,
-          color: brand.palette.ink,
-          borderBottom: `1.5px solid ${brand.palette.ink}`,
+          color: strongCol,
+          borderBottom: `1.5px solid ${strongCol}`,
           paddingBottom: 1,
         }}
       >
@@ -667,27 +669,33 @@ export const BodyText: React.FC<{
 };
 
 /**
- * Architectural tabular footer nav with monochrome diagonal trim accent
+ * Architectural tabular footer nav (supports both Gallery White and Dark Full-Bleed Flash slides)
  */
 export const ProgressNavBar: React.FC<{
   tabs: string[];
   activeIndex: number;
   brand: BrandTokens;
+  dark?: boolean;
   swipeLabel?: string;
-}> = ({ tabs, activeIndex, brand, swipeLabel = '"SWIPE" →' }) => {
+}> = ({ tabs, activeIndex, brand, dark = false, swipeLabel = '"SWIPE" →' }) => {
+  const ruleCol = dark ? "rgba(247,247,245,0.22)" : brand.palette.ink;
+  const mutedCol = dark ? "rgba(247,247,245,0.52)" : brand.palette.muted;
+  const activeBg = dark ? "#F7F7F5" : brand.palette.ink;
+  const activeFg = dark ? brand.palette.ink : "#FFFFFF";
+
   return (
     <div
       style={{
         position: "absolute",
-        bottom: 36,
+        bottom: 34,
         left: 54,
         right: 54,
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        borderTop: `1.5px solid ${brand.palette.ink}`,
-        paddingTop: 18,
-        zIndex: 25,
+        borderTop: `1px solid ${ruleCol}`,
+        paddingTop: 16,
+        zIndex: 28,
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
@@ -705,8 +713,8 @@ export const ProgressNavBar: React.FC<{
                 fontWeight: isActive ? 600 : 400,
                 letterSpacing: "0.12em",
                 textTransform: "uppercase",
-                color: isActive ? "#FFFFFF" : brand.palette.muted,
-                background: isActive ? brand.palette.ink : "transparent",
+                color: isActive ? activeFg : mutedCol,
+                background: isActive ? activeBg : "transparent",
                 padding: isActive ? "6px 11px" : "6px 2px",
               }}
             >
@@ -732,8 +740,8 @@ export const ProgressNavBar: React.FC<{
           fontSize: 13,
           fontWeight: 600,
           letterSpacing: "0.14em",
-          color: "#FFFFFF",
-          background: brand.palette.ink,
+          color: activeFg,
+          background: activeBg,
           padding: "8px 16px",
           textTransform: "uppercase",
         }}

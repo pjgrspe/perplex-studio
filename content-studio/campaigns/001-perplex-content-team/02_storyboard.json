@@ -13,62 +13,67 @@
       "theme": "dark",
       "asset": "cover.jpg",
       "pills": ["Strategy", "Brand File", "Remotion"],
-      "swipeLabel": "SWIPE ->"
+      "swipeLabel": "\"SWIPE\" →"
     },
     {
       "index": 2,
       "id": "step-1-strategist",
       "template": "step-card",
-      "theme": "paper",
+      "theme": "dark",
+      "asset": "step_01.jpg",
       "stepBadge": "1/5",
       "activeNavIndex": 0,
       "widgetType": "outliers-table",
       "widgetTitle": "01_brief.json · Outlier angles",
-      "swipeLabel": "SWIPE ->"
+      "swipeLabel": "\"SWIPE\" →"
     },
     {
       "index": 3,
       "id": "step-2-creative",
       "template": "step-card",
       "theme": "paper",
+      "asset": "step_02.jpg",
       "stepBadge": "2/5",
       "activeNavIndex": 1,
       "widgetType": "brand-spec",
       "widgetTitle": "brand.tokens.json · Single source of truth",
-      "swipeLabel": "SWIPE ->"
+      "swipeLabel": "\"SWIPE\" →"
     },
     {
       "index": 4,
       "id": "step-3-copywriter",
       "template": "step-card",
-      "theme": "paper",
+      "theme": "dark",
+      "asset": "step_03.jpg",
       "stepBadge": "3/5",
       "activeNavIndex": 2,
       "widgetType": "copy-linter",
       "widgetTitle": "validate-campaign.mjs · Mechanical copy gate",
-      "swipeLabel": "SWIPE ->"
+      "swipeLabel": "\"SWIPE\" →"
     },
     {
       "index": 5,
       "id": "step-4-visuals",
       "template": "step-card",
       "theme": "paper",
+      "asset": "step_04.jpg",
       "stepBadge": "4/5",
       "activeNavIndex": 3,
       "widgetType": "asset-finder",
       "widgetTitle": "Visual Director · Locked style prompt",
-      "swipeLabel": "SWIPE ->"
+      "swipeLabel": "\"SWIPE\" →"
     },
     {
       "index": 6,
       "id": "step-5-editor",
       "template": "step-card",
-      "theme": "paper",
+      "theme": "dark",
+      "asset": "step_05.jpg",
       "stepBadge": "5/5",
       "activeNavIndex": 4,
       "widgetType": "render-progress",
       "widgetTitle": "Remotion · Code-rendered output",
-      "swipeLabel": "SWIPE ->"
+      "swipeLabel": "\"SWIPE\" →"
     },
     {
       "index": 7,
