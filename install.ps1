@@ -44,6 +44,9 @@ $SkillFiles = @(
 $RemotionFiles = @(
     "remotion/package.json",
     "remotion/tsconfig.json",
+    "remotion/public/brand/perplex-logo-ink.png",
+    "remotion/public/brand/perplex-logo-light.png",
+    "remotion/public/brand/perplex-logo-vermilion.png",
     "remotion/src/index.ts",
     "remotion/src/Root.tsx",
     "remotion/src/studio/types.ts",

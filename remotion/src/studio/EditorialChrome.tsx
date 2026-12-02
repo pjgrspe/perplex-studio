@@ -1,5 +1,5 @@
 import React from "react";
-import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import type { BrandTokens } from "./types";
 
 /**
@@ -38,80 +38,28 @@ export const FilmGrain: React.FC<{ opacity: number }> = ({ opacity }) => {
 };
 
 /**
- * Signature PERPLEX stretched wireframe oval globe + bold italic P emblem
- * Directly honoring PERPLEX Clothing Co. heritage.
+ * Official PERPLEX stretched wireframe globe + P logo (pixel-perfect transparent PNGs)
  */
 export const PerplexGlobeMark: React.FC<{
   width?: number;
-  strokeColor?: string;
-  fillBg?: string;
-  pColor?: string;
-}> = ({
-  width = 128,
-  strokeColor = "#111111",
-  fillBg = "transparent",
-  pColor = "#111111",
-}) => {
-  const height = Math.round(width * 0.48);
+  variant?: "ink" | "light" | "vermilion";
+}> = ({ width = 128, variant = "ink" }) => {
+  const fileMap = {
+    ink: "brand/perplex-logo-ink.png",
+    light: "brand/perplex-logo-light.png",
+    vermilion: "brand/perplex-logo-vermilion.png",
+  } as const;
 
   return (
-    <svg
-      width={width}
-      height={height}
-      viewBox="0 0 220 106"
-      fill="none"
-      style={{ display: "block", flexShrink: 0 }}
-    >
-      {/* Outer stretched oval */}
-      <ellipse
-        cx="110"
-        cy="53"
-        rx="102"
-        ry="44"
-        fill={fillBg}
-        stroke={strokeColor}
-        strokeWidth="6.5"
-      />
-      {/* Longitude wireframe curves */}
-      <ellipse cx="110" cy="53" rx="68" ry="44" stroke={strokeColor} strokeWidth="5" />
-      <ellipse cx="110" cy="53" rx="34" ry="44" stroke={strokeColor} strokeWidth="5" />
-      {/* Latitude curves */}
-      <line x1="8" y1="53" x2="212" y2="53" stroke={strokeColor} strokeWidth="5.5" />
-      <path d="M 24 31 Q 110 43 196 31" stroke={strokeColor} strokeWidth="4.5" fill="none" />
-      <path d="M 24 75 Q 110 63 196 75" stroke={strokeColor} strokeWidth="4.5" fill="none" />
-
-      {/* Center crisp badge backing for italic P */}
-      <ellipse
-        cx="110"
-        cy="53"
-        rx="32"
-        ry="31"
-        fill={fillBg === "transparent" ? strokeColor : fillBg}
-      />
-      <text
-        x="108"
-        y="71"
-        textAnchor="middle"
-        fill={fillBg === "transparent" ? "#ECE9E1" : pColor}
-        fontFamily="'Arial Black', 'Helvetica Neue', Impact, sans-serif"
-        fontSize="54"
-        fontWeight="900"
-        fontStyle="italic"
-      >
-        P
-      </text>
-      <text
-        x="209"
-        y="99"
-        textAnchor="end"
-        fill={strokeColor}
-        fontFamily="'Helvetica Neue', Arial, sans-serif"
-        fontSize="12"
-        fontWeight="800"
-      >
-        TM
-      </text>
-    </svg>
+    <Img
+      src={staticFile(fileMap[variant])}
+      style={{
+        width,
+        height: "auto",
+        display: "block",
+        flexShrink: 0,
+      }}
+    />
   );
 };
 
@@ -155,12 +103,7 @@ export const PosterHeader: React.FC<{
       </span>
 
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <PerplexGlobeMark
-          width={58}
-          strokeColor={fg}
-          fillBg={dark ? brand.palette.ink : brand.palette.paper}
-          pColor={fg}
-        />
+        <PerplexGlobeMark width={66} variant={dark ? "light" : "ink"} />
         <span
           style={{
             fontFamily: brand.typography.display,
@@ -355,17 +298,15 @@ export const GlobeRoleSeal: React.FC<{
     >
       <div
         style={{
-          padding: "12px 14px",
+          padding: "12px 16px",
           border: `2.5px solid ${brand.palette.ink}`,
           background: brand.palette.surface,
           boxShadow: `5px 5px 0px ${spot}`,
         }}
       >
         <PerplexGlobeMark
-          width={106}
-          strokeColor={brand.palette.ink}
-          fillBg={brand.palette.surface}
-          pColor={spot}
+          width={114}
+          variant={stepIndex === 1 || stepIndex === 4 ? "vermilion" : "ink"}
         />
       </div>
       <span

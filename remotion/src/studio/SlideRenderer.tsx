@@ -322,13 +322,8 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
             transform: `scale(${interpolate(enter, [0, 1], [0.95, 1])})`,
           }}
         >
-          <div style={{ marginBottom: 26 }}>
-            <PerplexGlobeMark
-              width={186}
-              strokeColor="#F7F5EF"
-              fillBg={brand.palette.ink}
-              pColor={brand.palette.accent}
-            />
+          <div style={{ marginBottom: 28 }}>
+            <PerplexGlobeMark width={218} variant="light" />
           </div>
 
           <div style={{ marginBottom: 22 }}>

@@ -146,6 +146,12 @@ const targetSlides = singleSlideNum
   ? mergedSlides.filter((s) => s.index === singleSlideNum)
   : mergedSlides;
 
+function commitRenderedFile(tempFile, finalPath) {
+  fs.mkdirSync(path.dirname(finalPath), { recursive: true });
+  fs.copyFileSync(tempFile, finalPath);
+  fs.rmSync(tempFile, { force: true });
+}
+
 if (doSlides) {
   for (const slide of targetSlides) {
     const propsFile = path.join(tempPropsDir, `slide-${slide.index}.json`);
@@ -154,19 +160,21 @@ if (doSlides) {
       JSON.stringify({ brand, navTabs: storyboard.navTabs ?? [], slide })
     );
     const num = String(slide.index).padStart(2, "0");
+    const tmpPng = path.join(tempPropsDir, `slide-${num}.png`);
     const outPng = path.join(slidesOutDir, `slide-${num}.png`);
     runRemotion(
       [
         "still",
         "src/index.ts",
         "PerplexSlideCard",
-        outPng,
+        tmpPng,
         "--frame=125",
         `--props=${propsFile}`,
         "--log=error",
       ],
       `PNG Slide ${num} (${slide.id})`
     );
+    commitRenderedFile(tmpPng, outPng);
   }
 }
 
@@ -178,18 +186,20 @@ if (doCards) {
       JSON.stringify({ brand, navTabs: storyboard.navTabs ?? [], slide })
     );
     const num = String(slide.index).padStart(2, "0");
+    const tmpMp4 = path.join(tempPropsDir, `slide-${num}.mp4`);
     const outMp4 = path.join(cardsOutDir, `slide-${num}.mp4`);
     runRemotion(
       [
         "render",
         "src/index.ts",
         "PerplexSlideCard",
-        outMp4,
+        tmpMp4,
         `--props=${propsFile}`,
         "--log=error",
       ],
       `MP4 Animated Card ${num} (${slide.id})`
     );
+    commitRenderedFile(tmpMp4, outMp4);
   }
 }
 
@@ -204,18 +214,20 @@ if (doReel) {
       framesPerSlide: storyboard.reelFramesPerSlide ?? 110,
     })
   );
+  const tmpReel = path.join(tempPropsDir, "reel-9x16.mp4");
   const outReel = path.join(outRoot, "reel-9x16.mp4");
   runRemotion(
     [
       "render",
       "src/index.ts",
       "PerplexReel9x16",
-      outReel,
+      tmpReel,
       `--props=${reelPropsFile}`,
       "--log=error",
     ],
     "9:16 Vertical Reel"
   );
+  commitRenderedFile(tmpReel, outReel);
 }
 
 fs.rmSync(tempPropsDir, { recursive: true, force: true });
