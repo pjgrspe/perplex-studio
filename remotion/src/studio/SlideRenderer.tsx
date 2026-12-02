@@ -172,10 +172,11 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
             accentWord={slide.accentWord}
             brand={brand}
             color="#F7F7F5"
-            fontSize={isReel ? 90 : 84}
-            lineHeight={0.93}
+            fontSize={isReel ? 94 : 88}
+            lineHeight={0.94}
             uppercase
             quoteAccent
+            weight={700}
           />
 
           <div
@@ -294,11 +295,11 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
           <div
             style={{
               fontFamily: brand.typography.display,
-              fontSize: 82,
-              fontWeight: 800,
-              lineHeight: 0.94,
-              letterSpacing: "-0.048em",
-              color: "rgba(247,247,245,0.72)",
+              fontSize: 78,
+              fontWeight: 600,
+              lineHeight: 0.95,
+              letterSpacing: "-0.03em",
+              color: "rgba(247,247,245,0.68)",
               textTransform: "uppercase",
             }}
           >
@@ -307,10 +308,10 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
           <div
             style={{
               fontFamily: brand.typography.display,
-              fontSize: 124,
-              fontWeight: 800,
+              fontSize: 132,
+              fontWeight: 700,
               lineHeight: 0.94,
-              letterSpacing: "-0.055em",
+              letterSpacing: "-0.035em",
               color: "#FFFFFF",
               textTransform: "uppercase",
               marginTop: 6,
@@ -442,10 +443,11 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
                 headline={`"${slide.headline}"`}
                 brand={brand}
                 color={brand.palette.ink}
-                fontSize={66}
-                lineHeight={0.94}
+                fontSize={72}
+                lineHeight={0.95}
                 uppercase
                 quoteAccent={false}
+                weight={700}
               />
 
               <div style={{ marginTop: 14 }}>
@@ -457,13 +459,13 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
           </div>
 
           {slide.body && (
-            <div style={{ marginTop: 24, maxWidth: 900 }}>
+            <div style={{ marginTop: 22, maxWidth: 880 }}>
               <BodyText
                 body={slide.body}
                 boldPhrase={slide.boldPhrase}
                 brand={brand}
                 color="#363532"
-                fontSize={28}
+                fontSize={25}
               />
             </div>
           )}

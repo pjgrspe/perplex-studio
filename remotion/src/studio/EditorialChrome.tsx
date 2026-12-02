@@ -306,6 +306,7 @@ export const HeadlineText: React.FC<{
   lineHeight?: number;
   uppercase?: boolean;
   quoteAccent?: boolean;
+  weight?: number;
 }> = ({
   headline,
   accentWord,
@@ -315,13 +316,14 @@ export const HeadlineText: React.FC<{
   lineHeight = 0.94,
   uppercase = true,
   quoteAccent = true,
+  weight = 600,
 }) => {
   const baseStyle: React.CSSProperties = {
     fontFamily: brand.typography.display,
     fontSize,
-    fontWeight: 800,
+    fontWeight: weight,
     lineHeight,
-    letterSpacing: "-0.048em",
+    letterSpacing: "-0.032em",
     color,
     margin: 0,
     textTransform: uppercase ? "uppercase" : "none",
@@ -360,15 +362,15 @@ export const BodyText: React.FC<{
   brand: BrandTokens;
   color: string;
   fontSize?: number;
-}> = ({ body, boldPhrase, brand, color, fontSize = 28 }) => {
+}> = ({ body, boldPhrase, brand, color, fontSize = 25 }) => {
   const baseStyle: React.CSSProperties = {
     fontFamily: brand.typography.sans,
     fontSize,
-    lineHeight: 1.42,
+    lineHeight: 1.48,
     fontWeight: 400,
     color,
     margin: 0,
-    letterSpacing: "-0.015em",
+    letterSpacing: "-0.012em",
   };
 
   if (!boldPhrase || !body.includes(boldPhrase)) {
@@ -384,7 +386,7 @@ export const BodyText: React.FC<{
       {before}
       <strong
         style={{
-          fontWeight: 700,
+          fontWeight: 600,
           color: brand.palette.ink,
           borderBottom: `1.5px solid ${brand.palette.ink}`,
           paddingBottom: 1,

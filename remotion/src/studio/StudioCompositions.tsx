@@ -1,7 +1,10 @@
 import React from "react";
 import { AbsoluteFill, Sequence, interpolate, useCurrentFrame } from "remotion";
+import { ensureStudioFontsLoaded } from "./fonts";
 import { SlideRenderer } from "./SlideRenderer";
 import type { BrandTokens, ReelCampaignProps, SingleSlideProps, SlideData } from "./types";
+
+ensureStudioFontsLoaded();
 
 export const DEFAULT_BRAND_TOKENS: BrandTokens = {
   brandName: "PERPLEX Studios",
@@ -21,9 +24,9 @@ export const DEFAULT_BRAND_TOKENS: BrandTokens = {
     darkBorder: "#262629",
   },
   typography: {
-    display: "'Helvetica Neue', 'Arial', 'Segoe UI', sans-serif",
-    sans: "'Helvetica Neue', 'Inter', 'Segoe UI', Arial, sans-serif",
-    mono: "'Cascadia Code', 'JetBrains Mono', Consolas, monospace",
+    display: "'Inter Tight', sans-serif",
+    sans: "'Inter', sans-serif",
+    mono: "'IBM Plex Mono', monospace",
   },
   rules: {
     oneAccentWordOnly: true,

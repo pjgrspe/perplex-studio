@@ -227,37 +227,37 @@ export const ProofWidget: React.FC<{
             <div
               style={{
                 fontFamily: brand.typography.display,
-                fontSize: 38,
-                fontWeight: 800,
-                letterSpacing: "-0.045em",
+                fontSize: 40,
+                fontWeight: 700,
+                letterSpacing: "-0.03em",
                 color: brand.palette.ink,
-                lineHeight: 0.96,
+                lineHeight: 0.98,
                 textTransform: "uppercase",
                 marginBottom: 14,
               }}
             >
-              &ldquo;HELVETICA&rdquo;
+              &ldquo;INTER TIGHT&rdquo;
             </div>
             <div
               style={{
                 fontFamily: brand.typography.sans,
-                fontSize: 19,
+                fontSize: 18,
                 fontWeight: 500,
                 color: brand.palette.muted,
                 marginBottom: 8,
               }}
             >
-              Deadpan Swiss Grotesque
+              Inter · Gallery Body Sans
             </div>
             <div
               style={{
                 fontFamily: brand.typography.mono,
                 fontSize: 15,
-                fontWeight: 600,
+                fontWeight: 500,
                 color: brand.palette.ink,
               }}
             >
-              Cascadia / JetBrains Mono
+              IBM Plex Mono · Technical Spec
             </div>
           </div>
 
