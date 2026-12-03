@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PERPLEX Studio — Gallery</title>
+  <meta name="description" content="Five fictional brands, every pixel rendered by code: Remotion films, Three.js product renders, riso posters, generative print and a synthesized soundtrack." />
+  <style>
+    @font-face { font-family: "Instrument Serif"; src: url("fonts/InstrumentSerif-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+    @font-face { font-family: "Instrument Serif"; src: url("fonts/InstrumentSerif-400i.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+    @font-face { font-family: "Inter Tight"; src: url("fonts/InterTight-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+    @font-face { font-family: "Inter"; src: url("fonts/Inter-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+
+    :root {
+      --bg: #0d0d0c;
+      --panel: #161614;
+      --line: #2a2926;
+      --fg: #efece5;
+      --muted: #8d8a82;
+      --serif: "Instrument Serif", Georgia, serif;
+      --display: "Inter Tight", "Inter", system-ui, sans-serif;
+      --sans: "Inter", system-ui, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+      --pad: clamp(20px, 4vw, 64px);
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); color: var(--fg); }
+    body { margin: 0; font-family: var(--sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    img, video { display: block; width: 100%; height: auto; }
+
+    .mono { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
+    .wrap { max-width: 1480px; margin: 0 auto; padding: 0 var(--pad); }
+
+    /* ---------- hero ---------- */
+    header.top { display: flex; justify-content: space-between; align-items: center; padding: 28px 0; border-bottom: 1px solid var(--line); }
+    header.top nav { display: flex; gap: 22px; flex-wrap: wrap; }
+    header.top nav a { text-decoration: none; color: var(--muted); }
+    header.top nav a:hover, header.top nav a:focus-visible { color: var(--fg); }
+    .hero { padding: clamp(56px, 10vw, 140px) 0 clamp(40px, 6vw, 80px); }
+    .hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(54px, 9.4vw, 152px); line-height: 0.92; letter-spacing: -0.02em; margin: 0; max-width: 12ch; }
+    .hero h1 em { color: #f2a93b; }
+    .hero p { max-width: 56ch; color: var(--muted); font-size: clamp(16px, 1.4vw, 19px); margin: 32px 0 0; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); margin-top: clamp(40px, 6vw, 72px); }
+    .stats div { padding: 22px 0 0; }
+    .stats div + div { padding-left: 22px; border-left: 1px solid var(--line); }
+    .stats b { display: block; font-family: var(--display); font-size: clamp(32px, 4vw, 56px); letter-spacing: -0.04em; line-height: 1; }
+    .stats span { color: var(--muted); }
+
+    /* ---------- brand sections ---------- */
+    section.brand { padding: clamp(56px, 8vw, 110px) 0 0; }
+    .brand-head { display: grid; grid-template-columns: 80px 1fr auto; gap: 24px; align-items: end; padding-bottom: 22px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+    .brand-head .idx { color: var(--muted); align-self: start; padding-top: 14px; }
+    .brand-head h2 { font-family: var(--display); font-weight: 700; font-size: clamp(34px, 4.6vw, 68px); letter-spacing: -0.045em; line-height: 0.95; margin: 0; }
+    .brand-head h2 em { font-family: var(--serif); font-weight: 400; font-style: italic; letter-spacing: -0.01em; color: var(--muted); }
+    .brand-head p { margin: 10px 0 0; color: var(--muted); max-width: 64ch; }
+    .meta { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+    .chip { border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
+    .swatches { display: flex; gap: 6px; }
+    .swatches i { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12); }
+
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; }
+    figure { margin: 0; background: var(--panel); border-radius: 6px; overflow: hidden; position: relative; }
+    figure .media { position: relative; }
+    figcaption { display: flex; justify-content: space-between; gap: 16px; padding: 14px 16px 16px; border-top: 1px solid var(--line); }
+    figcaption .how { color: var(--muted); font-size: 14px; }
+    .s12 { grid-column: span 12; } .s8 { grid-column: span 8; } .s6 { grid-column: span 6; }
+    .s4 { grid-column: span 4; } .s3 { grid-column: span 3; }
+    .stack { display: grid; gap: 18px; align-content: start; }
+
+    .sound { position: absolute; right: 12px; bottom: 12px; border: 0; border-radius: 999px; padding: 8px 14px; background: rgba(13,13,12,0.72); color: var(--fg); backdrop-filter: blur(6px); cursor: pointer; }
+    .sound:hover, .sound:focus-visible { background: rgba(13,13,12,0.92); }
+    .sound[aria-pressed="true"] { background: #f2a93b; color: #0d0d0c; }
+    :focus-visible { outline: 2px solid #f2a93b; outline-offset: 3px; }
+
+    .note { background: var(--panel); border-radius: 6px; padding: 28px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+    .note h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 3vw, 44px); line-height: 1; margin: 0; }
+    .note ol { margin: 0; padding: 0; list-style: none; counter-reset: n; }
+    .note li { counter-increment: n; padding: 12px 0; border-top: 1px solid var(--line); color: var(--muted); }
+    .note li::before { content: counter(n, decimal-leading-zero); font-family: var(--mono); font-size: 12px; color: var(--fg); margin-right: 14px; }
+    .note code { font-family: var(--mono); font-size: 13px; color: var(--fg); }
+
+    footer { margin-top: clamp(80px, 10vw, 140px); padding: 40px 0 60px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; color: var(--muted); }
+    footer code { font-family: var(--mono); color: var(--fg); }
+
+    @media (max-width: 900px) {
+      .s8, .s6, .s4 { grid-column: span 12; }
+      .s3 { grid-column: span 6; }
+      .brand-head { grid-template-columns: 1fr; }
+      .meta { align-items: flex-start; flex-direction: row; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .stats div:nth-child(3) { padding-left: 0; border-left: 0; }
+      header.top nav { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      video[autoplay] { display: none; }
+      .poster-fallback { display: block !important; }
+    }
+    .poster-fallback { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <span class="mono">PERPLEX Studio — Gallery</span>
+      <nav class="mono" aria-label="Brands">
+        <a href="#halden">Halden</a><a href="#oro">Oro</a><a href="#volt">Volt</a><a href="#ninth">Ninth Room</a><a href="#ledgerly">Ledgerly</a><a href="#templates">Templates</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <h1>Every pixel here was rendered by <em>code.</em></h1>
+      <p>Five fictional brands, one skill. No stock photos, no AI images, no timeline editor: Remotion films, Three.js product renders, two-ink riso posters, seeded generative print and soundtracks synthesized from a cue sheet. Each brand runs on a different setting of the Creative Energy Dial.</p>
+      <div class="stats">
+        <div><b>5</b><span class="mono">Brands</span></div>
+        <div><b>14</b><span class="mono">Pieces</span></div>
+        <div><b>6</b><span class="mono">Motion pieces</span></div>
+        <div><b>0</b><span class="mono">Stock assets</span></div>
+      </div>
+    </section>
+
+    <!-- 01 HALDEN -->
+    <section class="brand" id="halden">
+      <div class="brand-head">
+        <span class="mono idx">01</span>
+        <div>
+          <h2>Halden Audio <em>— H-1 Field Synth</em></h2>
+          <p>A pocket synthesizer launch. The product only exists as a procedural Three.js model: the skill's 3D studio template renders it with PBR lighting, then frames are frozen with <code>?t=</code> and fed into Remotion.</p>
+        </div>
+        <div class="meta">
+          <span class="mono chip">Dial: Hardware</span>
+          <span class="swatches" aria-label="Palette"><i style="background:#101214"></i><i style="background:#F2A93B"></i><i style="background:#E7E3DA"></i><i style="background:#FF4F1A"></i></span>
+        </div>
+      </div>
+      <div class="grid">
+        <figure class="s12">
+          <div class="media">
+            <video src="media/halden-film.mp4" poster="media/halden-film.webp" autoplay muted loop playsinline preload="metadata" aria-label="Halden H-1 launch film"></video>
+            <img class="poster-fallback" src="media/halden-film.webp" alt="Halden H-1 launch film still" loading="lazy" />
+            <button class="sound mono" aria-pressed="false">Sound off</button>
+          </div>
+          <figcaption><span class="mono">Launch film — 16:9, 10s</span><span class="how">Cut on a 120 BPM grid; specs land one per beat. Soundtrack synthesized by studio-sfx.</span></figcaption>
+        </figure>
+        <figure class="s4"><img src="media/halden-poster-dark.webp" alt="Halden H-1 dark poster" loading="lazy" /><figcaption><span class="mono">Poster — dark</span><span class="how">4:5</span></figcaption></figure>
+        <figure class="s4"><img src="media/halden-poster-light.webp" alt="Halden H-1 light poster with top-down product view" loading="lazy" /><figcaption><span class="mono">Poster — light</span><span class="how">4:5</span></figcaption></figure>
+        <div class="s4 stack">
+          <figure>
+            <div class="media">
+              <video src="media/halden-turntable.mp4" poster="media/halden-turntable.webp" autoplay muted loop playsinline preload="metadata" aria-label="Raw Three.js turntable"></video>
+              <img class="poster-fallback" src="media/halden-turntable.webp" alt="Macro render of the synth" loading="lazy" />
+            </div>
+            <figcaption><span class="mono">Raw 3D turntable</span><span class="how">150 frozen frames</span></figcaption>
+          </figure>
+          <div class="note">
+            <h3>From a template to a launch.</h3>
+            <ol>
+              <li><code>threejs-studio/index.html?cam=hero&amp;hud=0&amp;t=…</code></li>
+              <li>Headless capture, one frame per <code>t</code></li>
+              <li>Remotion composites type, grain and audio</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 ORO -->
+    <section class="brand" id="oro">
+      <div class="brand-head">
+        <span class="mono idx">02</span>
+        <div>
+          <h2>Oro Bakehouse <em>— the morning bake</em></h2>
+          <p>A neighborhood bakery's social kit printed in "risograph": two inks multiplied on warm stock, code-generated halftones, and a croissant drawn from seven SVG ellipses. The inks slide into registration as the poster loads.</p>
+        </div>
+        <div class="meta">
+          <span class="mono chip">Dial: Tactile</span>
+          <span class="swatches" aria-label="Palette"><i style="background:#F3EBDC"></i><i style="background:#1F5FBF"></i><i style="background:#FF6A2B"></i></span>
+        </div>
+      </div>
+      <div class="grid">
+        <figure class="s4">
+          <div class="media">
+            <video src="media/oro-poster.mp4" poster="media/oro-poster.webp" autoplay muted loop playsinline preload="metadata" aria-label="Oro riso poster animation"></video>
+            <img class="poster-fallback" src="media/oro-poster.webp" alt="Oro Bakehouse riso poster" loading="lazy" />
+          </div>
+          <figcaption><span class="mono">Riso poster</span><span class="how">Animated 4:5</span></figcaption>
+        </figure>
+        <figure class="s4"><img src="media/oro-menu.webp" alt="Oro Bakehouse menu card" loading="lazy" /><figcaption><span class="mono">Menu card</span><span class="how">Carousel slide 2</span></figcaption></figure>
+        <figure class="s4"><img src="media/oro-order.webp" alt="Oro Bakehouse how-to-order card" loading="lazy" /><figcaption><span class="mono">Order card</span><span class="how">Carousel slide 3</span></figcaption></figure>
+      </div>
+    </section>
+
+    <!-- 03 VOLT -->
+    <section class="brand" id="volt">
+      <div class="brand-head">
+        <span class="mono idx">03</span>
+        <div>
+          <h2>Volt Run Club <em>— Thursdays, 5:40am</em></h2>
+          <p>A vertical reel where the type is the footage. Every cut, punch-in and color flip sits on a 128 BPM beat, and the soundtrack is generated from the same beat numbers, so picture and sound cannot drift.</p>
+        </div>
+        <div class="meta">
+          <span class="mono chip">Dial: Kinetic</span>
+          <span class="swatches" aria-label="Palette"><i style="background:#0A0A0A"></i><i style="background:#D4FF3A"></i><i style="background:#F5F5F0"></i></span>
+        </div>
+      </div>
+      <div class="grid">
+        <figure class="s4">
+          <div class="media">
+            <video src="media/volt-reel.mp4" poster="media/volt-reel.webp" autoplay muted loop playsinline preload="metadata" aria-label="Volt Run Club 9:16 reel"></video>
+            <img class="poster-fallback" src="media/volt-reel.webp" alt="Volt Run Club reel frame" loading="lazy" />
+            <button class="sound mono" aria-pressed="false">Sound off</button>
+          </div>
+          <figcaption><span class="mono">Reel — 9:16, 8.4s</span><span class="how">18 beats</span></figcaption>
+        </figure>
+        <div class="s8 stack">
+        <figure><img src="media/volt-reel-strip.webp" alt="Seven frames from the Volt reel, one per scene" loading="lazy" /><figcaption><span class="mono">Beat map</span><span class="how">One frame per scene, left to right</span></figcaption></figure>
+        <div class="note">
+          <h3>One beat grid drives the whole reel.</h3>
+          <ol>
+            <li><code>BEAT = fps × 60 / 128</code> — 14.06 frames per beat</li>
+            <li>Scene changes on beats 0, 2, 4, 6, 9, 13, 15; every beat punches in 8%</li>
+            <li><code>audio-cues.json</code> uses <code>atBeat</code>: impacts, clicks and a riser on the same numbers</li>
+            <li><code>studio-sfx.mjs --cue-sheet</code> renders the WAV; the critic checks 9:16 safe zones</li>
+          </ol>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 NINTH ROOM -->
+    <section class="brand" id="ninth">
+      <div class="brand-head">
+        <span class="mono idx">04</span>
+        <div>
+          <h2>Ninth Room <em>— Quiet Structures</em></h2>
+          <p>An exhibition series on one Swiss grid. Each artwork is generative and seeded (seeds 9, 42 and 3), so the same file always prints the same poster, and new seeds give you a new edition.</p>
+        </div>
+        <div class="meta">
+          <span class="mono chip">Dial: Editorial</span>
+          <span class="swatches" aria-label="Palette"><i style="background:#EEEBE4"></i><i style="background:#121212"></i><i style="background:#E8402A"></i></span>
+        </div>
+      </div>
+      <div class="grid">
+        <figure class="s4">
+          <div class="media">
+            <video src="media/ninth-room-01.mp4" poster="media/ninth-room-01.webp" autoplay muted loop playsinline preload="metadata" aria-label="Arcs poster building itself"></video>
+            <img class="poster-fallback" src="media/ninth-room-01.webp" alt="Ninth Room poster 01, Arcs" loading="lazy" />
+          </div>
+          <figcaption><span class="mono">01 Arcs</span><span class="how">Seed 9, animated</span></figcaption>
+        </figure>
+        <figure class="s4"><img src="media/ninth-room-02.webp" alt="Ninth Room poster 02, Field" loading="lazy" /><figcaption><span class="mono">02 Field</span><span class="how">Seed 42</span></figcaption></figure>
+        <figure class="s4"><img src="media/ninth-room-03.webp" alt="Ninth Room poster 03, Stack" loading="lazy" /><figcaption><span class="mono">03 Stack</span><span class="how">Seed 3</span></figcaption></figure>
+      </div>
+    </section>
+
+    <!-- 05 LEDGERLY -->
+    <section class="brand" id="ledgerly">
+      <div class="brand-head">
+        <span class="mono idx">05</span>
+        <div>
+          <h2>Ledgerly <em>— close the month</em></h2>
+          <p>A SaaS trailer with no screen recording. The dashboard is React, so the numbers count up, the chart draws itself and each transaction gets categorized on cue, and the same component becomes a 4:5 paid-social ad.</p>
+        </div>
+        <div class="meta">
+          <span class="mono chip">Dial: Commercial</span>
+          <span class="swatches" aria-label="Palette"><i style="background:#F5F6FA"></i><i style="background:#0B1020"></i><i style="background:#4F46E5"></i><i style="background:#12B886"></i></span>
+        </div>
+      </div>
+      <div class="grid">
+        <figure class="s8">
+          <div class="media">
+            <video src="media/ledgerly-trailer.mp4" poster="media/ledgerly-trailer.webp" autoplay muted loop playsinline preload="metadata" aria-label="Ledgerly product trailer"></video>
+            <img class="poster-fallback" src="media/ledgerly-trailer.webp" alt="Ledgerly dashboard" loading="lazy" />
+            <button class="sound mono" aria-pressed="false">Sound off</button>
+          </div>
+          <figcaption><span class="mono">Product trailer — 16:9, 10s</span><span class="how">Live UI, not a capture</span></figcaption>
+        </figure>
+        <figure class="s4"><img src="media/ledgerly-ad.webp" alt="Ledgerly 4:5 ad" loading="lazy" /><figcaption><span class="mono">Paid social — 4:5</span><span class="how">Same component</span></figcaption></figure>
+      </div>
+    </section>
+
+    <!-- BUILT-IN TEMPLATES -->
+    <section class="brand" id="templates">
+      <div class="brand-head">
+        <span class="mono idx">+</span>
+        <div>
+          <h2>Built-in templates <em>— ship with every install</em></h2>
+          <p>The gallery pieces above are bespoke. These are the starter templates and the art-direction picker that every install gets, driven entirely by <code>brand.tokens.json</code>.</p>
+        </div>
+        <div class="meta"><span class="mono chip">White-label</span></div>
+      </div>
+      <div class="grid">
+        <figure class="s4"><img src="../preview/showcase-riso.png" alt="Riso poster template" loading="lazy" /><figcaption><span class="mono">riso-poster</span></figcaption></figure>
+        <figure class="s4"><img src="../preview/showcase-brutalist.png" alt="Brutalist poster template" loading="lazy" /><figcaption><span class="mono">brutalist-poster</span></figcaption></figure>
+        <figure class="s4"><img src="../preview/showcase-swiss.png" alt="Swiss zine poster template" loading="lazy" /><figcaption><span class="mono">swiss-zine-poster</span></figcaption></figure>
+        <figure class="s6"><img src="../preview/showcase-video-16x9.png" alt="16:9 broadcast trailer template" loading="lazy" /><figcaption><span class="mono">BroadcastTrailer16x9</span></figcaption></figure>
+        <figure class="s6"><img src="../preview/showcase-picker.png" alt="Art-direction picker" loading="lazy" /><figcaption><span class="mono">Art-direction picker</span><span class="how">Locks the brand + energy dial</span></figcaption></figure>
+      </div>
+    </section>
+
+    <footer>
+      <span>All brands are fictional. Rebuild every asset: <code>node docs/gallery/build.mjs</code></span>
+      <span class="mono">PERPLEX Studio</span>
+    </footer>
+  </div>
+
+  <script>
+    // One video plays sound at a time; everything else stays muted.
+    const buttons = [...document.querySelectorAll(".sound")];
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const video = btn.parentElement.querySelector("video");
+        const turnOn = video.muted;
+        buttons.forEach((b) => {
+          const v = b.parentElement.querySelector("video");
+          v.muted = true;
+          b.setAttribute("aria-pressed", "false");
+          b.textContent = "Sound off";
+        });
+        if (turnOn) {
+          video.muted = false;
+          video.currentTime = 0;
+          video.play();
+          btn.setAttribute("aria-pressed", "true");
+          btn.textContent = "Sound on";
+        }
+      });
+    });
+  </script>
+</body>
+</html>

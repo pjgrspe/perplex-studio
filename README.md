@@ -4,7 +4,32 @@
 
 A brand-agnostic, cross-agent **Creative OS** for **Claude Code**, **Antigravity / Gemini**, **Codex**, **Cursor**, and **OpenCode** — **100% self-contained out of the box** (zero mandatory paid keys) with **optional pluggable adapters** when Hyperframes, Blender CLI, or AI cinema engines (Gemini Omni / Veo / Higgsfield / Kling) are installed.
 
-### Any Aesthetic — One Shared Brand File
+### Gallery — five fictional brands, every pixel rendered by code
+
+<table>
+  <tr>
+    <td align="center" colspan="2"><img src="docs/gallery/media/halden-film.webp" alt="Halden Audio H-1 launch film" width="570" /><br/><sub><strong>Halden Audio</strong> — 16:9 launch film: Three.js product renders + beat-cut type + synthesized soundtrack</sub></td>
+    <td align="center"><img src="docs/gallery/media/halden-poster-dark.webp" alt="Halden H-1 poster" width="230" /><br/><sub><strong>Hardware</strong> dial — poster</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/gallery/media/oro-poster.webp" alt="Oro Bakehouse riso poster" width="270" /><br/><sub><strong>Oro Bakehouse</strong> — two-ink riso, SVG halftones</sub></td>
+    <td align="center"><img src="docs/gallery/media/oro-menu.webp" alt="Oro Bakehouse menu card" width="270" /><br/><sub><strong>Tactile</strong> dial — menu carousel</sub></td>
+    <td align="center"><img src="docs/gallery/media/volt-reel.webp" alt="Volt Run Club reel frame" width="230" /><br/><sub><strong>Volt Run Club</strong> — 9:16 reel locked to 128 BPM</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/gallery/media/ninth-room-01.webp" alt="Ninth Room poster Arcs" width="270" /><br/><sub><strong>Ninth Room</strong> — seeded generative print</sub></td>
+    <td align="center"><img src="docs/gallery/media/ninth-room-02.webp" alt="Ninth Room poster Field" width="270" /><br/><sub><strong>Editorial</strong> dial — exhibition series</sub></td>
+    <td align="center"><img src="docs/gallery/media/ninth-room-03.webp" alt="Ninth Room poster Stack" width="230" /><br/><sub>Seed 3 — <em>Stack</em></sub></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="docs/gallery/media/ledgerly-trailer.webp" alt="Ledgerly product trailer" width="570" /><br/><sub><strong>Ledgerly</strong> — SaaS trailer where the product UI is live React, not a screen capture</sub></td>
+    <td align="center"><img src="docs/gallery/media/ledgerly-ad.webp" alt="Ledgerly 4:5 ad" width="230" /><br/><sub><strong>Commercial</strong> dial — 4:5 ad</sub></td>
+  </tr>
+</table>
+
+**[Open the full gallery with video and sound → `docs/gallery/index.html`](docs/gallery/index.html)** · all brands are fictional · rebuild everything with `node docs/gallery/build.mjs`
+
+### Built-in Templates — One Shared Brand File
 
 <table>
   <tr>

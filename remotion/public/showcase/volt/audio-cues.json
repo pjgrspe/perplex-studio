@@ -1,0 +1,21 @@
+{
+  "energy": "kinetic",
+  "bpm": 128,
+  "fps": 30,
+  "durationSec": 8.44,
+  "cues": [
+    { "atBeat": 0, "type": "sub-impact", "gain": 0.75 },
+    { "atBeat": 2, "type": "sub-impact", "gain": 0.7 },
+    { "atBeat": 4, "type": "sub-impact", "gain": 0.75 },
+    { "atBeat": 5, "type": "shutter", "gain": 0.45 },
+    { "atBeat": 6.4, "type": "mech-click", "gain": 0.5 },
+    { "atBeat": 7.0, "type": "mech-click", "gain": 0.5 },
+    { "atBeat": 7.6, "type": "mech-click", "gain": 0.5 },
+    { "atBeat": 9, "type": "sub-impact", "gain": 0.7 },
+    { "atBeat": 13, "type": "sub-impact", "gain": 0.7 },
+    { "atBeat": 13.6, "type": "riser", "gain": 0.36, "duration": 0.65 },
+    { "atBeat": 14, "type": "shutter", "gain": 0.45 },
+    { "atBeat": 15, "type": "sub-impact", "gain": 0.8 },
+    { "atBeat": 15, "type": "bell-chime", "gain": 0.36, "pitchMult": 1.5 }
+  ]
+}

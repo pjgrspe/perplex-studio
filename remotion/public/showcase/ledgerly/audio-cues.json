@@ -1,0 +1,17 @@
+{
+  "energy": "commercial",
+  "bpm": 116,
+  "fps": 30,
+  "durationSec": 10,
+  "cues": [
+    { "atSec": 0.02, "type": "soft-thud", "gain": 0.5 },
+    { "atSec": 2.5, "type": "card-slide", "gain": 0.5 },
+    { "atSec": 2.5, "type": "sub-impact", "gain": 0.5 },
+    { "atSec": 3.4, "type": "mech-click", "gain": 0.4 },
+    { "atSec": 3.65, "type": "mech-click", "gain": 0.4 },
+    { "atSec": 3.9, "type": "mech-click", "gain": 0.4 },
+    { "atSec": 6.4, "type": "riser", "gain": 0.32, "duration": 0.6 },
+    { "atSec": 7.0, "type": "bell-chime", "gain": 0.4, "pitchMult": 1.5 },
+    { "atSec": 8.5, "type": "sub-impact", "gain": 0.6 }
+  ]
+}

@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+// Rebuilds every gallery asset in docs/gallery/media from code.
+//
+//   cd remotion && npm install && cd ..
+//   node docs/gallery/build.mjs            # everything
+//   node docs/gallery/build.mjs volt oro   # only pieces whose name contains one of the filters
+//
+// Needs FFmpeg on PATH. The Halden 3D plates in remotion/public/showcase/halden were captured
+// from templates/threejs-studio/index.html (?t=..&cam=..&hud=0) with a headless browser; see README.md.
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fs.realpathSync(fileURLToPath(import.meta.url)));
+const root = path.resolve(here, "../..");
+const remotionDir = path.join(root, "remotion");
+const media = path.join(here, "media");
+const require = createRequire(path.join(remotionDir, "package.json"));
+const { bundle } = require("@remotion/bundler");
+const { renderMedia, renderStill, selectComposition } = require("@remotion/renderer");
+
+/** still: frame to export as .webp; video: also export .mp4 (with audio if the composition has it). */
+const PIECES = [
+  { name: "halden-poster-dark", id: "HaldenPosterDark", still: 0 },
+  { name: "halden-poster-light", id: "HaldenPosterLight", still: 0 },
+  { name: "halden-film", id: "HaldenFilm", still: 150, video: true },
+  { name: "oro-poster", id: "OroPoster", still: 89, video: true },
+  { name: "oro-menu", id: "OroMenu", still: 59 },
+  { name: "oro-order", id: "OroOrder", still: 59 },
+  { name: "volt-reel", id: "VoltReel", still: 140, video: true, strip: [10, 40, 64, 100, 150, 205, 240] },
+  { name: "ninth-room-01", id: "NinthRoom01", still: 89, video: true },
+  { name: "ninth-room-02", id: "NinthRoom02", still: 89 },
+  { name: "ninth-room-03", id: "NinthRoom03", still: 89 },
+  { name: "ledgerly-trailer", id: "LedgerlyTrailer", still: 195, video: true },
+  { name: "ledgerly-ad", id: "LedgerlyAd", still: 0 },
+];
+
+const filters = process.argv.slice(2);
+const selected = PIECES.filter((p) => !filters.length || filters.some((f) => p.name.includes(f)));
+if (!selected.length) {
+  console.error(`No gallery piece matches ${filters.join(", ")}`);
+  process.exit(2);
+}
+
+// 1. Soundtracks are generated, not stored: studio-sfx renders each cue sheet deterministically.
+const sfx = path.join(root, ".agents/skills/perplex-studio/scripts/studio-sfx.mjs");
+for (const brand of ["halden", "volt", "ledgerly"]) {
+  const dir = path.join(remotionDir, "public/showcase", brand);
+  execFileSync(process.execPath, [sfx, "--cue-sheet", path.join(dir, "audio-cues.json"), "--out", path.join(dir, "soundtrack.wav")], { stdio: "inherit" });
+}
+
+// 2. One bundle for every composition.
+fs.mkdirSync(media, { recursive: true });
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "studio-gallery-"));
+console.log("Bundling showcase entry...");
+const serveUrl = await bundle({ entryPoint: path.join(remotionDir, "src/showcase/index.ts"), publicDir: path.join(remotionDir, "public") });
+
+const ff = (args) => execFileSync("ffmpeg", ["-v", "error", "-y", ...args], { stdio: "inherit" });
+
+for (const piece of selected) {
+  const composition = await selectComposition({ serveUrl, id: piece.id, inputProps: {} });
+  const png = path.join(tmp, `${piece.name}.png`);
+  await renderStill({ composition, serveUrl, output: png, frame: piece.still, inputProps: {} });
+  ff(["-i", png, "-c:v", "libwebp", "-quality", "84", path.join(media, `${piece.name}.webp`)]);
+  console.log(`still  ${piece.name}.webp`);
+
+  if (piece.video && !process.env.STILLS_ONLY) {
+    const raw = path.join(tmp, `${piece.name}.mp4`);
+    await renderMedia({ composition, serveUrl, codec: "h264", outputLocation: raw, inputProps: {}, crf: 18, concurrency: Number(process.env.CONCURRENCY) || 4 });
+    // Web delivery: cap the long edge at 1280, CRF 26, AAC 128k, moov atom up front for instant playback.
+    const scale = composition.width >= composition.height ? "scale=1280:-2" : "scale=-2:1280";
+    ff(["-i", raw, "-vf", scale, "-c:v", "libx264", "-preset", "slow", "-crf", "26", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", path.join(media, `${piece.name}.mp4`)]);
+    console.log(`video  ${piece.name}.mp4`);
+    if (piece.strip) {
+      // Contact strip: one frame per scene, side by side.
+      const sel = piece.strip.map((n) => `eq(n\,${n})`).join("+");
+      ff(["-i", raw, "-vf", `select='${sel}',scale=360:-1,tile=${piece.strip.length}x1:padding=12:color=0x0d0d0c`, "-frames:v", "1", "-fps_mode", "vfr", "-c:v", "libwebp", "-quality", "84", path.join(media, `${piece.name}-strip.webp`)]);
+      console.log(`strip  ${piece.name}-strip.webp`);
+    }
+  }
+}
+
+// 3. The raw 3D turntable (Three.js template output) goes in as its own piece.
+if (!filters.length || filters.some((f) => "halden-turntable".includes(f))) {
+  ff(["-i", path.join(remotionDir, "public/showcase/halden/turntable.mp4"), "-vf", "scale=1280:-2", "-c:v", "libx264", "-preset", "slow", "-crf", "26", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", path.join(media, "halden-turntable.mp4")]);
+  ff(["-i", path.join(remotionDir, "public/showcase/halden/macro.jpg"), "-c:v", "libwebp", "-quality", "84", path.join(media, "halden-turntable.webp")]);
+}
+
+fs.rmSync(tmp, { recursive: true, force: true });
+console.log(`Gallery media written to ${path.relative(root, media)}`);
