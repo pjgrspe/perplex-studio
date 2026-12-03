@@ -157,7 +157,7 @@ export function runCli(args = process.argv.slice(2)) {
     console.error(
       "Usage: node render-campaign.mjs <campaign-dir> [--slides-only|--cards-only|--reel-only|--video-16x9] [--slide N] [--strict-assets]"
     );
-    process.exit(1);
+    process.exit(2);
   }
   if (slideArg.error) {
     console.error(slideArg.error);

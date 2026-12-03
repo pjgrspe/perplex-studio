@@ -15,7 +15,7 @@ const FONT_DEFINITIONS = [
 ] as const;
 
 export const StudioFontStyles: React.FC = () => {
-  const [handle] = useState(() => delayRender("Loading PERPLEX Studios fonts"));
+  const [handle] = useState(() => delayRender("Loading studio fonts"));
 
   useEffect(() => {
     let active = true;

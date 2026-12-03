@@ -1,56 +1,24 @@
 {
-  "brand": "PERPLEX Studios",
-  "direction": "High-Fashion Monochrome Streetwear (Off-White™ / Virgil Abloh × Stüssy × MN+LA × HSO × Protect LDN × PERPLEX Clothing Co.)",
+  "brand": "Example Studio",
+  "note": "Fictional demo brand. Replace with your own via /perplex-studio taste or /perplex-studio init.",
+  "direction": "Monochrome editorial: gallery negative space, black-and-white working-studio photography, one blue accent word",
   "references": [
     {
-      "id": "ref-01-perplex-clothing",
-      "source": "content-studio/brand/moodboard/ref-01-perplex-clothing.jpg",
-      "type": "founder-heritage",
-      "borrow": [
-        "Official stretched wireframe oval globe + slanted P logo",
-        "PERPLEX THE WORLD™ / Disrupt the ordinary. manifesto",
-        "Raw grainy 35mm street authenticity"
-      ],
-      "ignore": [
-        "Loud saturated color pops"
-      ]
+      "id": "ref-01-gallery-editorial",
+      "type": "layout",
+      "borrow": ["Generous negative space", "Small uppercase mono labels", "1px hairline grids"],
+      "ignore": ["Luxury price signalling"]
     },
     {
-      "id": "ref-02-off-white-virgil-abloh",
-      "source": "User direction: Off-White™ / Virgil Abloh high-fashion streetwear",
-      "type": "luxury-streetwear-direction",
-      "borrow": [
-        "98% pure monochrome architectural palette (Gallery White #F7F7F5 + Obsidian #0A0A0A + Concrete Grey)",
-        "Surgical <2% archival crimson zip-tie woven tag accent (#C8102E)",
-        "Deadpan tight Helvetica + conceptual quotation marks (\"CODE\", \"STUDIO\", \"FREE\")",
-        "c/o industrial stencil spec blocks, registration crosshairs (+), subtle monochrome 45-degree diagonal trim"
-      ],
-      "ignore": [
-        "Any orange branding",
-        "Chunky drop shadows or cluttered flyer noise"
-      ]
-    },
-    {
-      "id": "ref-03-streetwear-houses-5-sites",
-      "source": "trendtvision.com, stussy.com, protectldn.com, hso.com.ph, mn-la.com",
-      "type": "brand-and-garment-audit",
-      "borrow": [
-        "Gallery-white / stark neutral negative space as luxury status (Stüssy, MN+LA, HSO, Protect)",
-        "Whisper-quiet uppercase micro-nav typography and sharp 0px corners with 1px architectural hairlines",
-        "Woven neck/hem micro-tag restraint and garment spec callouts (800 FILL / 320 GSM -> 30 FPS / JSON)",
-        "Heavyweight tactile textile & B&W lookbook photography contrast"
-      ],
-      "ignore": [
-        "Trendt Vision burnt-orange promo accents",
-        "E-commerce discount badges and loud banners"
-      ]
+      "id": "ref-02-working-studio-photography",
+      "type": "photography",
+      "borrow": ["Real hands on real tools", "Soft window light", "Fine 35mm grain"],
+      "ignore": ["Posed stock smiles"]
     }
   ],
   "antiReferences": [
-    "Orange branding of any kind",
-    "Chunky cartoon offset shadows or loud scrolling neon ticker bars",
     "Glossy 3D cartoon robots",
-    "Purple/teal AI SaaS gradients or rounded pill UI buttons",
+    "Purple/teal AI SaaS gradients",
     "Generic Canva templates"
   ]
 }

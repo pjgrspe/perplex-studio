@@ -19,7 +19,7 @@ import {
   startPickerServer,
 } from "./studio-picker.mjs";
 import { analyzeRepoBrand, getPositional, lockAbsorbedBrand, parseCssColor } from "./absorb-brand.mjs";
-import { auditCampaignVisuals, bakePosterFrame, slideWordCount } from "./visual-critic.mjs";
+import { auditCampaignVisuals, bakePosterFrame, checkVerticalSafeZone, slideWordCount } from "./visual-critic.mjs";
 import { probeCommand, probePython } from "./detect-engines.mjs";
 import { CUE_TYPES,encodeStereoWav, mixExternalBgmWithFfmpeg, renderCueSheetToPcm, validateCueSheet } from "./studio-sfx.mjs";
 import { buildConcatList, cardTiming, parseSlideArg, resolveSoundtrack, stageBrandLogos, stillFrameFor } from "./render-campaign.mjs";
@@ -674,4 +674,42 @@ test("npm .cmd shims are probed through cmd.exe on Windows", () => {
   assert.equal(calls[0], "cmd.exe /d /c hyperframes --version");
   probeCommand("hyperframes", ["--version"], { viaShell: true, platform: "darwin", spawn: spy });
   assert.equal(calls[1], "hyperframes --version");
+});
+
+// ---------------------------------------------------------------------------------------------
+// Phase 4: agent docs stay executable
+// ---------------------------------------------------------------------------------------------
+
+const skillDir = path.join(scriptsDir, "../../.agents/skills/perplex-studio");
+
+test("skill docs reference scripts via $SKILL (works for global installs), and every script exists", () => {
+  const docs = [path.join(skillDir, "SKILL.md"), ...fs.readdirSync(path.join(skillDir, "references")).map((f) => path.join(skillDir, "references", f))];
+  for (const doc of docs) {
+    const text = fs.readFileSync(doc, "utf8");
+    assert.ok(!/node (?:\.agents\/skills\/perplex-studio|content-studio)\/scripts\//.test(text), `${path.basename(doc)} hard-codes a project-local script path`);
+    for (const [, script] of text.matchAll(/\$SKILL\/scripts\/([a-z0-9-]+\.mjs)/g)) {
+      assert.ok(fs.existsSync(path.join(skillDir, "scripts", script)), `${path.basename(doc)} references missing script ${script}`);
+    }
+    for (const [, ref] of text.matchAll(/\]\(\.\/references\/([a-z0-9-]+\.md)\)/g)) {
+      assert.ok(fs.existsSync(path.join(skillDir, "references", ref)), `${path.basename(doc)} links missing reference ${ref}`);
+    }
+  }
+});
+
+test("documented script exit codes hold: 2 for a missing campaign directory", () => {
+  const missing = path.join(os.tmpdir(), "perplex-no-such-campaign");
+  for (const script of ["validate-campaign.mjs", "visual-critic.mjs"]) {
+    const args = script === "visual-critic.mjs" ? ["audit", missing] : [missing];
+    const res = spawnSync(process.execPath, [path.join(scriptsDir, script), ...args], { encoding: "utf8" });
+    assert.equal(res.status, 2, `${script}: ${res.stderr}`);
+  }
+});
+
+test("safe-zone numbers are consistent between docs and the critic", () => {
+  const editor = fs.readFileSync(path.join(skillDir, "references/role-editor.md"), "utf8");
+  assert.ok(!/top 140px and bottom 280px/.test(editor));
+  assert.match(editor, /13% and 80%/);
+  const zone = checkVerticalSafeZone({ yTop: 0, yBottom: 0, xRight: 0 });
+  assert.equal(zone.minSafeY, Math.round(1920 * 0.13));
+  assert.equal(zone.maxSafeY, Math.round(1920 * 0.8));
 });

@@ -4,7 +4,7 @@
 
 Before routing to an optional external engine, always run:
 ```bash
-node .agents/skills/perplex-studio/scripts/detect-engines.mjs
+node "$SKILL/scripts/detect-engines.mjs"
 ```
 It probes local binaries and configured env availability (booleans only — never prints secret values) and reports which adapters are ready. **If an optional engine is absent, automatically fall back to the built-in self-contained core — never crash or force paid signups.**
 

@@ -32,6 +32,8 @@ function findBash() {
 }
 
 function findPowerShell() {
+  // install.ps1 is the Windows installer (install.sh covers macOS/Linux); pwsh on Unix is opt-in.
+  if (process.platform !== "win32" && process.env.STUDIO_TEST_PS_E2E !== "1") return null;
   for (const exe of process.platform === "win32" ? ["powershell.exe", "pwsh.exe"] : ["pwsh"]) {
     if (spawnSync(exe, ["-NoProfile", "-Command", "$PSVersionTable.PSVersion.Major"]).status === 0) return exe;
   }

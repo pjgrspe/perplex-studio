@@ -1,31 +1,32 @@
 {
-  "brandName": "PERPLEX Studios",
-  "wordmark": "PERPLEX STUDIOS™",
-  "creditLine": "PERPLEX STUDIOS™ c/o AGENT SYSTEMS",
-  "manifesto": "\"DISRUPT THE ORDINARY\"",
-  "catalogCode": "CAT. 001 / ©2026",
-  "handle": "@perplexstudios",
-  "aesthetic": "off-white-monochrome-streetwear",
-  "logo": {
-    "ink": "brand/perplex-logo-ink.png",
-    "light": "brand/perplex-logo-light.png"
-  },
-  "ghostLines": ["PER", "PLEX"],
+  "brandName": "Example Studio",
+  "wordmark": "EXAMPLE STUDIO",
+  "creditLine": "EXAMPLE STUDIO / DEMO BRAND",
+  "manifesto": "MAKE THE REAL THING",
+  "catalogCode": "VOL. 01",
+  "handle": "@examplestudio",
+  "aesthetic": "monochrome-editorial-demo",
+  "ghostLines": ["EXAM", "PLE"],
+  "energyDial": "editorial",
   "palette": {
     "paper": "#F7F7F5",
-    "ink": "#0A0A0A",
-    "accent": "#C8102E",
+    "ink": "#111111",
+    "accent": "#2F5BEA",
     "surface": "#FFFFFF",
-    "muted": "#767672",
-    "darkSurface": "#121213",
-    "border": "#D9D8D2",
-    "darkBorder": "#262629"
+    "muted": "#6B6B66",
+    "darkSurface": "#18181A",
+    "border": "#DADAD4",
+    "darkBorder": "#2A2A2D"
   },
   "typography": {
     "display": "'Inter Tight', sans-serif",
     "editorial": "'Instrument Serif', Georgia, serif",
     "sans": "'Inter', sans-serif",
     "mono": "'IBM Plex Mono', monospace"
+  },
+  "motion": {
+    "bpm": 92,
+    "minSecondsPerWord": 0.3
   },
   "rules": {
     "oneAccentWordOnly": true,
@@ -51,12 +52,12 @@
     ]
   },
   "visualAnchor": {
-    "stylePrefix": "High-fashion medium-format black-and-white monochrome streetwear editorial photograph, brutalist raw concrete gallery architecture and heavyweight stitched canvas textile detail, dramatic sculptural lighting, fine 35mm silver-gelatin film grain, pure monochrome B&W only, zero orange, zero color, zero text, zero watermarks",
-    "photoFilter": "grayscale(1) contrast(1.14) brightness(0.99)"
+    "stylePrefix": "Medium-format black-and-white editorial photograph, raw concrete studio, tactile working tools in real hands, soft directional window light, fine 35mm film grain, monochrome only, zero text, zero logos, zero watermarks",
+    "photoFilter": "grayscale(1) contrast(1.1)"
   },
   "funnel": {
     "defaultPsLine": "P.S. check your DM requests",
-    "followLeft": "PERPLEX THE WORLD™",
-    "followRight": "\"FOLLOW FOR MORE\""
+    "followLeft": "EXAMPLE STUDIO",
+    "followRight": "FOLLOW FOR MORE"
   }
 }

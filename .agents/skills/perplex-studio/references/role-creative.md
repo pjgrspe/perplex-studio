@@ -18,7 +18,7 @@ Design a cohesive, **niche-authentic** slide-by-slide visual system locked to th
 
 ## Built-In Starter Style Packs (Extend or Author Custom Templates Anytime)
 - **`commerce-promo` (Food, Cafes, Holiday Promos, Local Retail):**
-  - `promo-hero`: Full-bleed appetizing product photo + warm framed border + **prominent price badge (`₱70`, `$29`, etc.)** + festive/seasonal banner + bold inviting headline.
+  - `promo-hero`: Full-bleed appetizing product photo + warm framed border + **prominent price badge (`$12`, `FREE`, etc.)** + festive/seasonal banner + bold inviting headline.
   - `promo-menu`: Warm clean Menu & Bundles card (dual product photos + itemized single/box pricing + add-ons/ingredients).
   - `promo-order`: Warm "How to Order" closer (product banner + numbered order steps + hours/delivery info + bold DM/Order CTA bar).
 - **`editorial-lookbook` (Fashion, Streetwear, Agency, Luxury Brands):**

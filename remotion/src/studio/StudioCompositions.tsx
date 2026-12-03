@@ -5,16 +5,17 @@ import { SlideRenderer } from "./SlideRenderer";
 import type { BrandTokens, ReelCampaignProps, SingleSlideProps, SlideData } from "./types";
 
 export const DEFAULT_BRAND_TOKENS: BrandTokens = {
-  brandName: "PERPLEX Studios",
-  wordmark: "PERPLEX STUDIOS™",
-  manifesto: "\"DISRUPT THE ORDINARY\"",
-  catalogCode: "CAT. 001 / ©2026",
-  handle: "@perplexstudios",
-  aesthetic: "off-white-monochrome-streetwear",
+  // Neutral preview defaults for Remotion Studio only; real renders always pass the user's brand.tokens.json.
+  brandName: "Example Studio",
+  wordmark: "EXAMPLE STUDIO",
+  manifesto: "MAKE THE REAL THING",
+  catalogCode: "VOL. 01",
+  handle: "@examplestudio",
+  aesthetic: "monochrome-editorial-demo",
   palette: {
     paper: "#F7F7F5",
-    ink: "#0A0A0A",
-    accent: "#C8102E",
+    ink: "#111111",
+    accent: "#2F5BEA",
     surface: "#FFFFFF",
     muted: "#767672",
     darkSurface: "#121213",
@@ -38,8 +39,8 @@ export const DEFAULT_BRAND_TOKENS: BrandTokens = {
   },
   funnel: {
     defaultPsLine: "P.S. check your DM requests",
-    followLeft: "PERPLEX THE WORLD™",
-    followRight: "\"FOLLOW FOR MORE\"",
+    followLeft: "EXAMPLE STUDIO",
+    followRight: "FOLLOW FOR MORE",
   },
 };
 

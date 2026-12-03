@@ -7,8 +7,11 @@
     "test": "node --test content-studio/scripts/validate-campaign.test.mjs content-studio/scripts/studio-picker.test.mjs content-studio/scripts/studio-v2.test.mjs content-studio/scripts/installers.test.mjs content-studio/scripts/hardening.test.mjs",
     "picker": "node content-studio/scripts/studio-picker.mjs",
     "engines": "node content-studio/scripts/detect-engines.mjs",
-    "verify": "npm test && node content-studio/scripts/validate-campaign.mjs content-studio/campaigns/001-perplex-content-team --strict-assets && node content-studio/scripts/visual-critic.mjs audit content-studio/campaigns/001-perplex-content-team",
-    "render:example": "node content-studio/scripts/render-campaign.mjs content-studio/campaigns/001-perplex-content-team --strict-assets"
+    "verify": "npm test && node content-studio/scripts/validate-campaign.mjs content-studio/campaigns/001-example-content-team --strict-assets && node content-studio/scripts/visual-critic.mjs audit content-studio/campaigns/001-example-content-team",
+    "render:example": "node content-studio/scripts/render-campaign.mjs content-studio/campaigns/001-example-content-team --strict-assets"
+  },
+  "engines": {
+    "node": ">=20"
   },
   "license": "Apache-2.0"
 }

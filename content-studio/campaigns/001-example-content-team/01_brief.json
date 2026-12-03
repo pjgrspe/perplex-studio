@@ -1,0 +1,21 @@
+{
+  "campaignId": "001-example-content-team",
+  "product": "Example Studio starter kit (fictional demo brand)",
+  "archetype": "system-split",
+  "dmKeyword": "STUDIO",
+  "targetAudience": "Solo founders and small teams who post every week and keep drifting off-brand",
+  "corePain": "One AI chat doing strategy, design, copy, and editing at once forgets the brand by the third slide.",
+  "coreMechanism": "One shared brand file read by five specialist roles, checked by a copy linter, and rendered from code.",
+  "hookOptions": [
+    { "angle": "contrarian", "hook": "Stop asking one chat to run your brand." },
+    { "angle": "mechanism", "hook": "One brand file. Five creative roles." },
+    { "angle": "artifact", "hook": "Every slide here was rendered from JSON." }
+  ],
+  "selectedHookIndex": 1,
+  "proofArtifacts": [
+    "content-studio/brand/brand.tokens.json driving every color and font in the render",
+    "validate-campaign.mjs output catching dashes and cliches",
+    "Rendered 1080x1350 PNG slides, MP4 cards, and the 9:16 reel from 05_out/"
+  ],
+  "deliverableLeadMagnet": "Starter brand file template plus the copy checklist"
+}

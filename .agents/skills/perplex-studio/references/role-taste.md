@@ -10,7 +10,7 @@ Build a genuinely original visual identity from the user's own references (scree
 
 ## Existing Brand Preservation Mode (No Rebranding)
 If the user already has a live website, existing codebase, or brand guidelines PDF/folder and wants `/perplex-studio` to match their **existing** identity rather than invent a new one:
-1. Run `node .agents/skills/perplex-studio/scripts/absorb-brand.mjs .` first for local repos (or extract their exact palette, typography, and logos from their live URL / brand kit).
+1. Run `node "$SKILL/scripts/absorb-brand.mjs" .` first for local repos (or extract their exact palette, typography, and logos from their live URL / brand kit).
 2. Skip the 3-Ingredient remix rule — preserve their exact hexes, font stacks, and logos verbatim as Direction #1 (`Keep Existing Brand (Detected)`), and only ask them to choose their **Creative Energy Dial** (`editorial | commercial | kinetic | tactile | hardware`) for motion, 3D, and audio.
 
 ## Anti-Cloning Rules (Mandatory for New Brands & Moodboards)
@@ -30,8 +30,8 @@ If the user already has a live website, existing codebase, or brand guidelines P
 3. Author a tailored `proposals.json` with **3-4 distinct original visual directions** (never copies of one reference) including exact hex palettes, typography presets, photo grade, format, and a `recommended: true` rationale for each.
 4. **Launch the Interactive Art-Direction Picker** so the user can visually compare all options, tweak colors/fonts/photo grade live, read contrast & niche recommendations, type specific instructions & anti-references, and click **LOCK ART DIRECTION & SAVE**:
    ```bash
-   node .agents/skills/perplex-studio/scripts/studio-picker.mjs --out <brand-or-campaign-dir> --proposals <proposals.json>
+   node "$SKILL/scripts/studio-picker.mjs" --out <brand-or-campaign-dir> --proposals <proposals.json>
    ```
    *(If running headless or in an environment without browser access, fall back to a concise multi-choice selection and write the same files directly.)*
 5. Read the locked `brand.tokens.json`, `BRAND.md`, and `art-direction-selection.json` written by the picker, optionally archive moodboard notes in `taste-profile.json`, and proceed to Role 1 (Strategist) with 100% visual alignment.
-6. Run `node content-studio/scripts/validate-campaign.mjs` on campaigns to confirm schema & copy compatibility.
+6. Run `node "$SKILL/scripts/validate-campaign.mjs"` on campaigns to confirm schema & copy compatibility.

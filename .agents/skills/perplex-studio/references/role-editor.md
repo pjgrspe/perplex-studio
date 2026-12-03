@@ -4,9 +4,10 @@
 Bring Role 2's art direction to life in **Remotion code** across every visual & video surface — **static posts (`4:5`, `1:1`), animated carousel cards, TikToks/Reels (`9:16`), and full product/brand launch videos (`16:9`)**. Use existing starter templates when they fit, or **author bespoke React/Remotion compositions** whenever a brand needs its own visual language or video storytelling cadence.
 
 ## Multi-Format Video & Post Specs
-- **Social Posts & Carousels (`1080x1350` 4:5 or `1080x1080` 1:1):** Crisp PNGs + optional 5s looping 30fps MP4 cards.
-- **TikToks / IG Reels / Shorts (`1080x1920` 9:16, 30fps):** Fast 1.5-3.5s scene pacing, 0.3s thumb-stop hook frame, safe-zone padding (keep text clear of top 140px and bottom 280px UI overlays), optional BGM/SFX or clean silent export for native trending audio.
-- **Promo & Product Launch Videos (`1920x1080` 16:9, 30fps):** Dedicated multi-scene Remotion composition (`Intro Hook -> Problem/Tension -> Product/Demo Reveal -> Proof -> CTA End Card`) with smooth spring choreography, kinetic typography, and audio/music sync.
+- **Social Posts & Carousels (`1080x1350` 4:5 or `1080x1080` 1:1):** Crisp PNGs + looping MP4 cards. Card length = slide `durationSec` > storyboard `cardDurationSec` > 5s.
+- **TikToks / IG Reels / Shorts (`1080x1920` 9:16):** Beat length = `reelFramesPerSlide / fps` (default 110 frames @ 30fps). 0.3s thumb-stop hook frame. **Safe zone (single source of truth, enforced by `visual-critic.mjs`): text between y = 13% and 80% of height (250px–1536px at 1920) and clear of the lower-right 140px engagement rail.** Declare `reelTextBox: { yTop, yBottom, xRight }` on a storyboard slide to have the critic check it. `04_assets/soundtrack.wav` (or storyboard `soundtrack`) is mixed in automatically; without it the reel is silent (fine for native trending audio).
+- **Promo & Product Launch Videos (`1920x1080` 16:9):** Dedicated multi-scene Remotion composition (`Intro Hook -> Problem/Tension -> Product/Demo Reveal -> Proof -> CTA End Card`). Each slide renders as `scene-NN.mp4`; with FFmpeg installed they are also joined into `launch-16x9.mp4`.
+- **Reading-time gate:** every card window *and* reel beat must give `>= 0.3s/word` (headline + subline + body) after a 0.5s transition. `visual-critic.mjs audit` prints the exact frames/seconds needed when it fails.
 
 ## Inputs
 - Active `brand.tokens.json` (campaign-local `<campaign>/brand.tokens.json` overrides global `content-studio/brand/brand.tokens.json`)
@@ -22,15 +23,15 @@ Never force a brand into an ill-fitting template just because it already exists 
 ## Preflight & Render Commands
 ```bash
 # 1. Validate copy, schema & assets
-node .agents/skills/perplex-studio/scripts/validate-campaign.mjs content-studio/campaigns/<campaign> --strict-assets
+node "$SKILL/scripts/validate-campaign.mjs" content-studio/campaigns/<campaign> --strict-assets
 
 # 2. Render PNGs first for fast visual QA
-node .agents/skills/perplex-studio/scripts/render-campaign.mjs content-studio/campaigns/<campaign> --slides-only --strict-assets
+node "$SKILL/scripts/render-campaign.mjs" content-studio/campaigns/<campaign> --slides-only --strict-assets
 
 # 3. Render animated MP4 cards, 9:16 Reel, or 16:9 Launch Video after visual approval
-node .agents/skills/perplex-studio/scripts/render-campaign.mjs content-studio/campaigns/<campaign> --cards-only --strict-assets
-node .agents/skills/perplex-studio/scripts/render-campaign.mjs content-studio/campaigns/<campaign> --reel-only --strict-assets
-node .agents/skills/perplex-studio/scripts/render-campaign.mjs content-studio/campaigns/<campaign> --video-16x9 --strict-assets
+node "$SKILL/scripts/render-campaign.mjs" content-studio/campaigns/<campaign> --cards-only --strict-assets
+node "$SKILL/scripts/render-campaign.mjs" content-studio/campaigns/<campaign> --reel-only --strict-assets
+node "$SKILL/scripts/render-campaign.mjs" content-studio/campaigns/<campaign> --video-16x9 --strict-assets
 ```
 *(Use `--slide N` to fast-iterate on a single slide.)*
 

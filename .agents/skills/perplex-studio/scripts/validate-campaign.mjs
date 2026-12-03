@@ -294,12 +294,16 @@ export function runCli(argv = process.argv.slice(2)) {
 
   if (!campaignArg) {
     console.error(
-      "Usage: node .agents/skills/perplex-studio/scripts/validate-campaign.mjs <campaign-dir> [--strict-assets]"
+      "Usage: node <skill>/scripts/validate-campaign.mjs <campaign-dir> [--strict-assets]"
     );
-    process.exit(1);
+    process.exit(2);
   }
 
   const campaignDir = path.resolve(process.cwd(), campaignArg);
+  if (!fs.existsSync(campaignDir) || !fs.statSync(campaignDir).isDirectory()) {
+    console.error(`FAIL: campaign directory not found: ${campaignDir}`);
+    process.exit(2);
+  }
   const brandTokensPath = resolveBrandTokensPath(campaignDir, process.cwd());
   const result = validateCampaign({ campaignDir, brandTokensPath, strictAssets });
 

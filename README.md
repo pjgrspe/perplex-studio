@@ -53,11 +53,13 @@ curl -fsSL https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install
 ```powershell
 irm https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.ps1 | iex
 ```
-Or clone locally to pass flags (`-WithRemotion`, `-Scope Global`, `-TargetDir`):
+Or clone locally to pass flags (`-WithRemotion`, `-ForceRemotion`, `-Scope Global`, `-TargetDir`):
 ```powershell
 git clone https://github.com/pjgrspe/perplex-studio.git
 .\perplex-studio\install.ps1 -Scope Project -WithRemotion -TargetDir "C:\path\to\your-project"
 ```
+
+**Re-installing is upgrade-safe.** Skill files and scripts are refreshed; `content-studio/brand/` is never touched; existing `remotion/` files (your customized templates) are preserved unless you pass `--force-remotion` / `-ForceRemotion`. Paths with spaces or `[brackets]` work, and running the installer from inside the clone is safe.
 
 ---
 
@@ -115,8 +117,12 @@ Run `npm run engines` (`detect-engines.mjs`) to probe your environment cleanly (
 ## Deterministic Tooling (Zero Dependencies)
 
 ```bash
-# Run all 20 unit tests + example campaign validation + visual critic audit
+# Run the test suite + example campaign validation + visual critic audit
 npm run verify
+
+# Absorb an existing repo's brand. --lock refuses to save placeholder colors when none are
+# detected (exit 3); pass --allow-defaults to lock them anyway. Re-locks back up to .history/.
+node content-studio/scripts/absorb-brand.mjs . --lock --out content-studio/brand
 
 # Probe installed built-in & optional creative engines
 npm run engines
@@ -124,8 +130,8 @@ npm run engines
 # Synthesize a beat-synced stereo WAV soundtrack + per-frame RMS JSON
 node content-studio/scripts/studio-sfx.mjs --energy hardware --duration 15 --bpm 120 --out soundtrack.wav --energy-out audio-energy.json
 
-# Audit a campaign (WCAG contrast, reading-time physics, PNG integrity)
-node content-studio/scripts/visual-critic.mjs audit content-studio/campaigns/001-perplex-content-team
+# Audit a campaign (WCAG contrast, reading time for every card AND reel beat, 9:16 safe zone, PNG integrity)
+node content-studio/scripts/visual-critic.mjs audit content-studio/campaigns/001-example-content-team
 
 # Bake strongest settled hero frame into Frame 0 of any MP4 (yuv420p guaranteed)
 node content-studio/scripts/visual-critic.mjs bake-poster --video launch.mp4 --timestamp 4.5 --poster poster.jpg
@@ -135,7 +141,9 @@ node content-studio/scripts/visual-critic.mjs bake-poster --video launch.mp4 --t
 
 ## Safe Upgrades & Token Discipline
 - **Progressive Disclosure:** `SKILL.md` stays a lean router; domain playbooks (`design-philosophy.md`, `motion-choreography.md`, `spatial-3d.md`, `ai-cinema.md`, `engine-adapters.md`) load strictly on demand.
-- **Upgrade-Safe White-Label Installers:** Re-running `install.ps1` or `install.sh` updates skills, scripts, and templates while leaving `content-studio/brand/` untouched for your own brand.
+- **Upgrade-Safe White-Label Installers:** Re-running `install.ps1` or `install.sh` updates skills and scripts, leaves `content-studio/brand/` untouched, and preserves customized `remotion/` files unless forced.
+- **Example brand:** `content-studio/brand/` and `content-studio/campaigns/001-example-content-team/` hold a fictional demo brand ("Example Studio") used by `npm run verify`. Installers never copy it into your project.
+- **Exit codes (all scripts):** `0` ok, `1` checks failed, `2` bad arguments or missing path, `3` `absorb --lock` found no brand colors.
 
 ---
 

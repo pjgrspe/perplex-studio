@@ -6,19 +6,19 @@ Every role, motion template, 3D stage, and web builder in `/perplex-studio` read
 Never rebrand a repo that already has colors, fonts, and logos. Run the zero-dependency read-only repo absorber first:
 ```bash
 # Inspect detected brand DNA (CSS vars, Tailwind, Google/next fonts, logos, docs)
-node .agents/skills/perplex-studio/scripts/absorb-brand.mjs .
+node "$SKILL/scripts/absorb-brand.mjs" .
 
 # Option A: Open visual picker pre-loaded with "Keep Existing Brand (Detected)" as Option #1
-node .agents/skills/perplex-studio/scripts/absorb-brand.mjs . --open-picker --out content-studio/brand
+node "$SKILL/scripts/absorb-brand.mjs" . --open-picker --out content-studio/brand
 
 # Option B: Headless 1-shot lock preserving exact existing tokens (zero rebrand)
-node .agents/skills/perplex-studio/scripts/absorb-brand.mjs . --lock --out content-studio/brand
+node "$SKILL/scripts/absorb-brand.mjs" . --lock --out content-studio/brand
 ```
 
 ## Fast Setup for New Brands via Interactive Visual Picker (`/perplex-studio init`)
 Run Role 0 (`/perplex-studio init`) by launching the zero-dependency browser picker:
 ```bash
-node .agents/skills/perplex-studio/scripts/studio-picker.mjs --out content-studio/brand
+node "$SKILL/scripts/studio-picker.mjs" --out content-studio/brand
 ```
 Pass `--proposals <proposals.json>` to load 3–4 custom visual directions tailored to the user's exact product. Clicking **LOCK ART DIRECTION & SAVE** writes `brand.tokens.json`, `BRAND.md`, and `art-direction-selection.json` directly to `--out`.
 
@@ -35,7 +35,7 @@ Enforced by `validate-campaign.mjs` + `visual-critic.mjs` and read dynamically b
 ```json
 {
   "brandName": "Your Brand",
-  "wordmark": "YOUR BRAND™",
+  "wordmark": "YOUR BRAND",
   "handle": "@yourbrand",
   "aesthetic": "your-chosen-direction",
   "energyDial": "commercial",

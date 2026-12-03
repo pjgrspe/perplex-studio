@@ -32,7 +32,7 @@ Match the campaign's persuasion structure and format to **what is actually being
 ## Rules
 - **Verify Art Direction First:** If the user's request is for a brand/niche not yet represented in `brand.tokens.json`, stop and run Role 0 (`/perplex-studio init`) first.
 - **Never Invent Fake Metrics:** Zero made-up revenue numbers, fake reviews, or fake scarcity. Use real pricing, real product details, and real ordering logistics.
-- **One Clear Conversion Action:** Pick ONE single-word uppercase DM keyword (e.g., `PUTO`, `DROP`, `STUDIO`) or one direct order/link CTA.
+- **One Clear Conversion Action:** Pick ONE single-word uppercase DM keyword (e.g., `MENU`, `DROP`, `STUDIO`) or one direct order/link CTA.
 
 ## Output Contract: `01_brief.json`
 ```json

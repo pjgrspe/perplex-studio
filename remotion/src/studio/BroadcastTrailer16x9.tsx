@@ -52,7 +52,7 @@ const SPRING_BY_DIAL: Record<EnergyDial, { mass: number; stiffness: number; damp
 export const DEFAULT_BROADCAST_TRAILER_PROPS: BroadcastTrailerProps = {
   brand: {
     brandName: "KINETIC LABS",
-    wordmark: "KINETIC LABS™",
+    wordmark: "KINETIC LABS",
     handle: "@kineticlabs",
     aesthetic: "brutalist-hardware",
     palette: {
@@ -86,7 +86,7 @@ export const DEFAULT_BROADCAST_TRAILER_PROPS: BroadcastTrailerProps = {
     },
     funnel: {
       defaultPsLine: "Batch 01 reservations open Friday",
-      followLeft: "KINETIC LABS™",
+      followLeft: "KINETIC LABS",
       followRight: "SYNTH 01",
     },
   },

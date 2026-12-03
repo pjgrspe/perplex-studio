@@ -442,6 +442,10 @@ function runCliInner(argv) {
       console.error("Usage: visual-critic.mjs audit <campaign-dir> [--json]");
       process.exit(2);
     }
+    if (!fs.existsSync(path.resolve(dir))) {
+      console.error(`FAIL: Campaign directory not found: ${path.resolve(dir)}`);
+      process.exit(2);
+    }
     const result = auditCampaignVisuals(dir);
     if (args.includes("--json")) {
       console.log(JSON.stringify(result, null, 2));

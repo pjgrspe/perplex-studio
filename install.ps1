@@ -47,6 +47,7 @@ $SkillFiles = @(
     "references/engine-adapters.md",
     "references/role-taste.md",
     "references/brand-file-schema.md",
+    "references/campaign-schema.md",
     "references/role-strategist.md",
     "references/role-creative.md",
     "references/role-copywriter.md",

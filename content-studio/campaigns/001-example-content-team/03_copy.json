@@ -1,0 +1,69 @@
+{
+  "campaignId": "001-example-content-team",
+  "slides": [
+    {
+      "id": "cover",
+      "eyebrow": "01 - 05 // CONTENT TEAM",
+      "headline": "One brand file. Five creative roles.",
+      "accentWord": "roles.",
+      "body": "Every post stays on brand.",
+      "swipeLabel": "SWIPE ->"
+    },
+    {
+      "id": "strategist",
+      "roleNumber": "01",
+      "roleLabel": "ROLE 01",
+      "mediumLabel": "35MM CONTACT SHEET",
+      "headline": "The Strategist.",
+      "accentWord": "Strategist.",
+      "subline": "Finds the hook people stop for.",
+      "body": "Angle first, then pacing."
+    },
+    {
+      "id": "creative",
+      "roleNumber": "02",
+      "roleLabel": "ROLE 02",
+      "mediumLabel": "35MM TEXTILE STUDY",
+      "headline": "Creative Director.",
+      "accentWord": "Director.",
+      "subline": "Locks colors, type, and mood.",
+      "body": "Every drop matches."
+    },
+    {
+      "id": "copywriter",
+      "roleNumber": "03",
+      "roleLabel": "ROLE 03",
+      "mediumLabel": "35MM TYPEWRITER",
+      "headline": "The Copywriter.",
+      "accentWord": "Copywriter.",
+      "subline": "Writes like a person, not a template.",
+      "body": "Cliches get cut."
+    },
+    {
+      "id": "visuals",
+      "roleNumber": "04",
+      "roleLabel": "ROLE 04",
+      "mediumLabel": "35MM DIRECT FLASH",
+      "headline": "Visual Director.",
+      "accentWord": "Director.",
+      "subline": "Art-directs one cohesive shoot.",
+      "body": "Nothing looks like stock."
+    },
+    {
+      "id": "editor",
+      "roleNumber": "05",
+      "roleLabel": "ROLE 05",
+      "mediumLabel": "CHROME & SMOKED GLASS",
+      "headline": "The Editor.",
+      "accentWord": "Editor.",
+      "subline": "Renders posts and reels from code.",
+      "body": "Carousels, cards, and 9:16 video."
+    },
+    {
+      "id": "cta",
+      "ctaLead": "Want the setup?",
+      "headline": "STUDIO",
+      "body": "I will send you the free kit."
+    }
+  ]
+}

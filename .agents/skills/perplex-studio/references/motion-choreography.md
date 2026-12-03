@@ -53,7 +53,7 @@ Do **not** ship silent trailers or reels. `studio-sfx.mjs` supports two masterin
 For hip-hop, trap, drill, house, or commercial launch films, drop in a licensed/royalty-free beat (or user-provided MP3/WAV) and real CC0 impact/swipe/click SFX. Always trim straight to the beat drop (`--start-sec`) and master to `-13.5 LUFS` at `48 kHz` stereo:
 
 ```bash
-node .agents/skills/perplex-studio/scripts/studio-sfx.mjs \
+node "$SKILL/scripts/studio-sfx.mjs" \
   --bgm <campaign>/04_assets/beat.mp3 \
   --start-sec 42.65 \
   --duration 18 \
@@ -68,7 +68,7 @@ node .agents/skills/perplex-studio/scripts/studio-sfx.mjs \
 When working 100% offline with zero external audio assets (or for understated hardware/editorial UI micro-beds), synthesize a key-coherent WAV directly in Node:
 
 ```bash
-node .agents/skills/perplex-studio/scripts/studio-sfx.mjs \
+node "$SKILL/scripts/studio-sfx.mjs" \
   --cue-sheet <campaign>/audio-cues.json \
   --out <campaign>/04_assets/soundtrack.wav \
   --energy-out <campaign>/04_assets/audio-energy.json
@@ -99,10 +99,10 @@ Before declaring any video done, run `visual-critic.mjs`:
 
 ```bash
 # 1. Pre-render audit (WCAG contrast, reading-time budgets, 9:16 safe-zone rules)
-node .agents/skills/perplex-studio/scripts/visual-critic.mjs audit <campaign-dir>
+node "$SKILL/scripts/visual-critic.mjs" audit <campaign-dir>
 
 # 2. Post-render video audit + strongest settled hero frame baked into Frame 0
-node .agents/skills/perplex-studio/scripts/visual-critic.mjs bake-poster \
+node "$SKILL/scripts/visual-critic.mjs" bake-poster \
   --video <campaign>/05_out/launch-16x9.mp4 \
   --timestamp 4.5 \
   --poster <campaign>/05_out/poster.jpg

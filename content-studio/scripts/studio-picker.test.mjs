@@ -22,29 +22,29 @@ test("buildBrandArtifacts outputs valid white-label brand tokens and BRAND.md", 
     directionId: "warm-artisanal-food",
     directionName: "Warm Artisanal Promo",
     stylePack: "commerce-promo",
-    brandName: "Simbang Kusina",
-    handle: "simbangkusina",
-    product: "Christmas Puto Bumbong",
-    price: "₱70",
-    dmKeyword: "puto!",
+    brandName: "Harbor Bakery",
+    handle: "harborbakery",
+    product: "Weekend Sourdough Box",
+    price: "$7",
+    dmKeyword: "bread!",
     palette: { paper: "#FAF3E6", ink: "#1E1113", accent: "#A81C3B" },
     typographyPreset: "heritage-editorial",
     photoGrade: "full-color",
     format: "3-slide-promo",
     quoteAccent: false,
     showPriceSeal: true,
-    customInstructions: "Make ₱70 huge on Slide 1",
+    customInstructions: "Make $7 huge on Slide 1",
     antiReferences: "No orange, no monochrome streetwear quotes",
   });
 
-  assert.equal(tokens.brandName, "Simbang Kusina");
-  assert.equal(tokens.handle, "@simbangkusina");
+  assert.equal(tokens.brandName, "Harbor Bakery");
+  assert.equal(tokens.handle, "@harborbakery");
   assert.equal(tokens.palette.accent, "#A81C3B");
   assert.equal(tokens.rules.quoteAccent, false);
   assert.equal(tokens.rules.showPriceSeal, true);
   assert.equal(tokens.visualAnchor.photoFilter, "contrast(1.06) saturate(1.08)");
-  assert.equal(selectionRecord.dmKeyword, "PUTO");
-  assert.match(brandMarkdown, /Make ₱70 huge on Slide 1/);
+  assert.equal(selectionRecord.dmKeyword, "BREAD");
+  assert.ok(brandMarkdown.includes("Make $7 huge on Slide 1"));
   assert.match(brandMarkdown, /No orange, no monochrome streetwear quotes/);
 });
 
@@ -75,9 +75,9 @@ test("studio-picker HTTP server serves UI and locks art direction to disk", asyn
         directionName: "Warm Artisanal Promo",
         stylePack: "commerce-promo",
         brandName: "Holiday Kakanin",
-        product: "Puto Bumbong",
-        price: "₱70",
-        dmKeyword: "PUTO",
+        product: "Sourdough Box",
+        price: "$7",
+        dmKeyword: "BREAD",
         palette: { paper: "#FAF3E6", ink: "#1E1113", accent: "#A81C3B" },
         typographyPreset: "heritage-editorial",
         photoGrade: "full-color",

@@ -33,6 +33,6 @@ Write punchy hooks, slide headlines, body lines, widget micro-copy, and the post
 ## Mandatory Verification Gate
 Immediately after writing `03_copy.json` and `caption.txt`, run:
 ```bash
-node content-studio/scripts/validate-campaign.mjs content-studio/campaigns/<campaign>
+node "$SKILL/scripts/validate-campaign.mjs" content-studio/campaigns/<campaign>
 ```
 Fix every error before handing off to Visual Director or Code Editor.
