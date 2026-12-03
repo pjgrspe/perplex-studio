@@ -180,3 +180,45 @@ test("install.sh re-install preserves customized remotion/ files unless --force-
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("install.ps1 handles [bracketed] paths and installing into the clone itself", { skip: !PWSH && "PowerShell not available", timeout: 240000 }, () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "perplex install ps lit "));
+  try {
+    const clone = makeTempClone(root);
+    const target = path.join(root, "client [v2] site");
+    fs.mkdirSync(target);
+    const ps = (dir) =>
+      spawnSync(PWSH, ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(clone, "install.ps1"), "-TargetDir", dir], { encoding: "utf8" });
+    let res = ps(target);
+    assert.equal(res.status, 0, `bracketed target failed: ${res.stderr}${res.stdout}`);
+    assertCleanProjectInstall(target);
+
+    const skillMd = path.join(clone, ".agents/skills/perplex-studio/SKILL.md");
+    const before = fs.readFileSync(skillMd, "utf8");
+    res = ps(clone);
+    assert.equal(res.status, 0, `self-install failed: ${res.stderr}${res.stdout}`);
+    assert.match(res.stdout, /\[same\]/);
+    assert.equal(fs.readFileSync(skillMd, "utf8"), before, "self-install must not corrupt its own sources");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("install.sh can be run from inside the clone (source == destination)", { skip: !RUN_SH_E2E && "bash e2e disabled (set STUDIO_TEST_SH_E2E=1 on Windows)", timeout: 900000 }, () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "perplex install sh self "));
+  try {
+    const clone = makeTempClone(root);
+    const res = spawnSync(BASH, [posix(path.join(clone, "install.sh")), "--target", posix(clone)], { encoding: "utf8" });
+    assert.equal(res.status, 0, `self-install failed: ${res.stderr}${res.stdout}`);
+    assert.match(res.stdout, /\[same\]/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("install.sh skips copying a file onto itself (static check, runs everywhere)", () => {
+  const src = fs.readFileSync(path.join(repoRoot, "install.sh"), "utf8");
+  assert.match(src, /-ef "\$dest"/);
+  const ps = fs.readFileSync(path.join(repoRoot, "install.ps1"), "utf8");
+  assert.ok(!/Test-Path \$|Copy-Item -Force -Path|Resolve-Path \$/.test(ps), "install.ps1 must use -LiteralPath");
+});

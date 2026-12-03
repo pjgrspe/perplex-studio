@@ -10,7 +10,7 @@
  * Usage:
  *   node .agents/skills/perplex-studio/scripts/absorb-brand.mjs [repo-dir]
  *   node .agents/skills/perplex-studio/scripts/absorb-brand.mjs [repo-dir] --proposals-out proposals.json
- *   node .agents/skills/perplex-studio/scripts/absorb-brand.mjs [repo-dir] --lock --out content-studio/brand [--energy commercial]
+ *   node .agents/skills/perplex-studio/scripts/absorb-brand.mjs [repo-dir] --lock --out content-studio/brand [--energy commercial] [--allow-defaults]
  *   node .agents/skills/perplex-studio/scripts/absorb-brand.mjs [repo-dir] --open-picker --out content-studio/brand
  */
 
@@ -45,32 +45,128 @@ const SKIP_DIRS = new Set([
 
 const STYLE_EXTS = new Set([".css", ".scss", ".sass", ".less"]);
 const CONFIG_NAME_RE = /^(tailwind\.config\.(js|cjs|mjs|ts)|theme\.json|tokens\.json|design-tokens\.json|brand\.tokens\.json)$/i;
+// CSS-in-JS / design-token modules (styled-components, Emotion, Stitches, Chakra/MUI themes, vanilla-extract).
+const THEME_FILE_RE = /^(theme|themes|tokens|colors|colours|palette|design-tokens|globalstyles?|global-styles?|stitches\.config|panda\.config|vars\.css)\.(ts|tsx|js|jsx|mjs|cjs)$/i;
 const DOC_NAME_RE = /^(README\.md|DESIGN\.md|BRAND\.md|STYLEGUIDE\.md|BRAND_GUIDELINES\.md|brand-guidelines\.md)$/i;
-const LOGO_NAME_RE = /(logo|wordmark|brandmark|mark).*\.(svg|png|webp)$/i;
-const HTML_OR_LAYOUT_RE = /(index\.html|layout\.(tsx|jsx|ts|js)|_document\.(tsx|jsx|ts|js)|app\.html|base\.html)$/i;
+// Whole-word logo names only ("logo.svg", "acme-logo-light.png") so icons like "bookmark.svg" are ignored.
+// The lookahead (not a consuming group) lets the extension's own dot serve as the trailing boundary.
+const LOGO_NAME_RE = /(^|[-_.])(logo|logotype|logomark|wordmark|brandmark)(?=[-_.])[^/\\]*\.(svg|png|webp)$/i;
+const HTML_OR_LAYOUT_RE = /(index\.html|layout\.(tsx|jsx|ts|js)|_document\.(tsx|jsx|ts|js)|_app\.(tsx|jsx|ts|js)|app\.html|base\.html|root\.(tsx|jsx))$/i;
+// Selectors / at-rules whose custom properties describe an alternate dark theme, not the default one.
+const DARK_CONTEXT_RE = /(\.dark\b|\[data-(theme|mode|color-scheme)=["']?dark|prefers-color-scheme\s*:\s*dark|\.theme-dark\b|\[class~=["']?dark)/i;
 
-function normalizeHex(raw) {
+function isRelevantFile(name) {
+  return (
+    STYLE_EXTS.has(path.extname(name).toLowerCase()) ||
+    CONFIG_NAME_RE.test(name) ||
+    THEME_FILE_RE.test(name) ||
+    DOC_NAME_RE.test(name) ||
+    LOGO_NAME_RE.test(name) ||
+    HTML_OR_LAYOUT_RE.test(name)
+  );
+}
+
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const toHex = (rgb01) =>
+  "#" + rgb01.map((v) => Math.round(clamp01(v) * 255).toString(16).padStart(2, "0")).join("").toUpperCase();
+
+function parseNumber(token, { percentScale = 1, hue = false } = {}) {
+  const t = String(token || "").trim().toLowerCase();
+  if (!t || t === "none") return 0;
+  if (t.endsWith("%")) return (parseFloat(t) / 100) * percentScale;
+  if (hue && t.endsWith("turn")) return parseFloat(t) * 360;
+  if (hue && t.endsWith("rad")) return (parseFloat(t) * 180) / Math.PI;
+  if (hue && t.endsWith("grad")) return parseFloat(t) * 0.9;
+  return parseFloat(t);
+}
+
+function hslToRgb01(h, s, l) {
+  const hh = (((h % 360) + 360) % 360) / 360;
+  if (s === 0) return [l, l, l];
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const hue2 = (t) => {
+    let x = t;
+    if (x < 0) x += 1;
+    if (x > 1) x -= 1;
+    if (x < 1 / 6) return p + (q - p) * 6 * x;
+    if (x < 1 / 2) return q;
+    if (x < 2 / 3) return p + (q - p) * (2 / 3 - x) * 6;
+    return p;
+  };
+  return [hue2(hh + 1 / 3), hue2(hh), hue2(hh - 1 / 3)];
+}
+
+function oklabToRgb01(L, a, b) {
+  const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+  const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+  const s_ = L - 0.0894841775 * a - 1.291485548 * b;
+  const l = l_ ** 3;
+  const m = m_ ** 3;
+  const s = s_ ** 3;
+  const lin = [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ];
+  return lin.map((c) => {
+    const v = clamp01(c);
+    return v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+  });
+}
+
+/**
+ * Parse a CSS color value into "#RRGGBB". Supports #rgb/#rgba/#rrggbb/#rrggbbaa, rgb()/rgba() (comma or space
+ * syntax), hsl()/hsla(), oklch(), oklab(), bare shadcn-style HSL triplets ("222 84% 5%") and white/black.
+ * Returns null for anything else (var(), color-mix(), gradients, keywords).
+ */
+export function parseCssColor(raw) {
   if (!raw || typeof raw !== "string") return null;
-  const s = raw.trim();
-  const shortHex = s.match(/^#([0-9a-fA-F]{3})$/);
-  if (shortHex) {
-    const [r, g, b] = shortHex[1].split("");
-    return `#${r}${r}${g}${g}${b}${b}`.toUpperCase();
+  const s = raw.trim().replace(/\s*!important$/i, "").trim();
+  const lower = s.toLowerCase();
+  if (lower === "white") return "#FFFFFF";
+  if (lower === "black") return "#000000";
+
+  const hex = s.match(/^#([0-9a-fA-F]{3,8})$/);
+  if (hex) {
+    const h = hex[1];
+    if (h.length === 3 || h.length === 4) return `#${[...h.slice(0, 3)].map((c) => c + c).join("")}`.toUpperCase();
+    if (h.length === 6 || h.length === 8) return `#${h.slice(0, 6)}`.toUpperCase();
+    return null;
   }
-  const fullHex = s.match(/^#([0-9a-fA-F]{6})(?:[0-9a-fA-F]{2})?$/);
-  if (fullHex) {
-    return `#${fullHex[1]}`.toUpperCase();
+
+  const fn = s.match(/^([a-z]+)\(\s*([^)]*)\)$/i);
+  if (fn) {
+    const name = fn[1].toLowerCase();
+    const parts = fn[2].split(/\s*\/\s*/)[0].split(/[\s,]+/).filter(Boolean);
+    if (parts.length < 3) return null;
+    if (name === "rgb" || name === "rgba") {
+      return toHex(parts.slice(0, 3).map((p) => parseNumber(p, { percentScale: 255 }) / 255));
+    }
+    if (name === "hsl" || name === "hsla") {
+      return toHex(hslToRgb01(parseNumber(parts[0], { hue: true }), clamp01(parseNumber(parts[1])), clamp01(parseNumber(parts[2]))));
+    }
+    if (name === "oklch") {
+      const L = parseNumber(parts[0]);
+      const C = parseNumber(parts[1], { percentScale: 0.4 });
+      const H = (parseNumber(parts[2], { hue: true }) * Math.PI) / 180;
+      return toHex(oklabToRgb01(L, C * Math.cos(H), C * Math.sin(H)));
+    }
+    if (name === "oklab") {
+      return toHex(oklabToRgb01(parseNumber(parts[0]), parseNumber(parts[1], { percentScale: 0.4 }), parseNumber(parts[2], { percentScale: 0.4 })));
+    }
+    return null;
   }
-  const rgbMatch = s.match(/^rgba?\(\s*(\d{1,3})\s*[,\s]\s*(\d{1,3})\s*[,\s]\s*(\d{1,3})/i);
-  if (rgbMatch) {
-    const vals = [rgbMatch[1], rgbMatch[2], rgbMatch[3]].map((n) => Math.max(0, Math.min(255, Number(n))));
-    return (
-      "#" +
-      vals.map((v) => v.toString(16).padStart(2, "0")).join("")
-    ).toUpperCase();
+
+  // shadcn/ui convention: --background: 222.2 84% 4.9%;  (consumed as hsl(var(--background)))
+  const triplet = s.match(/^(-?[\d.]+)(?:deg)?\s+([\d.]+)%\s+([\d.]+)%(?:\s*\/\s*[\d.]+%?)?$/);
+  if (triplet) {
+    return toHex(hslToRgb01(Number(triplet[1]), clamp01(Number(triplet[2]) / 100), clamp01(Number(triplet[3]) / 100)));
   }
   return null;
 }
+
+const normalizeHex = parseCssColor;
 
 function hexToRgb(hex) {
   const clean = String(hex || "#000000").replace("#", "");
@@ -100,27 +196,36 @@ function saturation(hex) {
   return l > 0.5 ? d / (2 - max - min) : d / (max + min);
 }
 
-function walkRepo(rootDir, maxDepth = 5, maxFiles = 400) {
+/**
+ * Breadth-first scan that only collects brand-relevant files (styles, theme/token modules, layouts, logos, docs).
+ * Breadth-first means shallow files (root configs, app/globals.css) are always seen before deep asset folders,
+ * and filtering by name means a repo full of images can no longer exhaust the budget before reaching src/.
+ */
+function walkRepo(rootDir, { maxDepth = 8, maxFiles = 2000, maxDirs = 6000 } = {}) {
   const results = [];
-  function visit(dir, depth) {
-    if (depth > maxDepth || results.length >= maxFiles) return;
+  const queue = [[rootDir, 0]];
+  let dirsSeen = 0;
+  while (queue.length && results.length < maxFiles && dirsSeen < maxDirs) {
+    const [dir, depth] = queue.shift();
+    dirsSeen++;
     let entries;
     try {
       entries = fs.readdirSync(dir, { withFileTypes: true });
     } catch {
-      return;
+      continue;
     }
+    entries.sort((a, b) => a.name.localeCompare(b.name));
     for (const entry of entries) {
       if (results.length >= maxFiles) break;
       if (entry.isDirectory()) {
-        if (SKIP_DIRS.has(entry.name) || entry.name.startsWith(".")) continue;
-        visit(path.join(dir, entry.name), depth + 1);
-      } else if (entry.isFile()) {
+        if (depth < maxDepth && !SKIP_DIRS.has(entry.name) && !entry.name.startsWith(".")) {
+          queue.push([path.join(dir, entry.name), depth + 1]);
+        }
+      } else if (entry.isFile() && isRelevantFile(entry.name)) {
         results.push(path.join(dir, entry.name));
       }
     }
   }
-  visit(rootDir, 0);
   return results;
 }
 
@@ -161,37 +266,65 @@ function classifyColorRole(varName) {
   return { role: "other", bonus: 0 };
 }
 
-function extractCssColors(content, relPath, roleBuckets, allHexes) {
-  // Strip block comments
-  const clean = content.replace(/\/\*[\s\S]*?\*\//g, "");
-  // Match CSS custom properties: --name: value;
-  const varRe = /(--[a-zA-Z0-9_-]+)\s*:\s*([^;}\n]+)/g;
-  let m;
-  let seenRootOrder = 0;
-  while ((m = varRe.exec(clean)) !== null) {
-    const name = m[1];
-    const hex = normalizeHex(m[2].split(/\s+/)[0]);
-    if (!hex) continue;
-    allHexes.set(hex, (allHexes.get(hex) || 0) + 2);
-    const { role, bonus } = classifyColorRole(name.replace(/^--color-|^--/, ""));
-    if (role !== "other") {
-      // First declarations (typically :root at top of stylesheet) get a small order bonus over later theme overrides
-      const earlyBonus = seenRootOrder < 24 ? 6 : 0;
-      seenRootOrder++;
-      roleBuckets[role].push({ hex, source: `${relPath} (${name})`, priority: 10 + bonus + earlyBonus });
+/**
+ * Walk CSS declarations while tracking the enclosing selector / at-rule chain, so we can tell
+ * `:root { --background: ... }` apart from `.dark { --background: ... }`.
+ */
+function forEachCustomProperty(css, cb) {
+  const stack = [];
+  let buf = "";
+  const flush = () => {
+    const decl = buf.match(/^\s*(--[a-zA-Z0-9_-]+)\s*:\s*([\s\S]+?)\s*$/);
+    if (decl) cb(decl[1], decl[2], stack);
+    buf = "";
+  };
+  for (const ch of css) {
+    if (ch === "{") {
+      stack.push(buf.trim());
+      buf = "";
+    } else if (ch === "}") {
+      flush();
+      stack.pop();
+    } else if (ch === ";") {
+      flush();
+    } else {
+      buf += ch;
     }
   }
+  flush();
+}
 
-  // Also scan Tailwind config style keys: primary: '#123456' or "accent": "#ABCDEF"
-  const kvRe = /["']?([a-zA-Z0-9_-]+)["']?\s*:\s*["'](#[0-9a-fA-F]{3,8}|rgba?\([^)]+\))["']/g;
-  while ((m = kvRe.exec(clean)) !== null) {
-    const key = m[1];
-    const hex = normalizeHex(m[2]);
-    if (!hex) continue;
-    allHexes.set(hex, (allHexes.get(hex) || 0) + 1);
-    const { role, bonus } = classifyColorRole(key);
-    if (role !== "other") {
-      roleBuckets[role].push({ hex, source: `${relPath} (${key})`, priority: 8 + bonus });
+function extractCssColors(content, relPath, roleBuckets, darkBuckets, allHexes) {
+  const clean = content.replace(/\/\*[\s\S]*?\*\//g, "");
+  let order = 0;
+
+  forEachCustomProperty(clean, (name, value, contextStack) => {
+    const hex = parseCssColor(value);
+    if (!hex) return;
+    const isDark = contextStack.some((sel) => DARK_CONTEXT_RE.test(sel));
+    allHexes.set(hex, (allHexes.get(hex) || 0) + (isDark ? 1 : 2));
+    const { role, bonus } = classifyColorRole(name.replace(/^--color-|^--/, ""));
+    if (role === "other") return;
+    // Earlier declarations (usually :root / @theme at the top) win ties over later overrides.
+    const earlyBonus = order < 24 ? 6 : 0;
+    order++;
+    (isDark ? darkBuckets : roleBuckets)[role].push({ hex, source: `${relPath} (${name})`, priority: 10 + bonus + earlyBonus });
+  });
+
+  // JS/JSON token objects: primary: '#123456', "accent": "hsl(220 90% 56%)", primary: { DEFAULT: "#..." }
+  const colorLit = String.raw`#[0-9a-fA-F]{3,8}|(?:rgba?|hsla?|oklch|oklab)\([^)]+\)`;
+  const kvRe = new RegExp(String.raw`["']?([a-zA-Z0-9_-]+)["']?\s*:\s*["'](${colorLit})["']`, "g");
+  const defaultRe = new RegExp(String.raw`["']?([a-zA-Z0-9_-]+)["']?\s*:\s*\{\s*["']?DEFAULT["']?\s*:\s*["'](${colorLit})["']`, "g");
+  for (const re of [defaultRe, kvRe]) {
+    let m;
+    while ((m = re.exec(clean)) !== null) {
+      const hex = parseCssColor(m[2]);
+      if (!hex) continue;
+      allHexes.set(hex, (allHexes.get(hex) || 0) + 1);
+      const { role, bonus } = classifyColorRole(m[1]);
+      if (role !== "other") {
+        roleBuckets[role].push({ hex, source: `${relPath} (${m[1]})`, priority: 8 + bonus });
+      }
     }
   }
 }
@@ -262,6 +395,18 @@ function extractFonts(content, relPath, fonts) {
     const first = cleanFontName(stackRaw.split(",")[0]);
     if (/^[\d.]/.test(first)) continue;
     addFont(fonts, first, stackRaw, `${relPath} (${varName})`, varName);
+  }
+
+  // 4. Plain declarations: body { font-family: 'Satoshi', sans-serif; } and fontFamily: "Satoshi" in JS themes
+  const familyRe = /(?:font-family|fontFamily)\s*:\s*([^;}{\n]+)/g;
+  while ((m = familyRe.exec(content)) !== null) {
+    let stackRaw = m[1].trim().replace(/,$/, "").trim();
+    // JS form: fontFamily: "'Satoshi', sans-serif" -> strip the JS string quotes around the whole stack
+    const outer = stackRaw.match(/^([`"'])([\s\S]*)\1$/);
+    if (outer && /,/.test(outer[2])) stackRaw = outer[2];
+    const first = cleanFontName(stackRaw.split(",")[0]);
+    if (!first || /^[\d.]/.test(first)) continue;
+    addFont(fonts, first, stackRaw, relPath);
   }
 }
 
@@ -382,7 +527,9 @@ export function analyzeRepoBrand(repoDir) {
   const files = walkRepo(absRoot);
   const { brandName, description, handle, pkg, identitySources } = extractBrandIdentity(absRoot, files);
 
-  const roleBuckets = { paper: [], ink: [], accent: [], surface: [], muted: [], border: [] };
+  const emptyBuckets = () => ({ paper: [], ink: [], accent: [], surface: [], muted: [], border: [] });
+  const roleBuckets = emptyBuckets();
+  const darkBuckets = emptyBuckets(); // alternate dark-theme overrides (.dark, prefers-color-scheme: dark)
   const allHexes = new Map();
   const fonts = { display: [], editorial: [], sans: [], mono: [] };
   const logos = { ink: null, light: null, all: [] };
@@ -413,18 +560,18 @@ export function analyzeRepoBrand(repoDir) {
 
     if (LOGO_NAME_RE.test(base)) {
       logos.all.push(rel);
-      if (/(light|white|invert|dark-bg)/i.test(base) && !logos.light) {
-        logos.light = rel;
+      if (/(light|white|invert|dark-bg|on-dark|reverse)/i.test(base)) {
+        if (!logos.light) logos.light = rel;
       } else if (!logos.ink) {
         logos.ink = rel;
       }
     }
 
-    if (STYLE_EXTS.has(ext) || CONFIG_NAME_RE.test(base)) {
+    if (STYLE_EXTS.has(ext) || CONFIG_NAME_RE.test(base) || THEME_FILE_RE.test(base)) {
       const txt = readSafeText(absFile);
       if (txt) {
         const beforeCount = allHexes.size;
-        extractCssColors(txt, rel, roleBuckets, allHexes);
+        extractCssColors(txt, rel, roleBuckets, darkBuckets, allHexes);
         extractFonts(txt, rel, fonts);
         if (allHexes.size > beforeCount) scannedSources.add(rel);
       }
@@ -443,6 +590,12 @@ export function analyzeRepoBrand(repoDir) {
         }
       }
     }
+  }
+
+  // Default-theme declarations win; dark-theme overrides are only used for roles the default theme never set
+  // (i.e. genuinely dark-only sites).
+  for (const role of Object.keys(roleBuckets)) {
+    if (!roleBuckets[role].length) roleBuckets[role] = darkBuckets[role];
   }
 
   // Resolve palette cleanly with contrast safety
@@ -482,7 +635,7 @@ export function analyzeRepoBrand(repoDir) {
     const chromatic = sortedByFreq
       .filter((h) => h !== paper && h !== ink && saturation(h) >= 0.35)
       .sort((a, b) => saturation(b) - saturation(a));
-    accent = chromatic[0] || "#C8102E";
+    accent = chromatic[0] || "#2F5BEA";
   }
 
   let surface = pickedSurface?.hex || (isDarkMode ? "#141418" : "#FFFFFF");
@@ -518,9 +671,13 @@ export function analyzeRepoBrand(repoDir) {
 
   const suggestedEnergyDial = inferEnergyDial({ isDarkMode, fonts, description, brandName });
 
+  // True only when at least one real color came from the repo (named role or raw hex frequency).
+  const paletteDetected = Boolean(pickedPaper || pickedInk || pickedAccent) || sortedByFreq.length > 0;
+
   return {
     repoDir: absRoot,
     detected,
+    paletteDetected,
     confidence,
     polarity: isDarkMode ? "dark" : "light",
     brandName,
@@ -738,16 +895,47 @@ function getArg(args, flag, fallback = null) {
   return idx >= 0 && args[idx + 1] && !args[idx + 1].startsWith("--") ? args[idx + 1] : fallback;
 }
 
+const VALUE_FLAGS = new Set(["--out", "--proposals-out", "--energy"]);
+
+/** First argument that is neither a flag nor the value of a value-taking flag (e.g. `--out brand`). */
+export function getPositional(argv) {
+  for (let i = 0; i < argv.length; i++) {
+    if (VALUE_FLAGS.has(argv[i])) {
+      i++;
+      continue;
+    }
+    if (!argv[i].startsWith("--")) return argv[i];
+  }
+  return null;
+}
+
 export function runCli(argv = process.argv.slice(2)) {
-  const positional = argv.find((a) => !a.startsWith("--"));
-  const repoDir = positional || process.cwd();
+  const repoDir = path.resolve(getPositional(argv) || process.cwd());
   const outDir = getArg(argv, "--out", path.join(repoDir, "content-studio", "brand"));
   const proposalsOut = getArg(argv, "--proposals-out");
   const energyOverride = getArg(argv, "--energy");
   const shouldLock = argv.includes("--lock");
   const openPicker = argv.includes("--open-picker");
+  const allowDefaults = argv.includes("--allow-defaults");
+
+  if (!fs.existsSync(repoDir) || !fs.statSync(repoDir).isDirectory()) {
+    console.error(`FAIL: repo directory not found: ${repoDir}`);
+    process.exitCode = 2;
+    return;
+  }
+  if (energyOverride && !["editorial", "commercial", "kinetic", "tactile", "hardware"].includes(energyOverride)) {
+    console.error(`FAIL: --energy must be one of editorial|commercial|kinetic|tactile|hardware (got "${energyOverride}")`);
+    process.exitCode = 2;
+    return;
+  }
 
   const report = analyzeRepoBrand(repoDir);
+  if (!report.paletteDetected) {
+    console.warn(
+      `WARN: No brand colors detected in ${repoDir} (checked CSS custom properties, Tailwind config, theme/token modules, meta theme-color). ` +
+        "The palette below is a neutral placeholder, not this repo's brand."
+    );
+  }
 
   if (proposalsOut) {
     const proposals = buildAbsorbedProposals(report);
@@ -758,6 +946,14 @@ export function runCli(argv = process.argv.slice(2)) {
   }
 
   if (shouldLock) {
+    if (!report.paletteDetected && !allowDefaults) {
+      console.error(
+        "FAIL: Refusing to lock placeholder colors as this repo's brand. Use --open-picker to choose a palette, " +
+          "or pass --allow-defaults to lock the neutral placeholder anyway."
+      );
+      process.exitCode = 3;
+      return;
+    }
     const locked = lockAbsorbedBrand(report, outDir, { energyDial: energyOverride || undefined });
     console.log(
       `PASS: Absorbed & locked existing brand "${report.brandName}" (${report.polarity}, ${report.confidence} confidence) -> ${locked.outDir}`

@@ -169,6 +169,9 @@ export type SingleSlideProps = {
   navTabs: string[];
   slide: SlideData;
   isReel?: boolean;
+  /** Card length; render-campaign derives it from cardDurationSec / durationSec. Defaults to 150. */
+  durationInFrames?: number;
+  fps?: number;
 };
 
 export type ReelCampaignProps = {
@@ -176,4 +179,7 @@ export type ReelCampaignProps = {
   navTabs: string[];
   slides: SlideData[];
   framesPerSlide: number;
+  fps?: number;
+  /** Path inside remotion/public (e.g. "studio-assets/<id>/soundtrack.wav"). */
+  audioSrc?: string;
 };

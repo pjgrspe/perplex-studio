@@ -85,7 +85,7 @@ $RemotionFiles = @(
     "remotion/src/studio/StudioCompositions.tsx"
 )
 
-$LocalRoot = if ($PSScriptRoot -and (Test-Path (Join-Path $PSScriptRoot ".agents\skills\$SkillName\SKILL.md"))) {
+$LocalRoot = if ($PSScriptRoot -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot ".agents\skills\$SkillName\SKILL.md"))) {
     $PSScriptRoot
 } else {
     $null
@@ -98,19 +98,25 @@ function Install-StudioFile {
         [bool]$AllowOverwrite = $true
     )
 
-    if ((Test-Path $DestinationPath) -and -not $AllowOverwrite) {
+    # -LiteralPath everywhere: paths containing [ ] are wildcard patterns to -Path.
+    if ((Test-Path -LiteralPath $DestinationPath) -and -not $AllowOverwrite) {
         Write-Host "  [skip] $DestinationPath already exists (preserved)" -ForegroundColor Yellow
         return
     }
 
     $parent = Split-Path -Parent $DestinationPath
-    if ($parent -and -not (Test-Path $parent)) {
-        New-Item -ItemType Directory -Force -Path $parent | Out-Null
+    if ($parent -and -not (Test-Path -LiteralPath $parent)) {
+        [void][System.IO.Directory]::CreateDirectory($parent)
     }
 
     if ($LocalRoot) {
         $src = Join-Path $LocalRoot ($RepoRelativePath -replace "/", "\")
-        Copy-Item -Force -Path $src -Destination $DestinationPath
+        # Installing into the clone itself: source IS the destination, and Copy-Item would throw.
+        if ([System.IO.Path]::GetFullPath($src) -ieq [System.IO.Path]::GetFullPath($DestinationPath)) {
+            Write-Host "  [same] $DestinationPath" -ForegroundColor DarkGray
+            return
+        }
+        Copy-Item -Force -LiteralPath $src -Destination $DestinationPath
     } else {
         $url = "$RepoRawBase/$RepoRelativePath"
         Invoke-WebRequest -Uri $url -OutFile $DestinationPath -UseBasicParsing
@@ -132,7 +138,10 @@ function Install-SkillToDir {
 Write-Host "Installing PERPLEX Studios (/perplex-studio) - Scope: $Scope..." -ForegroundColor Cyan
 
 if ($Scope -eq "Project") {
-    $resolvedTarget = (Resolve-Path $TargetDir).Path
+    if (-not (Test-Path -LiteralPath $TargetDir -PathType Container)) {
+        throw "Target directory not found: $TargetDir"
+    }
+    $resolvedTarget = (Resolve-Path -LiteralPath $TargetDir).ProviderPath
 
     Install-SkillToDir -SkillRootDir (Join-Path $resolvedTarget ".agents\skills\$SkillName")
     Install-SkillToDir -SkillRootDir (Join-Path $resolvedTarget ".claude\skills\$SkillName")
@@ -148,8 +157,8 @@ if ($Scope -eq "Project") {
 
     # Leave content-studio/brand/ clean (zero pre-baked branding) so /perplex-studio absorb or /perplex-studio init locks YOUR brand
     $brandDir = Join-Path $resolvedTarget "content-studio\brand"
-    if (-not (Test-Path $brandDir)) {
-        New-Item -ItemType Directory -Force -Path $brandDir | Out-Null
+    if (-not (Test-Path -LiteralPath $brandDir)) {
+        [void][System.IO.Directory]::CreateDirectory($brandDir)
     }
 
     if ($WithRemotion) {

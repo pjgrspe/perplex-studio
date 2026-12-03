@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Sequence, interpolate, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { StudioFontStyles } from "./fonts";
 import { SlideRenderer } from "./SlideRenderer";
 import type { BrandTokens, ReelCampaignProps, SingleSlideProps, SlideData } from "./types";
@@ -74,6 +74,7 @@ export const PerplexReel9x16: React.FC<ReelCampaignProps> = ({
   navTabs,
   slides,
   framesPerSlide,
+  audioSrc,
 }) => {
   const frame = useCurrentFrame();
   const totalFrames = Math.max(1, slides.length * framesPerSlide);
@@ -85,6 +86,7 @@ export const PerplexReel9x16: React.FC<ReelCampaignProps> = ({
   return (
     <AbsoluteFill style={{ backgroundColor: brand.palette.ink }}>
       <StudioFontStyles />
+      {audioSrc ? <Audio src={staticFile(audioSrc.replace(/^\/+/, "").replace(/^public\//, ""))} /> : null}
       {slides.map((slide, idx) => (
         <Sequence
           key={slide.id}

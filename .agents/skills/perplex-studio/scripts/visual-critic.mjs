@@ -25,7 +25,8 @@ import { fileURLToPath } from "node:url";
 const VALID_ENERGY_DIALS = new Set(["editorial", "commercial", "kinetic", "tactile", "hardware"]);
 
 function hexToRgb(hex) {
-  const clean = String(hex || "").trim().replace(/^#/, "");
+  let clean = String(hex || "").trim().replace(/^#/, "");
+  if (/^[0-9a-fA-F]{3}$/.test(clean)) clean = clean.replace(/./g, "$&$&");
   if (!/^[0-9a-fA-F]{6}$/.test(clean)) return null;
   return [
     parseInt(clean.slice(0, 2), 16),
@@ -93,9 +94,36 @@ export function readPngDimensions(filePath) {
   };
 }
 
+/** BOM-tolerant JSON read; returns null when the file is absent, throws a path-qualified error when malformed. */
 function readJsonIfExists(filePath) {
   if (!fs.existsSync(filePath)) return null;
-  return JSON.parse(fs.readFileSync(filePath, "utf8"));
+  const raw = fs.readFileSync(filePath, "utf8");
+  const text = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw;
+  try {
+    return JSON.parse(text);
+  } catch (err) {
+    throw new Error(`Invalid JSON in ${filePath}: ${err.message}`);
+  }
+}
+
+const DEFAULT_CARD_SEC = 5;
+const DEFAULT_REEL_FRAMES = 110; // keep in sync with render-campaign.mjs
+const REQUIRED_PALETTE_KEYS = ["paper", "ink", "accent"];
+const OPTIONAL_PALETTE_KEYS = ["surface", "darkSurface", "muted", "line"];
+
+/** Words a viewer must read on a slide: the running text (eyebrows/labels are glanceable and excluded). */
+export function slideWordCount(copySlide) {
+  if (!copySlide) return 0;
+  return ["headline", "subline", "body"].reduce((n, key) => n + countWords(copySlide[key]), 0);
+}
+
+/** Storyboard slide -> copy slide. Copy files key slides by `id`; older ones use `index`. */
+function findCopySlide(copySlides, sbSlide) {
+  return (
+    (sbSlide.id != null && copySlides.find((s) => s.id === sbSlide.id)) ||
+    (sbSlide.index != null && copySlides.find((s) => s.index === sbSlide.index)) ||
+    null
+  );
 }
 
 export function auditCampaignVisuals(campaignDir) {
@@ -104,9 +132,24 @@ export function auditCampaignVisuals(campaignDir) {
   const warnings = [];
   const checks = [];
 
-  const localTokensPath = path.join(absDir, "brand.tokens.json");
-  const globalTokensPath = path.resolve(absDir, "..", "..", "brand", "brand.tokens.json");
-  const tokens = readJsonIfExists(localTokensPath) || readJsonIfExists(globalTokensPath);
+  if (!fs.existsSync(absDir) || !fs.statSync(absDir).isDirectory()) {
+    errors.push(`Campaign directory not found: ${absDir}`);
+    return { ok: false, errors, warnings, checks };
+  }
+
+  let tokens;
+  let storyboard;
+  let copy;
+  try {
+    const localTokensPath = path.join(absDir, "brand.tokens.json");
+    const globalTokensPath = path.resolve(absDir, "..", "..", "brand", "brand.tokens.json");
+    tokens = readJsonIfExists(localTokensPath) || readJsonIfExists(globalTokensPath);
+    storyboard = readJsonIfExists(path.join(absDir, "02_storyboard.json"));
+    copy = readJsonIfExists(path.join(absDir, "03_copy.json"));
+  } catch (err) {
+    errors.push(err.message);
+    return { ok: false, errors, warnings, checks };
+  }
 
   if (!tokens) {
     errors.push("Missing brand.tokens.json (checked campaign folder and content-studio/brand/)");
@@ -124,8 +167,16 @@ export function auditCampaignVisuals(campaignDir) {
     warnings.push("brand.tokens.json has no energyDial set (defaults to commercial)");
   }
 
-  // 2. WCAG Contrast checks
+  // 2. WCAG Contrast checks. An unparseable color used to make contrastRatio() return null, which
+  //    silently skipped the check; now every palette color must parse.
   const pal = tokens.palette || {};
+  for (const key of REQUIRED_PALETTE_KEYS) {
+    if (!pal[key]) errors.push(`brand.tokens.json palette.${key} is missing`);
+    else if (!hexToRgb(pal[key])) errors.push(`brand.tokens.json palette.${key} "${pal[key]}" is not a #RRGGBB hex color`);
+  }
+  for (const key of OPTIONAL_PALETTE_KEYS) {
+    if (pal[key] && !hexToRgb(pal[key])) errors.push(`brand.tokens.json palette.${key} "${pal[key]}" is not a #RRGGBB hex color`);
+  }
   if (pal.paper && pal.ink) {
     const ratio = contrastRatio(pal.paper, pal.ink);
     checks.push(`contrast(paper,ink)=${ratio}:1`);
@@ -157,27 +208,49 @@ export function auditCampaignVisuals(campaignDir) {
     }
   }
 
-  // 3. Reading-time physics audit on storyboard + copy beats (when durationSec is declared)
-  const storyboard = readJsonIfExists(path.join(absDir, "02_storyboard.json"));
-  const copy = readJsonIfExists(path.join(absDir, "03_copy.json"));
+  // 3. Reading-time physics audit. Every slide is shown in two windows: as an animated card
+  //    (durationSec / cardDurationSec, default 5s) and as a reel beat (reelFramesPerSlide / fps).
+  //    Both render the full slide copy, so both must clear the reading floor.
   if (storyboard && copy && Array.isArray(storyboard.slides) && Array.isArray(copy.slides)) {
     const spw = Number(tokens.motion?.minSecondsPerWord || 0.3);
+    const fps = Number(storyboard.fps) > 0 ? Number(storyboard.fps) : 30;
+    const cardDefault = Number(storyboard.cardDurationSec) > 0 ? Number(storyboard.cardDurationSec) : DEFAULT_CARD_SEC;
+    const reelFrames = Number(storyboard.reelFramesPerSlide) > 0 ? Number(storyboard.reelFramesPerSlide) : DEFAULT_REEL_FRAMES;
+    const reelSec = reelFrames / fps;
+    let checked = 0;
     for (const sbSlide of storyboard.slides) {
-      if (typeof sbSlide.durationSec !== "number") continue;
-      const copySlide = copy.slides.find((s) => s.index === sbSlide.index);
-      if (!copySlide) continue;
-      const words = countWords(copySlide.headline) + countWords(copySlide.body);
-      const res = checkReadingTime({
-        wordCount: words,
-        durationSec: sbSlide.durationSec,
-        secondsPerWord: spw,
-      });
-      if (!res.pass) {
-        errors.push(
-          `Slide ${sbSlide.index} reading-time violation: ${words} words need >= ${res.minRequiredSec}s settled, but only ${res.settledSec}s available (durationSec=${sbSlide.durationSec})`
-        );
+      const label = `Slide ${sbSlide.index ?? "?"}${sbSlide.id ? ` (${sbSlide.id})` : ""}`;
+      const copySlide = findCopySlide(copy.slides, sbSlide);
+      if (!copySlide) {
+        warnings.push(`${label}: no matching 03_copy.json slide (by id or index); reading time not checked`);
+        continue;
+      }
+      checked++;
+      const words = slideWordCount(copySlide);
+      const cardSec = typeof sbSlide.durationSec === "number" ? sbSlide.durationSec : cardDefault;
+      const windows = [
+        ["card", cardSec, `durationSec=${cardSec}`],
+        ["reel", reelSec, `reelFramesPerSlide=${reelFrames} @ ${fps}fps`],
+      ];
+      for (const [kind, sec, how] of windows) {
+        const res = checkReadingTime({ wordCount: words, durationSec: sec, secondsPerWord: spw });
+        if (!res.pass) {
+          const needFrames = Math.ceil((res.minRequiredSec + 0.5) * fps);
+          const fix = kind === "reel" ? `raise reelFramesPerSlide to >= ${needFrames}` : `raise durationSec to >= ${(res.minRequiredSec + 0.5).toFixed(1)}`;
+          errors.push(
+            `${label} ${kind} reading-time violation: ${words} words need >= ${res.minRequiredSec}s settled, only ${res.settledSec}s available (${how}); cut copy or ${fix}`
+          );
+        }
+      }
+
+      // Optional 9:16 text-box safe-zone check: reelTextBox: { yTop, yBottom, xRight } in 1080x1920 px.
+      const box = sbSlide.reelTextBox;
+      if (box && [box.yTop, box.yBottom, box.xRight].every((v) => Number.isFinite(Number(v)))) {
+        const zone = checkVerticalSafeZone({ yTop: Number(box.yTop), yBottom: Number(box.yBottom), xRight: Number(box.xRight) });
+        for (const issue of zone.issues) errors.push(`${label} 9:16 safe zone: ${issue}`);
       }
     }
+    checks.push(`readingTime=${checked}/${storyboard.slides.length} slides (card ${cardDefault}s, reel ${reelSec.toFixed(2)}s)`);
   }
 
   // 4. Rendered PNG still integrity audit (if 05_out/slides exists)
@@ -273,6 +346,23 @@ export function bakePosterFrame({ videoPath, timestampSec, posterPath }) {
   if (!fs.existsSync(absVideo)) {
     throw new Error(`Video not found: ${absVideo}`);
   }
+  const ts = Number(timestampSec);
+  if (!Number.isFinite(ts) || ts < 0) {
+    throw new Error(`--timestamp must be a non-negative number of seconds (got "${timestampSec}")`);
+  }
+  // A timestamp past the end makes ffmpeg exit 0 with no frame, which used to surface as a cryptic failure.
+  const probe = spawnSync(
+    "ffprobe",
+    ["-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", absVideo],
+    { encoding: "utf8", windowsHide: true }
+  );
+  if (probe.error) {
+    throw new Error(`ffprobe not available (${probe.error.message}); install FFmpeg to bake posters`);
+  }
+  const durationSec = Number(String(probe.stdout || "").trim());
+  if (Number.isFinite(durationSec) && durationSec > 0 && ts >= durationSec) {
+    throw new Error(`--timestamp ${ts}s is past the end of the video (${durationSec.toFixed(2)}s long)`);
+  }
   fs.mkdirSync(path.dirname(absPoster), { recursive: true });
 
   // 1. Extract strongest settled frame as poster.jpg
@@ -325,7 +415,7 @@ export function bakePosterFrame({ videoPath, timestampSec, posterPath }) {
   }
 
   fs.renameSync(tmpOut, absVideo);
-  return { ok: true, videoPath: absVideo, posterPath: absPoster, timestampSec: Number(timestampSec) };
+  return { ok: true, videoPath: absVideo, posterPath: absPoster, timestampSec: ts };
 }
 
 function getArg(args, flag, fallback = null) {
@@ -334,6 +424,15 @@ function getArg(args, flag, fallback = null) {
 }
 
 export function runCli(argv = process.argv.slice(2)) {
+  try {
+    return runCliInner(argv);
+  } catch (err) {
+    console.error(`FAIL: ${err.message}`);
+    process.exit(1);
+  }
+}
+
+function runCliInner(argv) {
   const args = argv;
   const cmd = args[0];
 

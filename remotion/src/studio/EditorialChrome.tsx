@@ -45,14 +45,8 @@ export const PerplexGlobeMark: React.FC<{
   variant?: "ink" | "light";
   brand?: BrandTokens;
 }> = ({ width = 128, variant = "ink", brand }) => {
-  const configuredLogo = brand?.logo?.[variant];
-  const fallbackLogo =
-    brand === undefined
-      ? variant === "light"
-        ? "brand/perplex-logo-light.png"
-        : "brand/perplex-logo-ink.png"
-      : undefined;
-  const logoPath = configuredLogo ?? fallbackLogo;
+  // No bundled fallback image: a white-label install must never render someone else's logo.
+  const logoPath = brand?.logo?.[variant];
 
   if (!logoPath) {
     const fg = variant === "light" ? "#F7F7F5" : (brand?.palette.ink ?? "#0A0A0A");
@@ -79,7 +73,8 @@ export const PerplexGlobeMark: React.FC<{
     logoPath.startsWith("https://") ||
     logoPath.startsWith("data:")
       ? logoPath
-      : staticFile(logoPath.replace(/^\/+/, ""));
+      : // staticFile() resolves inside public/ and rejects a "public/" prefix (absorbed repos write "public/logo.svg").
+        staticFile(logoPath.replace(/^\/+/, "").replace(/^public\//, ""));
 
   return (
     <Img

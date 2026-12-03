@@ -15,21 +15,40 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-function probeCommand(cmd, args = ["--version"]) {
+/**
+ * Run `<cmd> <args>` and report availability. A command only counts as available when it exits 0
+ * (and, if given, its output matches `versionPattern`): the Windows Store `python` stub prints an
+ * install hint and exits 9009, which used to be reported as an installed Python.
+ *
+ * `viaShell` (Windows only) runs through `cmd.exe /d /c` so npm `.cmd` shims such as `hyperframes`
+ * resolve; spawnSync without a shell cannot execute them. Arguments are fixed constants, never user input.
+ */
+export function probeCommand(cmd, args = ["--version"], { versionPattern = null, viaShell = false, platform = process.platform, spawn = spawnSync } = {}) {
   try {
-    const res = spawnSync(cmd, args, {
+    const [file, fileArgs] = viaShell && platform === "win32" ? ["cmd.exe", ["/d", "/c", cmd, ...args]] : [cmd, args];
+    const res = spawn(file, fileArgs, {
       encoding: "utf8",
       timeout: 4000,
       windowsHide: true,
     });
-    if (res.error) return { available: false, version: null };
+    if (res.error || res.status !== 0) return { available: false, version: null };
     const raw = `${res.stdout || ""}\n${res.stderr || ""}`.trim();
     const firstLine = raw.split(/\r?\n/).find((l) => l.trim().length > 0) || "";
-    const ok = res.status === 0 || firstLine.length > 0;
-    return { available: ok, version: ok ? firstLine.slice(0, 120) : null };
+    if (versionPattern && !versionPattern.test(raw)) return { available: false, version: null };
+    return { available: true, version: firstLine.slice(0, 120) || null };
   } catch {
     return { available: false, version: null };
   }
+}
+
+const PYTHON_VERSION_RE = /^Python \d+\.\d+/m;
+
+export function probePython(opts = {}) {
+  for (const cmd of ["python3", "python", ...((opts.platform ?? process.platform) === "win32" ? ["py"] : [])]) {
+    const res = probeCommand(cmd, ["--version"], { ...opts, versionPattern: PYTHON_VERSION_RE });
+    if (res.available) return { ...res, command: cmd };
+  }
+  return { available: false, version: null };
 }
 
 function findLocalBinary(cwd, relPath) {
@@ -42,13 +61,11 @@ export function detectEngines(cwd = process.cwd()) {
   const ffmpeg = probeCommand("ffmpeg", ["-version"]);
   const ffprobe = probeCommand("ffprobe", ["-version"]);
   const blender = probeCommand("blender", ["--version"]);
-  const hyperframesGlobal = probeCommand("hyperframes", ["--version"]);
+  const hyperframesGlobal = probeCommand("hyperframes", ["--version"], { viaShell: true });
   const hyperframesLocal =
     findLocalBinary(cwd, "node_modules/.bin/hyperframes") ||
     findLocalBinary(cwd, "node_modules/.bin/hyperframes.cmd");
-  const python = probeCommand("python", ["--version"]).available
-    ? probeCommand("python", ["--version"])
-    : probeCommand("python3", ["--version"]);
+  const python = probePython();
 
   const remotionPkgPath = path.resolve(cwd, "remotion", "package.json");
   const remotionModulesPath = path.resolve(cwd, "remotion", "node_modules", "@remotion");

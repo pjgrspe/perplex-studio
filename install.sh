@@ -52,6 +52,11 @@ install_file() {
   local dest_dir="${dest%/*}"
   [[ -d "$dest_dir" ]] || mkdir -p "$dest_dir"
   if [[ -n "$SCRIPT_DIR" ]]; then
+    # Installing into the clone itself (e.g. `./install.sh` from the repo root): source IS the destination.
+    if [[ "$SCRIPT_DIR/$repo_rel" -ef "$dest" ]]; then
+      echo "  [same] $dest"
+      return
+    fi
     cp "$SCRIPT_DIR/$repo_rel" "$dest"
   else
     curl -fsSL "$REPO_RAW_BASE/$repo_rel" -o "$dest"

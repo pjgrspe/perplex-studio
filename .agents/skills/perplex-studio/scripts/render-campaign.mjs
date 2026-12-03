@@ -8,6 +8,10 @@
  * Usage:
  *   node .agents/skills/perplex-studio/scripts/render-campaign.mjs <campaign-dir>
  *     [--slides-only|--cards-only|--reel-only|--video-16x9] [--slide N] [--strict-assets]
+ *
+ * Timing (02_storyboard.json): fps (30), cardDurationSec (5) or per-slide durationSec,
+ * reelFramesPerSlide (110). Soundtrack: 04_assets/soundtrack.wav (or storyboard.soundtrack)
+ * is mixed into the 9:16 reel. 16:9 scenes are also joined into launch-16x9.mp4 when FFmpeg exists.
  */
 
 import fs from "node:fs";
@@ -15,7 +19,13 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { resolveBrandTokensPath, validateCampaign } from "./validate-campaign.mjs";
+import { readJsonFile, resolveBrandTokensPath, validateCampaign } from "./validate-campaign.mjs";
+
+export const DEFAULT_FPS = 30;
+export const DEFAULT_CARD_SEC = 5;
+export const DEFAULT_REEL_FRAMES = 110;
+const CARD_STILL_FRAME = 125;
+const WIDE_STILL_FRAME = 95;
 
 export function findRemotionDir(campaignDir, cwd = process.cwd()) {
   const candidates = [
@@ -43,17 +53,104 @@ function commitRenderedFile(tempFile, finalPath) {
   fs.rmSync(tempFile, { force: true });
 }
 
+/** Parse `--slide N`. Returns { value: null } when absent, { error } when malformed. */
+export function parseSlideArg(args) {
+  const idx = args.indexOf("--slide");
+  if (idx === -1) return { value: null, valueIndex: -1 };
+  const raw = args[idx + 1];
+  const n = Number(raw);
+  if (raw === undefined || raw.startsWith("--") || !Number.isInteger(n) || n < 1) {
+    return { error: `--slide needs a slide number (1, 2, ...), got "${raw ?? ""}"`, valueIndex: idx + 1 };
+  }
+  return { value: n, valueIndex: idx + 1 };
+}
+
+/** Per-slide card length in frames: slide.durationSec > storyboard.cardDurationSec > 5s. */
+export function cardTiming(storyboard, slide) {
+  const fps = Number(storyboard?.fps) > 0 ? Number(storyboard.fps) : DEFAULT_FPS;
+  const sec =
+    typeof slide?.durationSec === "number" && slide.durationSec > 0
+      ? slide.durationSec
+      : Number(storyboard?.cardDurationSec) > 0
+        ? Number(storyboard.cardDurationSec)
+        : DEFAULT_CARD_SEC;
+  const durationInFrames = Math.max(1, Math.round(sec * fps));
+  return { fps, durationInFrames };
+}
+
+/** A still must sample a settled frame that exists inside the composition. */
+export function stillFrameFor(durationInFrames, preferred) {
+  return Math.max(0, Math.min(preferred, durationInFrames - 1));
+}
+
+/**
+ * Brand logos are written as repo-relative paths (absorb: "public/logo.svg") or paths next to
+ * brand.tokens.json, but Remotion's staticFile() only serves files inside <remotion>/public and
+ * rejects a "public/" prefix. Copy each local logo into the staged campaign assets and rewrite the
+ * token; drop (with a warning) any logo that cannot be found so the render falls back to the wordmark.
+ */
+export function stageBrandLogos({ brand, brandTokensPath, cwd, remotionDir, stagedAssetsDir, campaignId }) {
+  const warnings = [];
+  const out = { ...brand };
+  if (!brand?.logo || typeof brand.logo !== "object") return { brand: out, warnings };
+  const logo = {};
+  for (const [variant, rawPath] of Object.entries(brand.logo)) {
+    if (typeof rawPath !== "string" || !rawPath.trim()) continue;
+    const p = rawPath.trim();
+    if (/^(https?:|data:)/i.test(p)) {
+      logo[variant] = p;
+      continue;
+    }
+    const withoutPublic = p.replace(/^\/+/, "").replace(/^public[\\/]/, "");
+    const candidates = [
+      path.isAbsolute(p) ? p : null,
+      brandTokensPath ? path.resolve(path.dirname(brandTokensPath), p) : null,
+      path.resolve(cwd, p),
+      path.join(remotionDir, "public", withoutPublic),
+    ].filter(Boolean);
+    const found = candidates.find((c) => fs.existsSync(c) && fs.statSync(c).isFile());
+    if (!found) {
+      warnings.push(`brand.logo.${variant} "${p}" not found (looked in: ${candidates.join(", ")}); using the wordmark instead`);
+      continue;
+    }
+    const fileName = `${variant}-${path.basename(found)}`;
+    const destDir = path.join(stagedAssetsDir, "brand");
+    fs.mkdirSync(destDir, { recursive: true });
+    fs.copyFileSync(found, path.join(destDir, fileName));
+    logo[variant] = `studio-assets/${campaignId}/brand/${fileName}`;
+  }
+  if (Object.keys(logo).length) out.logo = logo;
+  else delete out.logo;
+  return { brand: out, warnings };
+}
+
+/** Reel soundtrack: storyboard.soundtrack (file in 04_assets) or 04_assets/soundtrack.wav. */
+export function resolveSoundtrack(storyboard, stagedAssetsDir, campaignId) {
+  const name = typeof storyboard?.soundtrack === "string" && storyboard.soundtrack.trim() ? storyboard.soundtrack.trim() : "soundtrack.wav";
+  const base = path.basename(name);
+  if (fs.existsSync(path.join(stagedAssetsDir, base))) return { audioSrc: `studio-assets/${campaignId}/${base}` };
+  if (storyboard?.soundtrack) return { warning: `storyboard.soundtrack "${name}" not found in 04_assets/; reel will be silent` };
+  return {};
+}
+
+/** Text for FFmpeg's concat demuxer (forward slashes, single quotes escaped). */
+export function buildConcatList(files) {
+  return files.map((f) => `file '${f.replace(/\\/g, "/").replace(/'/g, "'\\''")}'`).join("\n") + "\n";
+}
+
+function hasFfmpeg() {
+  const res = spawnSync("ffmpeg", ["-version"], { stdio: "ignore", windowsHide: true });
+  return !res.error && res.status === 0;
+}
+
 export function runCli(args = process.argv.slice(2)) {
   const slidesOnly = args.includes("--slides-only");
   const cardsOnly = args.includes("--cards-only");
   const reelOnly = args.includes("--reel-only");
   const video16x9Only = args.includes("--video-16x9");
   const strictAssets = args.includes("--strict-assets");
-  const slideFilterIdx = args.indexOf("--slide");
-  const singleSlideNum = slideFilterIdx !== -1 ? Number(args[slideFilterIdx + 1]) : null;
-  const positional = args.filter(
-    (a, i) => !a.startsWith("--") && !(slideFilterIdx !== -1 && i === slideFilterIdx + 1)
-  );
+  const slideArg = parseSlideArg(args);
+  const positional = args.filter((a, i) => !a.startsWith("--") && i !== slideArg.valueIndex);
   const campaignArg = positional[0];
 
   if (!campaignArg) {
@@ -62,6 +159,11 @@ export function runCli(args = process.argv.slice(2)) {
     );
     process.exit(1);
   }
+  if (slideArg.error) {
+    console.error(slideArg.error);
+    process.exit(2);
+  }
+  const singleSlideNum = slideArg.value;
 
   const campaignDir = path.resolve(process.cwd(), campaignArg);
   const brandTokensPath = resolveBrandTokensPath(campaignDir, process.cwd());
@@ -75,7 +177,19 @@ export function runCli(args = process.argv.slice(2)) {
   }
   console.log(`[ok] Campaign validated: ${path.basename(campaignDir)}`);
 
-  // 2. Locate Remotion project with clear local setup instructions if missing
+  // 2. Load campaign data (before touching Remotion, so argument errors surface immediately)
+  const rawBrand = readJsonFile(brandTokensPath);
+  const storyboard = readJsonFile(path.join(campaignDir, "02_storyboard.json"));
+  const copy = readJsonFile(path.join(campaignDir, "03_copy.json"));
+  const campaignId = storyboard.campaignId || path.basename(campaignDir);
+
+  if (singleSlideNum !== null && !storyboard.slides.some((s) => s.index === singleSlideNum)) {
+    const available = storyboard.slides.map((s) => s.index).join(", ");
+    console.error(`--slide ${singleSlideNum} does not exist in this campaign (slides: ${available})`);
+    process.exit(2);
+  }
+
+  // 3. Locate Remotion project with clear local setup instructions if missing
   const { remotionDir, installed } = findRemotionDir(campaignDir, process.cwd());
   if (!remotionDir) {
     console.error("\nRemotion project directory not found in this workspace.");
@@ -92,14 +206,6 @@ export function runCli(args = process.argv.slice(2)) {
 
   const remotionCliJs = path.join(remotionDir, "node_modules", "@remotion", "cli", "remotion-cli.js");
 
-  // 3. Load & merge campaign data
-  const brand = JSON.parse(fs.readFileSync(brandTokensPath, "utf8"));
-  const storyboard = JSON.parse(
-    fs.readFileSync(path.join(campaignDir, "02_storyboard.json"), "utf8")
-  );
-  const copy = JSON.parse(fs.readFileSync(path.join(campaignDir, "03_copy.json"), "utf8"));
-  const campaignId = storyboard.campaignId || path.basename(campaignDir);
-
   // 4. Stage 04_assets/* into <remotionDir>/public/studio-assets/<campaignId>/
   const srcAssetsDir = path.join(campaignDir, "04_assets");
   const stagedAssetsDir = path.join(remotionDir, "public", "studio-assets", campaignId);
@@ -112,6 +218,10 @@ export function runCli(args = process.argv.slice(2)) {
       }
     }
   }
+
+  const staged = stageBrandLogos({ brand: rawBrand, brandTokensPath, cwd: process.cwd(), remotionDir, stagedAssetsDir, campaignId });
+  for (const w of staged.warnings) console.warn(`[warn] ${w}`);
+  const brand = staged.brand;
 
   const copyById = new Map(copy.slides.map((s) => [s.id, s]));
   const totalSlides = storyboard.slides.length;
@@ -144,8 +254,6 @@ export function runCli(args = process.argv.slice(2)) {
   const slidesOutDir = path.join(outRoot, "slides");
   const cardsOutDir = path.join(outRoot, "cards");
   const videoOutDir = path.join(outRoot, "video-16x9");
-  fs.mkdirSync(slidesOutDir, { recursive: true });
-  fs.mkdirSync(cardsOutDir, { recursive: true });
 
   const tempPropsDir = fs.mkdtempSync(path.join(os.tmpdir(), "studio-props-"));
 
@@ -162,55 +270,58 @@ export function runCli(args = process.argv.slice(2)) {
     }
   }
 
+  function writeSlideProps(name, slide) {
+    const { fps, durationInFrames } = cardTiming(storyboard, slide);
+    const propsFile = path.join(tempPropsDir, name);
+    fs.writeFileSync(propsFile, JSON.stringify({ brand, navTabs: storyboard.navTabs ?? [], slide, fps, durationInFrames }));
+    return { propsFile, durationInFrames };
+  }
+
   const isWidescreenCampaign =
     video16x9Only ||
     storyboard.aspectRatio === "16:9" ||
     mergedSlides.every((s) => s.template === "launch-video-16x9");
 
-  const targetSlides = singleSlideNum
-    ? mergedSlides.filter((s) => s.index === singleSlideNum)
-    : mergedSlides;
+  const targetSlides = singleSlideNum !== null ? mergedSlides.filter((s) => s.index === singleSlideNum) : mergedSlides;
 
   // 5a. Widescreen 16:9 launch video / scenes
   if (isWidescreenCampaign) {
     fs.mkdirSync(videoOutDir, { recursive: true });
+    const sceneFiles = [];
     for (const slide of targetSlides) {
-      const propsFile = path.join(tempPropsDir, `w16x9-${slide.index}.json`);
-      fs.writeFileSync(
-        propsFile,
-        JSON.stringify({ brand, navTabs: storyboard.navTabs ?? [], slide })
-      );
+      const { propsFile, durationInFrames } = writeSlideProps(`w16x9-${slide.index}.json`, slide);
       const num = String(slide.index).padStart(2, "0");
       if (!cardsOnly && !reelOnly) {
         const tmpPng = path.join(tempPropsDir, `scene-${num}.png`);
         runRemotion(
-          [
-            "still",
-            "src/index.ts",
-            "PerplexLaunch16x9",
-            tmpPng,
-            "--frame=95",
-            `--props=${propsFile}`,
-            "--log=error",
-          ],
+          ["still", "src/index.ts", "PerplexLaunch16x9", tmpPng, `--frame=${stillFrameFor(durationInFrames, WIDE_STILL_FRAME)}`, `--props=${propsFile}`, "--log=error"],
           `16:9 Still Scene ${num} (${slide.id})`
         );
         commitRenderedFile(tmpPng, path.join(videoOutDir, `scene-${num}.png`));
       }
       if (!slidesOnly) {
         const tmpMp4 = path.join(tempPropsDir, `scene-${num}.mp4`);
-        runRemotion(
-          [
-            "render",
-            "src/index.ts",
-            "PerplexLaunch16x9",
-            tmpMp4,
-            `--props=${propsFile}`,
-            "--log=error",
-          ],
-          `16:9 Video Scene ${num} (${slide.id})`
-        );
-        commitRenderedFile(tmpMp4, path.join(videoOutDir, `scene-${num}.mp4`));
+        runRemotion(["render", "src/index.ts", "PerplexLaunch16x9", tmpMp4, `--props=${propsFile}`, "--log=error"], `16:9 Video Scene ${num} (${slide.id})`);
+        const finalMp4 = path.join(videoOutDir, `scene-${num}.mp4`);
+        commitRenderedFile(tmpMp4, finalMp4);
+        sceneFiles.push(finalMp4);
+      }
+    }
+
+    // Join scenes into one launch film (scenes share codec settings, so stream copy is lossless).
+    if (sceneFiles.length > 1 && singleSlideNum === null) {
+      if (hasFfmpeg()) {
+        const listFile = path.join(tempPropsDir, "concat.txt");
+        fs.writeFileSync(listFile, buildConcatList(sceneFiles));
+        const joined = path.join(videoOutDir, "launch-16x9.mp4");
+        const res = spawnSync("ffmpeg", ["-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", listFile, "-c", "copy", "-movflags", "+faststart", joined], {
+          encoding: "utf8",
+          windowsHide: true,
+        });
+        if (res.status === 0) console.log(`[ok] Joined ${sceneFiles.length} scenes -> ${joined}`);
+        else console.warn(`[warn] Could not join scenes into launch-16x9.mp4: ${res.stderr || res.error?.message}`);
+      } else {
+        console.warn("[warn] FFmpeg not found: rendered individual scenes only (install FFmpeg to also get launch-16x9.mp4).");
       }
     }
     fs.rmSync(tempPropsDir, { recursive: true, force: true });
@@ -226,57 +337,34 @@ export function runCli(args = process.argv.slice(2)) {
   if (doSlides) {
     for (const slide of targetSlides) {
       const compId = slide.template === "launch-video-16x9" ? "PerplexLaunch16x9" : "PerplexSlideCard";
-      const propsFile = path.join(tempPropsDir, `slide-${slide.index}.json`);
-      fs.writeFileSync(
-        propsFile,
-        JSON.stringify({ brand, navTabs: storyboard.navTabs ?? [], slide })
-      );
+      const { propsFile, durationInFrames } = writeSlideProps(`slide-${slide.index}.json`, slide);
       const num = String(slide.index).padStart(2, "0");
       const tmpPng = path.join(tempPropsDir, `slide-${num}.png`);
       runRemotion(
-        [
-          "still",
-          "src/index.ts",
-          compId,
-          tmpPng,
-          "--frame=125",
-          `--props=${propsFile}`,
-          "--log=error",
-        ],
+        ["still", "src/index.ts", compId, tmpPng, `--frame=${stillFrameFor(durationInFrames, CARD_STILL_FRAME)}`, `--props=${propsFile}`, "--log=error"],
         `PNG Slide ${num} (${slide.id})`
       );
       commitRenderedFile(tmpPng, path.join(slidesOutDir, `slide-${num}.png`));
     }
   }
 
-  // 5c. Animated 30fps MP4 carousel cards
+  // 5c. Animated MP4 carousel cards (length from cardDurationSec / durationSec)
   if (doCards) {
     for (const slide of targetSlides) {
       const compId = slide.template === "launch-video-16x9" ? "PerplexLaunch16x9" : "PerplexSlideCard";
-      const propsFile = path.join(tempPropsDir, `card-${slide.index}.json`);
-      fs.writeFileSync(
-        propsFile,
-        JSON.stringify({ brand, navTabs: storyboard.navTabs ?? [], slide })
-      );
+      const { propsFile } = writeSlideProps(`card-${slide.index}.json`, slide);
       const num = String(slide.index).padStart(2, "0");
       const tmpMp4 = path.join(tempPropsDir, `slide-${num}.mp4`);
-      runRemotion(
-        [
-          "render",
-          "src/index.ts",
-          compId,
-          tmpMp4,
-          `--props=${propsFile}`,
-          "--log=error",
-        ],
-        `MP4 Animated Card ${num} (${slide.id})`
-      );
+      runRemotion(["render", "src/index.ts", compId, tmpMp4, `--props=${propsFile}`, "--log=error"], `MP4 Animated Card ${num} (${slide.id})`);
       commitRenderedFile(tmpMp4, path.join(cardsOutDir, `slide-${num}.mp4`));
     }
   }
 
-  // 5d. Full 9:16 vertical Reel
+  // 5d. Full 9:16 vertical Reel (with soundtrack when one exists)
   if (doReel) {
+    const soundtrack = resolveSoundtrack(storyboard, stagedAssetsDir, campaignId);
+    if (soundtrack.warning) console.warn(`[warn] ${soundtrack.warning}`);
+    else if (!soundtrack.audioSrc) console.warn("[warn] No 04_assets/soundtrack.wav: the reel will be silent (generate one with studio-sfx.mjs).");
     const reelPropsFile = path.join(tempPropsDir, "reel.json");
     fs.writeFileSync(
       reelPropsFile,
@@ -284,21 +372,13 @@ export function runCli(args = process.argv.slice(2)) {
         brand,
         navTabs: storyboard.navTabs ?? [],
         slides: mergedSlides,
-        framesPerSlide: storyboard.reelFramesPerSlide ?? 110,
+        framesPerSlide: Number(storyboard.reelFramesPerSlide) > 0 ? Number(storyboard.reelFramesPerSlide) : DEFAULT_REEL_FRAMES,
+        fps: Number(storyboard.fps) > 0 ? Number(storyboard.fps) : DEFAULT_FPS,
+        ...(soundtrack.audioSrc ? { audioSrc: soundtrack.audioSrc } : {}),
       })
     );
     const tmpReel = path.join(tempPropsDir, "reel-9x16.mp4");
-    runRemotion(
-      [
-        "render",
-        "src/index.ts",
-        "PerplexReel9x16",
-        tmpReel,
-        `--props=${reelPropsFile}`,
-        "--log=error",
-      ],
-      "9:16 Vertical Reel"
-    );
+    runRemotion(["render", "src/index.ts", "PerplexReel9x16", tmpReel, `--props=${reelPropsFile}`, "--log=error"], "9:16 Vertical Reel");
     commitRenderedFile(tmpReel, path.join(outRoot, "reel-9x16.mp4"));
   }
 

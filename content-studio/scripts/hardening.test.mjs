@@ -1,19 +1,31 @@
 // Regression tests for audit findings (security, data loss, edge cases). One test per finding.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import {
   DEFAULT_PROPOSALS,
+  TYPOGRAPHY_PRESETS,
   buildBrandArtifacts,
+  canOpenBrowser,
   normalizeProposals,
+  readJsonFile,
   renderPickerHtml,
   startPickerServer,
 } from "./studio-picker.mjs";
-import { analyzeRepoBrand, lockAbsorbedBrand } from "./absorb-brand.mjs";
+import { analyzeRepoBrand, getPositional, lockAbsorbedBrand, parseCssColor } from "./absorb-brand.mjs";
+import { auditCampaignVisuals, bakePosterFrame, slideWordCount } from "./visual-critic.mjs";
+import { probeCommand, probePython } from "./detect-engines.mjs";
+import { CUE_TYPES,encodeStereoWav, mixExternalBgmWithFfmpeg, renderCueSheetToPcm, validateCueSheet } from "./studio-sfx.mjs";
+import { buildConcatList, cardTiming, parseSlideArg, resolveSoundtrack, stageBrandLogos, stillFrameFor } from "./render-campaign.mjs";
+
+const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
+const HAS_FFMPEG =spawnSync("ffmpeg", ["-version"]).status === 0 && spawnSync("ffprobe", ["-version"]).status === 0;
 
 function tmpDir(prefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
@@ -198,4 +210,468 @@ test("picker re-lock backs up the previous brand files", async () => {
     const backedUp = JSON.parse(fs.readFileSync(path.join(second.backupDir, "brand.tokens.json"), "utf8"));
     assert.equal(backedUp.brandName, "Test Brand");
   });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Phase 3: picker correctness
+// ---------------------------------------------------------------------------------------------
+
+function clientScript(proposals = DEFAULT_PROPOSALS) {
+  const html = renderPickerHtml(proposals, { nonce: "n", lockToken: "t" });
+  return html.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1];
+}
+
+test("picker client script parses and defines every global it references", () => {
+  const js = clientScript();
+  assert.doesNotThrow(() => new Function(js));
+  assert.match(js, /const TYPO_PRESETS = /, "buildPosterHtml uses TYPO_PRESETS; it must be injected");
+});
+
+test("kinetic ghost word keeps its whitespace regex when served (was /s+/)", () => {
+  const js = clientScript();
+  assert.ok(js.includes(String.raw`.split(/\s+/)`), "regex lost its backslash inside the template literal");
+  assert.ok(!js.includes(".split(/s+/)"));
+});
+
+test("typography presets are actually distinct (each locks different tokens)", () => {
+  const signatures = Object.values(TYPOGRAPHY_PRESETS).map((p) => `${p.display}|${p.editorial}`);
+  assert.equal(new Set(signatures).size, signatures.length, `duplicate presets: ${signatures.join(" / ")}`);
+  for (const key of Object.keys(TYPOGRAPHY_PRESETS)) {
+    const { tokens } = buildBrandArtifacts({ ...validSelection, typographyPreset: key });
+    assert.equal(tokens.typography.display, TYPOGRAPHY_PRESETS[key].display);
+  }
+});
+
+test("picker never invents a brand name, price or trademark", () => {
+  const js = clientScript({ ...DEFAULT_PROPOSALS, brandName: undefined, price: undefined });
+  assert.ok(!js.includes('"My Brand"'));
+  assert.match(js, /brandName: PROPOSALS\.brandName \|\| "",/, "the projectTitle heading must not become the brand name");
+  assert.ok(!/price: PROPOSALS\.price \|\| selectedDir\.sample/.test(js), "sample price must not seed state.price");
+  const { tokens } = buildBrandArtifacts({ brandName: "Acme Goods", palette: validSelection.palette });
+  assert.equal(tokens.wordmark, "ACME GOODS");
+  assert.equal(tokens.handle, "@acmegoods");
+  assert.ok(!JSON.stringify(tokens).includes("™"));
+  const html = renderPickerHtml(DEFAULT_PROPOSALS);
+  for (const leak of ["₱", "PUTO", "Simbang"]) assert.ok(!html.includes(leak), `regional placeholder leaked: ${leak}`);
+});
+
+test("authored energy dial is what gets locked, not the visual-variety archetype", () => {
+  const js = clientScript();
+  assert.match(js, /state\.energyDial = dir\.energyDial \|\| resolvedArchetype/);
+  assert.match(js, /!selectedDir\.energyDial && cardArchetypes/);
+});
+
+test("direction cards are keyboard accessible and motion respects reduced-motion", () => {
+  const html = renderPickerHtml(DEFAULT_PROPOSALS);
+  assert.match(html, /role="radiogroup"/);
+  assert.match(html, /setAttribute\("role", "radio"\)/);
+  assert.match(html, /aria-checked/);
+  assert.match(html, /e\.key === "Enter" \|\| e\.key === " "/);
+  assert.match(html, /prefers-reduced-motion: reduce/);
+  assert.match(html, /id="in-handle"/);
+});
+
+test("picker does not try to open a browser on headless Linux", () => {
+  assert.equal(canOpenBrowser("linux", {}), false);
+  assert.equal(canOpenBrowser("linux", { DISPLAY: ":0" }), true);
+  assert.equal(canOpenBrowser("linux", { WAYLAND_DISPLAY: "wayland-0" }), true);
+  assert.equal(canOpenBrowser("win32", {}), true);
+});
+
+test("proposals JSON with a UTF-8 BOM loads (PowerShell 5 writes one)", () => {
+  const dir = tmpDir("perplex-bom-");
+  try {
+    const file = path.join(dir, "proposals.json");
+    fs.writeFileSync(file, String.fromCharCode(0xfeff) + JSON.stringify({ brandName: "Bom Brand" }));
+    assert.equal(readJsonFile(file).brandName, "Bom Brand");
+    fs.writeFileSync(file, "{nope");
+    assert.throws(() => readJsonFile(file), /Invalid JSON in .*proposals\.json/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// ---------------------------------------------------------------------------------------------
+// Phase 3: visual-critic
+// ---------------------------------------------------------------------------------------------
+
+function writeCampaign(root, { palette, storyboard, copy, rawTokens } = {}) {
+  const dir = path.join(root, "campaigns", "001-test");
+  fs.mkdirSync(dir, { recursive: true });
+  const tokens = rawTokens ?? JSON.stringify({ energyDial: "editorial", palette: palette ?? { paper: "#FFFFFF", ink: "#111111", accent: "#2F5BEA" } });
+  fs.writeFileSync(path.join(dir, "brand.tokens.json"), tokens);
+  if (storyboard) fs.writeFileSync(path.join(dir, "02_storyboard.json"), JSON.stringify(storyboard));
+  if (copy) fs.writeFileSync(path.join(dir, "03_copy.json"), JSON.stringify(copy));
+  return dir;
+}
+
+test("visual critic fails on a missing campaign directory instead of passing", () => {
+  const res = auditCampaignVisuals(path.join(os.tmpdir(), "perplex-definitely-missing-campaign"));
+  assert.equal(res.ok, false);
+  assert.match(res.errors[0], /Campaign directory not found/);
+});
+
+test("visual critic rejects unparseable or missing palette colors (contrast used to be skipped)", () => {
+  const root = tmpDir("perplex-critic-hex-");
+  try {
+    const bad = auditCampaignVisuals(writeCampaign(root, { palette: { paper: "white", ink: "#111111" } }));
+    assert.equal(bad.ok, false);
+    assert.ok(bad.errors.some((e) => /palette\.paper "white" is not a #RRGGBB/.test(e)), bad.errors.join("\n"));
+    assert.ok(bad.errors.some((e) => /palette\.accent is missing/.test(e)));
+    const shortHex = auditCampaignVisuals(writeCampaign(root, { palette: { paper: "#FFF", ink: "#111", accent: "#25E" } }));
+    assert.equal(shortHex.ok, true, shortHex.errors.join("\n"));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("visual critic matches copy by id and checks card + reel windows with default timings", () => {
+  const root = tmpDir("perplex-critic-rt-");
+  try {
+    const long = "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen";
+    const dir = writeCampaign(root, {
+      storyboard: { fps: 30, reelFramesPerSlide: 90, slides: [{ index: 1, id: "cover" }, { index: 2, id: "short" }] },
+      copy: { slides: [{ id: "cover", headline: "Big idea.", body: long }, { id: "short", headline: "Tiny." }] },
+    });
+    const res = auditCampaignVisuals(dir);
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => /Slide 1 \(cover\) card reading-time/.test(e)), res.errors.join("\n"));
+    assert.ok(res.errors.some((e) => /Slide 1 \(cover\) reel reading-time.*raise reelFramesPerSlide/.test(e)));
+    assert.ok(!res.errors.some((e) => /Slide 2/.test(e)), "a 1-word slide must pass");
+    assert.equal(slideWordCount({ eyebrow: "LABEL ONLY", headline: "a b", subline: "c", body: "d e" }), 5);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("visual critic checks an optional reelTextBox against the 9:16 safe zone", () => {
+  const root = tmpDir("perplex-critic-sz-");
+  try {
+    const dir = writeCampaign(root, {
+      storyboard: { fps: 30, reelFramesPerSlide: 150, slides: [{ index: 1, id: "a", reelTextBox: { yTop: 100, yBottom: 900, xRight: 900 } }] },
+      copy: { slides: [{ id: "a", headline: "Hi." }] },
+    });
+    const res = auditCampaignVisuals(dir);
+    assert.ok(res.errors.some((e) => /safe zone: Top y=100px/.test(e)), res.errors.join("\n"));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("visual critic reads BOM-prefixed JSON and names the file when JSON is malformed", () => {
+  const root = tmpDir("perplex-critic-bom-");
+  try {
+    const bom = String.fromCharCode(0xfeff);
+    const ok = auditCampaignVisuals(
+      writeCampaign(root, { rawTokens: bom + JSON.stringify({ energyDial: "editorial", palette: { paper: "#FFFFFF", ink: "#111111", accent: "#2F5BEA" } }) })
+    );
+    assert.equal(ok.ok, true, ok.errors.join("\n"));
+    const broken = auditCampaignVisuals(writeCampaign(root, { rawTokens: "{oops" }));
+    assert.equal(broken.ok, false);
+    assert.match(broken.errors[0], /Invalid JSON in .*brand\.tokens\.json/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("bake-poster rejects a timestamp past the end of the video", { skip: !HAS_FFMPEG && "ffmpeg not installed" }, () => {
+  const root = tmpDir("perplex-bake-");
+  try {
+    const video = path.join(root, "clip.mp4");
+    const gen = spawnSync("ffmpeg", ["-y", "-f", "lavfi", "-i", "color=c=red:s=64x64:d=1", "-pix_fmt", "yuv420p", video], { encoding: "utf8" });
+    assert.equal(gen.status, 0, gen.stderr);
+    assert.throws(() => bakePosterFrame({ videoPath: video, timestampSec: 9, posterPath: path.join(root, "p.jpg") }), /past the end of the video/);
+    assert.throws(() => bakePosterFrame({ videoPath: video, timestampSec: "abc", posterPath: path.join(root, "p.jpg") }), /non-negative number/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("logo detection matches plain and suffixed logo names but not look-alike icons", () => {
+  const repo = writeFixture(tmpDir("perplex-logos-"), {
+    "globals.css": ":root{--background:#ffffff;--foreground:#111111;--primary:#16a34a}",
+    "public/logo.svg": "<svg/>",
+    "public/acme-logo-white.png": "x",
+    "public/icons/bookmark.svg": "<svg/>",
+    "public/icons/catalogo.svg": "<svg/>",
+  });
+  try {
+    const { logos } = analyzeRepoBrand(repo);
+    assert.equal(logos.ink, "public/logo.svg");
+    assert.equal(logos.light, "public/acme-logo-white.png");
+    assert.ok(!logos.all.some((p) => /bookmark|catalogo/.test(p)), `false-positive logos: ${logos.all.join(", ")}`);
+  } finally {
+    fs.rmSync(repo, { recursive: true, force: true });
+  }
+});
+
+// ---------------------------------------------------------------------------------------------
+// Phase 3: absorb-brand correctness (one fixture per audit finding A1-A8)
+// ---------------------------------------------------------------------------------------------
+
+function absorb(files) {
+  const repo = writeFixture(tmpDir("perplex-absorb-p3-"), files);
+  try {
+    return analyzeRepoBrand(repo);
+  } finally {
+    fs.rmSync(repo, { recursive: true, force: true });
+  }
+}
+
+test("A1: shadcn HSL triplets (no hsl() wrapper) are read as colors", () => {
+  const r = absorb({ "app/globals.css": ":root{\n--background: 0 0% 100%;\n--foreground: 222 84% 5%;\n--primary: 262 83% 58%;\n}" });
+  assert.equal(r.paletteDetected, true);
+  assert.equal(r.palette.paper, "#FFFFFF");
+  assert.equal(r.palette.ink, "#020817");
+  assert.equal(r.palette.accent, "#7C3BED");
+});
+
+test("A2: Tailwind v4 oklch() theme colors are converted to sRGB hex", () => {
+  const r = absorb({
+    "app/globals.css": '@import "tailwindcss";\n@theme{\n--color-background: oklch(1 0 0);\n--color-foreground: oklch(0.15 0.02 260);\n--color-primary: oklch(0.6 0.2 150);\n}',
+  });
+  assert.equal(r.palette.paper, "#FFFFFF");
+  assert.equal(r.palette.ink, "#070B14");
+  assert.equal(r.palette.accent, "#009E34");
+});
+
+test("A2b: parseCssColor handles the CSS color syntaxes repos actually use", () => {
+  assert.equal(parseCssColor("#abc"), "#AABBCC");
+  assert.equal(parseCssColor("rgb(37 99 235 / 0.5)"), "#2563EB");
+  assert.equal(parseCssColor("hsl(220, 90%, 56%)"), parseCssColor("hsl(220 90% 56%)"));
+  assert.equal(parseCssColor("white !important"), "#FFFFFF");
+  assert.equal(parseCssColor("var(--x)"), null);
+});
+
+test("A3: a light default theme is not overridden by .dark / prefers-color-scheme blocks", () => {
+  const r = absorb({
+    "globals.css":
+      ":root{\n--background:#ffffff;\n--foreground:#111111;\n--primary:#16a34a;\n}\n.dark{\n--background:#0a0a0a;\n--foreground:#fafafa;\n}\n@media (prefers-color-scheme: dark){:root{\n--background:#0a0a0a;\n--foreground:#fafafa;\n}}",
+  });
+  assert.equal(r.polarity, "light");
+  assert.equal(r.palette.paper, "#FFFFFF");
+  assert.equal(r.palette.ink, "#111111");
+});
+
+test("A4: --font-size / --font-weight variables are not mistaken for font families", () => {
+  const r = absorb({
+    "globals.css": ":root{\n--background:#ffffff;\n--foreground:#111111;\n--primary:#16a34a;\n--font-size-base: 16px;\n--font-weight-bold: 700;\n--font-sans: 'Figtree', sans-serif;\n}",
+  });
+  const all = Object.values(r.typography).join(" | ");
+  assert.ok(all.includes("Figtree"), all);
+  assert.ok(!/16px|700/.test(all), `numeric value leaked into typography: ${all}`);
+});
+
+test("A6: CSS-in-JS theme modules (src/theme.ts) are scanned", () => {
+  const r = absorb({ "src/theme.ts": 'export const theme={colors:{background:"#fffaf0",text:"#222222",primary:"#0ea5e9"}}' });
+  assert.equal(r.paletteDetected, true);
+  assert.equal(r.palette.accent, "#0EA5E9");
+});
+
+test("A7: a repo full of images no longer exhausts the scan budget before src/", () => {
+  const files = { "src/styles/globals.css": ":root{--background:#fffaf0;--foreground:#222222;--primary:#0ea5e9}" };
+  for (let i = 0; i < 2500; i++) files[`assets/photos/img-${String(i).padStart(4, "0")}.png`] = "x";
+  const r = absorb(files);
+  assert.equal(r.paletteDetected, true);
+  assert.equal(r.palette.accent, "#0EA5E9");
+});
+
+function runAbsorbCli(args, cwd) {
+  return spawnSync(process.execPath, [path.join(scriptsDir, "absorb-brand.mjs"), ...args], { cwd, encoding: "utf8" });
+}
+
+test("A8: CLI treats `--out <dir>` as a flag value, not the repo directory", () => {
+  assert.equal(getPositional(["--lock", "--out", "brand"]), null);
+  assert.equal(getPositional(["--out", "brand", "./repo", "--lock"]), "./repo");
+  const repo = writeFixture(tmpDir("perplex-absorb-cli-"), { "globals.css": ":root{--background:#ffffff;--foreground:#111111;--primary:#16a34a}" });
+  try {
+    const res = runAbsorbCli(["--lock", "--out", "brand"], repo);
+    assert.equal(res.status, 0, res.stderr + res.stdout);
+    const tokens = JSON.parse(fs.readFileSync(path.join(repo, "brand", "brand.tokens.json"), "utf8"));
+    assert.equal(tokens.palette.accent, "#16A34A");
+  } finally {
+    fs.rmSync(repo, { recursive: true, force: true });
+  }
+});
+
+test("absorb CLI fails loudly on a missing repo, a bad --energy, and refuses to lock placeholder colors", () => {
+  const empty = tmpDir("perplex-absorb-empty-");
+  try {
+    assert.equal(runAbsorbCli([path.join(empty, "nope")], empty).status, 2);
+    assert.equal(runAbsorbCli([".", "--energy", "loud"], empty).status, 2);
+    const refused = runAbsorbCli([".", "--lock", "--out", "brand"], empty);
+    assert.equal(refused.status, 3, refused.stderr);
+    assert.match(refused.stderr, /Refusing to lock placeholder colors/);
+    assert.equal(fs.existsSync(path.join(empty, "brand", "brand.tokens.json")), false);
+    const forced = runAbsorbCli([".", "--lock", "--out", "brand", "--allow-defaults"], empty);
+    assert.equal(forced.status, 0, forced.stderr);
+    assert.ok(fs.existsSync(path.join(empty, "brand", "brand.tokens.json")));
+  } finally {
+    fs.rmSync(empty, { recursive: true, force: true });
+  }
+});
+
+// ---------------------------------------------------------------------------------------------
+// Phase 3: render-campaign (pure helpers; the full Remotion render is verified manually / in CI with deps)
+// ---------------------------------------------------------------------------------------------
+
+test("C5: brand logos are staged into remotion/public and the token rewritten (public/ prefix broke staticFile)", () => {
+  const root = tmpDir("perplex-logo-stage-");
+  try {
+    writeFixture(root, {
+      "public/logo.svg": "<svg/>",
+      "content-studio/brand/brand.tokens.json": "{}",
+      "content-studio/brand/mark-white.png": "png",
+    });
+    const remotionDir = path.join(root, "remotion");
+    const stagedAssetsDir = path.join(remotionDir, "public", "studio-assets", "c1");
+    const { brand, warnings } = stageBrandLogos({
+      brand: { brandName: "X", logo: { ink: "public/logo.svg", light: "mark-white.png", alt: "https://cdn.example/logo.png", gone: "nope.svg" } },
+      brandTokensPath: path.join(root, "content-studio/brand/brand.tokens.json"),
+      cwd: root,
+      remotionDir,
+      stagedAssetsDir,
+      campaignId: "c1",
+    });
+    assert.equal(brand.logo.ink, "studio-assets/c1/brand/ink-logo.svg");
+    assert.equal(brand.logo.light, "studio-assets/c1/brand/light-mark-white.png");
+    assert.equal(brand.logo.alt, "https://cdn.example/logo.png");
+    assert.equal(brand.logo.gone, undefined);
+    assert.ok(fs.existsSync(path.join(stagedAssetsDir, "brand", "ink-logo.svg")));
+    assert.match(warnings.join("\n"), /brand\.logo\.gone "nope\.svg" not found/);
+
+    const none = stageBrandLogos({ brand: { logo: { ink: "missing.svg" } }, cwd: root, remotionDir, stagedAssetsDir, campaignId: "c1" });
+    assert.equal(none.brand.logo, undefined, "an all-missing logo object must be dropped so the wordmark renders");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("cards honor cardDurationSec / durationSec instead of a fixed 150 frames", () => {
+  assert.deepEqual(cardTiming({}, {}), { fps: 30, durationInFrames: 150 });
+  assert.deepEqual(cardTiming({ cardDurationSec: 3 }, {}), { fps: 30, durationInFrames: 90 });
+  assert.deepEqual(cardTiming({ cardDurationSec: 3, fps: 24 }, { durationSec: 7 }), { fps: 24, durationInFrames: 168 });
+  assert.equal(stillFrameFor(90, 125), 89, "the PNG still frame must exist inside a short card");
+  assert.equal(stillFrameFor(150, 125), 125);
+  const root = fs.readFileSync(path.join(scriptsDir, "../../remotion/src/Root.tsx"), "utf8");
+  assert.equal((root.match(/calculateMetadata=\{cardMetadata\}/g) || []).length, 2, "both card compositions need calculateMetadata");
+});
+
+test("--slide is validated (missing/invalid values used to render nothing and exit 0)", () => {
+  assert.deepEqual(parseSlideArg(["camp"]), { value: null, valueIndex: -1 });
+  assert.deepEqual(parseSlideArg(["camp", "--slide", "3"]), { value: 3, valueIndex: 2 });
+  assert.match(parseSlideArg(["camp", "--slide"]).error, /needs a slide number/);
+  assert.match(parseSlideArg(["camp", "--slide", "abc"]).error, /got "abc"/);
+  assert.match(parseSlideArg(["camp", "--slide", "--cards-only"]).error, /needs a slide number/);
+});
+
+test("reel picks up 04_assets/soundtrack.wav (reels used to render silent)", () => {
+  const dir = tmpDir("perplex-soundtrack-");
+  try {
+    assert.deepEqual(resolveSoundtrack({}, dir, "c1"), {});
+    fs.writeFileSync(path.join(dir, "soundtrack.wav"), "RIFF");
+    assert.deepEqual(resolveSoundtrack({}, dir, "c1"), { audioSrc: "studio-assets/c1/soundtrack.wav" });
+    assert.match(resolveSoundtrack({ soundtrack: "custom.wav" }, dir, "c1").warning, /custom\.wav" not found/);
+    const comp = fs.readFileSync(path.join(scriptsDir, "../../remotion/src/studio/StudioCompositions.tsx"), "utf8");
+    assert.match(comp, /<Audio src=\{staticFile\(/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("16:9 scene concat list survives Windows paths and quotes", () => {
+  assert.equal(buildConcatList(["C:\\a b\\scene-01.mp4", "/x/it's.mp4"]), "file 'C:/a b/scene-01.mp4'\nfile '/x/it'\\''s.mp4'\n");
+});
+
+test("Remotion logo mark never falls back to a bundled third-party logo and strips public/", () => {
+  const chrome = fs.readFileSync(path.join(scriptsDir, "../../remotion/src/studio/EditorialChrome.tsx"), "utf8");
+  assert.ok(!chrome.includes("perplex-logo"), "white-label renders must not reference bundled PERPLEX logos");
+  assert.ok(chrome.includes(String.raw`.replace(/^public\//, "")`));
+});
+
+// ---------------------------------------------------------------------------------------------
+// Phase 3: studio-sfx
+// ---------------------------------------------------------------------------------------------
+
+function peakOf(pcm) {
+  let peak = 0;
+  for (let i = 0; i < pcm.left.length; i++) peak = Math.max(peak, Math.abs(pcm.left[i]), Math.abs(pcm.right[i]));
+  return peak;
+}
+
+test("documented ambient-bed cue actually renders (it used to be silently ignored)", () => {
+  const silentBase = { energy: "editorial", durationSec: 2, bedVolume: 0, grooveVolume: 0, arpVolume: 0 };
+  assert.ok(peakOf(renderCueSheetToPcm({ ...silentBase, cues: [] })) < 0.001, "baseline should be silent");
+  const withBed = renderCueSheetToPcm({ ...silentBase, cues: [{ type: "ambient-bed", atSec: 0 }] });
+  assert.ok(peakOf(withBed) > 0.3, `ambient-bed produced no audio (peak ${peakOf(withBed)})`);
+  assert.ok(CUE_TYPES.includes("ambient-bed"));
+});
+
+test("cue sheets with unknown cue types or bad numbers are rejected, not silently dropped", () => {
+  assert.deepEqual(validateCueSheet({ durationSec: 4, cues: [{ type: "riser", atSec: 1 }] }), []);
+  const problems = validateCueSheet({ durationSec: "abc", energy: "loud", cues: [{ type: "whoosh" }, { type: "riser", atSec: -1 }] });
+  assert.equal(problems.length, 4, problems.join("\n"));
+  assert.throws(() => renderCueSheetToPcm({ cues: [{ type: "whoosh" }] }), /cues\[0\]\.type "whoosh" is not one of/);
+});
+
+function runSfxCli(args, cwd) {
+  return spawnSync(process.execPath, [path.join(scriptsDir, "studio-sfx.mjs"), ...args], { cwd, encoding: "utf8" });
+}
+
+test("studio-sfx CLI rejects non-numeric arguments and unknown energy with exit 2", () => {
+  const dir = tmpDir("perplex-sfx-cli-");
+  try {
+    for (const args of [["--duration", "abc"], ["--bpm", "0"], ["--energy", "loud"]]) {
+      const res = runSfxCli([...args, "--out", "o.wav"], dir);
+      assert.equal(res.status, 2, `${args.join(" ")} -> ${res.status}: ${res.stderr}`);
+      assert.match(res.stderr, /^FAIL: /);
+    }
+    assert.equal(fs.existsSync(path.join(dir, "o.wav")), false);
+    fs.writeFileSync(path.join(dir, "cues.json"), String.fromCharCode(0xfeff) + JSON.stringify({ durationSec: 1, cues: [{ type: "ambient-bed" }] }));
+    const ok = runSfxCli(["--cue-sheet", "cues.json", "--out", "o.wav"], dir);
+    assert.equal(ok.status, 0, ok.stderr);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("BGM mixing fails clearly when the track is shorter than requested or start is past the end", { skip: !HAS_FFMPEG && "ffmpeg not installed" }, () => {
+  const dir = tmpDir("perplex-bgm-short-");
+  try {
+    const pcm = renderCueSheetToPcm({ energy: "kinetic", durationSec: 2 });
+    const bgm = path.join(dir, "bgm.wav");
+    fs.writeFileSync(bgm, encodeStereoWav(pcm.left, pcm.right, pcm.sampleRate));
+    const out = path.join(dir, "out.wav");
+    assert.throws(() => mixExternalBgmWithFfmpeg({ bgmPath: bgm, startSec: 0, durationSec: 5, outPath: out }), /BGM only has 2\.00s/);
+    assert.throws(() => mixExternalBgmWithFfmpeg({ bgmPath: bgm, startSec: 3, durationSec: 1, outPath: out }), /past the end of the BGM/);
+    assert.throws(() => mixExternalBgmWithFfmpeg({ bgmPath: bgm, startSec: "x", durationSec: 1, outPath: out }), /startSec must be a number/);
+    assert.equal(fs.existsSync(out), false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// ---------------------------------------------------------------------------------------------
+// Phase 3: detect-engines
+// ---------------------------------------------------------------------------------------------
+
+test("engine probe does not count the Windows Store python stub (exit 9009) as installed", () => {
+  const stub = () => ({ status: 9009, stdout: "", stderr: "Python was not found; run without arguments to install from the Microsoft Store" });
+  assert.equal(probePython({ spawn: stub, platform: "win32" }).available, false);
+  const fakeOk = () => ({ status: 0, stdout: "Microsoft Store helper 1.0", stderr: "" });
+  assert.equal(probePython({ spawn: fakeOk, platform: "win32" }).available, false, "output must look like a Python version");
+  const real = (file) => ({ status: file === "python" ? 0 : 1, stdout: "Python 3.12.4", stderr: "" });
+  assert.deepEqual(probePython({ spawn: real, platform: "linux" }), { available: true, version: "Python 3.12.4", command: "python" });
+});
+
+test("npm .cmd shims are probed through cmd.exe on Windows", () => {
+  const calls = [];
+  const spy = (file, args) => {
+    calls.push([file, ...args].join(" "));
+    return { status: 0, stdout: "hyperframes 1.2.3", stderr: "" };
+  };
+  assert.equal(probeCommand("hyperframes", ["--version"], { viaShell: true, platform: "win32", spawn: spy }).available, true);
+  assert.equal(calls[0], "cmd.exe /d /c hyperframes --version");
+  probeCommand("hyperframes", ["--version"], { viaShell: true, platform: "darwin", spawn: spy });
+  assert.equal(calls[1], "hyperframes --version");
 });

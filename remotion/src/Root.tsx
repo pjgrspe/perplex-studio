@@ -11,6 +11,13 @@ import {
 } from "./studio/StudioCompositions";
 import type { ReelCampaignProps, SingleSlideProps } from "./studio/types";
 
+// Cards honor the campaign's cardDurationSec / per-slide durationSec (passed in by render-campaign).
+const cardMetadata = ({ props }: { props: SingleSlideProps }) => ({
+  durationInFrames:
+    typeof props.durationInFrames === "number" && props.durationInFrames > 0 ? Math.round(props.durationInFrames) : 150,
+  fps: typeof props.fps === "number" && props.fps > 0 ? props.fps : 30,
+});
+
 export const RemotionRoot = () => {
   const defaultSlideProps: SingleSlideProps = {
     brand: DEFAULT_BRAND_TOKENS,
@@ -34,6 +41,7 @@ export const RemotionRoot = () => {
         width={1080}
         height={1350}
         defaultProps={defaultSlideProps}
+        calculateMetadata={cardMetadata}
       />
       <Composition
         id="PerplexLaunch16x9"
@@ -43,6 +51,7 @@ export const RemotionRoot = () => {
         width={1920}
         height={1080}
         defaultProps={defaultSlideProps}
+        calculateMetadata={cardMetadata}
       />
       <Composition
         id="BroadcastTrailer16x9"
@@ -66,6 +75,7 @@ export const RemotionRoot = () => {
           const perSlide = typeof props.framesPerSlide === "number" ? props.framesPerSlide : 110;
           return {
             durationInFrames: Math.max(90, slideCount * perSlide),
+            fps: typeof props.fps === "number" && props.fps > 0 ? props.fps : 30,
           };
         }}
       />

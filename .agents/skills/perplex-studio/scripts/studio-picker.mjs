@@ -130,7 +130,7 @@ export const DEFAULT_PROPOSALS = {
         eyebrow: "SEASONAL SPECIAL",
         headline: "Freshly Made Every Night",
         subline: "Warm, handcrafted quality served fresh to order.",
-        priceBadge: "₱70",
+        priceBadge: "$12",
         ctaLabel: "MENU & ORDER →",
       },
       visualAnchorPrefix:
@@ -223,7 +223,7 @@ export const DEFAULT_PROPOSALS = {
         eyebrow: "LIMITED DROP",
         headline: "Don't Miss Tonight's Drop",
         subline: "Small batch. Bold flavor. Limited slots nightly.",
-        priceBadge: "₱70",
+        priceBadge: "$12",
         ctaLabel: "GRAB YOURS →",
       },
       visualAnchorPrefix:
@@ -232,32 +232,34 @@ export const DEFAULT_PROPOSALS = {
   ],
 };
 
+// display = headline face, editorial = accent-word face (this is how the Remotion templates use them).
+// Each preset differs in what actually renders, using only the fonts bundled in remotion/public/fonts.
 export const TYPOGRAPHY_PRESETS = {
   "heritage-editorial": {
-    label: "Heritage Editorial (Instrument Serif + Inter)",
-    display: "'Inter Tight', sans-serif",
+    label: "Heritage Editorial (Serif Headlines + Inter Body)",
+    display: "'Instrument Serif', Georgia, serif",
     editorial: "'Instrument Serif', Georgia, serif",
     sans: "'Inter', sans-serif",
     mono: "'IBM Plex Mono', monospace",
   },
   "streetwear-editorial": {
-    label: "Streetwear Editorial (Inter Tight + Italic Serif + Mono)",
+    label: "Streetwear Editorial (Tight Sans Headlines + Italic Serif Accent)",
     display: "'Inter Tight', sans-serif",
     editorial: "'Instrument Serif', Georgia, serif",
     sans: "'Inter', sans-serif",
     mono: "'IBM Plex Mono', monospace",
   },
   "modern-tech": {
-    label: "Sharp Modern Tech (Inter Tight + Inter + Mono)",
+    label: "Sharp Modern Tech (All-Sans Headlines + Mono Details)",
     display: "'Inter Tight', sans-serif",
     editorial: "'Inter Tight', sans-serif",
     sans: "'Inter', sans-serif",
     mono: "'IBM Plex Mono', monospace",
   },
   "bold-pop": {
-    label: "Bold Pop Poster (Heavy Display + Clean Sans)",
+    label: "Bold Pop Poster (Heavy Sans Headlines + Mono Accent)",
     display: "'Inter Tight', sans-serif",
-    editorial: "'Instrument Serif', Georgia, serif",
+    editorial: "'IBM Plex Mono', monospace",
     sans: "'Inter', sans-serif",
     mono: "'IBM Plex Mono', monospace",
   },
@@ -368,7 +370,9 @@ export function writeBrandFiles(outDir, files) {
 
 export function buildBrandArtifacts(selection) {
   const brandName = String(selection.brandName || "My Studio Brand").trim();
-  const handleRaw = String(selection.handle || "@mybrand").trim();
+  // Derive a handle from the brand name rather than shipping a placeholder like "@mybrand".
+  const handleRaw =
+    String(selection.handle || "").trim() || brandName.toLowerCase().replace(/[^a-z0-9_.]/g, "") || "brand";
   const handle = handleRaw.startsWith("@") ? handleRaw : `@${handleRaw}`;
   const product = String(selection.product || "").trim();
   const price = String(selection.price || "").trim();
@@ -426,7 +430,8 @@ export function buildBrandArtifacts(selection) {
 
   const tokens = {
     brandName,
-    wordmark: `${brandName.toUpperCase()}™`,
+    // No ™: trademark status is a legal claim the tool cannot know.
+    wordmark: brandName.toUpperCase(),
     handle,
     aesthetic: String(selection.directionId || "custom-direction"),
     energyDial: energyKey,
@@ -481,7 +486,7 @@ export function buildBrandArtifacts(selection) {
     },
     funnel: {
       defaultPsLine: "P.S. check your DM requests",
-      followLeft: `${brandName.toUpperCase()}™`,
+      followLeft: brandName.toUpperCase(),
       followRight: price ? `ONLY ${price}` : "FOLLOW FOR MORE",
     },
   };
@@ -656,6 +661,18 @@ html, body {
 .dir-card.selected {
   border-color: #ffffff;
   box-shadow: 0 0 0 1px #ffffff, 0 14px 32px rgba(0,0,0,0.45);
+}
+.dir-card:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .dir-card:hover { transform: none; }
 }
 .mini-poster {
   aspect-ratio: 4 / 5;
@@ -1347,7 +1364,7 @@ html, body {
 <main class="layout">
   <section>
     <p class="section-title">01 / Visual Directions — Click Any Option to Preview</p>
-    <div id="cards-grid" class="cards-grid"></div>
+    <div id="cards-grid" class="cards-grid" role="radiogroup" aria-label="Art directions"></div>
   </section>
 
   <aside class="customizer">
@@ -1362,8 +1379,12 @@ html, body {
       </div>
       <div class="field-grid">
         <div class="field">
-          <label for="in-brand">Brand Name</label>
-          <input id="in-brand" type="text" />
+          <label for="in-brand">Brand Name (required)</label>
+          <input id="in-brand" type="text" required aria-required="true" placeholder="Your brand" />
+        </div>
+        <div class="field">
+          <label for="in-handle">Social Handle</label>
+          <input id="in-handle" type="text" placeholder="@yourbrand" />
         </div>
         <div class="field">
           <label for="in-product">Product / Offer</label>
@@ -1371,11 +1392,11 @@ html, body {
         </div>
         <div class="field">
           <label for="in-price">Price / Badge</label>
-          <input id="in-price" type="text" placeholder="e.g. ₱70 or FREE" />
+          <input id="in-price" type="text" placeholder="e.g. $12 or FREE" />
         </div>
         <div class="field">
           <label for="in-keyword">DM Keyword</label>
-          <input id="in-keyword" type="text" placeholder="e.g. PUTO" />
+          <input id="in-keyword" type="text" placeholder="e.g. LAUNCH" />
         </div>
       </div>
     </div>
@@ -1402,10 +1423,9 @@ html, body {
       <div class="field">
         <label for="in-typo">Typography Pairing</label>
         <select id="in-typo">
-          <option value="heritage-editorial">Heritage Editorial (Warm Serif + Clean Sans)</option>
-          <option value="streetwear-editorial">Streetwear Editorial (Tight Sans + Italic Serif)</option>
-          <option value="modern-tech">Sharp Modern Tech (Geometric + Mono)</option>
-          <option value="bold-pop">Bold Pop Poster (Heavy Display)</option>
+          ${Object.entries(TYPOGRAPHY_PRESETS)
+            .map(([key, p]) => `<option value="${key}">${p.label}</option>`) /* static, trusted labels */
+            .join("\n          ")}
         </select>
       </div>
       <div class="field">
@@ -1454,7 +1474,7 @@ html, body {
 
     <div class="field">
       <label for="in-notes">Specific Art-Direction Instructions</label>
-      <textarea id="in-notes" placeholder="e.g., Make the ₱70 price huge on Slide 1, warm Simbang Gabi lighting, emphasize pickup &amp; delivery slots..."></textarea>
+      <textarea id="in-notes" placeholder="e.g., Make the price huge on Slide 1, warm golden-hour lighting, emphasize pickup &amp; delivery slots..."></textarea>
     </div>
 
     <div class="field">
@@ -1470,6 +1490,7 @@ html, body {
 <script${nonce ? ` nonce="${nonce}"` : ""}>
 const PROPOSALS = ${safeDataJson};
 const LOCK_TOKEN = ${JSON.stringify(String(lockToken))};
+const TYPO_PRESETS = ${JSON.stringify(TYPOGRAPHY_PRESETS).replace(/</g, "\\u003c")};
 const directions = PROPOSALS.directions || [];
 let selectedDir = directions.find((d) => d.recommended) || directions[0];
 
@@ -1477,10 +1498,13 @@ const state = {
   directionId: selectedDir.id,
   directionName: selectedDir.name,
   stylePack: selectedDir.stylePack,
-  brandName: PROPOSALS.brandName || PROPOSALS.projectTitle || "My Brand",
-  handle: PROPOSALS.handle || "@mybrand",
+  // Never invent a brand name: an empty name blocks locking so the user must type their own.
+  // projectTitle is a page heading ("New Brand / Campaign", "X — Existing Brand Absorbed"), never a brand name.
+  brandName: PROPOSALS.brandName || "",
+  handle: PROPOSALS.handle || "",
   product: PROPOSALS.product || "",
-  price: PROPOSALS.price || selectedDir.sample?.priceBadge || "",
+  // Sample prices are preview filler only; they must not leak into locked brand tokens.
+  price: PROPOSALS.price || "",
   dmKeyword: PROPOSALS.dmKeyword || "INFO",
   palette: { ...selectedDir.palette },
   typographyPreset: selectedDir.typographyPreset || "heritage-editorial",
@@ -1630,7 +1654,8 @@ function buildVisualStage(archetype, pal, fgColor, btnText, opts) {
     );
   }
   if (archetype === "kinetic") {
-    const ghostWord = (opts.headline || "BOLD").split(/\s+/)[0].replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 7) || "DROP";
+    // Double backslash: this code lives inside a template literal, so "\s" would be served as "s".
+    const ghostWord = (opts.headline || "BOLD").split(/\\s+/)[0].replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 7) || "DROP";
     return (
       '<div class="stage-kinetic" style="color:' + fgColor + '">' +
         '<div class="kinetic-ghost">' + ghostWord + '</div>' +
@@ -1676,16 +1701,15 @@ function buildPosterHtml(dir, pal, opts) {
   const archetype = opts.archetype || "commercial";
   const pol = getCardPolarity(archetype, pal, opts.stylePack || dir.stylePack);
   const dialInfo = DIAL_META[archetype] || DIAL_META.commercial;
-  const isSerifHead = archetype === "editorial" || opts.typographyPreset === "heritage-editorial";
-  const headFont = opts.customTypography?.display
-    ? opts.customTypography.display
-    : (isSerifHead ? "'Instrument Serif', Georgia, serif" : "'Inter Tight', sans-serif");
+  // Mirror the Remotion renderer: headlines use typography.display, the accent word uses typography.editorial.
+  const preset = TYPO_PRESETS[opts.typographyPreset] || TYPO_PRESETS["heritage-editorial"];
+  const headFont = opts.customTypography?.display || preset.display;
+  const accentFont = opts.customTypography?.editorial || preset.editorial;
+  const accentOnBg = parseFloat(contrast(pal.accent, pol.bgColor)) >= 3.2 ? pal.accent : pol.fgColor;
   const rawHead = escHtml(opts.headline || dir.sample?.headline || "Headline");
   const headText = opts.quoteAccent
-    ? rawHead.replace(/(\\S+)$/, '<span style="font-family:Instrument Serif,serif;font-style:italic;"><span style="color:' + pal.accent + '">&ldquo;</span>$1<span style="color:' + pal.accent + '">&rdquo;</span></span>')
-    : (archetype === "kinetic"
-        ? rawHead.replace(/(\\S+)$/, '<span style="color:' + pal.accent + '">$1</span>')
-        : rawHead);
+    ? rawHead.replace(/(\\S+)$/, '<span style="font-family:' + escHtml(accentFont) + ';font-style:italic;"><span style="color:' + pal.accent + '">&ldquo;</span>$1<span style="color:' + pal.accent + '">&rdquo;</span></span>')
+    : rawHead.replace(/(\\S+)$/, '<span style="font-family:' + escHtml(accentFont) + ';color:' + accentOnBg + '">$1</span>');
   const seal = opts.showPriceSeal && opts.price
     ? '<div class="mini-seal" style="background:' + pal.accent + ';color:' + pol.btnText + '">' + escHtml(opts.price) + '</div>'
     : "";
@@ -1738,9 +1762,15 @@ function renderCards() {
   grid.innerHTML = "";
   directions.forEach((dir, idx) => {
     const archetype = cardArchetypes[idx];
-    const dialInfo = DIAL_META[archetype] || DIAL_META.commercial;
+    // The pill reports the dial that will actually be locked (authored), not the visual variety archetype.
+    const dialInfo = DIAL_META[dir.energyDial] || DIAL_META[archetype] || DIAL_META.commercial;
     const card = document.createElement("div");
-    card.className = "dir-card" + (dir.id === state.directionId ? " selected" : "");
+    const isSelected = dir.id === state.directionId;
+    card.className = "dir-card" + (isSelected ? " selected" : "");
+    card.setAttribute("role", "radio");
+    card.setAttribute("aria-checked", isSelected ? "true" : "false");
+    card.setAttribute("aria-label", dir.name || "Direction " + (idx + 1));
+    card.tabIndex = isSelected || (!state.directionId && idx === 0) ? 0 : -1;
     const built = buildPosterHtml(dir, dir.palette, {
       archetype,
       stylePack: dir.stylePack,
@@ -1774,6 +1804,17 @@ function renderCards() {
         '</div>' +
       '</div>';
     card.addEventListener("click", () => selectDirection(dir, archetype));
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        selectDirection(dir, archetype, true);
+      } else if (["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].includes(e.key)) {
+        e.preventDefault();
+        const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1;
+        const next = (idx + step + directions.length) % directions.length;
+        selectDirection(directions[next], cardArchetypes[next], true);
+      }
+    });
     grid.appendChild(card);
   });
 }
@@ -1856,6 +1897,7 @@ function renderLivePreview(replay = false) {
 
 function syncInputs() {
   document.getElementById("in-brand").value = state.brandName;
+  document.getElementById("in-handle").value = state.handle;
   document.getElementById("in-product").value = state.product;
   document.getElementById("in-price").value = state.price;
   document.getElementById("in-keyword").value = state.dmKeyword;
@@ -1870,7 +1912,7 @@ function syncInputs() {
   document.getElementById("chk-quotes").checked = state.quoteAccent;
 }
 
-function selectDirection(dir, resolvedArchetype) {
+function selectDirection(dir, resolvedArchetype, keepFocus = false) {
   state.directionId = dir.id;
   state.directionName = dir.name;
   state.stylePack = dir.stylePack;
@@ -1880,19 +1922,25 @@ function selectDirection(dir, resolvedArchetype) {
   state.logo = dir.logo ? { ...dir.logo } : null;
   state.absorbedFrom = Array.isArray(dir.absorbedFrom) ? [...dir.absorbedFrom] : [];
   state.photoGrade = dir.photoGrade;
-  state.energyDial = resolvedArchetype || dir.energyDial || "commercial";
+  // The authored dial wins; the inferred archetype only fills in when the direction has none.
+  state.energyDial = dir.energyDial || resolvedArchetype || "commercial";
   state.format = dir.format;
   state.quoteAccent = Boolean(dir.quoteAccent);
   state.showPriceSeal = Boolean(dir.showPriceSeal);
   state.visualAnchorPrefix = dir.visualAnchorPrefix || "";
-  if (!state.price && dir.sample?.priceBadge) state.price = dir.sample.priceBadge;
   syncInputs();
   renderCards();
   renderLivePreview(true);
+  if (keepFocus) {
+    const cards = document.querySelectorAll("#cards-grid .dir-card");
+    const i = directions.indexOf(dir);
+    if (cards[i]) cards[i].focus();
+  }
 }
 
 document.getElementById("replay-motion-btn").addEventListener("click", () => triggerMotionReplay());
-document.getElementById("in-brand").addEventListener("input", (e) => { state.brandName = e.target.value; renderLivePreview(); });
+document.getElementById("in-brand").addEventListener("input", (e) => { state.brandName = e.target.value; e.target.removeAttribute("aria-invalid"); renderLivePreview(); });
+document.getElementById("in-handle").addEventListener("input", (e) => { state.handle = e.target.value.trim(); });
 document.getElementById("in-product").addEventListener("input", (e) => { state.product = e.target.value; renderLivePreview(); });
 document.getElementById("in-price").addEventListener("input", (e) => { state.price = e.target.value; renderLivePreview(); });
 document.getElementById("in-keyword").addEventListener("input", (e) => { state.dmKeyword = e.target.value.toUpperCase(); renderLivePreview(); });
@@ -1911,6 +1959,13 @@ document.getElementById("in-anti").addEventListener("input", (e) => { state.anti
 document.getElementById("lock-btn").addEventListener("click", async () => {
   const btn = document.getElementById("lock-btn");
   const banner = document.getElementById("locked-banner");
+  if (!String(state.brandName || "").trim()) {
+    const input = document.getElementById("in-brand");
+    input.setAttribute("aria-invalid", "true");
+    input.focus();
+    alert("Enter your brand name before locking.");
+    return;
+  }
   btn.disabled = true;
   btn.textContent = "SAVING ART DIRECTION...";
   try {
@@ -1933,7 +1988,7 @@ document.getElementById("lock-btn").addEventListener("click", async () => {
 });
 
 const initialIdx = directions.indexOf(selectedDir);
-if (initialIdx >= 0 && cardArchetypes[initialIdx]) {
+if (initialIdx >= 0 && !selectedDir.energyDial && cardArchetypes[initialIdx]) {
   state.energyDial = cardArchetypes[initialIdx];
 }
 syncInputs();
@@ -2084,16 +2139,42 @@ export function startPickerServer({ outDir, proposals = DEFAULT_PROPOSALS, port 
   });
 }
 
+/** Read a JSON file, tolerating a UTF-8 BOM (Windows editors / PowerShell 5 `Out-File` add one). */
+export function readJsonFile(filePath) {
+  const raw = fs.readFileSync(filePath, "utf8");
+  const text = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw;
+  try {
+    return JSON.parse(text);
+  } catch (err) {
+    throw new Error(`Invalid JSON in ${filePath}: ${err.message}`);
+  }
+}
+
+/** True when this process can plausibly open a GUI browser (false on headless Linux / SSH sessions). */
+export function canOpenBrowser(platform = process.platform, env = process.env) {
+  if (platform === "win32" || platform === "darwin") return true;
+  return Boolean(env.DISPLAY || env.WAYLAND_DISPLAY);
+}
+
 function openBrowser(url) {
   if (!/^http:\/\/127\.0\.0\.1:\d+\/?$/.test(String(url || ""))) {
-    return;
+    return false;
   }
-  if (process.platform === "win32") {
-    spawn("cmd", ["/c", "start", "", url], { detached: true, stdio: "ignore", shell: false }).unref();
-  } else if (process.platform === "darwin") {
-    spawn("open", [url], { detached: true, stdio: "ignore", shell: false }).unref();
-  } else {
-    spawn("xdg-open", [url], { detached: true, stdio: "ignore", shell: false }).unref();
+  if (!canOpenBrowser()) return false;
+  const [cmd, cmdArgs] =
+    process.platform === "win32"
+      ? ["cmd", ["/d", "/c", "start", "", url]]
+      : process.platform === "darwin"
+        ? ["open", [url]]
+        : ["xdg-open", [url]];
+  try {
+    const child = spawn(cmd, cmdArgs, { detached: true, stdio: "ignore", shell: false });
+    // A missing opener (e.g. no xdg-open) emits 'error' asynchronously; without a listener it crashes the picker.
+    child.on("error", () => console.log(`(Could not open a browser automatically. Open ${url} yourself.)`));
+    child.unref();
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -2109,12 +2190,22 @@ export async function runCli(args = process.argv.slice(2)) {
     : path.join(process.cwd(), "content-studio", "brand");
   const proposalsArg = getArg("--proposals");
   const portArg = Number(getArg("--port") || 4173);
+  if (!Number.isInteger(portArg) || portArg < 0 || portArg > 65535) {
+    console.error(`--port must be an integer between 0 and 65535 (got "${getArg("--port")}")`);
+    process.exitCode = 2;
+    return;
+  }
   const noOpen = args.includes("--no-open");
 
   let proposals = DEFAULT_PROPOSALS;
   if (proposalsArg) {
     const proposalsPath = path.resolve(process.cwd(), proposalsArg);
-    proposals = JSON.parse(fs.readFileSync(proposalsPath, "utf8"));
+    if (!fs.existsSync(proposalsPath)) {
+      console.error(`Proposals file not found: ${proposalsPath}`);
+      process.exitCode = 2;
+      return;
+    }
+    proposals = readJsonFile(proposalsPath);
   }
 
   let running;
@@ -2153,8 +2244,8 @@ export async function runCli(args = process.argv.slice(2)) {
   console.log(`Saving locked selection into: ${outDir}`);
   console.log(`Waiting for you to click "LOCK ART DIRECTION & SAVE" in the browser...`);
 
-  if (!noOpen) {
-    openBrowser(running.url);
+  if (!noOpen && !openBrowser(running.url)) {
+    console.log(`(No display detected: open ${running.url} in a browser on this machine.)`);
   }
 }
 

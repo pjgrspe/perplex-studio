@@ -23,6 +23,9 @@ import {
 import { buildBrandArtifacts } from "./studio-picker.mjs";
 import { analyzeRepoBrand, buildAbsorbedProposals, lockAbsorbedBrand } from "./absorb-brand.mjs";
 
+// FFmpeg is optional at runtime; tests that need it skip (not fail) on machines without it.
+const HAS_FFMPEG = spawnSync("ffmpeg", ["-version"]).status === 0 && spawnSync("ffprobe", ["-version"]).status === 0;
+
 test("detectEngines probes core capabilities without leaking secrets", () => {
   const report = detectEngines(process.cwd());
   assert.equal(report.core.node.available, true);
@@ -114,7 +117,7 @@ test("studio-picker buildBrandArtifacts persists energyDial and motion defaults"
   assert.ok(brandMarkdown.includes("`hardware`"));
 });
 
-test("studio-sfx mixes external BGM + SFX via FFmpeg and extracts real 48kHz RMS energy", () => {
+test("studio-sfx mixes external BGM + SFX via FFmpeg and extracts real 48kHz RMS energy", { skip: !HAS_FFMPEG && "ffmpeg not installed" }, () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "perplex-bgm-"));
   try {
     // Generate small synthetic source BGM & SFX WAVs to test the real FFmpeg mixing pipeline cleanly offline

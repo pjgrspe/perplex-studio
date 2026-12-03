@@ -55,10 +55,21 @@ function readJson(filePath, errors) {
     return null;
   }
   try {
-    return JSON.parse(fs.readFileSync(filePath, "utf8"));
+    return readJsonFile(filePath);
   } catch (err) {
-    errors.push(`Invalid JSON in ${filePath}: ${err.message}`);
+    errors.push(err.message);
     return null;
+  }
+}
+
+/** BOM-tolerant JSON read (Windows editors / PowerShell 5 write a UTF-8 BOM). Throws a path-qualified error. */
+export function readJsonFile(filePath) {
+  const raw = fs.readFileSync(filePath, "utf8");
+  const text = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw;
+  try {
+    return JSON.parse(text);
+  } catch (err) {
+    throw new Error(`Invalid JSON in ${filePath}: ${err.message}`);
   }
 }
 

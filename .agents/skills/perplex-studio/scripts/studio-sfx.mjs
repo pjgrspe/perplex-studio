@@ -595,7 +595,69 @@ export function buildDefaultCueSheet({ energy = "commercial", style = "electroni
   };
 }
 
+/** Every cue type documented in references/motion-choreography.md. Unknown types used to be silently skipped. */
+export const CUE_TYPES = ["ambient-bed", "sub-impact", "soft-thud", "mech-click", "shutter", "card-slide", "bell-chime", "riser"];
+
+/**
+ * Soft harmonic drone (root + fifth + octave) with slow attack/release and gentle stereo drift,
+ * tuned to the cue sheet's root so every other SFX sits in the same key.
+ */
+function synthAmbientBed(left, right, startSample, rootHz, durationSec = 4, gain = 0.22) {
+  const len = Math.max(1, Math.floor(SAMPLE_RATE * durationSec));
+  const attack = Math.min(len / 3, SAMPLE_RATE * 0.8);
+  const release = Math.min(len / 3, SAMPLE_RATE * 1.2);
+  // Keep the drone in the C2-A2 register regardless of the groove's root octave.
+  let base = rootHz;
+  while (base > 110.01) base /= 2;
+  while (base < 65.4) base *= 2;
+  const partials = [
+    [1, 1.0],
+    [1.5, 0.45],
+    [2, 0.3],
+    [3, 0.12],
+  ];
+  for (let i = 0; i < len; i++) {
+    const t = i / SAMPLE_RATE;
+    const env = Math.min(1, i / attack) * Math.min(1, (len - i) / release);
+    const drift = 1 + 0.003 * Math.sin(2 * Math.PI * 0.11 * t);
+    let l = 0;
+    let r = 0;
+    for (const [mult, amp] of partials) {
+      const f = base * mult;
+      l += Math.sin(2 * Math.PI * f * drift * t) * amp;
+      r += Math.sin(2 * Math.PI * f * (2 - drift) * t + 0.4) * amp;
+    }
+    const swell = 0.85 + 0.15 * Math.sin(2 * Math.PI * 0.07 * t);
+    addStereoSample(left, right, startSample + i, (l / 1.87) * env * swell * gain, (r / 1.87) * env * swell * gain);
+  }
+}
+
+const isPositiveNumber = (v) => typeof v === "number" ? Number.isFinite(v) && v > 0 : v !== undefined && v !== null && v !== "" && Number.isFinite(Number(v)) && Number(v) > 0;
+
+/** Returns human-readable problems with a cue sheet (empty array = valid). */
+export function validateCueSheet(spec) {
+  const problems = [];
+  if (!spec || typeof spec !== "object") return ["cue sheet must be a JSON object"];
+  for (const key of ["durationSec", "bpm", "fps", "rootHz"]) {
+    if (spec[key] !== undefined && !isPositiveNumber(spec[key])) problems.push(`${key} must be a positive number (got ${JSON.stringify(spec[key])})`);
+  }
+  if (spec.energy !== undefined && !(spec.energy in ENERGY_AUDIO_DEFAULTS)) {
+    problems.push(`energy must be one of ${Object.keys(ENERGY_AUDIO_DEFAULTS).join("|")} (got ${JSON.stringify(spec.energy)})`);
+  }
+  if (spec.cues !== undefined && !Array.isArray(spec.cues)) problems.push("cues must be an array");
+  (Array.isArray(spec.cues) ? spec.cues : []).forEach((cue, i) => {
+    if (!CUE_TYPES.includes(cue?.type)) problems.push(`cues[${i}].type ${JSON.stringify(cue?.type)} is not one of ${CUE_TYPES.join("|")}`);
+    const at = cue?.atSec !== undefined ? cue.atSec : cue?.atBeat;
+    if (at !== undefined && !(Number.isFinite(Number(at)) && Number(at) >= 0)) problems.push(`cues[${i}] atSec/atBeat must be a non-negative number`);
+    if (cue?.gain !== undefined && !Number.isFinite(Number(cue.gain))) problems.push(`cues[${i}].gain must be a number`);
+    if (cue?.duration !== undefined && !isPositiveNumber(cue.duration)) problems.push(`cues[${i}].duration must be a positive number`);
+  });
+  return problems;
+}
+
 export function renderCueSheetToPcm(spec) {
+  const problems = validateCueSheet(spec);
+  if (problems.length) throw new Error(`Invalid cue sheet:\n  - ${problems.join("\n  - ")}`);
   const energy = spec.energy in ENERGY_AUDIO_DEFAULTS ? spec.energy : "commercial";
   const defaults = ENERGY_AUDIO_DEFAULTS[energy];
   const durationSec = Math.max(1, Number(spec.durationSec || 15));
@@ -632,6 +694,9 @@ export function renderCueSheetToPcm(spec) {
     const startSample = Math.max(0, Math.floor(atSec * SAMPLE_RATE));
     const gain = cue.gain !== undefined ? Number(cue.gain) : undefined;
     switch (cue.type) {
+      case "ambient-bed":
+        synthAmbientBed(left, right, startSample, rootHz, cue.duration !== undefined ? Number(cue.duration) : durationSec - atSec, gain);
+        break;
       case "sub-impact":
         synthSubImpact(left, right, startSample, rootHz, gain);
         break;
@@ -793,6 +858,33 @@ export function mixExternalBgmWithFfmpeg({
   if (!fs.existsSync(absBgm)) {
     throw new Error(`BGM file not found: ${absBgm}`);
   }
+  for (const [name, value] of Object.entries({ startSec, durationSec, bgmDb, fadeInSec, fadeOutSec, targetLufs, fps, bpm })) {
+    if (!Number.isFinite(Number(value))) throw new Error(`${name} must be a number (got ${JSON.stringify(value)})`);
+  }
+  if (Number(startSec) < 0) throw new Error(`startSec must be >= 0 (got ${startSec})`);
+  if (!(Number(durationSec) > 0)) throw new Error(`durationSec must be > 0 (got ${durationSec})`);
+
+  // FFmpeg silently produces a short (or empty) file when the BGM runs out; fail with the real numbers instead.
+  const probe = spawnSync(
+    "ffprobe",
+    ["-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", absBgm],
+    { encoding: "utf8", windowsHide: true }
+  );
+  if (probe.error) throw new Error(`ffprobe not available (${probe.error.message}); install FFmpeg to mix external BGM`);
+  const bgmLength = Number(String(probe.stdout || "").trim());
+  if (Number.isFinite(bgmLength) && bgmLength > 0) {
+    if (Number(startSec) >= bgmLength) {
+      throw new Error(`--start-sec ${startSec}s is past the end of the BGM (${bgmLength.toFixed(2)}s long)`);
+    }
+    const available = bgmLength - Number(startSec);
+    if (available + 0.05 < Number(durationSec)) {
+      throw new Error(
+        `BGM only has ${available.toFixed(2)}s after --start-sec ${startSec}, but --duration ${durationSec}s was requested; ` +
+          `use an earlier --start-sec or a shorter --duration`
+      );
+    }
+  }
+
   const absOut = path.resolve(outPath);
   fs.mkdirSync(path.dirname(absOut), { recursive: true });
 
@@ -929,23 +1021,57 @@ function getArg(args, flag, fallback = null) {
   return idx >= 0 && args[idx + 1] ? args[idx + 1] : fallback;
 }
 
+function readJson(filePath, label) {
+  const abs = path.resolve(filePath);
+  if (!fs.existsSync(abs)) throw new UsageError(`${label} not found: ${abs}`);
+  const raw = fs.readFileSync(abs, "utf8");
+  const text = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw;
+  try {
+    return JSON.parse(text);
+  } catch (err) {
+    throw new UsageError(`Invalid JSON in ${abs}: ${err.message}`);
+  }
+}
+
+class UsageError extends Error {}
+
+/** Numeric CLI flag: `--duration abc` used to become NaN and produce a broken/empty WAV. */
+export function parseNumberArg(args, flag, fallback, { min = -Infinity, positive = false } = {}) {
+  const raw = getArg(args, flag);
+  if (raw === null) return fallback;
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n < min || (positive && n <= 0)) {
+    throw new UsageError(`${flag} must be a ${positive ? "positive " : ""}number${min > -Infinity ? ` >= ${min}` : ""} (got "${raw}")`);
+  }
+  return n;
+}
+
 export function runCli(argv = process.argv.slice(2)) {
+  try {
+    runCliInner(argv);
+  } catch (err) {
+    console.error(`FAIL: ${err.message}`);
+    process.exitCode = err instanceof UsageError ? 2 : 1;
+  }
+}
+
+function runCliInner(argv) {
   const args = argv;
   const cueSheetPath = getArg(args, "--cue-sheet");
   const bgmArg = getArg(args, "--bgm");
   const sfxManifestPath = getArg(args, "--sfx-manifest");
   const outPath = getArg(args, "--out", "soundtrack.wav");
   const energyOutPath = getArg(args, "--energy-out");
+  const energyArg = getArg(args, "--energy");
+  if (energyArg !== null && !(energyArg in ENERGY_AUDIO_DEFAULTS)) {
+    throw new UsageError(`--energy must be one of ${Object.keys(ENERGY_AUDIO_DEFAULTS).join("|")} (got "${energyArg}")`);
+  }
 
-  const loadedCueSheet = cueSheetPath
-    ? JSON.parse(fs.readFileSync(path.resolve(cueSheetPath), "utf8"))
-    : null;
+  const loadedCueSheet = cueSheetPath ? readJson(cueSheetPath, "Cue sheet") : null;
 
   const resolvedBgmPath = bgmArg || (loadedCueSheet && loadedCueSheet.bgm && loadedCueSheet.bgm.file) || null;
   if (resolvedBgmPath) {
-    const manifestCues = sfxManifestPath
-      ? JSON.parse(fs.readFileSync(path.resolve(sfxManifestPath), "utf8"))
-      : null;
+    const manifestCues = sfxManifestPath ? readJson(sfxManifestPath, "SFX manifest") : null;
     const sfxCues = Array.isArray(manifestCues)
       ? manifestCues
       : manifestCues && Array.isArray(manifestCues.sfxCues)
@@ -957,15 +1083,15 @@ export function runCli(argv = process.argv.slice(2)) {
     const bgmCfg = (loadedCueSheet && loadedCueSheet.bgm) || {};
     const result = mixExternalBgmWithFfmpeg({
       bgmPath: resolvedBgmPath,
-      startSec: Number(getArg(args, "--start-sec", String(bgmCfg.startSec ?? 0))),
-      durationSec: Number(getArg(args, "--duration", String(loadedCueSheet?.durationSec ?? 15))),
-      bgmDb: Number(getArg(args, "--bgm-db", String(bgmCfg.db ?? -1.5))),
-      fadeInSec: Number(getArg(args, "--fade-in", String(bgmCfg.fadeInSec ?? 0.015))),
-      fadeOutSec: Number(getArg(args, "--fade-out", String(bgmCfg.fadeOutSec ?? 0.6))),
-      targetLufs: Number(getArg(args, "--target-lufs", String(bgmCfg.targetLufs ?? -13.5))),
-      fps: Number(getArg(args, "--fps", String(loadedCueSheet?.fps ?? 30))),
-      bpm: Number(getArg(args, "--bpm", String(loadedCueSheet?.bpm ?? 128))),
-      energy: getArg(args, "--energy", String(loadedCueSheet?.energy ?? "kinetic")),
+      startSec: parseNumberArg(args, "--start-sec", Number(bgmCfg.startSec ?? 0), { min: 0 }),
+      durationSec: parseNumberArg(args, "--duration", Number(loadedCueSheet?.durationSec ?? 15), { positive: true }),
+      bgmDb: parseNumberArg(args, "--bgm-db", Number(bgmCfg.db ?? -1.5)),
+      fadeInSec: parseNumberArg(args, "--fade-in", Number(bgmCfg.fadeInSec ?? 0.015), { min: 0 }),
+      fadeOutSec: parseNumberArg(args, "--fade-out", Number(bgmCfg.fadeOutSec ?? 0.6), { min: 0 }),
+      targetLufs: parseNumberArg(args, "--target-lufs", Number(bgmCfg.targetLufs ?? -13.5)),
+      fps: parseNumberArg(args, "--fps", Number(loadedCueSheet?.fps ?? 30), { positive: true }),
+      bpm: parseNumberArg(args, "--bpm", Number(loadedCueSheet?.bpm ?? 128), { positive: true }),
+      energy: energyArg ?? String(loadedCueSheet?.energy ?? "kinetic"),
       sfxCues,
       outPath,
       energyOutPath,
@@ -984,10 +1110,10 @@ export function runCli(argv = process.argv.slice(2)) {
     ? loadedCueSheet
     : buildDefaultCueSheet({
         style: getArg(args, "--style", "electronic"),
-        energy: getArg(args, "--energy", "commercial"),
-        durationSec: Number(getArg(args, "--duration", "15")),
-        bpm: getArg(args, "--bpm") ? Number(getArg(args, "--bpm")) : undefined,
-        fps: Number(getArg(args, "--fps", "30")),
+        energy: energyArg ?? "commercial",
+        durationSec: parseNumberArg(args, "--duration", 15, { positive: true }),
+        bpm: parseNumberArg(args, "--bpm", undefined, { positive: true }),
+        fps: parseNumberArg(args, "--fps", 30, { positive: true }),
       });
 
   const rendered = renderCueSheetToPcm(spec);
