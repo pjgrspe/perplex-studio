@@ -45,7 +45,8 @@ install_file() {
     return
   fi
 
-  mkdir -p "$(dirname "$dest")"
+  local dest_dir="${dest%/*}"
+  [[ -d "$dest_dir" ]] || mkdir -p "$dest_dir"
   if [[ -n "$SCRIPT_DIR" ]]; then
     cp "$SCRIPT_DIR/$repo_rel" "$dest"
   else
@@ -148,4 +149,8 @@ else
   install_skill_to_dir "$HOME/.codex/skills/$SKILL_NAME"
   install_file ".claude/commands/studio.md" "$HOME/.claude/commands/studio.md" "true"
   echo ""
-  echo "Done! Installed /perplex-studio globally 
+  echo "Done! Installed /perplex-studio globally:"
+  echo "  Antigravity / Gemini: $HOME/.gemini/config/skills/$SKILL_NAME"
+  echo "  Claude Code:          $HOME/.claude/skills/$SKILL_NAME (+ /perplex-studio command)"
+  echo "  Codex:                $HOME/.codex/skills/$SKILL_NAME"
+fi
