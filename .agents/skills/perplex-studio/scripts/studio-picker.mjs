@@ -448,7 +448,7 @@ export function buildBrandArtifacts(selection) {
   return { tokens, brandMarkdown, selectionRecord };
 }
 
-function renderPickerHtml(proposals) {
+export function renderPickerHtml(proposals) {
   const safeDataJson = JSON.stringify(proposals)
     .replace(/</g, "\\u003c")
     .replace(/>/g, "\\u003e")
@@ -548,10 +548,10 @@ html, body {
   border: 1.5px solid var(--line);
   padding: 14px;
   cursor: pointer;
-  transition: border-color 140ms ease, transform 140ms ease;
+  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 11px;
 }
 .dir-card:hover {
   border-color: var(--line-hi);
@@ -559,40 +559,357 @@ html, body {
 }
 .dir-card.selected {
   border-color: #ffffff;
-  box-shadow: 0 0 0 1px #ffffff;
+  box-shadow: 0 0 0 1px #ffffff, 0 14px 32px rgba(0,0,0,0.45);
 }
 .mini-poster {
   aspect-ratio: 4 / 5;
   width: 100%;
-  padding: 18px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.10);
+  transition: filter 220ms ease;
+}
+.mini-poster.aspect-16x9 {
+  aspect-ratio: 16 / 9;
+  padding: 16px 20px;
+}
+.mini-poster.aspect-9x16 {
+  aspect-ratio: 9 / 14;
+  max-width: 240px;
+  margin: 0 auto;
+}
+.mini-poster.aspect-web {
+  aspect-ratio: 16 / 10;
+  padding-top: 34px;
+}
+.mini-poster::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255,255,255,0.035) 1px, transparent 0);
+  background-size: 3px 3px;
+  pointer-events: none;
+  z-index: 1;
 }
 .mini-frame {
   position: absolute;
-  inset: 10px;
-  border: 1px solid rgba(212,163,74,0.42);
+  inset: 9px;
+  border: 1px solid rgba(212,163,74,0.45);
   pointer-events: none;
+  z-index: 2;
+}
+.mini-eyebrow-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  position: relative;
+  z-index: 3;
 }
 .mini-eyebrow {
   font-family: "IBM Plex Mono", monospace;
-  font-size: 9.5px;
+  font-size: 9px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   opacity: 0.85;
+}
+.mini-dial-tag {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border: 1px solid currentColor;
+  opacity: 0.72;
+}
+.mini-visual-stage {
   position: relative;
   z-index: 2;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 10px 0;
+  min-height: 92px;
 }
+/* Archetype 1: Editorial 35mm Cinema Frame */
+.stage-editorial {
+  width: 100%;
+  height: 100%;
+  min-height: 112px;
+  border: 1px solid rgba(255,255,255,0.18);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px;
+  overflow: hidden;
+}
+.stage-editorial .film-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 7.5px;
+  letter-spacing: 0.14em;
+  opacity: 0.65;
+}
+.stage-editorial .film-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 65% 38%, var(--card-accent-soft, rgba(245,166,35,0.28)), transparent 62%),
+              linear-gradient(180deg, rgba(0,0,0,0.06) 0%, rgba(0,0,0,0.52) 100%);
+  pointer-events: none;
+}
+.stage-editorial .crop-mark {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: currentColor;
+  opacity: 0.45;
+}
+/* Archetype 2: Hardware Blueprint + PCB Schematic */
+.stage-hardware {
+  width: 100%;
+  height: 100%;
+  min-height: 112px;
+  border: 1px solid rgba(255,255,255,0.16);
+  background-image: linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
+  background-size: 16px 16px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+.hw-svg {
+  width: 100%;
+  height: 76px;
+  display: block;
+}
+.hw-spec-bar {
+  display: flex;
+  justify-content: space-between;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 7.5px;
+  letter-spacing: 0.1em;
+  border-top: 1px solid rgba(255,255,255,0.14);
+  padding-top: 5px;
+  opacity: 0.78;
+}
+/* Archetype 3: Commercial Control Room Floating App UI */
+.stage-commercial {
+  width: 100%;
+  min-height: 112px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(6px);
+  padding: 9px 10px;
+  box-shadow: 0 12px 24px rgba(0,0,0,0.34);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ui-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 7.5px;
+  opacity: 0.8;
+}
+.ui-dots { display: inline-flex; gap: 4px; }
+.ui-dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.4; display: inline-block; }
+.ui-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.ui-tile {
+  padding: 6px 7px;
+  border-radius: 5px;
+  background: rgba(0,0,0,0.22);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.ui-tile small { display: block; font-family: "IBM Plex Mono", monospace; font-size: 7px; opacity: 0.6; }
+.ui-tile strong { font-family: "Inter Tight", sans-serif; font-size: 13px; }
+.ui-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 26px;
+}
+.ui-bars span { flex: 1; border-radius: 2px 2px 0 0; opacity: 0.85; }
+/* Archetype 4: Kinetic Brutalist Typographic Poster */
+.stage-kinetic {
+  width: 100%;
+  min-height: 98px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  overflow: hidden;
+}
+.kinetic-ghost {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+  font-family: "Inter Tight", sans-serif;
+  font-weight: 700;
+  font-size: 74px;
+  line-height: 0.82;
+  letter-spacing: -0.06em;
+  opacity: 0.09;
+  pointer-events: none;
+  user-select: none;
+}
+.kinetic-slash {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  width: fit-content;
+  transform: rotate(-1.5deg);
+}
+.kinetic-ticker {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  opacity: 0.6;
+  border-top: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  padding: 4px 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+/* Archetype 5: Tactile Risograph / Print Paper Stock */
+.stage-tactile {
+  width: 100%;
+  min-height: 104px;
+  border: 1.5px dashed currentColor;
+  opacity: 0.9;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tactile-emblem {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-style: italic;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+/* Format overlays for Live Preview */
+.preview-timeline {
+  position: relative;
+  z-index: 4;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 8px;
+  opacity: 0.82;
+}
+.preview-timeline-track {
+  flex: 1;
+  height: 3px;
+  background: rgba(255,255,255,0.2);
+  position: relative;
+  overflow: hidden;
+}
+.preview-timeline-fill {
+  width: 42%;
+  height: 100%;
+}
+.preview-safezone {
+  position: absolute;
+  top: 13%;
+  bottom: 20%;
+  left: 6%;
+  right: 13%;
+  border: 1px dashed rgba(255,255,255,0.38);
+  pointer-events: none;
+  z-index: 4;
+}
+.preview-safezone::before {
+  content: "9:16 SAFE ZONE";
+  position: absolute;
+  top: -13px;
+  left: 0;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 7.5px;
+  letter-spacing: 0.12em;
+  opacity: 0.7;
+}
+.preview-browser-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 24px;
+  background: rgba(0,0,0,0.42);
+  border-bottom: 1px solid rgba(255,255,255,0.14);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 8px;
+  z-index: 4;
+}
+/* Energy-Dial Motion Preview Animations */
+@keyframes animEditorial {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes animHardware {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes animCommercial {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes animKinetic {
+  0% { opacity: 0; transform: scale(1.16) rotate(-1.5deg); }
+  65% { opacity: 1; transform: scale(0.98) rotate(0.3deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+@keyframes animTactile {
+  from { opacity: 0; transform: translateY(12px) rotate(-0.8deg); }
+  to { opacity: 1; transform: translateY(0) rotate(0); }
+}
+.motion-editorial .mini-copy-block, .motion-editorial .mini-visual-stage { animation: animEditorial 780ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.motion-hardware .mini-copy-block, .motion-hardware .mini-visual-stage { animation: animHardware 240ms cubic-bezier(0.12, 0.8, 0.2, 1) both; }
+.motion-commercial .mini-copy-block, .motion-commercial .mini-visual-stage { animation: animCommercial 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.motion-kinetic .mini-copy-block, .motion-kinetic .mini-visual-stage { animation: animKinetic 280ms cubic-bezier(0.19, 1, 0.22, 1) both; }
+.motion-tactile .mini-copy-block, .motion-tactile .mini-visual-stage { animation: animTactile 520ms cubic-bezier(0.25, 1, 0.5, 1) both; }
+
 .mini-seal {
   position: absolute;
   top: 34px;
-  right: 18px;
-  width: 64px;
-  height: 64px;
+  right: 16px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   display: flex;
   flex-direction: column;
@@ -600,37 +917,66 @@ html, body {
   justify-content: center;
   font-family: "Inter Tight", sans-serif;
   font-weight: 700;
-  font-size: 20px;
+  font-size: 16px;
   color: #ffffff;
   border: 2px solid #d4a34a;
   transform: rotate(6deg);
+  z-index: 4;
+}
+.mini-copy-block {
+  position: relative;
   z-index: 3;
 }
 .mini-headline {
   margin: 0;
-  font-size: 28px;
+  font-size: 25px;
   line-height: 0.96;
-  position: relative;
-  z-index: 2;
+  letter-spacing: -0.025em;
+}
+.mini-headline.is-editorial {
+  font-size: 29px;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.01em;
+}
+.mini-headline.is-kinetic {
+  font-size: 31px;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 0.88;
+  letter-spacing: -0.04em;
 }
 .mini-sub {
-  margin: 8px 0 0;
-  font-size: 11.5px;
+  margin: 7px 0 0;
+  font-size: 11px;
   line-height: 1.35;
   opacity: 0.84;
-  position: relative;
-  z-index: 2;
 }
 .mini-cta {
-  margin-top: 12px;
+  margin-top: 10px;
   padding: 6px 10px;
   font-family: "IBM Plex Mono", monospace;
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.12em;
   display: inline-block;
-  position: relative;
-  z-index: 2;
+}
+.mini-cta.cta-editorial {
+  background: transparent !important;
+  padding: 4px 0;
+  border-bottom: 1.5px solid currentColor;
+}
+.mini-cta.cta-hardware {
+  border-radius: 0;
+  border: 1px solid currentColor;
+}
+.mini-cta.cta-commercial {
+  border-radius: 999px;
+  padding: 6px 13px;
+}
+.mini-cta.cta-kinetic {
+  transform: skewX(-6deg);
+  padding: 7px 12px;
 }
 .card-meta-top {
   display: flex;
@@ -659,15 +1005,38 @@ html, body {
   line-height: 1.45;
   color: var(--muted);
 }
+.card-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
 .swatch-row {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 .swatch-chip {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   border: 1px solid rgba(255,255,255,0.28);
+}
+.meta-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.meta-pill {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid var(--line);
+  color: rgba(244,244,246,0.82);
 }
 
 /* Right Customizer Panel */
@@ -677,16 +1046,50 @@ html, body {
   padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   height: fit-content;
 }
+.live-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.replay-btn {
+  appearance: none;
+  background: var(--panel-2);
+  border: 1px solid var(--line-hi);
+  color: var(--fg);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+.replay-btn:hover {
+  border-color: #ffffff;
+}
 .live-preview-wrap {
-  display: grid;
-  grid-template-columns: 196px 1fr;
-  gap: 16px;
-  align-items: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
   padding-bottom: 16px;
   border-bottom: 1px solid var(--line);
+}
+.live-poster-shell {
+  width: 100%;
+  background: #09090b;
+  border: 1px solid var(--line);
+  padding: 12px;
+  display: flex;
+  justify-content: center;
+}
+.live-poster-shell .mini-poster {
+  max-width: 100%;
+}
+.live-poster-shell .mini-poster:not(.aspect-16x9):not(.aspect-web) {
+  max-width: 280px;
 }
 .live-preview-wrap .mini-seal {
   width: 44px;
@@ -696,13 +1099,13 @@ html, body {
   right: 14px;
 }
 .live-preview-wrap .mini-headline {
-  font-size: 21px;
+  font-size: 22px;
+}
+.live-preview-wrap .mini-headline.is-kinetic {
+  font-size: 26px;
 }
 .live-preview-wrap .mini-sub {
   font-size: 10.5px;
-}
-@media (max-width: 560px) {
-  .live-preview-wrap { grid-template-columns: 1fr; }
 }
 .field-grid {
   display: grid;
@@ -852,11 +1255,16 @@ html, body {
   </section>
 
   <aside class="customizer">
-    <p class="section-title" style="margin:0">02 / Live Preview & Custom Controls</p>
+    <div class="live-header-row">
+      <p class="section-title" style="margin:0">02 / Live Preview &amp; Custom Controls</p>
+      <button id="replay-motion-btn" type="button" class="replay-btn">&#9654; Replay Motion</button>
+    </div>
 
     <div class="live-preview-wrap">
-      <div id="live-poster" class="mini-poster"></div>
-      <div style="display:flex;flex-direction:column;gap:10px;justify-content:center;">
+      <div class="live-poster-shell">
+        <div id="live-poster" class="mini-poster"></div>
+      </div>
+      <div class="field-grid">
         <div class="field">
           <label for="in-brand">Brand Name</label>
           <input id="in-brand" type="text" />
@@ -865,15 +1273,13 @@ html, body {
           <label for="in-product">Product / Offer</label>
           <input id="in-product" type="text" />
         </div>
-        <div class="field-grid">
-          <div class="field">
-            <label for="in-price">Price / Badge</label>
-            <input id="in-price" type="text" placeholder="e.g. ₱70 or FREE" />
-          </div>
-          <div class="field">
-            <label for="in-keyword">DM Keyword</label>
-            <input id="in-keyword" type="text" placeholder="e.g. PUTO" />
-          </div>
+        <div class="field">
+          <label for="in-price">Price / Badge</label>
+          <input id="in-price" type="text" placeholder="e.g. ₱70 or FREE" />
+        </div>
+        <div class="field">
+          <label for="in-keyword">DM Keyword</label>
+          <input id="in-keyword" type="text" placeholder="e.g. PUTO" />
         </div>
       </div>
     </div>
@@ -1008,81 +1414,300 @@ function contrast(a, b) {
   return ((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toFixed(1);
 }
 
-function buildPosterHtml(dir, pal, opts) {
-  const isFood = dir.stylePack === "commerce-promo";
-  const isHeritage = opts.typographyPreset === "heritage-editorial";
-  const headFont = isHeritage ? "'Instrument Serif', Georgia, serif" : "'Inter Tight', sans-serif";
-  const bg = isFood
-    ? "linear-gradient(165deg, " + pal.ink + " 0%, #2d1815 48%, " + pal.ink + " 100%)"
-    : "linear-gradient(165deg, #1b1b1e 0%, " + pal.ink + " 100%)";
-  const rawHead = opts.headline || dir.sample?.headline || "Headline";
-  const headText = opts.quoteAccent
-    ? rawHead.replace(/(\\S+)$/, '<span style="font-family:\\'Instrument Serif\\',serif;font-style:italic;"><span style="color:' + pal.accent + '">&ldquo;</span>$1<span style="color:' + pal.accent + '">&rdquo;</span></span>')
-    : rawHead;
-  const seal = opts.showPriceSeal && opts.price
-    ? '<div class="mini-seal" style="background:' + pal.accent + '">' + opts.price + '</div>'
-    : "";
-  const goldFrame = isFood ? '<div class="mini-frame"></div>' : "";
+const DIAL_META = {
+  editorial: { label: "Editorial", bpm: 92, cue: "35MM · GALLERY" },
+  hardware: { label: "Hardware", bpm: 120, cue: "85MM · DETENT" },
+  commercial: { label: "Commercial", bpm: 116, cue: "APP · SPRING" },
+  kinetic: { label: "Kinetic", bpm: 128, cue: "HARD CUT · SLAM" },
+  tactile: { label: "Tactile", bpm: 102, cue: "PRINT · STOCK" },
+};
+
+function inferArchetype(dir, idx, usedSet) {
+  const valid = ["editorial", "hardware", "commercial", "kinetic", "tactile"];
+  let pick = valid.includes(dir.energyDial) ? dir.energyDial : "";
+  if (!pick) {
+    const blob = ((dir.name || "") + " " + (dir.rationale || "") + " " + (dir.stylePack || "")).toLowerCase();
+    if (/(board|firmware|hardware|pcb|bench|cnc|synth|relay|machined)/.test(blob)) pick = "hardware";
+    else if (/(control|app|dashboard|screen|saas|sync|cloud|software)/.test(blob)) pick = "commercial";
+    else if (/(loud|dumb|smart|poster|hard cut|kinetic|viral|punch|contrast)/.test(blob)) pick = "kinetic";
+    else if (/(riso|craft|food|warm|paper|artisan|print|cafe|matcha|commerce-promo)/.test(blob)) pick = "tactile";
+    else pick = "editorial";
+  }
+  // If multiple cards share the exact same archetype, differentiate visually using keywords or fallback order
+  if (usedSet && usedSet.has(pick)) {
+    const blob = ((dir.name || "") + " " + (dir.rationale || "")).toLowerCase();
+    const hints = [
+      ["hardware", /(board|firmware|hardware|pcb|bench|macro|relay)/],
+      ["commercial", /(app|control|screen|sync|machine|saas|ui)/],
+      ["kinetic", /(loud|poster|hard cut|dumb|smart|vs|scroll-stopper|bold)/],
+      ["tactile", /(paper|print|riso|warm|craft|food|light)/],
+      ["editorial", /(night|shift|film|story|lookbook|calm|documentary)/],
+    ];
+    for (const [cand, re] of hints) {
+      if (!usedSet.has(cand) && re.test(blob)) { pick = cand; break; }
+    }
+    if (usedSet.has(pick)) {
+      pick = valid.find((v) => !usedSet.has(v)) || valid[idx % valid.length];
+    }
+  }
+  if (usedSet) usedSet.add(pick);
+  return pick;
+}
+
+function getCardPolarity(archetype, pal, stylePack) {
+  const paperLum = hexLum(pal.paper);
+  const inkLum = hexLum(pal.ink);
+  // Tactile / light print cards render on the light canvas; dark brands render on dark canvas
+  const lightCanvas = (archetype === "tactile" || stylePack === "editorial-lookbook") && paperLum > 0.45 && inkLum < 0.25;
+  const bgColor = lightCanvas ? pal.paper : (paperLum < inkLum ? pal.paper : pal.ink);
+  const fgColor = lightCanvas ? pal.ink : (paperLum < inkLum ? pal.ink : pal.paper);
+  const btnText = hexLum(pal.accent) > 0.42 ? "#0A0A0A" : "#FFFFFF";
+  return { lightCanvas, bgColor, fgColor, btnText };
+}
+
+function buildVisualStage(archetype, pal, fgColor, btnText, opts) {
+  const accent = pal.accent;
+  if (archetype === "editorial") {
+    return (
+      '<div class="stage-editorial" style="--card-accent-soft:' + accent + '44;color:' + fgColor + '">' +
+        '<div class="film-vignette"></div>' +
+        '<span class="crop-mark" style="top:6px;left:6px;border-top:1.5px solid;border-left:1.5px solid;"></span>' +
+        '<span class="crop-mark" style="top:6px;right:6px;border-top:1.5px solid;border-right:1.5px solid;"></span>' +
+        '<span class="crop-mark" style="bottom:6px;left:6px;border-bottom:1.5px solid;border-left:1.5px solid;"></span>' +
+        '<span class="crop-mark" style="bottom:6px;right:6px;border-bottom:1.5px solid;border-right:1.5px solid;"></span>' +
+        '<div class="film-ticks"><span>35MM · F/1.8</span><span>FRAME 01A</span></div>' +
+        '<div style="text-align:center;position:relative;z-index:2;padding:8px 0;">' +
+          '<div style="width:44px;height:1px;background:' + accent + ';margin:0 auto 6px;"></div>' +
+          '<div style="font-family:Instrument Serif,Georgia,serif;font-style:italic;font-size:15px;opacity:0.9;">Gallery Sequence · Atmospheric Hold</div>' +
+        '</div>' +
+        '<div class="film-ticks"><span>ISO 800</span><span>92 BPM</span></div>' +
+      '</div>'
+    );
+  }
+  if (archetype === "hardware") {
+    return (
+      '<div class="stage-hardware" style="color:' + fgColor + '">' +
+        '<svg class="hw-svg" viewBox="0 0 240 84" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<rect x="14" y="10" width="212" height="62" rx="3" stroke="' + fgColor + '" stroke-opacity="0.38" stroke-width="1.2" fill="' + fgColor + '" fill-opacity="0.04"/>' +
+          '<rect x="26" y="20" width="66" height="42" stroke="' + accent + '" stroke-width="1.4" fill="' + accent + '" fill-opacity="0.12"/>' +
+          '<rect x="34" y="28" width="24" height="24" stroke="' + fgColor + '" stroke-opacity="0.55" stroke-width="1"/>' +
+          '<circle cx="74" cy="30" r="4" fill="' + accent + '"/>' +
+          '<circle cx="74" cy="46" r="4" stroke="' + fgColor + '" stroke-opacity="0.45"/>' +
+          '<path d="M92 31H134M92 41H154M92 51H124" stroke="' + fgColor + '" stroke-opacity="0.45" stroke-width="1.2"/>' +
+          '<rect x="158" y="22" width="56" height="38" stroke="' + fgColor + '" stroke-opacity="0.35" stroke-dasharray="3 2"/>' +
+          '<circle cx="172" cy="41" r="7" stroke="' + accent + '" stroke-width="1.5"/>' +
+          '<circle cx="198" cy="41" r="7" stroke="' + fgColor + '" stroke-opacity="0.5" stroke-width="1.2"/>' +
+          '<circle cx="20" cy="16" r="2" fill="' + fgColor + '" fill-opacity="0.4"/><circle cx="220" cy="16" r="2" fill="' + fgColor + '" fill-opacity="0.4"/>' +
+          '<circle cx="20" cy="66" r="2" fill="' + fgColor + '" fill-opacity="0.4"/><circle cx="220" cy="66" r="2" fill="' + fgColor + '" fill-opacity="0.4"/>' +
+        '</svg>' +
+        '<div class="hw-spec-bar"><span>PCB // REV 2.4</span><span style="color:' + accent + '">● 85MM RIM</span><span>120 BPM</span></div>' +
+      '</div>'
+    );
+  }
+  if (archetype === "commercial") {
+    return (
+      '<div class="stage-commercial" style="color:' + fgColor + '">' +
+        '<div class="ui-bar"><span class="ui-dots"><i></i><i></i><i></i></span><span style="color:' + accent + '">● LIVE SYNC</span></div>' +
+        '<div class="ui-metrics">' +
+          '<div class="ui-tile"><small>ACTIVE NODES</small><strong>24 / 24</strong></div>' +
+          '<div class="ui-tile"><small>UPTIME</small><strong style="color:' + accent + '">99.98%</strong></div>' +
+        '</div>' +
+        '<div class="ui-bars">' +
+          '<span style="height:42%;background:' + fgColor + ';opacity:0.25"></span>' +
+          '<span style="height:68%;background:' + fgColor + ';opacity:0.35"></span>' +
+          '<span style="height:55%;background:' + fgColor + ';opacity:0.28"></span>' +
+          '<span style="height:88%;background:' + accent + '"></span>' +
+          '<span style="height:74%;background:' + fgColor + ';opacity:0.35"></span>' +
+          '<span style="height:100%;background:' + accent + '"></span>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+  if (archetype === "kinetic") {
+    const ghostWord = (opts.headline || "BOLD").split(/\s+/)[0].replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 7) || "DROP";
+    return (
+      '<div class="stage-kinetic" style="color:' + fgColor + '">' +
+        '<div class="kinetic-ghost">' + ghostWord + '</div>' +
+        '<div class="kinetic-slash" style="background:' + accent + ';color:' + btnText + '">128 BPM // HARD CUT</div>' +
+        '<div class="kinetic-ticker">HIGH CONTRAST · ZERO SLOP · BEAT SYNCED · HIGH CONTRAST ·</div>' +
+      '</div>'
+    );
+  }
+  // Tactile / Risograph / Print
+  const monogram = (opts.eyebrow || "PR").replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "01";
   return (
-    goldFrame +
-    seal +
-    '<div class="mini-eyebrow" style="color:' + pal.paper + '">' + (opts.eyebrow || dir.sample?.eyebrow || "DROP 001") + '</div>' +
-    '<div>' +
-      '<h3 class="mini-headline" style="font-family:' + headFont + ';color:' + pal.paper + '">' + headText + '</h3>' +
-      '<p class="mini-sub" style="color:' + pal.paper + '">' + (opts.subline || dir.sample?.subline || "") + '</p>' +
-      '<span class="mini-cta" style="background:' + pal.accent + ';color:#fff">' + (dir.sample?.ctaLabel || "SWIPE →") + '</span>' +
+    '<div class="stage-tactile" style="color:' + fgColor + '">' +
+      '<div class="tactile-emblem" style="border-color:' + accent + ';color:' + accent + '">' + monogram + '</div>' +
+      '<div style="flex:1;font-family:IBM Plex Mono,monospace;font-size:8.5px;line-height:1.5;opacity:0.85;">' +
+        '<div>UNCOATED STOCK</div>' +
+        '<div style="color:' + accent + ';font-weight:600;">SPOT INK EDITION</div>' +
+        '<div>102 BPM · TACTILE</div>' +
+      '</div>' +
     '</div>'
   );
 }
 
+function getPosterBackground(archetype, pal, pol) {
+  if (pol.lightCanvas) {
+    return "linear-gradient(160deg, " + pal.paper + " 0%, " + (pal.surface || pal.paper) + " 100%)";
+  }
+  if (archetype === "kinetic") {
+    return "linear-gradient(155deg, " + pol.bgColor + " 0%, " + pol.bgColor + " 66%, " + pal.accent + "28 100%)";
+  }
+  if (archetype === "hardware") {
+    return "radial-gradient(circle at 82% 18%, " + pal.accent + "24, transparent 48%), linear-gradient(180deg, " + pol.bgColor + " 0%, #07090d 100%)";
+  }
+  if (archetype === "commercial") {
+    return "radial-gradient(circle at 50% 0%, " + pal.accent + "22, transparent 58%), linear-gradient(170deg, #161c24 0%, " + pol.bgColor + " 100%)";
+  }
+  if (archetype === "editorial") {
+    return "radial-gradient(circle at 20% 25%, rgba(255,255,255,0.06), transparent 50%), linear-gradient(180deg, #101318 0%, " + pol.bgColor + " 100%)";
+  }
+  return "linear-gradient(165deg, " + pol.bgColor + " 0%, #2d1815 48%, " + pol.bgColor + " 100%)";
+}
+
+function buildPosterHtml(dir, pal, opts) {
+  const archetype = opts.archetype || "commercial";
+  const pol = getCardPolarity(archetype, pal, opts.stylePack || dir.stylePack);
+  const dialInfo = DIAL_META[archetype] || DIAL_META.commercial;
+  const isSerifHead = archetype === "editorial" || opts.typographyPreset === "heritage-editorial";
+  const headFont = opts.customTypography?.display
+    ? opts.customTypography.display
+    : (isSerifHead ? "'Instrument Serif', Georgia, serif" : "'Inter Tight', sans-serif");
+  const rawHead = opts.headline || dir.sample?.headline || "Headline";
+  const headText = opts.quoteAccent
+    ? rawHead.replace(/(\\S+)$/, '<span style="font-family:\\'Instrument Serif\\',serif;font-style:italic;"><span style="color:' + pal.accent + '">&ldquo;</span>$1<span style="color:' + pal.accent + '">&rdquo;</span></span>')
+    : (archetype === "kinetic"
+        ? rawHead.replace(/(\\S+)$/, '<span style="color:' + pal.accent + '">$1</span>')
+        : rawHead);
+  const seal = opts.showPriceSeal && opts.price
+    ? '<div class="mini-seal" style="background:' + pal.accent + ';color:' + pol.btnText + '">' + opts.price + '</div>'
+    : "";
+  const goldFrame = archetype === "tactile" ? '<div class="mini-frame"></div>' : "";
+  const headClass = "mini-headline" + (archetype === "editorial" ? " is-editorial" : archetype === "kinetic" ? " is-kinetic" : "");
+  const ctaClass = "mini-cta cta-" + archetype;
+  const safeAccentText = parseFloat(contrast(pal.accent, pol.bgColor)) >= 3.2 ? pal.accent : pol.fgColor;
+  const ctaStyle = archetype === "editorial"
+    ? "color:" + safeAccentText + ";border-color:" + safeAccentText
+    : "background:" + pal.accent + ";color:" + pol.btnText + (archetype === "hardware" ? ";border-color:" + pol.fgColor : "");
+
+  const browserBar = opts.previewFormat === "landing-drop-page" || opts.previewFormat === "interactive-brand-app"
+    ? '<div class="preview-browser-bar" style="color:' + pol.fgColor + '"><span>● ● ●</span><span>' + (opts.eyebrow || "BRAND").toLowerCase().replace(/[^a-z0-9]/g, "") + '.app</span></div>'
+    : "";
+  const safeZone = opts.previewFormat === "reel-9x16" ? '<div class="preview-safezone"></div>' : "";
+  const timeline = opts.previewFormat === "launch-video-16x9"
+    ? '<div class="preview-timeline" style="color:' + pol.fgColor + '"><span>00:00</span><div class="preview-timeline-track"><div class="preview-timeline-fill" style="background:' + pal.accent + '"></div></div><span>00:18 · ' + dialInfo.bpm + ' BPM</span></div>'
+    : "";
+
+  const visualStage = buildVisualStage(archetype, pal, pol.fgColor, pol.btnText, opts);
+  const compactStage = opts.previewFormat === "launch-video-16x9" ? "" : ('<div class="mini-visual-stage">' + visualStage + '</div>');
+
+  return {
+    bg: getPosterBackground(archetype, pal, pol),
+    html:
+      browserBar +
+      safeZone +
+      goldFrame +
+      seal +
+      '<div class="mini-eyebrow-row" style="color:' + pol.fgColor + '">' +
+        '<span class="mini-eyebrow">' + (opts.eyebrow || dir.sample?.eyebrow || "DROP 001") + '</span>' +
+        '<span class="mini-dial-tag" style="color:' + safeAccentText + ';border-color:' + safeAccentText + '">' + dialInfo.cue + '</span>' +
+      '</div>' +
+      compactStage +
+      '<div class="mini-copy-block">' +
+        '<h3 class="' + headClass + '" style="font-family:' + headFont + ';color:' + pol.fgColor + '">' + headText + '</h3>' +
+        '<p class="mini-sub" style="color:' + pol.fgColor + '">' + (opts.subline || dir.sample?.subline || "") + '</p>' +
+        '<span class="' + ctaClass + '" style="' + ctaStyle + '">' + (dir.sample?.ctaLabel || "SWIPE →") + '</span>' +
+      '</div>' +
+      timeline,
+  };
+}
+
+// Compute distinct visual archetype per card once on load
+const usedArchetypes = new Set();
+const cardArchetypes = directions.map((dir, idx) => inferArchetype(dir, idx, usedArchetypes));
+
 function renderCards() {
   const grid = document.getElementById("cards-grid");
   grid.innerHTML = "";
-  directions.forEach((dir) => {
+  directions.forEach((dir, idx) => {
+    const archetype = cardArchetypes[idx];
+    const dialInfo = DIAL_META[archetype] || DIAL_META.commercial;
     const card = document.createElement("div");
     card.className = "dir-card" + (dir.id === state.directionId ? " selected" : "");
-    const posterBg = dir.stylePack === "commerce-promo"
-      ? "linear-gradient(165deg, " + dir.palette.ink + " 0%, #321a16 48%, " + dir.palette.ink + " 100%)"
-      : "linear-gradient(165deg, #222226 0%, " + dir.palette.ink + " 100%)";
+    const built = buildPosterHtml(dir, dir.palette, {
+      archetype,
+      stylePack: dir.stylePack,
+      typographyPreset: dir.typographyPreset,
+      customTypography: dir.customTypography,
+      quoteAccent: dir.quoteAccent,
+      showPriceSeal: dir.showPriceSeal,
+      price: dir.sample?.priceBadge || state.price,
+      eyebrow: dir.sample?.eyebrow,
+      headline: dir.sample?.headline,
+      subline: dir.sample?.subline,
+    });
+    const gradeFilter = dir.photoGrade === "monochrome-35mm" ? "grayscale(1) contrast(1.12)" : dir.photoGrade === "warm-film" ? "sepia(0.14) saturate(1.1)" : "none";
     card.innerHTML =
-      '<div class="mini-poster" style="background:' + posterBg + '">' +
-        buildPosterHtml(dir, dir.palette, {
-          typographyPreset: dir.typographyPreset,
-          quoteAccent: dir.quoteAccent,
-          showPriceSeal: dir.showPriceSeal,
-          price: dir.sample?.priceBadge || state.price,
-        }) +
+      '<div class="mini-poster" style="background:' + built.bg + ';filter:' + gradeFilter + '">' +
+        built.html +
       '</div>' +
       '<div class="card-meta-top">' +
         '<span class="card-name">' + dir.name + '</span>' +
         (dir.recommended ? '<span class="rec-badge">Recommended</span>' : '') +
       '</div>' +
       '<p class="card-rationale">' + dir.rationale + '</p>' +
-      '<div class="swatch-row">' +
-        '<span class="swatch-chip" style="background:' + dir.palette.paper + '" title="Paper"></span>' +
-        '<span class="swatch-chip" style="background:' + dir.palette.ink + '" title="Ink"></span>' +
-        '<span class="swatch-chip" style="background:' + dir.palette.accent + '" title="Accent"></span>' +
+      '<div class="card-footer-row">' +
+        '<div class="swatch-row">' +
+          '<span class="swatch-chip" style="background:' + dir.palette.paper + '" title="Canvas: ' + dir.palette.paper + '"></span>' +
+          '<span class="swatch-chip" style="background:' + dir.palette.ink + '" title="Ink: ' + dir.palette.ink + '"></span>' +
+          '<span class="swatch-chip" style="background:' + dir.palette.accent + '" title="Accent: ' + dir.palette.accent + '"></span>' +
+        '</div>' +
+        '<div class="meta-pills">' +
+          '<span class="meta-pill">' + dialInfo.label + ' · ' + dialInfo.bpm + ' BPM</span>' +
+        '</div>' +
       '</div>';
-    card.addEventListener("click", () => selectDirection(dir));
+    card.addEventListener("click", () => selectDirection(dir, archetype));
     grid.appendChild(card);
   });
 }
 
-function renderLivePreview() {
+function triggerMotionReplay() {
+  const poster = document.getElementById("live-poster");
+  if (!poster) return;
+  poster.classList.remove("motion-editorial", "motion-hardware", "motion-commercial", "motion-kinetic", "motion-tactile");
+  void poster.offsetWidth;
+  poster.classList.add("motion-" + (state.energyDial || "commercial"));
+}
+
+function renderLivePreview(replay = false) {
   const poster = document.getElementById("live-poster");
   const dir = directions.find((d) => d.id === state.directionId) || directions[0];
-  poster.style.background = state.stylePack === "commerce-promo"
-    ? "linear-gradient(165deg, " + state.palette.ink + " 0%, #321a16 48%, " + state.palette.ink + " 100%)"
-    : "linear-gradient(165deg, #222226 0%, " + state.palette.ink + " 100%)";
-  poster.innerHTML = buildPosterHtml(dir, state.palette, {
+  const archetype = state.energyDial || "commercial";
+  const built = buildPosterHtml(dir, state.palette, {
+    archetype,
+    stylePack: state.stylePack,
     typographyPreset: state.typographyPreset,
+    customTypography: state.customTypography,
     quoteAccent: state.quoteAccent,
     showPriceSeal: state.showPriceSeal,
     price: state.price,
     eyebrow: state.brandName.toUpperCase(),
     headline: state.product || dir.sample?.headline,
     subline: dir.sample?.subline,
+    previewFormat: state.format,
   });
+
+  poster.className = "mini-poster";
+  if (state.format === "launch-video-16x9") poster.classList.add("aspect-16x9");
+  else if (state.format === "reel-9x16") poster.classList.add("aspect-9x16");
+  else if (state.format === "landing-drop-page" || state.format === "interactive-brand-app") poster.classList.add("aspect-web");
+
+  const gradeFilter = state.photoGrade === "monochrome-35mm" ? "grayscale(1) contrast(1.12)" : state.photoGrade === "warm-film" ? "sepia(0.14) saturate(1.1)" : "none";
+  poster.style.background = built.bg;
+  poster.style.filter = gradeFilter;
+  poster.innerHTML = built.html;
+  if (replay) triggerMotionReplay();
 
   document.getElementById("hex-paper").textContent = state.palette.paper.toUpperCase();
   document.getElementById("hex-ink").textContent = state.palette.ink.toUpperCase();
@@ -1139,7 +1764,7 @@ function syncInputs() {
   document.getElementById("chk-quotes").checked = state.quoteAccent;
 }
 
-function selectDirection(dir) {
+function selectDirection(dir, resolvedArchetype) {
   state.directionId = dir.id;
   state.directionName = dir.name;
   state.stylePack = dir.stylePack;
@@ -1149,7 +1774,7 @@ function selectDirection(dir) {
   state.logo = dir.logo ? { ...dir.logo } : null;
   state.absorbedFrom = Array.isArray(dir.absorbedFrom) ? [...dir.absorbedFrom] : [];
   state.photoGrade = dir.photoGrade;
-  state.energyDial = dir.energyDial || "commercial";
+  state.energyDial = resolvedArchetype || dir.energyDial || "commercial";
   state.format = dir.format;
   state.quoteAccent = Boolean(dir.quoteAccent);
   state.showPriceSeal = Boolean(dir.showPriceSeal);
@@ -1157,9 +1782,10 @@ function selectDirection(dir) {
   if (!state.price && dir.sample?.priceBadge) state.price = dir.sample.priceBadge;
   syncInputs();
   renderCards();
-  renderLivePreview();
+  renderLivePreview(true);
 }
 
+document.getElementById("replay-motion-btn").addEventListener("click", () => triggerMotionReplay());
 document.getElementById("in-brand").addEventListener("input", (e) => { state.brandName = e.target.value; renderLivePreview(); });
 document.getElementById("in-product").addEventListener("input", (e) => { state.product = e.target.value; renderLivePreview(); });
 document.getElementById("in-price").addEventListener("input", (e) => { state.price = e.target.value; renderLivePreview(); });
@@ -1169,7 +1795,7 @@ document.getElementById("col-ink").addEventListener("input", (e) => { state.pale
 document.getElementById("col-accent").addEventListener("input", (e) => { state.palette.accent = e.target.value; renderLivePreview(); });
 document.getElementById("in-typo").addEventListener("change", (e) => { state.typographyPreset = e.target.value; state.customTypography = null; renderLivePreview(); });
 document.getElementById("in-grade").addEventListener("change", (e) => { state.photoGrade = e.target.value; renderLivePreview(); });
-document.getElementById("in-energy").addEventListener("change", (e) => { state.energyDial = e.target.value; renderLivePreview(); });
+document.getElementById("in-energy").addEventListener("change", (e) => { state.energyDial = e.target.value; renderLivePreview(true); });
 document.getElementById("in-format").addEventListener("change", (e) => { state.format = e.target.value; renderLivePreview(); });
 document.getElementById("chk-price").addEventListener("change", (e) => { state.showPriceSeal = e.target.checked; renderLivePreview(); });
 document.getElementById("chk-quotes").addEventListener("change", (e) => { state.quoteAccent = e.target.checked; renderLivePreview(); });
@@ -1200,6 +1826,10 @@ document.getElementById("lock-btn").addEventListener("click", async () => {
   }
 });
 
+const initialIdx = directions.indexOf(selectedDir);
+if (initialIdx >= 0 && cardArchetypes[initialIdx]) {
+  state.energyDial = cardArchetypes[initialIdx];
+}
 syncInputs();
 renderCards();
 renderLivePreview();

@@ -7,6 +7,7 @@ import {
   buildBrandArtifacts,
   computeContrastRatio,
   DEFAULT_PROPOSALS,
+  renderPickerHtml,
   startPickerServer,
 } from "./studio-picker.mjs";
 
@@ -104,5 +105,26 @@ test("studio-picker HTTP server serves UI and locks art direction to disk", asyn
   } finally {
     await new Promise((resolve) => server.close(resolve));
     fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("renderPickerHtml emits valid client JS and 5 distinct visual archetype stages", () => {
+  const html = renderPickerHtml(DEFAULT_PROPOSALS);
+  const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
+  assert.ok(scriptMatch, "Expected inline <script> block");
+  // Parse client JS mechanically to catch syntax errors before browser load
+  assert.doesNotThrow(() => new Function(scriptMatch[1]));
+
+  for (const marker of [
+    "stage-editorial",
+    "stage-hardware",
+    "stage-commercial",
+    "stage-kinetic",
+    "stage-tactile",
+    "aspect-16x9",
+    "aspect-9x16",
+    "replay-motion-btn",
+  ]) {
+    assert.ok(html.includes(marker), `Expected picker HTML to include ${marker}`);
   }
 });
