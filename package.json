@@ -10,5 +10,5 @@
     "verify": "npm test && node content-studio/scripts/validate-campaign.mjs content-studio/campaigns/001-perplex-content-team --strict-assets && node content-studio/scripts/visual-critic.mjs audit content-studio/campaigns/001-perplex-content-team",
     "render:example": "node content-studio/scripts/render-campaign.mjs content-studio/campaigns/001-perplex-content-team --strict-assets"
   },
-  "license": "MIT"
+  "license": "Apache-2.0"
 }

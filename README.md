@@ -140,4 +140,6 @@ node content-studio/scripts/visual-critic.mjs bake-poster --video launch.mp4 --t
 ---
 
 ## License
-MIT
+Licensed under the **Apache License, Version 2.0** — see [LICENSE](./LICENSE) and [NOTICE](./NOTICE).
+
+Free for personal, agency, and commercial projects built with `/perplex-studio`. The **PERPLEX Studios** name/marks and any separate commercial **PERPLEX Pro Packs** are not covered by the open-source license grant (see Apache-2.0 Section 6).
