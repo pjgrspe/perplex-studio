@@ -1,22 +1,20 @@
 # PERPLEX Studios Cross-Agent Installer (PowerShell 5.1+ and 7+)
 # Works BOTH via `irm https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.ps1 | iex`
-# AND locally via `.\install.ps1 [-Scope Project|Global] [-TargetDir PATH] [-WithRemotion] [-Force]`
+# AND locally via `.\install.ps1 [-Scope Project|Global] [-TargetDir PATH] [-WithRemotion]`
 
 $ErrorActionPreference = "Stop"
 
 $Scope = if ($env:PERPLEX_SCOPE) { $env:PERPLEX_SCOPE } else { "Project" }
 $TargetDir = (Get-Location).Path
 $WithRemotion = ($env:PERPLEX_WITH_REMOTION -eq "1" -or $env:PERPLEX_WITH_REMOTION -eq "true")
-$Force = ($env:PERPLEX_FORCE -eq "1" -or $env:PERPLEX_FORCE -eq "true")
 
 for ($i = 0; $i -lt $args.Count; $i++) {
     switch -Regex ([string]$args[$i]) {
         '^-Scope$'        { if ($i + 1 -lt $args.Count) { $Scope = [string]$args[++$i] } }
         '^-TargetDir$'    { if ($i + 1 -lt $args.Count) { $TargetDir = [string]$args[++$i] } }
         '^-WithRemotion$' { $WithRemotion = $true }
-        '^-Force$'        { $Force = $true }
         '^-h$|^--help$' {
-            Write-Host "Usage: install.ps1 [-Scope Project|Global] [-TargetDir PATH] [-WithRemotion] [-Force]"
+            Write-Host "Usage: install.ps1 [-Scope Project|Global] [-TargetDir PATH] [-WithRemotion]"
             return
         }
     }
@@ -31,6 +29,9 @@ $SkillName = "perplex-studio"
 
 $SkillFiles = @(
     "SKILL.md",
+    "scripts/studio-picker.mjs",
+    "scripts/validate-campaign.mjs",
+    "scripts/render-campaign.mjs",
     "references/role-taste.md",
     "references/brand-file-schema.md",
     "references/role-strategist.md",
@@ -45,8 +46,6 @@ $SkillFiles = @(
 $RemotionFiles = @(
     "remotion/package.json",
     "remotion/tsconfig.json",
-    "remotion/public/brand/perplex-logo-ink.png",
-    "remotion/public/brand/perplex-logo-light.png",
     "remotion/public/fonts/InstrumentSerif-400.woff2",
     "remotion/public/fonts/InstrumentSerif-400i.woff2",
     "remotion/public/fonts/InterTight-600.woff2",
@@ -126,8 +125,11 @@ if ($Scope -eq "Project") {
     Install-StudioFile -RepoRelativePath "content-studio/scripts/render-campaign.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\render-campaign.mjs") -AllowOverwrite $true
     Install-StudioFile -RepoRelativePath "content-studio/scripts/studio-picker.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\studio-picker.mjs") -AllowOverwrite $true
 
-    Install-StudioFile -RepoRelativePath "content-studio/brand/BRAND.md" -DestinationPath (Join-Path $resolvedTarget "content-studio\brand\BRAND.md") -AllowOverwrite $Force
-    Install-StudioFile -RepoRelativePath "content-studio/brand/brand.tokens.json" -DestinationPath (Join-Path $resolvedTarget "content-studio\brand\brand.tokens.json") -AllowOverwrite $Force
+    # Leave content-studio/brand/ clean (zero pre-baked branding) so /studio init launches the picker for YOUR brand
+    $brandDir = Join-Path $resolvedTarget "content-studio\brand"
+    if (-not (Test-Path $brandDir)) {
+        New-Item -ItemType Directory -Force -Path $brandDir | Out-Null
+    }
 
     if ($WithRemotion) {
         foreach ($rel in $RemotionFiles) {
@@ -136,12 +138,12 @@ if ($Scope -eq "Project") {
     }
 
     Write-Host ""
-    Write-Host "Done! Installed PERPLEX Studios into $resolvedTarget" -ForegroundColor Cyan
-    Write-Host "  Commands: /studio init | scout | plan | write | assets | render | package | verify | ship"
+    Write-Host "Done! Installed /studio into $resolvedTarget (clean white-label workspace)" -ForegroundColor Cyan
+    Write-Host "  Next: run '/studio init' or 'node .agents/skills/perplex-studio/scripts/studio-picker.mjs' to lock YOUR brand's art direction."
     if ($WithRemotion) {
-        Write-Host "  Remotion: run 'cd remotion && npm install' to enable PNG/MP4/Reel rendering."
+        Write-Host "  Remotion: run 'cd remotion && npm install' to enable PNG/MP4/Reel/16:9 rendering."
     } else {
-        Write-Host "  Tip: pass -WithRemotion (or set PERPLEX_WITH_REMOTION=1) to also install Remotion templates."
+        Write-Host "  Tip: pass -WithRemotion (or set PERPLEX_WITH_REMOTION=1) to also install Remotion starter templates."
     }
 } else {
     $agySkillDir = Join-Path $HOME ".gemini\config\skills\$SkillName"
@@ -155,7 +157,7 @@ if ($Scope -eq "Project") {
     Install-StudioFile -RepoRelativePath ".claude/commands/studio.md" -DestinationPath $claudeCmdPath -AllowOverwrite $true
 
     Write-Host ""
-    Write-Host "Done! Installed PERPLEX Studios globally:" -ForegroundColor Cyan
+    Write-Host "Done! Installed /studio globally:" -ForegroundColor Cyan
     Write-Host "  Antigravity / Gemini: $agySkillDir"
     Write-Host "  Claude Code:          $claudeSkillDir (+ /studio command)"
     Write-Host "  Codex:                $codexSkillDir"

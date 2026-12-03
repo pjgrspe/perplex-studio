@@ -116,3 +116,50 @@ test("rejects multi-word accentWord", () => {
   assert.equal(res.ok, false);
   assert.ok(res.errors.some((e) => e.includes("One accent word")));
 });
+
+test("passes a 1-slide poster campaign without dmKeyword", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "perplex-studio-single-"));
+  fs.writeFileSync(
+    path.join(dir, "01_brief.json"),
+    JSON.stringify({
+      campaignId: "998-poster",
+      proofArtifacts: ["First-harvest ceremonial Uji matcha"],
+    })
+  );
+  fs.writeFileSync(
+    path.join(dir, "02_storyboard.json"),
+    JSON.stringify({
+      campaignId: "998-poster",
+      slides: [{ index: 1, id: "poster", template: "riso-poster" }],
+    })
+  );
+  fs.writeFileSync(
+    path.join(dir, "03_copy.json"),
+    JSON.stringify({
+      slides: [
+        {
+          id: "poster",
+          headline: "FIRST HARVEST ONLY.",
+          subline: "Uji Ceremonial Matcha Bar",
+          body: "Cold-whisked to order this weekend.",
+        },
+      ],
+    })
+  );
+  fs.writeFileSync(
+    path.join(dir, "caption.txt"),
+    "Cold-whisked Uji matcha all weekend at Shibuya pop-up. Link in bio for directions."
+  );
+
+  const res = validateCampaign({ campaignDir: dir, brandTokensPath: BRAND_TOKENS });
+  assert.equal(res.ok, true, `Expected 1-slide poster to pass, got: ${res.errors.join("; ")}`);
+});
+
+test("still enforces dmKeyword in caption.txt when declared in 01_brief.json", () => {
+  const dir = makeTempCampaign({
+    captionOverride: "Great new release, check our bio link.",
+  });
+  const res = validateCampaign({ campaignDir: dir, brandTokensPath: BRAND_TOKENS });
+  assert.equal(res.ok, false);
+  assert.ok(res.errors.some((e) => e.includes('DM trigger keyword "STUDIO"')));
+});

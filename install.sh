@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
+# PERPLEX Studios Cross-Agent Installer (macOS / Linux)
+# Usage:
+#   curl -fsSL https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.sh | bash -s -- --with-remotion
+#   curl -fsSL https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.sh | bash -s -- --global
 set -euo pipefail
 
-REPO_RAW_BASE="https://raw.githubusercontent.com/pjgrspe/perplex-studio/main"
-SKILL_NAME="perplex-studio"
 SCOPE="project"
 TARGET_DIR="$(pwd)"
 WITH_REMOTION="false"
-FORCE="false"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -14,18 +16,23 @@ while [[ $# -gt 0 ]]; do
     --project) SCOPE="project"; shift ;;
     --target) TARGET_DIR="$2"; shift 2 ;;
     --with-remotion) WITH_REMOTION="true"; shift ;;
-    --force) FORCE="true"; shift ;;
     -h|--help)
-      echo "Usage: install.sh [--project|--global] [--target DIR] [--with-remotion] [--force]"
+      echo "Usage: install.sh [--project|--global] [--target DIR] [--with-remotion]"
       exit 0
       ;;
     *) echo "Unknown option: $1" >&2; exit 1 ;;
   esac
 done
 
+REPO_RAW_BASE="https://raw.githubusercontent.com/pjgrspe/perplex-studio/main"
+SKILL_NAME="perplex-studio"
+
 SCRIPT_DIR=""
-if [[ -n "${BASH_SOURCE[0]:-}" && -f "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/.agents/skills/$SKILL_NAME/SKILL.md" ]]; then
-  SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [[ -n "${BASH_SOURCE[0]:-}" && -f "${BASH_SOURCE[0]}" ]]; then
+  MAYBE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  if [[ -f "$MAYBE_DIR/.agents/skills/$SKILL_NAME/SKILL.md" ]]; then
+    SCRIPT_DIR="$MAYBE_DIR"
+  fi
 fi
 
 install_file() {
@@ -51,6 +58,9 @@ install_skill_to_dir() {
   local skill_dir="$1"
   for rel in \
     "SKILL.md" \
+    "scripts/studio-picker.mjs" \
+    "scripts/validate-campaign.mjs" \
+    "scripts/render-campaign.mjs" \
     "references/role-taste.md" \
     "references/brand-file-schema.md" \
     "references/role-strategist.md" \
@@ -74,15 +84,14 @@ if [[ "$SCOPE" == "project" ]]; then
   install_file "content-studio/scripts/validate-campaign.mjs" "$TARGET_DIR/content-studio/scripts/validate-campaign.mjs" "true"
   install_file "content-studio/scripts/render-campaign.mjs" "$TARGET_DIR/content-studio/scripts/render-campaign.mjs" "true"
   install_file "content-studio/scripts/studio-picker.mjs" "$TARGET_DIR/content-studio/scripts/studio-picker.mjs" "true"
-  install_file "content-studio/brand/BRAND.md" "$TARGET_DIR/content-studio/brand/BRAND.md" "$FORCE"
-  install_file "content-studio/brand/brand.tokens.json" "$TARGET_DIR/content-studio/brand/brand.tokens.json" "$FORCE"
+
+  # Leave content-studio/brand/ clean (zero pre-baked branding) so /studio init launches the picker for YOUR brand
+  mkdir -p "$TARGET_DIR/content-studio/brand"
 
   if [[ "$WITH_REMOTION" == "true" ]]; then
     for rel in \
       "remotion/package.json" \
       "remotion/tsconfig.json" \
-      "remotion/public/brand/perplex-logo-ink.png" \
-      "remotion/public/brand/perplex-logo-light.png" \
       "remotion/public/fonts/InstrumentSerif-400.woff2" \
       "remotion/public/fonts/InstrumentSerif-400i.woff2" \
       "remotion/public/fonts/InterTight-600.woff2" \
@@ -108,19 +117,18 @@ if [[ "$SCOPE" == "project" ]]; then
   fi
 
   echo ""
-  echo "Done! Installed PERPLEX Studios into $TARGET_DIR"
-  echo "  Commands: /studio init | scout | plan | write | assets | render | package | verify | ship"
+  echo "Done! Installed /studio into $TARGET_DIR (clean white-label workspace)"
+  echo "  Next: run '/studio init' or 'node .agents/skills/perplex-studio/scripts/studio-picker.mjs' to lock YOUR brand's art direction."
   if [[ "$WITH_REMOTION" == "true" ]]; then
-    echo "  Remotion: run 'cd remotion && npm install' to enable PNG/MP4/Reel rendering."
+    echo "  Remotion: run 'cd remotion && npm install' to enable PNG/MP4/Reel/16:9 rendering."
   else
-    echo "  Tip: pass --with-remotion to also install the Remotion carousel & 9:16 reel templates."
+    echo "  Tip: pass --with-remotion to also install Remotion starter templates."
   fi
 else
   install_skill_to_dir "$HOME/.gemini/config/skills/$SKILL_NAME"
   install_skill_to_dir "$HOME/.claude/skills/$SKILL_NAME"
   install_skill_to_dir "$HOME/.codex/skills/$SKILL_NAME"
   install_file ".claude/commands/studio.md" "$HOME/.claude/commands/studio.md" "true"
-
   echo ""
-  echo "Done! Installed PERPLEX Studios globally for Antigravity/Gemini, Claude Code (/studio), and Codex."
+  echo "Done! Installed /studio globally across Antigravity/Gemini, Claude Code, and Codex."
 fi

@@ -25,7 +25,7 @@ Build a genuinely original visual identity from the user's own references (scree
 3. Author a tailored `proposals.json` with **3-4 distinct original visual directions** (never copies of one reference) including exact hex palettes, typography presets, photo grade, format, and a `recommended: true` rationale for each.
 4. **Launch the Interactive Art-Direction Picker** so the user can visually compare all options, tweak colors/fonts/photo grade live, read contrast & niche recommendations, type specific instructions & anti-references, and click **LOCK ART DIRECTION & SAVE**:
    ```bash
-   node content-studio/scripts/studio-picker.mjs --out <brand-or-campaign-dir> --proposals <proposals.json>
+   node .agents/skills/perplex-studio/scripts/studio-picker.mjs --out <brand-or-campaign-dir> --proposals <proposals.json>
    ```
    *(If running headless or in an environment without browser access, fall back to a concise multi-choice selection and write the same files directly.)*
 5. Read the locked `brand.tokens.json`, `BRAND.md`, and `art-direction-selection.json` written by the picker, optionally archive moodboard notes in `taste-profile.json`, and proceed to Role 1 (Strategist) with 100% visual alignment.

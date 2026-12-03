@@ -22,14 +22,15 @@ Never force a brand into an ill-fitting template just because it already exists 
 ## Preflight & Render Commands
 ```bash
 # 1. Validate copy, schema & assets
-node content-studio/scripts/validate-campaign.mjs content-studio/campaigns/<campaign> --strict-assets
+node .agents/skills/perplex-studio/scripts/validate-campaign.mjs content-studio/campaigns/<campaign> --strict-assets
 
 # 2. Render PNGs first for fast visual QA
-node content-studio/scripts/render-campaign.mjs content-studio/campaigns/<campaign> --slides-only --strict-assets
+node .agents/skills/perplex-studio/scripts/render-campaign.mjs content-studio/campaigns/<campaign> --slides-only --strict-assets
 
-# 3. Render animated MP4 cards & 9:16 Reel after visual approval
-node content-studio/scripts/render-campaign.mjs content-studio/campaigns/<campaign> --cards-only --strict-assets
-node content-studio/scripts/render-campaign.mjs content-studio/campaigns/<campaign> --reel-only --strict-assets
+# 3. Render animated MP4 cards, 9:16 Reel, or 16:9 Launch Video after visual approval
+node .agents/skills/perplex-studio/scripts/render-campaign.mjs content-studio/campaigns/<campaign> --cards-only --strict-assets
+node .agents/skills/perplex-studio/scripts/render-campaign.mjs content-studio/campaigns/<campaign> --reel-only --strict-assets
+node .agents/skills/perplex-studio/scripts/render-campaign.mjs content-studio/campaigns/<campaign> --video-16x9 --strict-assets
 ```
 *(Use `--slide N` to fast-iterate on a single slide.)*
 

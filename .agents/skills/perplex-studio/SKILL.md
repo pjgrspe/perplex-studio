@@ -16,7 +16,7 @@ description: >-
 
 ## Commands (`/studio <cmd>`)
 Route directly to one mode:
-- `/studio init` -> **Role 0 (Interactive Art-Direction Picker):** Generate 3-4 tailored visual directions for the user's product & launch `node content-studio/scripts/studio-picker.mjs` in the browser so the user can visually compare, tweak colors/fonts/format, read smart recommendations, add custom instructions, and lock `BRAND.md` + `brand.tokens.json`
+- `/studio init` -> **Role 0 (Interactive Art-Direction Picker):** Generate 3-4 tailored visual directions for the user's product & launch `node .agents/skills/perplex-studio/scripts/studio-picker.mjs` in the browser so the user can visually compare, tweak colors/fonts/format, read smart recommendations, add custom instructions, and lock `BRAND.md` + `brand.tokens.json`
 - `/studio taste [links|folder]` -> **Role 0 (Taste Synthesizer):** Extract visual DNA from user's moodboard images/links & anti-references -> launch `studio-picker.mjs` with tailored visual proposals -> lock `taste-profile.json`, `BRAND.md`, `brand.tokens.json`
 - `/studio scout <topic|product>` -> **Role 1 (Strategist):** Niche-native sales/content angles, pricing/offer hooks, and proof list -> `01_brief.json`
 - `/studio plan <campaign>` -> **Role 2 (Creative Director):** Multi-surface visual & motion storyboard tailored to this brand -> `02_storyboard.json`
@@ -50,7 +50,7 @@ One locked Brand Project File (`BRAND.md` + `brand.tokens.json`) powers every de
    - Role 5A (`/studio render`) -> [role-editor.md](./references/role-editor.md)
    - Role 5B (`/studio web` / `/studio app`) -> [role-web-app.md](./references/role-web-app.md)
    - Role 6 (`/studio package`) -> [role-funnel.md](./references/role-funnel.md)
-5. **Mechanical Enforcement:** Always run `node content-studio/scripts/validate-campaign.mjs <campaign-dir>` after writing copy and before rendering.
+5. **Mechanical Enforcement:** Always run `node .agents/skills/perplex-studio/scripts/validate-campaign.mjs <campaign-dir>` after writing copy and before rendering.
 6. **Visual Proof Before Done:** After rendering `--slides-only`, visually inspect **every rendered slide** (`slide-01.png` .. final CTA) to verify niche fit, legibility, header contrast, and visual coherence before encoding MP4/Reel or declaring done.
 
 ## Campaign Directory Contract
