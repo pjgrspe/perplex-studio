@@ -1,11 +1,12 @@
 ---
-description: Run the cross-agent Creative OS for branding, motion, 3D, AI cinema, websites & funnels (init, taste, scout, plan, write, assets, render, 3d, cinema, web, package, verify, engines, ship)
-argument-hint: <init|taste|scout|plan|write|assets|render|3d|cinema|web|package|verify|engines|ship> [campaign, links, or topic]
+description: Run the cross-agent Creative OS for branding, motion, 3D, AI cinema, websites & funnels (absorb, init, taste, scout, plan, write, assets, render, 3d, cinema, web, package, verify, engines, ship)
+argument-hint: <absorb|init|taste|scout|plan|write|assets|render|3d|cinema|web|package|verify|engines|ship> [campaign, repo, links, or topic]
 ---
 
 Load `.agents/skills/perplex-studio/SKILL.md` (or `.claude/skills/perplex-studio/SKILL.md` / `~/.claude/skills/perplex-studio/SKILL.md`) and execute the subcommand requested in `$ARGUMENTS`:
 
-- `init` -> Role 0 (Interactive Art-Direction Picker): launch `studio-picker.mjs` to lock palette, typography, Creative Energy Dial (`editorial|commercial|kinetic|tactile|hardware`), surface, and `BRAND.md` + `brand.tokens.json`
+- `absorb [repo-dir]` -> Role 0 (Existing Brand Absorber): read-only scan of an existing repo (`absorb-brand.mjs`) to extract its real colors, fonts, logos & docs into `BRAND.md` + `brand.tokens.json` with zero rebranding
+- `init` -> Role 0 (Interactive Art-Direction Picker): auto-detect existing repo branding first via `absorb-brand.mjs`, or launch `studio-picker.mjs` to lock palette, typography, Creative Energy Dial (`editorial|commercial|kinetic|tactile|hardware`), surface, and `BRAND.md` + `brand.tokens.json`
 - `taste [links|folder]` -> Role 0 (Taste Synthesizer): extract visual DNA from moodboard references & launch `studio-picker.mjs`
 - `scout <topic|product>` -> Role 1 (Strategist): 3% twist, Tourist+Purist angle, offer/pricing hooks -> `01_brief.json`
 - `plan <campaign>` -> Role 2 (Creative Director): multi-surface visual, motion, audio & 3D storyboard -> `02_storyboard.json`

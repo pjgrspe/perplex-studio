@@ -18,8 +18,9 @@ description: >-
 > Lock your taste and Energy Dial once. Ship across posts, Reels, broadcast launch trailers, 3D stages, AI cinema, drop sites, and funnels — self-contained out of the box, pluggable when power engines are installed.
 
 ## Commands (`/studio <cmd>`)
-- `/studio init` -> **Role 0 (Interactive Art-Direction Picker):** Generate 3–4 tailored visual directions + launch `studio-picker.mjs` in browser to lock palette, typography, **Energy Dial** (`editorial | commercial | kinetic | tactile | hardware`), surface, and `BRAND.md` + `brand.tokens.json`.
-- `/studio taste [links|folder]` -> **Role 0 (Taste Synthesizer):** Extract visual DNA from moodboard references & anti-references -> launch `studio-picker.mjs` -> lock `taste-profile.json`, `BRAND.md`, `brand.tokens.json`.
+- `/studio absorb [repo-dir]` -> **Role 0 (Existing Brand Absorber):** Read-only scan of an existing codebase (`absorb-brand.mjs`) to extract its real colors (CSS vars, Tailwind, tokens), fonts, logos, and brand docs -> lock `BRAND.md` + `brand.tokens.json` with **zero rebranding** (or open `studio-picker.mjs` pre-loaded with *"Keep Existing Brand (Detected)"* as Option #1).
+- `/studio init` -> **Role 0 (Interactive Art-Direction Picker):** Auto-runs `absorb-brand.mjs` first if an existing codebase is detected; otherwise generates 3–4 tailored visual directions and launches `studio-picker.mjs` in browser to lock palette, typography, **Energy Dial** (`editorial | commercial | kinetic | tactile | hardware`), surface, and `BRAND.md` + `brand.tokens.json`.
+- `/studio taste [links|folder]` -> **Role 0 (Taste Synthesizer):** Extract visual DNA from moodboard references, live URLs, or existing brand kits -> launch `studio-picker.mjs` -> lock `taste-profile.json`, `BRAND.md`, `brand.tokens.json`.
 - `/studio scout <topic|product>` -> **Role 1 (Strategist):** Niche-native angles, 3% twist, Tourist hook + Purist depth, pricing/offer strategy -> `01_brief.json`.
 - `/studio plan <campaign>` -> **Role 2 (Creative Director):** Multi-surface visual, motion, audio, and 3D/cinema storyboard -> `02_storyboard.json`.
 - `/studio write <campaign>` -> **Role 3 (Copywriter):** Human, zero-slop slide/video/web copy + caption -> `03_copy.json` + `caption.txt` + `validate-campaign.mjs`.
@@ -54,7 +55,9 @@ description: >-
 - Funnels & launch kits -> [role-funnel.md](./references/role-funnel.md)
 
 ## Non-Negotiable Execution Rules
-1. **Mandatory Art-Direction Gate FIRST:** Never assume a house style or reuse another brand's tokens. Verify a matching `BRAND.md` + `brand.tokens.json` exists for the active brand; if not, run Role 0 (`studio-picker.mjs`) first.
+1. **Mandatory Art-Direction Gate FIRST (Absorb Before Proposing):** Never assume a house style or reuse another brand's tokens. Verify a matching `BRAND.md` + `brand.tokens.json` exists for the active brand. If not:
+   - **Existing Repo / Brand Detected:** Run `node .agents/skills/perplex-studio/scripts/absorb-brand.mjs` first to extract their real CSS/Tailwind palette, fonts, logos, and docs — NEVER try to rebrand an established codebase. Lock their existing brand (`--lock`) or open the picker (`--open-picker`) with *"Keep Existing Brand (Detected)"* as Option #1.
+   - **Greenfield Brand:** Run Role 0 (`studio-picker.mjs`) to lock a fresh direction.
 2. **Self-Contained Core + Graceful Optional Adapters:** Run `node .agents/skills/perplex-studio/scripts/detect-engines.mjs` before invoking optional engines (`hyperframes`, `blender`, `gemini-omni`). Always fall back cleanly to built-in engines when optional tools aren't installed.
 3. **Mechanical Verification Before Delivery:**
    - Copy/Schema: `node .agents/skills/perplex-studio/scripts/validate-campaign.mjs <campaign-dir>`

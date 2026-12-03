@@ -19,6 +19,7 @@ import {
   contrastRatio,
 } from "./visual-critic.mjs";
 import { buildBrandArtifacts } from "./studio-picker.mjs";
+import { analyzeRepoBrand, buildAbsorbedProposals, lockAbsorbedBrand } from "./absorb-brand.mjs";
 
 test("detectEngines probes core capabilities without leaking secrets", () => {
   const report = detectEngines(process.cwd());
@@ -151,5 +152,88 @@ test("studio-sfx mixes external BGM + SFX via FFmpeg and extracts real 48kHz RMS
     assert.ok(decoded.left.length >= 48000 * 1.9);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("absorb-brand extracts existing light-mode repo palette, custom fonts, logos and passes visual-critic", () => {
+  const repoDir = fs.mkdtempSync(path.join(os.tmpdir(), "perplex-absorb-light-"));
+  try {
+    fs.mkdirSync(path.join(repoDir, "styles"), { recursive: true });
+    fs.mkdirSync(path.join(repoDir, "public"), { recursive: true });
+    fs.writeFileSync(
+      path.join(repoDir, "package.json"),
+      JSON.stringify({
+        name: "acme-cloud-web",
+        description: "Developer edge deployment platform",
+        dependencies: { "@fontsource/plus-jakarta-sans": "^5.0.0" },
+      })
+    );
+    fs.writeFileSync(
+      path.join(repoDir, "index.html"),
+      `<!doctype html><html><head><title>Acme Cloud — Edge Platform</title><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet"></head><body></body></html>`
+    );
+    fs.writeFileSync(
+      path.join(repoDir, "styles", "globals.css"),
+      `:root { --bg: #faf9f6; --ink: #111827; --accent: #2563eb; --surface: #ffffff; --muted: #6b7280; --border: #e5e7eb; }`
+    );
+    fs.writeFileSync(path.join(repoDir, "public", "logo.svg"), `<svg></svg>`);
+    fs.writeFileSync(path.join(repoDir, "public", "logo-light.svg"), `<svg></svg>`);
+    fs.writeFileSync(path.join(repoDir, "DESIGN.md"), `# Acme Cloud Design System\n`);
+
+    const report = analyzeRepoBrand(repoDir);
+    assert.equal(report.detected, true);
+    assert.equal(report.confidence, "high");
+    assert.equal(report.polarity, "light");
+    assert.equal(report.brandName, "Acme Cloud");
+    assert.equal(report.palette.paper, "#FAF9F6");
+    assert.equal(report.palette.ink, "#111827");
+    assert.equal(report.palette.accent, "#2563EB");
+    assert.ok(report.typography.display.includes("Space Grotesk"));
+    assert.ok(report.typography.sans.includes("Plus Jakarta Sans"));
+    assert.ok(report.typography.mono.includes("JetBrains Mono"));
+    assert.equal(report.logos.ink, "public/logo.svg");
+    assert.equal(report.logos.light, "public/logo-light.svg");
+    assert.ok(report.existingDocs.includes("DESIGN.md"));
+
+    const proposals = buildAbsorbedProposals(report);
+    assert.equal(proposals.directions[0].id, "keep-existing-brand");
+    assert.equal(proposals.directions[0].recommended, true);
+    assert.ok(proposals.directions[0].customTypography.display.includes("Space Grotesk"));
+
+    const outBrandDir = path.join(repoDir, "content-studio", "brand");
+    const locked = lockAbsorbedBrand(report, outBrandDir);
+    assert.equal(locked.tokens.palette.accent, "#2563EB");
+    assert.ok(locked.tokens.typography.display.includes("Space Grotesk"));
+    assert.equal(locked.tokens.logo.ink, "public/logo.svg");
+
+    const critic = auditCampaignVisuals(outBrandDir);
+    assert.equal(critic.ok, true, `Expected visual-critic pass, got: ${critic.errors.join("; ")}`);
+  } finally {
+    fs.rmSync(repoDir, { recursive: true, force: true });
+  }
+});
+
+test("absorb-brand handles dark-mode existing repos without contrast failures", () => {
+  const repoDir = fs.mkdtempSync(path.join(os.tmpdir(), "perplex-absorb-dark-"));
+  try {
+    fs.writeFileSync(
+      path.join(repoDir, "styles.css"),
+      `:root { --bg: #09090b; --surface: #121216; --text: #f5f4f0; --accent: #c8102e; --accent-fg: #ffffff; --font-display: 'Inter Tight', sans-serif; }
+[data-theme="alt1"] { --accent-fg: #ffffff; }
+[data-theme="alt2"] { --accent-fg: #ffffff; }`
+    );
+    const report = analyzeRepoBrand(repoDir);
+    assert.equal(report.polarity, "dark");
+    assert.equal(report.palette.paper, "#09090B");
+    assert.equal(report.palette.ink, "#F5F4F0");
+    assert.equal(report.palette.surface, "#121216");
+    assert.equal(report.palette.accent, "#C8102E");
+
+    const outBrandDir = path.join(repoDir, "content-studio", "brand");
+    lockAbsorbedBrand(report, outBrandDir);
+    const critic = auditCampaignVisuals(outBrandDir);
+    assert.equal(critic.ok, true, `Expected dark-mode visual-critic pass, got: ${critic.errors.join("; ")}`);
+  } finally {
+    fs.rmSync(repoDir, { recursive: true, force: true });
   }
 });

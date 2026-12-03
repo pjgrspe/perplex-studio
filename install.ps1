@@ -29,6 +29,7 @@ $SkillName = "perplex-studio"
 
 $SkillFiles = @(
     "SKILL.md",
+    "scripts/absorb-brand.mjs",
     "scripts/studio-picker.mjs",
     "scripts/validate-campaign.mjs",
     "scripts/render-campaign.mjs",
@@ -133,6 +134,7 @@ if ($Scope -eq "Project") {
     Install-SkillToDir -SkillRootDir (Join-Path $resolvedTarget ".claude\skills\$SkillName")
     Install-StudioFile -RepoRelativePath ".claude/commands/studio.md" -DestinationPath (Join-Path $resolvedTarget ".claude\commands\studio.md") -AllowOverwrite $true
 
+    Install-StudioFile -RepoRelativePath "content-studio/scripts/absorb-brand.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\absorb-brand.mjs") -AllowOverwrite $true
     Install-StudioFile -RepoRelativePath "content-studio/scripts/validate-campaign.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\validate-campaign.mjs") -AllowOverwrite $true
     Install-StudioFile -RepoRelativePath "content-studio/scripts/render-campaign.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\render-campaign.mjs") -AllowOverwrite $true
     Install-StudioFile -RepoRelativePath "content-studio/scripts/studio-picker.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\studio-picker.mjs") -AllowOverwrite $true
@@ -140,7 +142,7 @@ if ($Scope -eq "Project") {
     Install-StudioFile -RepoRelativePath "content-studio/scripts/studio-sfx.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\studio-sfx.mjs") -AllowOverwrite $true
     Install-StudioFile -RepoRelativePath "content-studio/scripts/visual-critic.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\visual-critic.mjs") -AllowOverwrite $true
 
-    # Leave content-studio/brand/ clean (zero pre-baked branding) so /studio init launches the picker for YOUR brand
+    # Leave content-studio/brand/ clean (zero pre-baked branding) so /studio absorb or /studio init locks YOUR brand
     $brandDir = Join-Path $resolvedTarget "content-studio\brand"
     if (-not (Test-Path $brandDir)) {
         New-Item -ItemType Directory -Force -Path $brandDir | Out-Null
@@ -154,7 +156,8 @@ if ($Scope -eq "Project") {
 
     Write-Host ""
     Write-Host "Done! Installed /studio into $resolvedTarget (clean white-label workspace)" -ForegroundColor Cyan
-    Write-Host "  Next: run '/studio init' or 'node .agents/skills/perplex-studio/scripts/studio-picker.mjs' to lock YOUR brand's art direction."
+    Write-Host "  Existing repo? Run '/studio absorb' (or 'node .agents/skills/perplex-studio/scripts/absorb-brand.mjs . --open-picker') to preserve your brand."
+    Write-Host "  New brand?     Run '/studio init' (or 'node .agents/skills/perplex-studio/scripts/studio-picker.mjs') to lock a fresh direction."
     if ($WithRemotion) {
         Write-Host "  Remotion: run 'cd remotion && npm install' to enable PNG/MP4/Reel/16:9 rendering."
     } else {

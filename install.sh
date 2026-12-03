@@ -58,6 +58,7 @@ install_skill_to_dir() {
   local skill_dir="$1"
   for rel in \
     "SKILL.md" \
+    "scripts/absorb-brand.mjs" \
     "scripts/studio-picker.mjs" \
     "scripts/validate-campaign.mjs" \
     "scripts/render-campaign.mjs" \
@@ -92,6 +93,7 @@ if [[ "$SCOPE" == "project" ]]; then
   install_skill_to_dir "$TARGET_DIR/.claude/skills/$SKILL_NAME"
   install_file ".claude/commands/studio.md" "$TARGET_DIR/.claude/commands/studio.md" "true"
 
+  install_file "content-studio/scripts/absorb-brand.mjs" "$TARGET_DIR/content-studio/scripts/absorb-brand.mjs" "true"
   install_file "content-studio/scripts/validate-campaign.mjs" "$TARGET_DIR/content-studio/scripts/validate-campaign.mjs" "true"
   install_file "content-studio/scripts/render-campaign.mjs" "$TARGET_DIR/content-studio/scripts/render-campaign.mjs" "true"
   install_file "content-studio/scripts/studio-picker.mjs" "$TARGET_DIR/content-studio/scripts/studio-picker.mjs" "true"
@@ -99,7 +101,7 @@ if [[ "$SCOPE" == "project" ]]; then
   install_file "content-studio/scripts/studio-sfx.mjs" "$TARGET_DIR/content-studio/scripts/studio-sfx.mjs" "true"
   install_file "content-studio/scripts/visual-critic.mjs" "$TARGET_DIR/content-studio/scripts/visual-critic.mjs" "true"
 
-  # Leave content-studio/brand/ clean (zero pre-baked branding) so /studio init launches the picker for YOUR brand
+  # Leave content-studio/brand/ clean (zero pre-baked branding) so /studio absorb or /studio init locks YOUR brand
   mkdir -p "$TARGET_DIR/content-studio/brand"
 
   if [[ "$WITH_REMOTION" == "true" ]]; then
@@ -133,7 +135,8 @@ if [[ "$SCOPE" == "project" ]]; then
 
   echo ""
   echo "Done! Installed /studio into $TARGET_DIR (clean white-label workspace)"
-  echo "  Next: run '/studio init' or 'node .agents/skills/perplex-studio/scripts/studio-picker.mjs' to lock YOUR brand's art direction."
+  echo "  Existing repo? Run '/studio absorb' (or 'node .agents/skills/perplex-studio/scripts/absorb-brand.mjs . --open-picker') to preserve your brand."
+  echo "  New brand?     Run '/studio init' (or 'node .agents/skills/perplex-studio/scripts/studio-picker.mjs') to lock a fresh direction."
   if [[ "$WITH_REMOTION" == "true" ]]; then
     echo "  Remotion: run 'cd remotion && npm install' to enable PNG/MP4/Reel/16:9 rendering."
   else

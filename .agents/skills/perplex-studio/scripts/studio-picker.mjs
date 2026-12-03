@@ -275,13 +275,32 @@ export function buildBrandArtifacts(selection) {
   const paper = sanitizeHex(selection.palette?.paper, "#F7F7F5");
   const ink = sanitizeHex(selection.palette?.ink, "#0A0A0A");
   const accent = sanitizeHex(selection.palette?.accent, "#C8102E");
-  const muted = sanitizeHex(selection.palette?.muted, "#767672");
-  const surface = sanitizeHex(selection.palette?.surface, "#FFFFFF");
+  const isDarkCanvas = relativeLuminance(paper) < relativeLuminance(ink);
+  const muted = sanitizeHex(selection.palette?.muted, isDarkCanvas ? "#8E8E98" : "#767672");
+  let surface = sanitizeHex(selection.palette?.surface, isDarkCanvas ? "#141418" : "#FFFFFF");
+  if (computeContrastRatio(surface, ink) < 4.5) {
+    surface = isDarkCanvas ? paper : "#FFFFFF";
+  }
+  let darkSurface = sanitizeHex(selection.palette?.darkSurface, ink);
+  if (computeContrastRatio(darkSurface, paper) < 4.5) {
+    darkSurface = ink;
+  }
+  const border = sanitizeHex(selection.palette?.border, isDarkCanvas ? "#26262C" : "#DDD7CE");
+  const darkBorder = sanitizeHex(selection.palette?.darkBorder, isDarkCanvas ? "#26262C" : "#2D2A2E");
 
   const typoKey = selection.typographyPreset in TYPOGRAPHY_PRESETS
     ? selection.typographyPreset
     : "heritage-editorial";
   const typo = TYPOGRAPHY_PRESETS[typoKey];
+  const customTypo = selection.customTypography && typeof selection.customTypography === "object"
+    ? selection.customTypography
+    : null;
+  const resolvedTypography = {
+    display: String(customTypo?.display || typo.display),
+    editorial: String(customTypo?.editorial || typo.editorial),
+    sans: String(customTypo?.sans || typo.sans),
+    mono: String(customTypo?.mono || typo.mono),
+  };
 
   const gradeKey = selection.photoGrade in PHOTO_GRADE_PRESETS
     ? selection.photoGrade
@@ -309,6 +328,14 @@ export function buildBrandArtifacts(selection) {
     aesthetic: String(selection.directionId || "custom-direction"),
     energyDial: energyKey,
     stylePack: String(selection.stylePack || "commerce-promo"),
+    ...(selection.logo && typeof selection.logo === "object" && (selection.logo.ink || selection.logo.light)
+      ? {
+          logo: {
+            ...(selection.logo.ink ? { ink: String(selection.logo.ink) } : {}),
+            ...(selection.logo.light ? { light: String(selection.logo.light) } : {}),
+          },
+        }
+      : {}),
     ghostLines: ghostParts.length ? ghostParts : ["BRAND", "DROP"],
     palette: {
       paper,
@@ -316,16 +343,11 @@ export function buildBrandArtifacts(selection) {
       accent,
       surface,
       muted,
-      darkSurface: ink,
-      border: "#DDD7CE",
-      darkBorder: "#2D2A2E",
+      darkSurface,
+      border,
+      darkBorder,
     },
-    typography: {
-      display: typo.display,
-      editorial: typo.editorial,
-      sans: typo.sans,
-      mono: typo.mono,
-    },
+    typography: resolvedTypography,
     motion: {
       bpm: energyInfo.bpm,
       fps: 30,
@@ -371,11 +393,17 @@ export function buildBrandArtifacts(selection) {
   const customNotes = String(selection.customInstructions || "").trim();
   const antiRefs = String(selection.antiReferences || "").trim();
   const format = String(selection.format || "3-slide-promo");
+  const absorbedFrom = Array.isArray(selection.absorbedFrom) ? selection.absorbedFrom.filter(Boolean) : [];
+  const typoSummary = customTypo
+    ? `Existing Repo Fonts (Display: ${resolvedTypography.display} · Sans: ${resolvedTypography.sans} · Mono: ${resolvedTypography.mono})`
+    : typo.label;
 
   const brandMarkdown = [
     `# ${brandName} — Brand & Art Direction Bible`,
     "",
-    `> Locked via PERPLEX Studios Interactive Art-Direction Picker`,
+    absorbedFrom.length
+      ? `> Absorbed from existing repository (${absorbedFrom.slice(0, 6).join(", ")}) — zero rebranding.`
+      : `> Locked via PERPLEX Studios Interactive Art-Direction Picker`,
     "",
     "## Core Offer & Identity",
     `- **Brand Name:** ${brandName} (${handle})`,
@@ -390,7 +418,10 @@ export function buildBrandArtifacts(selection) {
     `- **Canvas / Paper:** \`${paper}\``,
     `- **Primary Ink / Dark:** \`${ink}\``,
     `- **Accent Color:** \`${accent}\``,
-    `- **Typography Preset:** ${typo.label}`,
+    `- **Typography:** ${typoSummary}`,
+    ...(tokens.logo
+      ? [`- **Detected Logos:** ${Object.entries(tokens.logo).map(([k, v]) => `${k}=\`${v}\``).join(", ")}`]
+      : []),
     `- **Photo Color Grade:** ${PHOTO_GRADE_PRESETS[gradeKey].label} (\`${photoFilter}\`)`,
     `- **Streetwear Quote Accents:** ${tokens.rules.quoteAccent ? "Enabled" : "Disabled"}`,
     `- **Prominent Price Seal:** ${tokens.rules.showPriceSeal ? "Enabled" : "Disabled"}`,
@@ -943,13 +974,16 @@ const state = {
   directionId: selectedDir.id,
   directionName: selectedDir.name,
   stylePack: selectedDir.stylePack,
-  brandName: PROPOSALS.projectTitle || "My Brand",
+  brandName: PROPOSALS.brandName || PROPOSALS.projectTitle || "My Brand",
   handle: PROPOSALS.handle || "@mybrand",
   product: PROPOSALS.product || "",
   price: PROPOSALS.price || selectedDir.sample?.priceBadge || "",
   dmKeyword: PROPOSALS.dmKeyword || "INFO",
   palette: { ...selectedDir.palette },
   typographyPreset: selectedDir.typographyPreset || "heritage-editorial",
+  customTypography: selectedDir.customTypography ? { ...selectedDir.customTypography } : null,
+  logo: selectedDir.logo ? { ...selectedDir.logo } : null,
+  absorbedFrom: Array.isArray(selectedDir.absorbedFrom) ? [...selectedDir.absorbedFrom] : [],
   photoGrade: selectedDir.photoGrade || "full-color",
   energyDial: selectedDir.energyDial || "commercial",
   format: selectedDir.format || "3-slide-promo",
@@ -1111,6 +1145,9 @@ function selectDirection(dir) {
   state.stylePack = dir.stylePack;
   state.palette = { ...dir.palette };
   state.typographyPreset = dir.typographyPreset;
+  state.customTypography = dir.customTypography ? { ...dir.customTypography } : null;
+  state.logo = dir.logo ? { ...dir.logo } : null;
+  state.absorbedFrom = Array.isArray(dir.absorbedFrom) ? [...dir.absorbedFrom] : [];
   state.photoGrade = dir.photoGrade;
   state.energyDial = dir.energyDial || "commercial";
   state.format = dir.format;
@@ -1130,7 +1167,7 @@ document.getElementById("in-keyword").addEventListener("input", (e) => { state.d
 document.getElementById("col-paper").addEventListener("input", (e) => { state.palette.paper = e.target.value; renderLivePreview(); });
 document.getElementById("col-ink").addEventListener("input", (e) => { state.palette.ink = e.target.value; renderLivePreview(); });
 document.getElementById("col-accent").addEventListener("input", (e) => { state.palette.accent = e.target.value; renderLivePreview(); });
-document.getElementById("in-typo").addEventListener("change", (e) => { state.typographyPreset = e.target.value; renderLivePreview(); });
+document.getElementById("in-typo").addEventListener("change", (e) => { state.typographyPreset = e.target.value; state.customTypography = null; renderLivePreview(); });
 document.getElementById("in-grade").addEventListener("change", (e) => { state.photoGrade = e.target.value; renderLivePreview(); });
 document.getElementById("in-energy").addEventListener("change", (e) => { state.energyDial = e.target.value; renderLivePreview(); });
 document.getElementById("in-format").addEventListener("change", (e) => { state.format = e.target.value; renderLivePreview(); });

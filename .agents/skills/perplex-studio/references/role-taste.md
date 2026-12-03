@@ -8,7 +8,12 @@ Build a genuinely original visual identity from the user's own references (scree
 - Links pasted by the user (Cosmos, Are.na, Pinterest, Behance, brand sites, IG profiles)
 - User's "Borrow / Ignore" notes
 
-## Anti-Cloning Rules (Mandatory)
+## Existing Brand Preservation Mode (No Rebranding)
+If the user already has a live website, existing codebase, or brand guidelines PDF/folder and wants `/studio` to match their **existing** identity rather than invent a new one:
+1. Run `node .agents/skills/perplex-studio/scripts/absorb-brand.mjs .` first for local repos (or extract their exact palette, typography, and logos from their live URL / brand kit).
+2. Skip the 3-Ingredient remix rule — preserve their exact hexes, font stacks, and logos verbatim as Direction #1 (`Keep Existing Brand (Detected)`), and only ask them to choose their **Creative Energy Dial** (`editorial | commercial | kinetic | tactile | hardware`) for motion, 3D, and audio.
+
+## Anti-Cloning Rules (Mandatory for New Brands & Moodboards)
 1. **3-Ingredient Rule:** Combine at least 3 distinct influences (e.g., streetwear heritage + Japanese print poster + Swiss tabular grid). Never extract layout, palette, and typography from the same single creator.
 2. **Extract Primitives, Never Templates:** Decompose references into:
    - **Palette Ratios:** 60% canvas / 30% ink / 10% signal accent (exact hexes, flat spot inks vs gradients).

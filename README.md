@@ -94,7 +94,8 @@ Run `npm run engines` (`detect-engines.mjs`) to probe your environment cleanly (
 
 | Command | Role | Output |
 | :--- | :--- | :--- |
-| `/studio init` | 0. Art-Direction Picker | Launches `studio-picker.mjs` in browser to lock palette, fonts, **Energy Dial**, surface -> `BRAND.md` + `brand.tokens.json` |
+| `/studio absorb [repo-dir]` | 0. Existing Brand Absorber | Read-only scan (`absorb-brand.mjs`) extracts an existing repo's colors, fonts, logos & docs into `BRAND.md` + `brand.tokens.json` with **zero rebranding** |
+| `/studio init` | 0. Art-Direction Picker | Auto-absorbs existing repo branding if present, or launches `studio-picker.mjs` to lock palette, fonts, **Energy Dial**, surface -> `BRAND.md` + `brand.tokens.json` |
 | `/studio taste [links\|folder]` | 0. Taste Synthesizer | Extracts visual DNA from moodboard references & opens the visual picker -> `taste-profile.json` |
 | `/studio scout <topic>` | 1. Strategist | 3% twist, Tourist + Purist angles, offer/pricing hooks -> `01_brief.json` |
 | `/studio plan <campaign>` | 2. Creative Director | Multi-surface visual, motion, audio & 3D storyboard -> `02_storyboard.json` |
