@@ -17,8 +17,13 @@
  *   Or quick preset mode:
  *   node .agents/skills/perplex-studio/scripts/studio-sfx.mjs \
  *     --energy hardware --duration 15 --bpm 120 --out soundtrack.wav --energy-out audio-energy.json
+ *   Or real studio track + CC0 SFX mastering mode (requires FFmpeg):
+ *   node .agents/skills/perplex-studio/scripts/studio-sfx.mjs \
+ *     --bgm beats/dark-trap.mp3 --start-sec 42.65 --duration 18 \
+ *     [--sfx-manifest sfx-cues.json] --out soundtrack.wav --energy-out audio-energy.json
  */
 
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -675,8 +680,28 @@ export function renderCueSheetToPcm(spec) {
   }
 
   // 5. Compute per-frame normalized RMS envelope for subtle audio-reactive visuals
+  const energyData = computeRmsEnergyFromStereo(left, right, SAMPLE_RATE, durationSec, fps, {
+    bpm,
+    energy,
+  });
+
+  return {
+    left,
+    right,
+    sampleRate: SAMPLE_RATE,
+    durationSec,
+    fps,
+    bpm,
+    energy,
+    rootHz,
+    energyData,
+  };
+}
+
+export function computeRmsEnergyFromStereo(left, right, sampleRate, durationSec, fps = 30, meta = {}) {
+  const totalSamples = Math.min(left.length, right.length);
   const totalFrames = Math.ceil(durationSec * fps);
-  const samplesPerFrame = Math.floor(SAMPLE_RATE / fps);
+  const samplesPerFrame = Math.max(1, Math.floor(sampleRate / fps));
   const rawRms = [];
   let maxRms = 1e-6;
 
@@ -695,24 +720,174 @@ export function renderCueSheetToPcm(spec) {
   }
 
   const rmsNormalized = rawRms.map((v) => Number((v / maxRms).toFixed(4)));
+  return {
+    fps,
+    bpm: meta.bpm || 120,
+    energy: meta.energy || "commercial",
+    durationSec,
+    totalFrames,
+    rms: rmsNormalized,
+  };
+}
+
+export function decodePcm16WavBuffer(wavBuffer) {
+  if (wavBuffer.length < 44 || wavBuffer.subarray(0, 4).toString("ascii") !== "RIFF" || wavBuffer.subarray(8, 12).toString("ascii") !== "WAVE") {
+    throw new Error("Invalid RIFF/WAVE header");
+  }
+  let offset = 12;
+  let sampleRate = 48000;
+  let numChannels = 2;
+  let dataStart = -1;
+  let dataSize = 0;
+
+  while (offset + 8 <= wavBuffer.length) {
+    const chunkId = wavBuffer.subarray(offset, offset + 4).toString("ascii");
+    const chunkSize = wavBuffer.readUInt32LE(offset + 4);
+    const bodyStart = offset + 8;
+    if (chunkId === "fmt " && bodyStart + 16 <= wavBuffer.length) {
+      numChannels = wavBuffer.readUInt16LE(bodyStart + 2);
+      sampleRate = wavBuffer.readUInt32LE(bodyStart + 4);
+    } else if (chunkId === "data") {
+      dataStart = bodyStart;
+      dataSize = Math.min(chunkSize, wavBuffer.length - bodyStart);
+      break;
+    }
+    offset = bodyStart + chunkSize + (chunkSize % 2);
+  }
+
+  if (dataStart < 0 || dataSize <= 0) {
+    throw new Error("WAV buffer missing PCM data chunk");
+  }
+
+  const bytesPerFrame = numChannels * 2;
+  const numFrames = Math.floor(dataSize / bytesPerFrame);
+  const left = new Float32Array(numFrames);
+  const right = new Float32Array(numFrames);
+
+  for (let i = 0; i < numFrames; i++) {
+    const pos = dataStart + i * bytesPerFrame;
+    const l = wavBuffer.readInt16LE(pos) / 32768;
+    const r = numChannels > 1 ? wavBuffer.readInt16LE(pos + 2) / 32768 : l;
+    left[i] = l;
+    right[i] = r;
+  }
+  return { left, right, sampleRate, numChannels };
+}
+
+export function mixExternalBgmWithFfmpeg({
+  bgmPath,
+  startSec = 0,
+  durationSec = 15,
+  bgmDb = -1.5,
+  fadeInSec = 0.015,
+  fadeOutSec = 0.6,
+  targetLufs = -13.5,
+  fps = 30,
+  bpm = 128,
+  energy = "kinetic",
+  sfxCues = [],
+  outPath,
+  energyOutPath,
+}) {
+  const absBgm = path.resolve(bgmPath);
+  if (!fs.existsSync(absBgm)) {
+    throw new Error(`BGM file not found: ${absBgm}`);
+  }
+  const absOut = path.resolve(outPath);
+  fs.mkdirSync(path.dirname(absOut), { recursive: true });
+
+  const resolvedDuration = Math.max(1, Number(durationSec));
+  const resolvedFadeOut = Math.min(Number(fadeOutSec || 0), resolvedDuration * 0.3);
+  const fadeOutStart = Math.max(0, resolvedDuration - resolvedFadeOut);
+
+  const ffArgs = ["-y", "-v", "error", "-ss", String(Math.max(0, Number(startSec || 0))), "-t", String(resolvedDuration), "-i", absBgm];
+
+  const validCues = (Array.isArray(sfxCues) ? sfxCues : []).map((cue) => {
+    const absSfx = path.resolve(cue.file);
+    if (!fs.existsSync(absSfx)) {
+      throw new Error(`SFX file not found: ${absSfx}`);
+    }
+    ffArgs.push("-i", absSfx);
+    return {
+      file: absSfx,
+      atSec: Math.max(0, Number(cue.atSec || 0)),
+      db: cue.db !== undefined ? Number(cue.db) : -6,
+    };
+  });
+
+  const filters = [];
+  const bgmChain = [
+    "aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo",
+    `volume=${Number(bgmDb)}dB`,
+    fadeInSec > 0 ? `afade=t=in:st=0:d=${Number(fadeInSec)}` : null,
+    resolvedFadeOut > 0 ? `afade=t=out:st=${fadeOutStart.toFixed(3)}:d=${resolvedFadeOut.toFixed(3)}:curve=qsin` : null,
+  ]
+    .filter(Boolean)
+    .join(",");
+  filters.push(`[0:a]${bgmChain}[bgm]`);
+
+  const mixInputs = ["[bgm]"];
+  validCues.forEach((cue, i) => {
+    const delayMs = Math.round(cue.atSec * 1000);
+    const label = `[sfx${i}]`;
+    filters.push(
+      `[${i + 1}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,volume=${cue.db}dB,adelay=${delayMs}|${delayMs}${label}`
+    );
+    mixInputs.push(label);
+  });
+
+  const masterChain =
+    mixInputs.length > 1
+      ? `${mixInputs.join("")}amix=inputs=${mixInputs.length}:duration=first:normalize=0,atrim=0:${resolvedDuration},loudnorm=I=${Number(targetLufs)}:TP=-1.5:LRA=7,aresample=48000[master]`
+      : `[bgm]atrim=0:${resolvedDuration},loudnorm=I=${Number(targetLufs)}:TP=-1.5:LRA=7,aresample=48000[master]`;
+  filters.push(masterChain);
+
+  ffArgs.push(
+    "-filter_complex",
+    filters.join(";"),
+    "-map",
+    "[master]",
+    "-ar",
+    "48000",
+    "-ac",
+    "2",
+    "-c:a",
+    "pcm_s16le",
+    absOut
+  );
+
+  const res = spawnSync("ffmpeg", ffArgs, { encoding: "utf8" });
+  if (res.error) {
+    throw new Error(`FFmpeg invocation failed: ${res.error.message}`);
+  }
+  if (res.status !== 0) {
+    throw new Error(`FFmpeg mix failed (exit ${res.status}): ${(res.stderr || "").trim()}`);
+  }
+
+  const wavBuffer = fs.readFileSync(absOut);
+  const decoded = decodePcm16WavBuffer(wavBuffer);
+  const energyData = computeRmsEnergyFromStereo(
+    decoded.left,
+    decoded.right,
+    decoded.sampleRate,
+    resolvedDuration,
+    fps,
+    { bpm, energy }
+  );
+
+  if (energyOutPath) {
+    const absEnergy = path.resolve(energyOutPath);
+    fs.mkdirSync(path.dirname(absEnergy), { recursive: true });
+    fs.writeFileSync(absEnergy, JSON.stringify(energyData, null, 2) + "\n", "utf8");
+  }
 
   return {
-    left,
-    right,
-    sampleRate: SAMPLE_RATE,
-    durationSec,
-    fps,
-    bpm,
-    energy,
-    rootHz,
-    energyData: {
-      fps,
-      bpm,
-      energy,
-      durationSec,
-      totalFrames,
-      rms: rmsNormalized,
-    },
+    outPath: absOut,
+    bytes: wavBuffer.length,
+    sampleRate: decoded.sampleRate,
+    durationSec: resolvedDuration,
+    sfxCount: validCues.length,
+    energyData,
   };
 }
 
@@ -757,21 +932,63 @@ function getArg(args, flag, fallback = null) {
 export function runCli(argv = process.argv.slice(2)) {
   const args = argv;
   const cueSheetPath = getArg(args, "--cue-sheet");
+  const bgmArg = getArg(args, "--bgm");
+  const sfxManifestPath = getArg(args, "--sfx-manifest");
   const outPath = getArg(args, "--out", "soundtrack.wav");
   const energyOutPath = getArg(args, "--energy-out");
 
-  let spec;
-  if (cueSheetPath) {
-    spec = JSON.parse(fs.readFileSync(path.resolve(cueSheetPath), "utf8"));
-  } else {
-    spec = buildDefaultCueSheet({
-      style: getArg(args, "--style", "electronic"),
-      energy: getArg(args, "--energy", "commercial"),
-      durationSec: Number(getArg(args, "--duration", "15")),
-      bpm: getArg(args, "--bpm") ? Number(getArg(args, "--bpm")) : undefined,
-      fps: Number(getArg(args, "--fps", "30")),
+  const loadedCueSheet = cueSheetPath
+    ? JSON.parse(fs.readFileSync(path.resolve(cueSheetPath), "utf8"))
+    : null;
+
+  const resolvedBgmPath = bgmArg || (loadedCueSheet && loadedCueSheet.bgm && loadedCueSheet.bgm.file) || null;
+  if (resolvedBgmPath) {
+    const manifestCues = sfxManifestPath
+      ? JSON.parse(fs.readFileSync(path.resolve(sfxManifestPath), "utf8"))
+      : null;
+    const sfxCues = Array.isArray(manifestCues)
+      ? manifestCues
+      : manifestCues && Array.isArray(manifestCues.sfxCues)
+      ? manifestCues.sfxCues
+      : loadedCueSheet && Array.isArray(loadedCueSheet.sfxCues)
+      ? loadedCueSheet.sfxCues
+      : [];
+
+    const bgmCfg = (loadedCueSheet && loadedCueSheet.bgm) || {};
+    const result = mixExternalBgmWithFfmpeg({
+      bgmPath: resolvedBgmPath,
+      startSec: Number(getArg(args, "--start-sec", String(bgmCfg.startSec ?? 0))),
+      durationSec: Number(getArg(args, "--duration", String(loadedCueSheet?.durationSec ?? 15))),
+      bgmDb: Number(getArg(args, "--bgm-db", String(bgmCfg.db ?? -1.5))),
+      fadeInSec: Number(getArg(args, "--fade-in", String(bgmCfg.fadeInSec ?? 0.015))),
+      fadeOutSec: Number(getArg(args, "--fade-out", String(bgmCfg.fadeOutSec ?? 0.6))),
+      targetLufs: Number(getArg(args, "--target-lufs", String(bgmCfg.targetLufs ?? -13.5))),
+      fps: Number(getArg(args, "--fps", String(loadedCueSheet?.fps ?? 30))),
+      bpm: Number(getArg(args, "--bpm", String(loadedCueSheet?.bpm ?? 128))),
+      energy: getArg(args, "--energy", String(loadedCueSheet?.energy ?? "kinetic")),
+      sfxCues,
+      outPath,
+      energyOutPath,
     });
+
+    console.log(
+      `PASS: Mastered ${result.durationSec}s external BGM + ${result.sfxCount} SFX (${result.sampleRate} Hz, ${(result.bytes / 1024).toFixed(1)} KB) -> ${result.outPath}`
+    );
+    if (energyOutPath) {
+      console.log(`PASS: Exported ${result.energyData.totalFrames} RMS energy frames -> ${path.resolve(energyOutPath)}`);
+    }
+    return;
   }
+
+  const spec = loadedCueSheet
+    ? loadedCueSheet
+    : buildDefaultCueSheet({
+        style: getArg(args, "--style", "electronic"),
+        energy: getArg(args, "--energy", "commercial"),
+        durationSec: Number(getArg(args, "--duration", "15")),
+        bpm: getArg(args, "--bpm") ? Number(getArg(args, "--bpm")) : undefined,
+        fps: Number(getArg(args, "--fps", "30")),
+      });
 
   const rendered = renderCueSheetToPcm(spec);
   const wav = encodeStereoWav(rendered.left, rendered.right, rendered.sampleRate);

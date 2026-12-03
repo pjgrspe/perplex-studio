@@ -45,9 +45,27 @@ At `1080×1920`:
 
 ---
 
-## 4. Built-In Procedural Tactile Audio & Subtle RMS Reactivity
+## 4. Studio Audio Mastering, Real BGM Mixing & Subtle RMS Reactivity
 
-Do **not** ship silent trailers or reels. Use the bundled zero-dependency procedural audio synthesizer (`studio-sfx.mjs`) to generate a **key-coherent, beat-quantized WAV mix** plus a per-frame `audio-energy.json` envelope:
+Do **not** ship silent trailers or reels. `studio-sfx.mjs` supports two mastering modes, both exporting a broadcast-ready WAV plus a per-frame `audio-energy.json` RMS envelope:
+
+### Mode A — Real Studio Track + CC0 SFX Mastering (Recommended for Flagship Trailers & Hype Cuts)
+For hip-hop, trap, drill, house, or commercial launch films, drop in a licensed/royalty-free beat (or user-provided MP3/WAV) and real CC0 impact/swipe/click SFX. Always trim straight to the beat drop (`--start-sec`) and master to `-13.5 LUFS` at `48 kHz` stereo:
+
+```bash
+node .agents/skills/perplex-studio/scripts/studio-sfx.mjs \
+  --bgm <campaign>/04_assets/beat.mp3 \
+  --start-sec 42.65 \
+  --duration 18 \
+  --sfx-manifest <campaign>/sfx-cues.json \
+  --out <campaign>/04_assets/soundtrack.wav \
+  --energy-out <campaign>/04_assets/audio-energy.json
+```
+
+`sfx-cues.json` accepts an array of `{ "file": "path/to/impact.ogg", "atSec": 4.5, "db": -5 }` entries (or embed `"bgm": { "file": "...", "startSec": 42.65 }` and `"sfxCues": [...]` directly inside `--cue-sheet`). Keep SFX sparse, warm, and tucked under the beat so hits reinforce scene slams without clutter.
+
+### Mode B — Zero-Dependency Procedural Audio (Offline / Minimal Ambient & Hardware Beds)
+When working 100% offline with zero external audio assets (or for understated hardware/editorial UI micro-beds), synthesize a key-coherent WAV directly in Node:
 
 ```bash
 node .agents/skills/perplex-studio/scripts/studio-sfx.mjs \

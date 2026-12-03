@@ -5,7 +5,13 @@ import os from "node:os";
 import path from "node:path";
 
 import { detectEngines } from "./detect-engines.mjs";
-import { buildDefaultCueSheet, encodeStereoWav, renderCueSheetToPcm } from "./studio-sfx.mjs";
+import {
+  buildDefaultCueSheet,
+  decodePcm16WavBuffer,
+  encodeStereoWav,
+  mixExternalBgmWithFfmpeg,
+  renderCueSheetToPcm,
+} from "./studio-sfx.mjs";
 import {
   auditCampaignVisuals,
   checkReadingTime,
@@ -103,4 +109,47 @@ test("studio-picker buildBrandArtifacts persists energyDial and motion defaults"
   assert.equal(tokens.motion.bpm, 120);
   assert.equal(tokens.motion.minSecondsPerWord, 0.3);
   assert.ok(brandMarkdown.includes("`hardware`"));
+});
+
+test("studio-sfx mixes external BGM + SFX via FFmpeg and extracts real 48kHz RMS energy", () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "perplex-bgm-"));
+  try {
+    // Generate small synthetic source BGM & SFX WAVs to test the real FFmpeg mixing pipeline cleanly offline
+    const bgmPcm = renderCueSheetToPcm(buildDefaultCueSheet({ energy: "kinetic", durationSec: 3, bpm: 128, fps: 30 }));
+    const sfxPcm = renderCueSheetToPcm(buildDefaultCueSheet({ energy: "hardware", durationSec: 1, bpm: 120, fps: 30 }));
+    const bgmFile = path.join(tmpDir, "source-bgm.wav");
+    const sfxFile = path.join(tmpDir, "hit-sfx.wav");
+    const outWav = path.join(tmpDir, "mastered.wav");
+    const outEnergy = path.join(tmpDir, "energy.json");
+
+    fs.writeFileSync(bgmFile, encodeStereoWav(bgmPcm.left, bgmPcm.right, bgmPcm.sampleRate));
+    fs.writeFileSync(sfxFile, encodeStereoWav(sfxPcm.left, sfxPcm.right, sfxPcm.sampleRate));
+
+    const res = mixExternalBgmWithFfmpeg({
+      bgmPath: bgmFile,
+      startSec: 0.25,
+      durationSec: 2,
+      bgmDb: -2,
+      fps: 30,
+      bpm: 128,
+      energy: "kinetic",
+      sfxCues: [{ file: sfxFile, atSec: 0.5, db: -6 }],
+      outPath: outWav,
+      energyOutPath: outEnergy,
+    });
+
+    assert.equal(res.sampleRate, 48000);
+    assert.equal(res.sfxCount, 1);
+    assert.equal(res.energyData.totalFrames, 60);
+    assert.equal(res.energyData.rms.length, 60);
+    assert.ok(fs.existsSync(outWav));
+    assert.ok(fs.existsSync(outEnergy));
+
+    const decoded = decodePcm16WavBuffer(fs.readFileSync(outWav));
+    assert.equal(decoded.sampleRate, 48000);
+    assert.equal(decoded.numChannels, 2);
+    assert.ok(decoded.left.length >= 48000 * 1.9);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });
