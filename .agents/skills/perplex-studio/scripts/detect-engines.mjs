@@ -1,0 +1,128 @@
+#!/usr/bin/env node
+/**
+ * PERPLEX Studio v2 — Environment & Optional Engine Detector (Zero Dependencies)
+ *
+ * Probes built-in and optional creative engines (Node, FFmpeg/FFprobe, Remotion,
+ * Hyperframes, Blender CLI, Python, and boolean API availability without ever
+ * reading or printing secret values).
+ *
+ * Usage:
+ *   node .agents/skills/perplex-studio/scripts/detect-engines.mjs [--json]
+ */
+
+import fs from "node:fs";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+function probeCommand(cmd, args = ["--version"]) {
+  try {
+    const res = spawnSync(cmd, args, {
+      encoding: "utf8",
+      timeout: 4000,
+      windowsHide: true,
+    });
+    if (res.error) return { available: false, version: null };
+    const raw = `${res.stdout || ""}\n${res.stderr || ""}`.trim();
+    const firstLine = raw.split(/\r?\n/).find((l) => l.trim().length > 0) || "";
+    const ok = res.status === 0 || firstLine.length > 0;
+    return { available: ok, version: ok ? firstLine.slice(0, 120) : null };
+  } catch {
+    return { available: false, version: null };
+  }
+}
+
+function findLocalBinary(cwd, relPath) {
+  const full = path.resolve(cwd, relPath);
+  return fs.existsSync(full) ? full : null;
+}
+
+export function detectEngines(cwd = process.cwd()) {
+  const nodeVersion = process.version;
+  const ffmpeg = probeCommand("ffmpeg", ["-version"]);
+  const ffprobe = probeCommand("ffprobe", ["-version"]);
+  const blender = probeCommand("blender", ["--version"]);
+  const hyperframesGlobal = probeCommand("hyperframes", ["--version"]);
+  const hyperframesLocal =
+    findLocalBinary(cwd, "node_modules/.bin/hyperframes") ||
+    findLocalBinary(cwd, "node_modules/.bin/hyperframes.cmd");
+  const python = probeCommand("python", ["--version"]).available
+    ? probeCommand("python", ["--version"])
+    : probeCommand("python3", ["--version"]);
+
+  const remotionPkgPath = path.resolve(cwd, "remotion", "package.json");
+  const remotionModulesPath = path.resolve(cwd, "remotion", "node_modules", "@remotion");
+  const remotionInstalled = fs.existsSync(remotionPkgPath) && fs.existsSync(remotionModulesPath);
+
+  const geminiConfigured = Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim().length > 0);
+  const elevenLabsConfigured = Boolean(process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_API_KEY.trim().length > 0);
+
+  return {
+    cwd,
+    core: {
+      node: { available: true, version: nodeVersion },
+      proceduralAudio: { available: true, engine: "studio-sfx.mjs (pure Node WAV)" },
+      threeJs3D: { available: true, engine: "templates/threejs-studio (WebGL PBR)" },
+      visualCritic: { available: true, engine: "visual-critic.mjs" },
+      remotion: {
+        available: remotionInstalled,
+        projectPresent: fs.existsSync(remotionPkgPath),
+        path: fs.existsSync(remotionPkgPath) ? path.resolve(cwd, "remotion") : null,
+      },
+      ffmpeg,
+      ffprobe,
+    },
+    optionalAdapters: {
+      hyperframes: {
+        available: hyperframesGlobal.available || Boolean(hyperframesLocal),
+        version: hyperframesGlobal.version || (hyperframesLocal ? "local node_modules" : null),
+      },
+      blender,
+      python,
+      geminiApi: {
+        configured: geminiConfigured,
+        note: "Boolean check only; secret value is never read or printed.",
+      },
+      elevenLabsApi: {
+        configured: elevenLabsConfigured,
+        note: "Boolean check only; secret value is never read or printed.",
+      },
+    },
+  };
+}
+
+export function runCli(argv = process.argv.slice(2)) {
+  const args = argv;
+  const asJson = args.includes("--json");
+  const cwdFlagIdx = args.indexOf("--cwd");
+  const targetCwd = cwdFlagIdx >= 0 && args[cwdFlagIdx + 1] ? path.resolve(args[cwdFlagIdx + 1]) : process.cwd();
+
+  const report = detectEngines(targetCwd);
+
+  if (asJson) {
+    console.log(JSON.stringify(report, null, 2));
+    return;
+  }
+
+  console.log("PERPLEX Studio v2 — Engine Capability Matrix");
+  console.log("--------------------------------------------");
+  console.log("Built-In Core:");
+  console.log(`  [OK] Node.js:           ${report.core.node.version}`);
+  console.log(`  [OK] Procedural Audio:  ${report.core.proceduralAudio.engine}`);
+  console.log(`  [OK] 3D WebGL Stage:    ${report.core.threeJs3D.engine}`);
+  console.log(`  [OK] Visual Critic QA:  ${report.core.visualCritic.engine}`);
+  console.log(`  [${report.core.remotion.available ? "OK" : "--"}] Remotion:          ${report.core.remotion.available ? "Installed" : "Not installed (install inside remotion/)"}`);
+  console.log(`  [${report.core.ffmpeg.available ? "OK" : "--"}] FFmpeg:            ${report.core.ffmpeg.version || "Not found on PATH"}`);
+  console.log(`  [${report.core.ffprobe.available ? "OK" : "--"}] FFprobe:           ${report.core.ffprobe.version || "Not found on PATH"}`);
+  console.log("");
+  console.log("Optional Pluggable Adapters:");
+  console.log(`  [${report.optionalAdapters.hyperframes.available ? "OK" : "--"}] Hyperframes CLI:   ${report.optionalAdapters.hyperframes.version || "Not installed (uses Remotion fallback)"}`);
+  console.log(`  [${report.optionalAdapters.blender.available ? "OK" : "--"}] Blender CLI:       ${report.optionalAdapters.blender.version || "Not installed (uses Three.js PBR fallback)"}`);
+  console.log(`  [${report.optionalAdapters.geminiApi.configured ? "OK" : "--"}] Gemini API Key:    ${report.optionalAdapters.geminiApi.configured ? "Configured" : "Not set (uses Remotion/3D fallback)"}`);
+  console.log(`  [${report.optionalAdapters.elevenLabsApi.configured ? "OK" : "--"}] ElevenLabs Key:    ${report.optionalAdapters.elevenLabsApi.configured ? "Configured" : "Not set (optional voiceover)"}`);
+}
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  runCli();
+}

@@ -1,12 +1,13 @@
 {
   "name": "perplex-studio",
-  "version": "1.0.0",
-  "description": "PERPLEX Studios — Cross-agent content, branding, and promo machine for Claude Code, Gemini/Antigravity, Codex, and Cursor.",
+  "version": "2.0.0",
+  "description": "PERPLEX Studio v2 — Universal Cross-Agent Creative OS (branding, motion, procedural SFX, 3D PBR, AI cinema, websites & funnels).",
   "type": "module",
   "scripts": {
-    "test": "node --test content-studio/scripts/validate-campaign.test.mjs content-studio/scripts/studio-picker.test.mjs",
+    "test": "node --test content-studio/scripts/validate-campaign.test.mjs content-studio/scripts/studio-picker.test.mjs content-studio/scripts/studio-v2.test.mjs",
     "picker": "node content-studio/scripts/studio-picker.mjs",
-    "verify": "npm test && node content-studio/scripts/validate-campaign.mjs content-studio/campaigns/001-perplex-content-team --strict-assets",
+    "engines": "node content-studio/scripts/detect-engines.mjs",
+    "verify": "npm test && node content-studio/scripts/validate-campaign.mjs content-studio/campaigns/001-perplex-content-team --strict-assets && node content-studio/scripts/visual-critic.mjs audit content-studio/campaigns/001-perplex-content-team",
     "render:example": "node content-studio/scripts/render-campaign.mjs content-studio/campaigns/001-perplex-content-team --strict-assets"
   },
   "license": "MIT"

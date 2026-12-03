@@ -61,6 +61,14 @@ install_skill_to_dir() {
     "scripts/studio-picker.mjs" \
     "scripts/validate-campaign.mjs" \
     "scripts/render-campaign.mjs" \
+    "scripts/detect-engines.mjs" \
+    "scripts/studio-sfx.mjs" \
+    "scripts/visual-critic.mjs" \
+    "references/design-philosophy.md" \
+    "references/motion-choreography.md" \
+    "references/spatial-3d.md" \
+    "references/ai-cinema.md" \
+    "references/engine-adapters.md" \
     "references/role-taste.md" \
     "references/brand-file-schema.md" \
     "references/role-strategist.md" \
@@ -69,7 +77,10 @@ install_skill_to_dir() {
     "references/role-visuals.md" \
     "references/role-editor.md" \
     "references/role-web-app.md" \
-    "references/role-funnel.md"; do
+    "references/role-funnel.md" \
+    "templates/threejs-studio/index.html" \
+    "templates/blender-studio/studio_stage.py" \
+    "templates/cinema/shot-sheet.example.json"; do
     install_file ".agents/skills/$SKILL_NAME/$rel" "$skill_dir/$rel" "true"
   done
 }
@@ -84,6 +95,9 @@ if [[ "$SCOPE" == "project" ]]; then
   install_file "content-studio/scripts/validate-campaign.mjs" "$TARGET_DIR/content-studio/scripts/validate-campaign.mjs" "true"
   install_file "content-studio/scripts/render-campaign.mjs" "$TARGET_DIR/content-studio/scripts/render-campaign.mjs" "true"
   install_file "content-studio/scripts/studio-picker.mjs" "$TARGET_DIR/content-studio/scripts/studio-picker.mjs" "true"
+  install_file "content-studio/scripts/detect-engines.mjs" "$TARGET_DIR/content-studio/scripts/detect-engines.mjs" "true"
+  install_file "content-studio/scripts/studio-sfx.mjs" "$TARGET_DIR/content-studio/scripts/studio-sfx.mjs" "true"
+  install_file "content-studio/scripts/visual-critic.mjs" "$TARGET_DIR/content-studio/scripts/visual-critic.mjs" "true"
 
   # Leave content-studio/brand/ clean (zero pre-baked branding) so /studio init launches the picker for YOUR brand
   mkdir -p "$TARGET_DIR/content-studio/brand"
@@ -109,6 +123,7 @@ if [[ "$SCOPE" == "project" ]]; then
       "remotion/src/studio/EditorialChrome.tsx" \
       "remotion/src/studio/FoodPromoTemplates.tsx" \
       "remotion/src/studio/ShowcaseStyleTemplates.tsx" \
+      "remotion/src/studio/BroadcastTrailer16x9.tsx" \
       "remotion/src/studio/ProofWidgets.tsx" \
       "remotion/src/studio/SlideRenderer.tsx" \
       "remotion/src/studio/StudioCompositions.tsx"; do
@@ -130,5 +145,4 @@ else
   install_skill_to_dir "$HOME/.codex/skills/$SKILL_NAME"
   install_file ".claude/commands/studio.md" "$HOME/.claude/commands/studio.md" "true"
   echo ""
-  echo "Done! Installed /studio globally across Antigravity/Gemini, Claude Code, and Codex."
-fi
+  echo "Done! Installed /studio globally 

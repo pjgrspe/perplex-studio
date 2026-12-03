@@ -1,0 +1,102 @@
+# Broadcast Motion, Choreography & Tactile Audio Playbook
+
+Load this playbook when creating Reels/TikToks (`9:16`), launch trailers (`16:9`), animated social cards (`4:5` / `1:1`), or kinetic typography.
+
+---
+
+## 1. Story Arc & Timing Architecture
+
+- **Sweet-spot duration:** `15–25s` for launch trailers & Reels; `3–5s` per animated carousel card.
+- **Classic 4-Beat Launch Arc:** `Hook (2–3s)` -> `Reveal / Context Shift (2–4s)` -> `2–3 Proof Highlights (6–12s)` -> `Payoff / CTA Hold (2.5–4s)`.
+- **Reading-Time Physics (Mandatory):**
+  - Every readable headline or body line MUST remain **fully settled** (after entrance finishes and before exit starts) for at least:
+    $$\text{holdSeconds} \ge \max(1.2,\; \text{wordCount} \times 0.30)$$
+  - Decorative background typography ("ghost marks" or texture text) is exempt; primary copy is never exempt.
+- **No Muddy Crossfades:** Never crossfade two dense visual scenes on top of each other. Always use one of:
+  1. **Staggered Cut:** Outgoing text clears completely (`6–8 frames`), then incoming scene enters.
+  2. **Dip-to-Canvas:** Cut cleanly through `2–4 frames` of the brand's paper/ink canvas.
+  3. **Hard Mechanical Cut on Beat:** Instant frame cut synced to a `sub-impact` or `mech-click` cue.
+
+---
+
+## 2. Physics Curves by Energy Dial (Remotion & CSS/GSAP)
+
+Never use raw `linear` interpolation for UI/typography entrances. Always clamp extrapolation (`extrapolateLeft: "clamp", extrapolateRight: "clamp"`):
+
+| Energy Dial | Remotion `spring()` Config | CSS / GSAP Ease | Signature Move |
+|---|---|---|---|
+| `editorial` | `{ mass: 1.2, stiffness: 120, damping: 24 }` | `cubic-bezier(0.22, 1, 0.36, 1)` | Slow masked text rise (`18px -> 0`) + 1.03x Ken Burns drift |
+| `commercial` | `{ mass: 0.8, stiffness: 220, damping: 26 }` | `cubic-bezier(0.16, 1, 0.3, 1)` | Crisp clipped-line reveal + clean directional wipe |
+| `kinetic` | `{ mass: 0.6, stiffness: 320, damping: 22 }` | `cubic-bezier(0.19, 1, 0.22, 1)` | Hard beat-synced cuts, 12fps stepped frame jitter (`Math.floor(frame / 2.5)`) |
+| `tactile` | `{ mass: 1.0, stiffness: 160, damping: 22 }` | `cubic-bezier(0.25, 1, 0.5, 1)` | Paper-stock slide (`translateY`) + subtle ink-stamp settle |
+| `hardware` | `{ mass: 0.5, stiffness: 380, damping: 32 }` | `cubic-bezier(0.12, 0.8, 0.2, 1)` | Zero-overshoot mechanical detent snap + grid-aligned reveals |
+
+---
+
+## 3. Platform Safe-Zone Geometry (`9:16` Vertical Video)
+
+TikTok, Instagram Reels, and YouTube Shorts draw native UI overlays (account name, caption, audio pill, right-hand like/comment/share rail) directly over the video frame.
+
+At `1080×1920`:
+- **Top Clearance:** `y >= 250px` (`13%` from top) — avoid status bar / search chrome.
+- **Bottom Clearance:** `y <= 1536px` (`80%` from top) — avoid caption block & audio ticker.
+- **Right Rail Clearance:** Keep primary buttons/CTAs clear of `x >= 940px` (`right 140px`) in the lower half (`y >= 960px`).
+- Background photography, grain, and full-bleed color may extend edge-to-edge; **readable text and CTAs** must stay inside the safe zone.
+
+---
+
+## 4. Built-In Procedural Tactile Audio & Subtle RMS Reactivity
+
+Do **not** ship silent trailers or reels. Use the bundled zero-dependency procedural audio synthesizer (`studio-sfx.mjs`) to generate a **key-coherent, beat-quantized WAV mix** plus a per-frame `audio-energy.json` envelope:
+
+```bash
+node .agents/skills/perplex-studio/scripts/studio-sfx.mjs \
+  --cue-sheet <campaign>/audio-cues.json \
+  --out <campaign>/04_assets/soundtrack.wav \
+  --energy-out <campaign>/04_assets/audio-energy.json
+```
+
+### Supported Built-In Procedural Cues
+- `ambient-bed` — Soft harmonic drone/pad tuned to a single musical root note (`C2`–`A2`) so every SFX lives in the same key.
+- `sub-impact` — Deep cinematic low-end boom for hero logo slams and title reveals.
+- `soft-thud` — Warm damped tactile reveal for clean product/card entrances (`commercial` / `editorial`).
+- `mech-click` — Crisp micro-switch detent for hardware specs, toggles, and kinetic text steps (`hardware` / `kinetic`).
+- `shutter` — 35mm analog camera shutter snap for photographic lookbook cuts (`editorial`).
+- `card-slide` — Filtered paper-friction swoosh for tactile card/menu transitions (`tactile`).
+- `bell-chime` — Restrained resonant harmonic accent for final CTA / completion payoffs.
+- `riser` — Smooth filtered tension swell leading into a major beat cut.
+
+### Audio-Reactive Rules (Subtlety First)
+- Sample `audio-energy.json` (`rms[frame]`, normalized `0..1`) to gently modulate:
+  - Ambient studio glow or spotlight intensity (`+0%` to `+12%`)
+  - Hero product card subtle presence (`scale: 1 + rms * 0.015`)
+  - Soft vignette breathing
+- **Banned:** Loud equalizer bars, jumping waveform graphics, strobing brightness, or text scaling that hurts legibility.
+
+---
+
+## 5. Pre-Render QA Gate & Frame-0 Poster Baking (Mandatory)
+
+Before declaring any video done, run `visual-critic.mjs`:
+
+```bash
+# 1. Pre-render audit (WCAG contrast, reading-time budgets, 9:16 safe-zone rules)
+node .agents/skills/perplex-studio/scripts/visual-critic.mjs audit <campaign-dir>
+
+# 2. Post-render video audit + strongest settled hero frame baked into Frame 0
+node .agents/skills/perplex-studio/scripts/visual-critic.mjs bake-poster \
+  --video <campaign>/05_out/launch-16x9.mp4 \
+  --timestamp 4.5 \
+  --poster <campaign>/05_out/poster.jpg
+```
+
+### Why Frame-0 Baking Matters
+Slack, X/Twitter, Discord, and native mobile video players ignore MP4 cover-art tags and extract **frame 0** as the idle thumbnail. Replacing only frame 0's pixels via FFmpeg (`overlay=0:0:enable='eq(n,0)'`) preserves exact duration, frame count, and audio sync while guaranteeing a gallery-grade thumbnail everywhere.
+
+### Mid-Transition Frame Check
+Never inspect only resting keyframes. Extract and inspect at least 2 **mid-transition timestamps** (exact exit/entry boundary frames) to prove zero double-exposure text collisions, zero clipped headlines, and zero blank/flat frames.
+
+---
+
+## 6. Optional Engine Adapter: Hyperframes CLI
+If `detect-engines.mjs` reports `hyperframes: true` and the user wants an HTML/CSS/GSAP browser-timeline video (especially when animating an existing website's real DOM/CSS), route to `engine-adapters.md#hyperframes` and run `npx hyperframes check` as the pre-render browser gate.

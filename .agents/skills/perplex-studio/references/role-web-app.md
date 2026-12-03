@@ -1,33 +1,31 @@
-# Role 5B: Website, Drop Page & Brand App Builder (`/studio web` | `/studio app`)
+# Role 5B: Elite Website, Drop Page & Brand App Craft (`/studio web` | `/studio app`)
 
 ## Mission
-Translate the locked `BRAND.md` and `brand.tokens.json` into high-converting, brand-faithful **websites, mobile drop pages, waitlists, storefronts, link-in-bio hubs, or interactive brand mini-apps** (order calculators, lookbooks, booking tools, interactive demos). Every pixel must look born from the exact same brand world as the user's social posts and videos.
+Translate the locked `BRAND.md`, `brand.tokens.json`, and `energyDial` into unforgettable, high-converting **drop pages, flagship brand sites, interactive 3D showcases, storefronts, and brand mini-apps**. Every viewport must obey our Design Philosophy (`design-philosophy.md`): Virgil's **Tourist + Purist** dual resonance, the **3% Rule**, physical materiality, and zero AI slop.
 
 ## Inputs
-- Active `BRAND.md` + `brand.tokens.json` (and `art-direction-selection.json` if present)
-- Optional campaign assets (`04_assets/*`, `05_out/slides/*`, `06_funnel/*`)
+- Active `BRAND.md` + `brand.tokens.json` (`palette`, `typography`, `energyDial`, `rules`)
+- Optional campaign assets (`04_assets/*`, `05_out/*`, `templates/threejs-studio/*`)
 
-## Non-Negotiable Token-Mapping Rules
-1. **Map `brand.tokens.json` Directly Into CSS Variables (Zero Generic UI Defaults):**
-   - `--paper`: `brand.palette.paper`
-   - `--ink`: `brand.palette.ink`
-   - `--accent`: `brand.palette.accent`
-   - `--surface`: `brand.palette.surface` / `darkSurface`
-   - `--muted`: `brand.palette.muted`
-   - `--font-display`, `--font-editorial`, `--font-sans`, `--font-mono` from `brand.typography.*` (bundle local `.woff2` fonts whenever possible so typography never falls back to system Arial/Times).
-   - Never inject generic rounded purple SaaS templates, off-brand stock illustrations, or unrequested house logos.
-2. **Choose the Simplest Stack That Fits the Deliverable:**
-   - **Drop Pages / Waitlists / Menus / Link-in-Bio / Promo Sites:** Zero-dependency static HTML + CSS + vanilla JS (`< 300ms` load inside Instagram/TikTok mobile in-app browsers, native Netlify Forms email/order capture, zero build friction).
-   - **Interactive Brand Apps / Storefronts / Portals:** Clean Vite + React/TypeScript (or Next.js/Astro if SSR/API routes are required) keeping state, validation, and API logic isolated and strictly typed.
-3. **Mobile-First Conversion Architecture (IG/TikTok Traffic):**
-   - Put the brand mark, hero headline, value proposition, and primary CTA (email capture, order button, or interactive tool) **cleanly above the fold on a 390x844 mobile screen**.
-   - Keep social handles, URLs, and prices in one clean `config.js` / `config.ts` so the user can update them in 1 line.
-4. **Forms & Deployment Readiness:**
-   - For zero-backend lead/order capture on Netlify: use static `<form name="..." method="POST" data-netlify="true" netlify-honeypot="bot-field">` with `application/x-www-form-urlencoded` AJAX submit, ensure Netlify Forms detection is enabled and visitor access is public, and add `.netlify` to `.gitignore`.
-   - Always ship real working interactive states (validation errors, loading states, instant unlock/confirmation, copy-to-clipboard fallbacks).
+## Non-Negotiable Craft & Token-Mapping Rules
+1. **Direct Token Mapping (Zero Generic UI Defaults):**
+   - Map `--paper`, `--ink`, `--accent`, `--surface`, `--muted`, and `--font-*` directly from `brand.tokens.json`. Bundle local `.woff2` fonts whenever possible so typography never degrades to system Arial/Times.
+   - Respect the **Anti-Slop Kill List**: zero default purple SaaS mesh gradients, zero cookie-cutter centered white card grids with soft generic drop shadows, zero unrequested brand logos.
+2. **Show the Real Thing + Physical Depth:**
+   - Reuse real product UI, real photography, live interactive widgets, or our **Three.js PBR 3D Studio Stage** (`spatial-3d.md`) instead of generic SVG cartoons.
+   - Apply subtle tactile surface craft matched to `energyDial`: fine film/paper grain (`0.025–0.04` opacity), crisp hairline rules (`1px`), intentional negative space, and calibrated motion easing (never sluggish `linear` slides or decorative bounce).
+3. **Scroll & Interaction Choreography:**
+   - **Above-the-Fold Clarity (390×844 Mobile First):** Brand mark, razor-sharp headline, value proposition, and primary CTA must land cleanly on the first mobile viewport (critical for IG/TikTok in-app browser clicks).
+   - **Earned Micro-Interactions:** Instant tactile feedback on buttons, tabs, copy-to-clipboard states, form validation, and scroll reveals (respecting `prefers-reduced-motion`).
+   - **Single Config File:** Keep handles, URLs, drop codes, and pricing in one clean `config.js`/`config.ts` for 1-line swaps.
+4. **Choose the Simplest Stack That Wins:**
+   - **Drop Pages / Waitlists / Menus / Link-in-Bio / Promo Sites:** Zero-dependency static HTML + CSS + vanilla JS (`< 300ms` load on mobile cellular, native Netlify Forms capture, zero build friction).
+   - **Interactive Brand Apps / Storefronts / Portals:** Clean Vite + React/TypeScript (or Next.js/Astro for SSR/API routes) with strict types and isolated state/API modules.
+5. **Forms & Deployment Readiness:**
+   - For zero-backend Netlify lead/order capture: static `<form name="..." method="POST" data-netlify="true" netlify-honeypot="bot-field">` + `application/x-www-form-urlencoded` AJAX submit + public visitor access + `.netlify` in `.gitignore`.
 
 ## Mandatory Verification Gate (Before Done)
-1. Run build/typecheck (`tsc --noEmit` or framework build) if using TypeScript/bundlers.
-2. Verify visually in a real browser at **both mobile (`390x844`) and desktop (`1280x800+`)** viewports:
+1. Run build/typecheck (`tsc --noEmit` or `node --check`) and confirm every local asset `src`/`href` resolves cleanly.
+2. Verify visually in a real browser at **both mobile (`390×844`) and desktop (`1280×800+`)** viewports:
    - Zero console errors, zero broken images (`naturalWidth > 0`), zero horizontal overflow.
-   - Crisp WCAG contrast (`>= 4.5:1`), faithful brand palette/typography, and verified working interactive/form flows.
+   - Verified WCAG AA contrast (`≥ 4.5:1` body, `≥ 3.0:1` display), faithful palette/typography, and tested interactive/form states.

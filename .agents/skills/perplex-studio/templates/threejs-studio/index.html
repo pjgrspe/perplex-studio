@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PERPLEX Studio v2 — Code-First 3D PBR Product Stage</title>
+  <style>
+    :root {
+      --paper: #0c0d10;
+      --ink: #f4f4f6;
+      --accent: #d9480f;
+      --muted: #8a8f98;
+      --line: rgba(255, 255, 255, 0.12);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #stage-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #stage-canvas:active { cursor: grabbing; }
+    .hud-top {
+      position: fixed;
+      top: 20px;
+      left: 24px;
+      right: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+      font-family: ui-monospace, "IBM Plex Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: rgba(12, 13, 16, 0.72);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      background: var(--accent);
+      display: inline-block;
+    }
+    .hud-bottom {
+      position: fixed;
+      left: 24px;
+      right: 24px;
+      bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .title-block {
+      max-width: 440px;
+      pointer-events: auto;
+    }
+    .title-block h1 {
+      margin: 0 0 4px;
+      font-size: clamp(22px, 3vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+    .title-block p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .ctrl-btn {
+      appearance: none;
+      background: rgba(12, 13, 16, 0.78);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: 8px 13px;
+      font-family: ui-monospace, "IBM Plex Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .ctrl-btn:hover { border-color: rgba(255, 255, 255, 0.38); }
+    .ctrl-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .fallback-msg {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 32px;
+      text-align: center;
+      font-size: 14px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage-canvas" aria-label="Interactive 3D Product Stage"></canvas>
+  <div id="fallback" class="fallback-msg">WebGL is unavailable in this environment.</div>
+
+  <header class="hud-top">
+    <div class="badge"><span class="dot"></span><span id="brand-label">KINETIC LABS // 3D STUDIO STAGE</span></div>
+    <div class="badge"><span id="optics-label">85MM TELEPHOTO // 3-POINT + RIM PBR</span></div>
+  </header>
+
+  <footer class="hud-bottom">
+    <div class="title-block">
+      <h1 id="product-title">Synth 01 — Anodized Aluminum</h1>
+      <p id="product-sub">Drag to inspect micro-bevels &amp; PBR studio lighting. Seamless cyclorama synced to brand.tokens.json.</p>
+    </div>
+    <div class="controls" role="group" aria-label="Camera presets">
+      <button class="ctrl-btn active" data-cam="hero">Hero 3/4</button>
+      <button class="ctrl-btn" data-cam="top">Top Spec</button>
+      <button class="ctrl-btn" data-cam="macro">Macro Rim</button>
+      <button class="ctrl-btn" id="toggle-spin">Turntable: ON</button>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as THREE from "https://esm.sh/three@0.170.0";
+    import { RoundedBoxGeometry } from "https://esm.sh/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js";
+
+    // Optional URL overrides: ?accent=%23C8102E&brand=YOUR+BRAND&title=Model+01&t=2.5
+    const params = new URLSearchParams(window.location.search);
+    const accentHex = params.get("accent") || "#D9480F";
+    const bgHex = params.get("bg") || "#0E1014";
+    const fixedTime = params.has("t") ? Number(params.get("t")) : null;
+    if (params.get("brand")) document.getElementById("brand-label").textContent = params.get("brand");
+    if (params.get("title")) document.getElementById("product-title").textContent = params.get("title");
+    document.documentElement.style.setProperty("--accent", accentHex);
+    document.documentElement.style.setProperty("--paper", bgHex);
+
+    const canvas = document.getElementById("stage-canvas");
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    } catch {
+      document.getElementById("fallback").style.display = "grid";
+      throw new Error("WebGL unsupported");
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(bgHex);
+    scene.fog = new THREE.Fog(bgHex, 9, 22);
+
+    // 85mm equivalent narrow telephoto FOV (27 deg) — eliminates wide-angle product distortion
+    const camera = new THREE.PerspectiveCamera(27, window.innerWidth / window.innerHeight, 0.1, 50);
+    const CAM_PRESETS = {
+      hero: { pos: new THREE.Vector3(3.6, 2.5, 4.9), target: new THREE.Vector3(0, 0.32, 0) },
+      top: { pos: new THREE.Vector3(0.01, 6.2, 1.35), target: new THREE.Vector3(0, 0.25, 0) },
+      macro: { pos: new THREE.Vector3(2.15, 1.18, 2.35), target: new THREE.Vector3(0.55, 0.42, 0.25) },
+    };
+    let activePreset = CAM_PRESETS.hero;
+    camera.position.copy(activePreset.pos);
+    const camTarget = activePreset.target.clone();
+
+    // Procedural Studio Softbox PMREM Environment (metallic reflections with zero external HDRI file)
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(0x0b0c0f);
+    const addSoftbox = (color, pos, scale) => {
+      const box = new THREE.Mesh(
+        new THREE.PlaneGeometry(1, 1),
+        new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })
+      );
+      box.position.set(...pos);
+      box.scale.set(...scale);
+      box.lookAt(0, 0, 0);
+      envScene.add(box);
+    };
+    addSoftbox(0xffffff, [6, 7, 5], [7, 4, 1]);
+    addSoftbox(0xd8e4ff, [-7, 4, 4], [5, 5, 1]);
+    addSoftbox(new THREE.Color(accentHex).lerp(new THREE.Color(0xffffff), 0.35), [0, 5, -7], [9, 2.4, 1]);
+    scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+    pmrem.dispose();
+
+    // Seamless Curved Cyclorama Backdrop (zero harsh floor horizon)
+    const cycPoints = [];
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24;
+      if (t < 0.55) {
+        cycPoints.push(new THREE.Vector2(-7 + (t / 0.55) * 9.5, 0));
+      } else {
+        const a = ((t - 0.55) / 0.45) * (Math.PI / 2);
+        cycPoints.push(new THREE.Vector2(2.5 + Math.sin(a) * 3.8, 3.8 - Math.cos(a) * 3.8));
+      }
+    }
+    const cycGeo = new THREE.BufferGeometry();
+    const cycVerts = [];
+    const cycIdx = [];
+    const widthHalf = 11;
+    cycPoints.forEach((p) => {
+      cycVerts.push(-widthHalf, p.y, -p.x);
+      cycVerts.push(widthHalf, p.y, -p.x);
+    });
+    for (let i = 0; i < cycPoints.length - 1; i++) {
+      const a = i * 2, b = i * 2 + 1, c = (i + 1) * 2, d = (i + 1) * 2 + 1;
+      cycIdx.push(a, c, b, b, c, d);
+    }
+    cycGeo.setAttribute("position", new THREE.Float32BufferAttribute(cycVerts, 3));
+    cycGeo.setIndex(cycIdx);
+    cycGeo.computeVertexNormals();
+    const cycMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(bgHex).offsetHSL(0, 0, 0.04),
+      roughness: 0.88,
+      metalness: 0.05,
+      side: THREE.DoubleSide,
+    });
+    const cyclorama = new THREE.Mesh(cycGeo, cycMat);
+    cyclorama.receiveShadow = true;
+    scene.add(cyclorama);
+
+    // 3-Point + Rear Rim Studio Lighting Rig
+    const keyLight = new THREE.DirectionalLight(0xfff7ee, 2.8);
+    keyLight.position.set(4.5, 6.2, 4.2);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.bias = -0.0004;
+    keyLight.shadow.radius = 3.5;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xcbd8f5, 0.95);
+    fillLight.position.set(-5.2, 3.0, 2.8);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.SpotLight(0xffffff, 26, 20, Math.PI / 5, 0.6, 1.5);
+    rimLight.position.set(-1.5, 4.2, -5.6);
+    scene.add(rimLight);
+
+    const accentRim = new THREE.PointLight(accentHex, 7.5, 10, 1.8);
+    accentRim.position.set(2.4, 1.8, -2.5);
+    scene.add(accentRim);
+
+    // Physically Beveled Hero Hardware Product Sculpture (Zero 0mm knife edges)
+    const product = new THREE.Group();
+    scene.add(product);
+
+    const chassisMat = new THREE.MeshStandardMaterial({
+      color: 0xd7d9dd,
+      metalness: 0.86,
+      roughness: 0.28,
+    });
+    const darkMat = new THREE.MeshStandardMaterial({
+      color: 0x17181c,
+      metalness: 0.45,
+      roughness: 0.52,
+    });
+    const accentMat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(accentHex),
+      metalness: 0.25,
+      roughness: 0.16,
+      clearcoat: 0.85,
+      clearcoatRoughness: 0.1,
+    });
+    const keyCapMat = new THREE.MeshStandardMaterial({
+      color: 0xf4f3ef,
+      metalness: 0.08,
+      roughness: 0.36,
+    });
+    const screenMat = new THREE.MeshPhysicalMaterial({
+      color: 0x090b0e,
+      metalness: 0.15,
+      roughness: 0.08,
+      clearcoat: 1.0,
+      emissive: new THREE.Color(accentHex),
+      emissiveIntensity: 0.18,
+    });
+
+    // Main CNC-milled unibody deck
+    const body = new THREE.Mesh(new RoundedBoxGeometry(2.85, 0.24, 1.45, 6, 0.055), chassisMat);
+    body.position.y = 0.14;
+    body.castShadow = true;
+    body.receiveShadow = true;
+    product.add(body);
+
+    // Recessed dark control deck
+    const deck = new THREE.Mesh(new RoundedBoxGeometry(2.58, 0.04, 1.18, 4, 0.015), darkMat);
+    deck.position.set(0, 0.255, 0);
+    deck.receiveShadow = true;
+    product.add(deck);
+
+    // OLED Spec Display Bezel
+    const screen = new THREE.Mesh(new RoundedBoxGeometry(0.78, 0.03, 0.44, 3, 0.01), screenMat);
+    screen.position.set(-0.78, 0.275, -0.26);
+    product.add(screen);
+
+    // 4 Precision Tactile Encoders (with accent primary encoder)
+    const knobColors = [accentMat, darkMat, chassisMat, darkMat];
+    knobColors.forEach((mat, i) => {
+      const grp = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.125, 0.16, 40), mat);
+      base.castShadow = true;
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.115, 0.03, 40), mat);
+      cap.position.y = 0.095;
+      const indicator = new THREE.Mesh(new RoundedBoxGeometry(0.016, 0.02, 0.06, 2, 0.004), keyCapMat);
+      indicator.position.set(0, 0.11, -0.045);
+      grp.add(base, cap, indicator);
+      grp.position.set(0.08 + i * 0.34, 0.34, -0.26);
+      grp.rotation.y = (i - 1) * 0.55;
+      product.add(grp);
+    });
+
+    // 8 Tactile Mechanical Step Keys
+    for (let i = 0; i < 8; i++) {
+      const key = new THREE.Mesh(
+        new RoundedBoxGeometry(0.24, 0.085, 0.44, 4, 0.022),
+        i === 0 ? accentMat : keyCapMat
+      );
+      key.position.set(-1.05 + i * 0.3, 0.295, 0.28);
+      key.castShadow = true;
+      product.add(key);
+    }
+
+    // Interactive Drag Orbit + Smooth Turntable
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let spinEnabled = !prefersReduced && fixedTime === null;
+    let dragging = false;
+    let lastX = 0;
+    let manualRotY = -0.22;
+    let desiredPos = activePreset.pos.clone();
+    let desiredTarget = activePreset.target.clone();
+
+    canvas.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      manualRotY += (e.clientX - lastX) * 0.008;
+      lastX = e.clientX;
+    });
+    canvas.addEventListener("pointerup", () => { dragging = false; });
+
+    document.querySelectorAll("[data-cam]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-cam");
+        if (!CAM_PRESETS[key]) return;
+        desiredPos = CAM_PRESETS[key].pos.clone();
+        desiredTarget = CAM_PRESETS[key].target.clone();
+        document.querySelectorAll("[data-cam]").forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    const spinBtn = document.getElementById("toggle-spin");
+    const syncSpinBtn = () => { spinBtn.textContent = "Turntable: " + (spinEnabled ? "ON" : "OFF"); };
+    syncSpinBtn();
+    spinBtn.addEventListener("click", () => { spinEnabled = !spinEnabled; syncSpinBtn(); });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    function renderFrame() {
+      const dt = clock.getDelta();
+      const t = fixedTime !== null ? fixedTime : clock.elapsedTime;
+      if (spinEnabled && !dragging) manualRotY += dt * 0.26;
+      product.rotation.y = fixedTime !== null ? -0.22 + fixedTime * 0.35 : manualRotY;
+      product.position.y = Math.sin(t * 1.1) * 0.018;
+
+      camera.position.lerp(desiredPos, fixedTime !== null ? 1 : 0.08);
+      camTarget.lerp(desiredTarget, fixedTime !== null ? 1 : 0.08);
+      camera.lookAt(camTarget);
+      renderer.render(scene, camera);
+
+      if (fixedTime === null) requestAnimationFrame(renderFrame);
+    }
+    renderFrame();
+  </script>
+</body>
+</html>

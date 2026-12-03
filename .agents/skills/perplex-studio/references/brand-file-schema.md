@@ -1,30 +1,31 @@
 # Brand Project File Schema (`BRAND.md` + `brand.tokens.json`)
 
-Every role in `/studio` reads these files before generating anything. They can live globally at `content-studio/brand/` OR per-campaign at `content-studio/campaigns/<NNN>-<slug>/brand.tokens.json` (which automatically overrides global tokens for multi-brand work).
+Every role, motion template, 3D stage, and web builder in `/studio` reads these files before generating anything. They live globally at `content-studio/brand/` OR per-campaign at `content-studio/campaigns/<NNN>-<slug>/brand.tokens.json` (which automatically overrides global tokens for multi-brand client work).
 
 ## Fast Setup via Interactive Visual Picker (Recommended)
 Run Role 0 (`/studio init`) by launching the zero-dependency browser picker:
 ```bash
-node content-studio/scripts/studio-picker.mjs --out content-studio/brand
+node .agents/skills/perplex-studio/scripts/studio-picker.mjs --out content-studio/brand
 ```
-Pass `--proposals <proposals.json>` to load 3-4 custom visual directions tailored to the user's exact product. Clicking **LOCK ART DIRECTION & SAVE** writes `brand.tokens.json`, `BRAND.md`, and `art-direction-selection.json` directly to `--out`.
+Pass `--proposals <proposals.json>` to load 3–4 custom visual directions tailored to the user's exact product. Clicking **LOCK ART DIRECTION & SAVE** writes `brand.tokens.json`, `BRAND.md`, and `art-direction-selection.json` directly to `--out`.
 
-## 1. `BRAND.md` (Human-Readable Voice & Art Direction)
+## 1. `BRAND.md` (Human-Readable Voice, Philosophy & Art Direction)
 Include these sections:
-- **Core Offer & Identity:** Brand name, handle, product/price, chosen visual direction, target format, DM keyword.
+- **Core Offer & Identity:** Brand name, handle, product/price, chosen visual direction, **Creative Energy Dial** (`editorial | commercial | kinetic | tactile | hardware`), target surface, DM keyword.
+- **Brand Philosophy Anchor:** The **3% twist**, Tourist hook vs. Purist detail, and Context Shift framing (`design-philosophy.md`).
 - **Visual Tokens:** 3-color palette (Canvas/Paper, Ink/Dark, Accent), typography pairing, photo color grade.
 - **Visual Shoot Anchor:** Prompt prefix used by Role 4 so every generated or staged photo belongs to one cohesive session.
-- **Custom Art-Direction Notes:** Specific instructions from the user.
-- **Anti-References:** Banned colors, clichés, or aesthetics never to use.
+- **Custom Art-Direction Notes & Anti-References:** Specific instructions and banned aesthetics never to use.
 
 ## 2. `brand.tokens.json` (Machine-Readable Tokens)
-Enforced by `validate-campaign.mjs` and read dynamically by Remotion (100% white-label — zero hardcoded brand leaks):
+Enforced by `validate-campaign.mjs` + `visual-critic.mjs` and read dynamically by Remotion, Three.js, Blender, and web templates (100% white-label — zero hardcoded brand leaks):
 ```json
 {
   "brandName": "Your Brand",
   "wordmark": "YOUR BRAND™",
   "handle": "@yourbrand",
   "aesthetic": "your-chosen-direction",
+  "energyDial": "commercial",
   "stylePack": "commerce-promo",
   "logo": {
     "ink": "brand/your-logo-ink.png",
@@ -47,6 +48,11 @@ Enforced by `validate-campaign.mjs` and read dynamically by Remotion (100% white
     "sans": "'Inter', sans-serif",
     "mono": "'IBM Plex Mono', monospace"
   },
+  "motion": {
+    "bpm": 116,
+    "fps": 30,
+    "minSecondsPerWord": 0.3
+  },
   "rules": {
     "oneAccentWordOnly": true,
     "quoteAccent": false,
@@ -59,7 +65,7 @@ Enforced by `validate-campaign.mjs` and read dynamically by Remotion (100% white
     "bannedPhrases": [
       "delve", "unlock", "elevate", "revolutionize", "game-changer",
       "seamlessly", "supercharge", "unleash", "next-level", "skyrocket",
-      "tapestry"
+      "tapestry", "streamline your workflow"
     ]
   },
   "visualAnchor": {
@@ -73,4 +79,4 @@ Enforced by `validate-campaign.mjs` and read dynamically by Remotion (100% white
   }
 }
 ```
-*(Omit `logo` if you don't have PNG logos yet — Remotion automatically renders your clean typographic `wordmark` instead.)*
+*(Omit `logo` if you don't have PNG logos yet — templates automatically render your clean typographic `wordmark` instead.)*

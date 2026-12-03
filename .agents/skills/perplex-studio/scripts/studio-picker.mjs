@@ -32,6 +32,7 @@ export const DEFAULT_PROPOSALS = {
       recommended: true,
       nicheFit: "food-commerce",
       stylePack: "commerce-promo",
+      energyDial: "tactile",
       rationale:
         "Warm cream, antique gold framing, bold price badge, and full-color appetizing photography built to convert local food & retail buyers fast.",
       format: "3-slide-promo",
@@ -62,6 +63,7 @@ export const DEFAULT_PROPOSALS = {
       recommended: false,
       nicheFit: "fashion-streetwear",
       stylePack: "editorial-lookbook",
+      energyDial: "editorial",
       rationale:
         "Stark off-white & obsidian lookbook rhythm, oversized serif/grotesque display titles, surgical single-color accent, and cohesive 35mm B&W photography.",
       format: "5-7-slide-carousel",
@@ -92,6 +94,7 @@ export const DEFAULT_PROPOSALS = {
       recommended: false,
       nicheFit: "saas-tech",
       stylePack: "technical-spec",
+      energyDial: "commercial",
       rationale:
         "High-contrast clean typography, crisp cobalt/signal accents, real artifact proof framing, and fast 2-second scroll clarity for tech & creator audiences.",
       format: "5-7-slide-carousel",
@@ -122,6 +125,7 @@ export const DEFAULT_PROPOSALS = {
       recommended: false,
       nicheFit: "cpg-streetfood",
       stylePack: "commerce-promo",
+      energyDial: "kinetic",
       rationale:
         "Punchy saturated contrast, expressive poster typography, and immediate price/drop energy built for fast TikTok & IG Reels thumb-stops.",
       format: "3-slide-promo",
@@ -199,6 +203,34 @@ export const PHOTO_GRADE_PRESETS = {
   },
 };
 
+export const ENERGY_DIALS = {
+  editorial: {
+    label: "Editorial (A24 / Gallery Restraint)",
+    bpm: 92,
+    motionSummary: "Heavy damped eases, slow holds (2.5-4.5s), sparse sub hits & analog shutter.",
+  },
+  commercial: {
+    label: "Commercial Launch (Apple / Linear)",
+    bpm: 116,
+    motionSummary: "Snappy damped springs, beat-synced 4-6 beat arc, warm tonal bed & soft thuds.",
+  },
+  kinetic: {
+    label: "Kinetic Viral (Nike / Studio Dumbar)",
+    bpm: 128,
+    motionSummary: "Fast 0.8-2s cuts, strong 1.5s hook interrupt, punchy rhythmic hits.",
+  },
+  tactile: {
+    label: "Tactile Craft (Risograph / Artisan F&B)",
+    bpm: 102,
+    motionSummary: "Organic paper-slide & stamp reveals, warm daylight materiality, acoustic foley.",
+  },
+  hardware: {
+    label: "Technical Hardware (Teenage Eng. / Braun)",
+    bpm: 120,
+    motionSummary: "Zero-overshoot mechanical detent snaps, 85-100mm telephoto lighting, relay clicks.",
+  },
+};
+
 function hexToRgb(hex) {
   const clean = String(hex || "#000000").replace("#", "");
   if (clean.length !== 6) return [0, 0, 0];
@@ -256,6 +288,11 @@ export function buildBrandArtifacts(selection) {
     : "full-color";
   const photoFilter = PHOTO_GRADE_PRESETS[gradeKey].filter;
 
+  const energyKey = selection.energyDial in ENERGY_DIALS
+    ? selection.energyDial
+    : "commercial";
+  const energyInfo = ENERGY_DIALS[energyKey];
+
   const ghostParts = brandName
     .toUpperCase()
     .split(/\s+/)
@@ -270,6 +307,7 @@ export function buildBrandArtifacts(selection) {
     wordmark: `${brandName.toUpperCase()}™`,
     handle,
     aesthetic: String(selection.directionId || "custom-direction"),
+    energyDial: energyKey,
     stylePack: String(selection.stylePack || "commerce-promo"),
     ghostLines: ghostParts.length ? ghostParts : ["BRAND", "DROP"],
     palette: {
@@ -287,6 +325,11 @@ export function buildBrandArtifacts(selection) {
       editorial: typo.editorial,
       sans: typo.sans,
       mono: typo.mono,
+    },
+    motion: {
+      bpm: energyInfo.bpm,
+      fps: 30,
+      minSecondsPerWord: 0.3,
     },
     rules: {
       oneAccentWordOnly: true,
@@ -338,6 +381,8 @@ export function buildBrandArtifacts(selection) {
     `- **Brand Name:** ${brandName} (${handle})`,
     `- **Product / Offer:** ${product || "TBD"}${price ? ` (${price})` : ""}`,
     `- **Chosen Direction:** ${selection.directionName || selection.directionId || "Custom"} (\`${tokens.stylePack}\`)`,
+    `- **Creative Energy Dial:** \`${energyKey}\` — ${energyInfo.label} (${energyInfo.bpm} BPM)`,
+    `- **Motion & Audio Character:** ${energyInfo.motionSummary}`,
     `- **Target Format:** \`${format}\``,
     `- **DM Trigger Keyword:** \`${dmKeyword}\``,
     "",
@@ -840,6 +885,16 @@ html, body {
         </select>
       </div>
       <div class="field full">
+        <label for="in-energy">Creative Energy Dial (Pacing, Motion Physics &amp; Sound)</label>
+        <select id="in-energy">
+          <option value="editorial">Editorial — A24 / Gallery Restraint (Slow holds, sparse hits)</option>
+          <option value="commercial">Commercial Launch — Apple / Linear (Snappy springs, 15-25s arc)</option>
+          <option value="kinetic">Kinetic Viral — Nike / Studio Dumbar (Fast cuts, rhythmic punch)</option>
+          <option value="tactile">Tactile Craft — Risograph / Artisan F&amp;B (Warm paper/daylight, organic foley)</option>
+          <option value="hardware">Technical Hardware — Teenage Eng. / Braun (Precision detents, 85mm rim light)</option>
+        </select>
+      </div>
+      <div class="field full">
         <label for="in-format">Primary Deliverable / Surface</label>
         <select id="in-format">
           <option value="3-slide-promo">Social Promo Carousel (3 Slides — Hero + Menu/Offer + Order)</option>
@@ -896,6 +951,7 @@ const state = {
   palette: { ...selectedDir.palette },
   typographyPreset: selectedDir.typographyPreset || "heritage-editorial",
   photoGrade: selectedDir.photoGrade || "full-color",
+  energyDial: selectedDir.energyDial || "commercial",
   format: selectedDir.format || "3-slide-promo",
   quoteAccent: Boolean(selectedDir.quoteAccent),
   showPriceSeal: Boolean(selectedDir.showPriceSeal),
@@ -1043,6 +1099,7 @@ function syncInputs() {
   document.getElementById("col-accent").value = state.palette.accent;
   document.getElementById("in-typo").value = state.typographyPreset;
   document.getElementById("in-grade").value = state.photoGrade;
+  document.getElementById("in-energy").value = state.energyDial;
   document.getElementById("in-format").value = state.format;
   document.getElementById("chk-price").checked = state.showPriceSeal;
   document.getElementById("chk-quotes").checked = state.quoteAccent;
@@ -1055,6 +1112,7 @@ function selectDirection(dir) {
   state.palette = { ...dir.palette };
   state.typographyPreset = dir.typographyPreset;
   state.photoGrade = dir.photoGrade;
+  state.energyDial = dir.energyDial || "commercial";
   state.format = dir.format;
   state.quoteAccent = Boolean(dir.quoteAccent);
   state.showPriceSeal = Boolean(dir.showPriceSeal);
@@ -1074,6 +1132,7 @@ document.getElementById("col-ink").addEventListener("input", (e) => { state.pale
 document.getElementById("col-accent").addEventListener("input", (e) => { state.palette.accent = e.target.value; renderLivePreview(); });
 document.getElementById("in-typo").addEventListener("change", (e) => { state.typographyPreset = e.target.value; renderLivePreview(); });
 document.getElementById("in-grade").addEventListener("change", (e) => { state.photoGrade = e.target.value; renderLivePreview(); });
+document.getElementById("in-energy").addEventListener("change", (e) => { state.energyDial = e.target.value; renderLivePreview(); });
 document.getElementById("in-format").addEventListener("change", (e) => { state.format = e.target.value; renderLivePreview(); });
 document.getElementById("chk-price").addEventListener("change", (e) => { state.showPriceSeal = e.target.checked; renderLivePreview(); });
 document.getElementById("chk-quotes").addEventListener("change", (e) => { state.quoteAccent = e.target.checked; renderLivePreview(); });

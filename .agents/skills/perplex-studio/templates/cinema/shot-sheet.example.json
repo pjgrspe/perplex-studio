@@ -1,0 +1,56 @@
+{
+  "campaign": "example-hardware-launch",
+  "energyDial": "hardware",
+  "aspectRatio": "16:9",
+  "resolution": "1080p",
+  "audioPolicy": {
+    "stripGeneratedAudio": true,
+    "replaceWith": "04_assets/soundtrack.wav"
+  },
+  "shots": [
+    {
+      "shotId": "shot-01-hero-dolly",
+      "beatRole": "Hook & Context Shift",
+      "durationSec": 5,
+      "mode": "first-and-last-frame",
+      "startFrame": "04_assets/keyframes/shot01_start.png",
+      "endFrame": "04_assets/keyframes/shot01_end.png",
+      "referenceImages": ["04_assets/hero_product_ref.png"],
+      "directorPanel": {
+        "cameraBody": "Cinema Digital 6K",
+        "focalLength": "85mm telephoto",
+        "aperture": "f/2.8",
+        "motionPreset": "Slow Forward Dolly Push-In"
+      },
+      "promptLayers": {
+        "cameraRig": "Locked 85mm telephoto cinema lens on a motorized studio slider, shallow depth of field centered on the machined rotary encoder.",
+        "velocityCurve": "One continuous, unhurried forward dolly push-in along a straight axis, decelerating cleanly into a rock-steady static hold on the final second.",
+        "microAction": "A sharp overhead softbox reflection glides evenly across the brushed aluminum bezel while faint micro-dust catches the rear rim light.",
+        "continuityLocks": "Lighting temperature stays locked, zero focal-length breathing, no sudden cuts, cyclorama background scales naturally with subtle parallax."
+      },
+      "targetAdapters": ["gemini-omni-1.2-flash", "higgsfield-cinema", "kling", "remotion-fallback"]
+    },
+    {
+      "shotId": "shot-02-seamless-loop",
+      "beatRole": "Hero Spec Hold (Loopable)",
+      "durationSec": 5,
+      "mode": "seamless-loop",
+      "startFrame": "04_assets/keyframes/shot02_loop.png",
+      "endFrame": "04_assets/keyframes/shot02_loop.png",
+      "referenceImages": ["04_assets/hero_product_ref.png"],
+      "directorPanel": {
+        "cameraBody": "Cinema Digital 6K",
+        "focalLength": "100mm macro",
+        "aperture": "f/4.0",
+        "motionPreset": "Static Tripod + Specular Sweep"
+      },
+      "promptLayers": {
+        "cameraRig": "Rock-steady 100mm macro tripod shot directly perpendicular to the anodized chassis.",
+        "velocityCurve": "Zero camera drift; smooth cyclical light progression returning seamlessly to the starting frame.",
+        "microAction": "A soft studio strip-light highlight sweeps smoothly from left to right across the beveled aluminum edge and recessed orange dial.",
+        "continuityLocks": "Product geometry, typography engravings, and frame alignment remain 100% locked; zero morphing."
+      },
+      "targetAdapters": ["gemini-omni-1.2-flash", "higgsfield-cinema", "remotion-fallback"]
+    }
+  ]
+}

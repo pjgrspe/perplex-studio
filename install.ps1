@@ -32,6 +32,14 @@ $SkillFiles = @(
     "scripts/studio-picker.mjs",
     "scripts/validate-campaign.mjs",
     "scripts/render-campaign.mjs",
+    "scripts/detect-engines.mjs",
+    "scripts/studio-sfx.mjs",
+    "scripts/visual-critic.mjs",
+    "references/design-philosophy.md",
+    "references/motion-choreography.md",
+    "references/spatial-3d.md",
+    "references/ai-cinema.md",
+    "references/engine-adapters.md",
     "references/role-taste.md",
     "references/brand-file-schema.md",
     "references/role-strategist.md",
@@ -40,7 +48,10 @@ $SkillFiles = @(
     "references/role-visuals.md",
     "references/role-editor.md",
     "references/role-web-app.md",
-    "references/role-funnel.md"
+    "references/role-funnel.md",
+    "templates/threejs-studio/index.html",
+    "templates/blender-studio/studio_stage.py",
+    "templates/cinema/shot-sheet.example.json"
 )
 
 $RemotionFiles = @(
@@ -63,6 +74,7 @@ $RemotionFiles = @(
     "remotion/src/studio/EditorialChrome.tsx",
     "remotion/src/studio/FoodPromoTemplates.tsx",
     "remotion/src/studio/ShowcaseStyleTemplates.tsx",
+    "remotion/src/studio/BroadcastTrailer16x9.tsx",
     "remotion/src/studio/ProofWidgets.tsx",
     "remotion/src/studio/SlideRenderer.tsx",
     "remotion/src/studio/StudioCompositions.tsx"
@@ -124,6 +136,9 @@ if ($Scope -eq "Project") {
     Install-StudioFile -RepoRelativePath "content-studio/scripts/validate-campaign.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\validate-campaign.mjs") -AllowOverwrite $true
     Install-StudioFile -RepoRelativePath "content-studio/scripts/render-campaign.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\render-campaign.mjs") -AllowOverwrite $true
     Install-StudioFile -RepoRelativePath "content-studio/scripts/studio-picker.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\studio-picker.mjs") -AllowOverwrite $true
+    Install-StudioFile -RepoRelativePath "content-studio/scripts/detect-engines.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\detect-engines.mjs") -AllowOverwrite $true
+    Install-StudioFile -RepoRelativePath "content-studio/scripts/studio-sfx.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\studio-sfx.mjs") -AllowOverwrite $true
+    Install-StudioFile -RepoRelativePath "content-studio/scripts/visual-critic.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\visual-critic.mjs") -AllowOverwrite $true
 
     # Leave content-studio/brand/ clean (zero pre-baked branding) so /studio init launches the picker for YOUR brand
     $brandDir = Join-Path $resolvedTarget "content-studio\brand"

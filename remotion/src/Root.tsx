@@ -1,5 +1,9 @@
 import { Composition } from "remotion";
 import {
+  BroadcastTrailer16x9,
+  DEFAULT_BROADCAST_TRAILER_PROPS,
+} from "./studio/BroadcastTrailer16x9";
+import {
   DEFAULT_BRAND_TOKENS,
   DEFAULT_SLIDE,
   PerplexReel9x16,
@@ -39,6 +43,15 @@ export const RemotionRoot = () => {
         width={1920}
         height={1080}
         defaultProps={defaultSlideProps}
+      />
+      <Composition
+        id="BroadcastTrailer16x9"
+        component={BroadcastTrailer16x9}
+        durationInFrames={450}
+        fps={30}
+        width={1920}
+        height={1080}
+        defaultProps={DEFAULT_BROADCAST_TRAILER_PROPS}
       />
       <Composition
         id="PerplexReel9x16"

@@ -1,8 +1,8 @@
-# PERPLEX Studios (`pjgrspe/perplex-studio`)
+# PERPLEX Studio v2 (`pjgrspe/perplex-studio`)
 
-> **Lock your own art direction once. Route it across posts, TikToks/Reels, 16:9 launch videos, websites, brand apps, and funnels.**
+> **Lock your taste and Creative Energy Dial once. Ship across social posts, TikToks/Reels, broadcast launch trailers with beat-synced SFX, 3D PBR stages, AI cinema shot sheets, drop sites, and funnels.**
 
-A portable, brand-agnostic, token-optimized cross-agent marketing & promo studio for **Claude Code**, **Antigravity / Gemini**, **Codex**, **Cursor**, and **OpenCode**.
+A brand-agnostic, cross-agent **Creative OS** for **Claude Code**, **Antigravity / Gemini**, **Codex**, **Cursor**, and **OpenCode** — **100% self-contained out of the box** (zero mandatory paid keys) with **optional pluggable adapters** when Hyperframes, Blender CLI, or AI cinema engines (Gemini Omni / Veo / Higgsfield / Kling) are installed.
 
 ### Any Aesthetic — One Shared Brand File
 
@@ -14,16 +14,16 @@ A portable, brand-agnostic, token-optimized cross-agent marketing & promo studio
   </tr>
 </table>
 
-### Any Surface — Not Just Social Posts
+### Any Surface — Motion, 3D, Cinema, Web & Funnels
 
 <table>
   <tr>
-    <td align="center"><img src="docs/preview/showcase-picker.png" alt="Interactive Visual Art-Direction Picker" width="425" /><br/><sub><strong>Interactive Art-Direction Picker</strong> — Live browser studio UI (<code>studio-picker.mjs</code>)</sub></td>
-    <td align="center"><img src="docs/preview/showcase-video-16x9.png" alt="16:9 Widescreen Launch Trailer Frame" width="425" /><br/><sub><strong>16:9 Launch Video</strong> — Widescreen 1920×1080 Remotion product trailer</sub></td>
+    <td align="center"><img src="docs/preview/showcase-picker.png" alt="Interactive Visual Art-Direction Picker" width="425" /><br/><sub><strong>Interactive Art-Direction Picker</strong> — Live browser studio UI + 5 Energy Dials (<code>studio-picker.mjs</code>)</sub></td>
+    <td align="center"><img src="docs/preview/showcase-video-16x9.png" alt="16:9 Broadcast Launch Trailer Frame" width="425" /><br/><sub><strong>16:9 Broadcast Launch Trailer</strong> — Physics motion + beat-synced WAV SFX + Frame-0 poster baking</sub></td>
   </tr>
 </table>
 
-*Every visual above was configured via `brand.tokens.json` and rendered directly from code in Remotion — zero Canva, zero locked house style. The same Brand Project File also routes into 9:16 TikToks/Reels, drop websites, interactive brand apps, and DM funnels.*
+*Every visual above was configured via `brand.tokens.json` and rendered directly from code — zero Canva, zero locked house style.*
 
 ---
 
@@ -34,13 +34,13 @@ A portable, brand-agnostic, token-optimized cross-agent marketing & promo studio
 npx skills add pjgrspe/perplex-studio
 ```
 
-### 2. One-Line Installers (Installs Skill + `/studio` Command + Brand Files + Copy Linter)
+### 2. One-Line Installers (Clean White-Label Workspace — Zero Pre-Baked Branding)
 
 **macOS / Linux:**
 ```bash
 curl -fsSL https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.sh | bash
 ```
-Include the Remotion code renderer templates:
+Include the Remotion code renderer & Broadcast Trailer starter templates:
 ```bash
 curl -fsSL https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.sh | bash -s -- --with-remotion
 ```
@@ -61,85 +61,80 @@ git clone https://github.com/pjgrspe/perplex-studio.git
 
 ---
 
-## Why This Exists
+## Design Philosophy & Creative Doctrine
 
-Most people use one AI chat to find angles, pick colors, write captions, and design slides. Every post drifts off-brand and reads like generic AI copy.
+Full manifesto in [`.agents/skills/perplex-studio/references/design-philosophy.md`](.agents/skills/perplex-studio/references/design-philosophy.md):
 
-**PERPLEX Studios** splits production into **6 isolated roles** that all read one shared Brand Project File (`BRAND.md` + `brand.tokens.json`), enforces copy quality with a **mechanical linter** (`validate-campaign.mjs`), and renders every frame in code via **Remotion**.
+- **Brand & Cultural Principles (Virgil Abloh — Style-Agnostic):** Every campaign applies the **3% Rule** (surgical twist on proven archetypes), **Tourist + Purist** dual appeal (2-second hook for strangers + hidden craft depth for insiders), **Context Shifting**, **Living Ecosystems**, **Open Process (`FREE-GAME`)**, **Ship Over Toxic Perfectionism**, and **Genre-Less Cross-Pollination** — without forcing streetwear visuals onto unrelated brands.
+- **8 Non-Negotiable Craft Laws:** One dominant focal point per frame; physical materiality over digital plastic; earned physics motion with zero muddy crossfades; `≥ 0.30s/word` reading time & `9:16` platform safe zones; real product reuse with secret/PII sanitization; unified beat-synced audio & subtle RMS reactivity; Frame-0 poster ownership; and human voice with zero AI clichés.
+- **5 Creative Energy Dials (`brand.tokens.json -> energyDial`):**
+  - `editorial` (A24 / Gallery Restraint)
+  - `commercial` (Apple / Linear Launch Films)
+  - `kinetic` (Nike / Studio Dumbar Fast Reels)
+  - `tactile` (Risograph / Artisan F&B Craft)
+  - `hardware` (Teenage Engineering / Braun Precision)
 
-```text
-BRAND.md + brand.tokens.json   (Single Source of Truth)
-        │
-        ├── 1. Strategist       -> 01_brief.json       (Outlier angles & proof list)
-        ├── 2. Creative Dir.    -> 02_storyboard.json  (Slide layouts & UI widgets)
-        ├── 3. Copywriter       -> 03_copy.json + caption.txt (Mechanically linted)
-        ├── 4. Visual Director  -> 04_assets/*         (Locked-style hero art)
-        ├── 5. Code Editor      -> 05_out/*            (PNGs + 30fps MP4s + 9:16 Reel)
-        └── 6. Funnel Packager  -> 06_funnel/*         (DM trigger + lead magnet + offer)
-```
+---
+
+## Built-In Core + Optional Pluggable Engines
+
+Run `npm run engines` (`detect-engines.mjs`) to probe your environment cleanly (booleans only, never reads secret values):
+
+| Domain | Built-In Self-Contained Core (Zero Keys) | Optional Pluggable Adapter (Auto-Detected) |
+| :--- | :--- | :--- |
+| **Motion & Video** | Remotion (`4:5`, `9:16`, `16:9`, `BroadcastTrailer16x9`) | **Hyperframes CLI** (HTML/CSS/GSAP DOM reuse) |
+| **Audio & SFX** | `studio-sfx.mjs` (pure-Node stereo WAV + RMS JSON) | Licensed music / Kokoro / ElevenLabs voiceover |
+| **3D & Spatial** | `templates/threejs-studio/` (WebGL PBR cyclorama, 85mm) | **Blender CLI (`bpy`)** headless Cycles/AgX rig |
+| **AI Cinema** | 4-layer camera shot sheet + Remotion 2.5D camera physics | **Gemini Omni 1.2 Flash**, Veo, Higgsfield, Kling |
+| **Quality Gate** | `validate-campaign.mjs` + `visual-critic.mjs` | `npx hyperframes check` when using Hyperframes |
 
 ---
 
 ## Slash Commands (`/studio <cmd>`)
 
-Works as a native slash command in **Claude Code** (`.claude/commands/studio.md`) and as a direct command trigger in **Antigravity / Gemini, Codex, and Cursor**:
-
 | Command | Role | Output |
 | :--- | :--- | :--- |
-| `/studio taste [links\|folder]` | 0. Taste Synthesizer | Extracts visual DNA from your moodboard images/links & opens the interactive **Visual Art-Direction Picker** (`studio-picker.mjs`) -> locks `taste-profile.json`, `BRAND.md`, `brand.tokens.json` |
-| `/studio init` | 0. Interactive Picker | Launches `node content-studio/scripts/studio-picker.mjs` in your browser to compare visual directions, tweak colors/fonts/format live, review smart contrast recommendations, add custom instructions, and lock `BRAND.md` + `brand.tokens.json` |
-| `/studio scout <topic>` | 1. Strategist | Outlier angles, hooks, proof artifacts -> `01_brief.json` |
-| `/studio plan <campaign>` | 2. Creative Director | Slide-by-slide template & widget map -> `02_storyboard.json` |
-| `/studio write <campaign>` | 3. Copywriter | Slide copy + `caption.txt` + mechanical lint check -> `03_copy.json` |
-| `/studio assets <campaign>` | 4. Visual Director | Locked-palette hero art -> `04_assets/` |
-| `/studio render <campaign>` | 5A. Video & Visual Editor | Bespoke Remotion posts (`4:5`/`1:1`), TikToks/Reels (`9:16`), and launch videos (`16:9`) -> `05_out/` |
-| `/studio web <project>` | 5B. Web & App Builder | Token-locked drop pages, websites, storefronts, or interactive brand mini-apps |
-| `/studio package <campaign>` | 6. Funnel Packager | DM autoresponder, lead magnet, offer copy -> `06_funnel/` |
-| `/studio verify <campaign>` | Linter | Enforces zero em-dashes, zero AI clichés, word budgets, 1 accent word |
-| `/studio ship <topic>` | Full Pipeline | Runs Roles 1-6 end-to-end with checkpoints after Strategy and Copy |
+| `/studio init` | 0. Art-Direction Picker | Launches `studio-picker.mjs` in browser to lock palette, fonts, **Energy Dial**, surface -> `BRAND.md` + `brand.tokens.json` |
+| `/studio taste [links\|folder]` | 0. Taste Synthesizer | Extracts visual DNA from moodboard references & opens the visual picker -> `taste-profile.json` |
+| `/studio scout <topic>` | 1. Strategist | 3% twist, Tourist + Purist angles, offer/pricing hooks -> `01_brief.json` |
+| `/studio plan <campaign>` | 2. Creative Director | Multi-surface visual, motion, audio & 3D storyboard -> `02_storyboard.json` |
+| `/studio write <campaign>` | 3. Copywriter | Human zero-slop copy + `caption.txt` + linter check -> `03_copy.json` |
+| `/studio assets <campaign>` | 4. Visual Director | Cohesive hero stills, procedural WAV audio (`studio-sfx.mjs`), or keyframes -> `04_assets/` |
+| `/studio render <campaign>` | 5A. Motion & Video Builder | Remotion (or Hyperframes) renders (`4:5`, `9:16`, `16:9`) + Frame-0 poster baking -> `05_out/` |
+| `/studio web <project>` | 5B. Web & Brand App Builder | Token-locked drop pages, websites, 3D showcases, or interactive mini-apps |
+| `/studio 3d <project>` | 5C. 3D & Spatial Studio | Three.js PBR cyclorama product stage (or optional Blender headless Cycles render) |
+| `/studio cinema <campaign>` | 5D. AI Cinema Director | 4-layer camera/lens/velocity shot sheet + locked first/last-frame anchors -> `cinema-shots.json` |
+| `/studio package <campaign>` | 6. Funnel Packager | DM autoresponder, lead magnet, offer copy & launch kit -> `06_funnel/` |
+| `/studio verify <campaign>` | Automated Critic | Runs `validate-campaign.mjs` + `visual-critic.mjs` (copy, WCAG contrast, read time, safe zones, video checks) |
+| `/studio engines` | Engine Probe | Runs `detect-engines.mjs` to inspect built-in + optional installed engines |
+| `/studio ship <topic>` | Full Pipeline | Runs end-to-end across chosen surfaces with checkpoints after Art Direction and Copy |
 
 ---
 
-## Mechanical Copy Linter (Zero Dependencies)
-
-Never rely on prompt wishes to keep copy sharp. `validate-campaign.mjs` fails the build if:
-- Any headline, slide body, widget, or caption contains an em-dash (`—`) or en-dash (`–`).
-- Any banned AI cliché sneaks in (`delve`, `unlock`, `elevate`, `revolutionize`, `game-changer`, `seamlessly`, etc.).
-- A headline uses more than **one accent word**.
-- Slide headlines exceed 9 words or slide bodies exceed 28 words.
-- `caption.txt` is missing your campaign's DM trigger keyword.
+## Deterministic Tooling (Zero Dependencies)
 
 ```bash
-# Run unit tests
-npm test
+# Run all 14 unit tests + example campaign validation + visual critic audit
+npm run verify
 
-# Validate a campaign
-node content-studio/scripts/validate-campaign.mjs content-studio/campaigns/001-perplex-content-team --strict-assets
+# Probe installed built-in & optional creative engines
+npm run engines
+
+# Synthesize a beat-synced stereo WAV soundtrack + per-frame RMS JSON
+node content-studio/scripts/studio-sfx.mjs --energy hardware --duration 15 --bpm 120 --out soundtrack.wav --energy-out audio-energy.json
+
+# Audit a campaign (WCAG contrast, reading-time physics, PNG integrity)
+node content-studio/scripts/visual-critic.mjs audit content-studio/campaigns/001-perplex-content-team
+
+# Bake strongest settled hero frame into Frame 0 of any MP4 (yuv420p guaranteed)
+node content-studio/scripts/visual-critic.mjs bake-poster --video launch.mp4 --timestamp 4.5 --poster poster.jpg
 ```
-
----
-
-## Code-Rendered Carousels & 9:16 Reels (Remotion)
-
-To render the included example campaign (`001-perplex-content-team`) into high-res PNG slides, 30fps animated MP4 carousel cards, and a 9:16 vertical Reel:
-
-```bash
-cd remotion && npm install
-cd ..
-node content-studio/scripts/render-campaign.mjs content-studio/campaigns/001-perplex-content-team --strict-assets
-```
-
-Supported flags:
-- `--slides-only` — Render only 1080×1350 PNG stills (`05_out/slides/`)
-- `--cards-only` — Render only 30fps animated 1080×1350 MP4 cards (`05_out/cards/`)
-- `--reel-only` — Render only the 1080×1920 vertical Reel (`05_out/reel-9x16.mp4`)
-- `--slide N` — Re-render a single slide number fast
 
 ---
 
 ## Safe Upgrades & Token Discipline
-- **Lazy-loaded playbooks:** Only the active role's markdown reference is read during a command.
-- **Upgrade-safe installers:** Re-running `install.ps1` or `install.sh` updates skills and scripts while preserving your customized `BRAND.md` and `brand.tokens.json`.
+- **Progressive Disclosure:** `SKILL.md` stays a lean router; domain playbooks (`design-philosophy.md`, `motion-choreography.md`, `spatial-3d.md`, `ai-cinema.md`, `engine-adapters.md`) load strictly on demand.
+- **Upgrade-Safe White-Label Installers:** Re-running `install.ps1` or `install.sh` updates skills, scripts, and templates while leaving `content-studio/brand/` untouched for your own brand.
 
 ---
 

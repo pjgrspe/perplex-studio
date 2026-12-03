@@ -1,67 +1,77 @@
 ---
 name: perplex-studio
 description: >-
-  Brand-agnostic cross-agent content, branding, marketing, and product promo
-  studio. Starts by locking the user's own art direction via an interactive
-  visual picker, then routes that single Brand Project File across every brand
-  surface: social posts & carousels, TikToks & IG Reels (9:16), promo & launch
-  videos (16:9), drop pages & websites, interactive brand apps, and DM/email
-  funnels. Use for /studio commands or when creating promos, ads, carousels,
-  reels, videos, brand websites, or marketing apps for any brand or industry.
+  World-class, brand-agnostic cross-agent Creative OS for branding, marketing,
+  motion video, 3D product visuals, AI cinema direction, websites, and funnels.
+  Locks the user's own art direction and Creative Energy Dial via an interactive
+  visual picker, enforces Virgil Abloh-inspired branding principles plus 8 craft
+  laws and automated visual QA, and runs 100% self-contained (Remotion,
+  procedural beat-synced SFX, Three.js PBR 3D, static/React web) with optional
+  adapters for Hyperframes, Blender CLI, and AI video engines (Gemini Omni,
+  Veo, Higgsfield, Kling). Use for /studio commands or when creating promos,
+  posts, carousels, Reels/TikToks, 16:9 launch trailers, 3D stages, cinema shot
+  sheets, brand websites, or marketing apps.
 ---
 
-# PERPLEX Studios — Universal Cross-Agent Brand & Promo Studio
+# PERPLEX Studio v2 — Universal Cross-Agent Creative OS
 
-> Lock your own art direction once. Route it cleanly across posts, TikToks/Reels, videos, websites, apps, and funnels.
+> Lock your taste and Energy Dial once. Ship across posts, Reels, broadcast launch trailers, 3D stages, AI cinema, drop sites, and funnels — self-contained out of the box, pluggable when power engines are installed.
 
 ## Commands (`/studio <cmd>`)
-Route directly to one mode:
-- `/studio init` -> **Role 0 (Interactive Art-Direction Picker):** Generate 3-4 tailored visual directions for the user's product & launch `node .agents/skills/perplex-studio/scripts/studio-picker.mjs` in the browser so the user can visually compare, tweak colors/fonts/format, read smart recommendations, add custom instructions, and lock `BRAND.md` + `brand.tokens.json`
-- `/studio taste [links|folder]` -> **Role 0 (Taste Synthesizer):** Extract visual DNA from user's moodboard images/links & anti-references -> launch `studio-picker.mjs` with tailored visual proposals -> lock `taste-profile.json`, `BRAND.md`, `brand.tokens.json`
-- `/studio scout <topic|product>` -> **Role 1 (Strategist):** Niche-native sales/content angles, pricing/offer hooks, and proof list -> `01_brief.json`
-- `/studio plan <campaign>` -> **Role 2 (Creative Director):** Multi-surface visual & motion storyboard tailored to this brand -> `02_storyboard.json`
-- `/studio write <campaign>` -> **Role 3 (Copywriter):** Slide/video/web copy, caption, CTA -> `03_copy.json` + `caption.txt` + run mechanical linter
-- `/studio assets <campaign>` -> **Role 4 (Visual Director):** Cohesive single-shoot hero visuals (or stage user's real photos) -> `04_assets/`
-- `/studio render <campaign>` -> **Role 5A (Video & Visual Code Editor):** Author bespoke Remotion templates & render 4:5/1:1 posts, 9:16 TikToks/Reels, and 16:9 promo/launch videos -> `05_out/`
-- `/studio web <project|campaign>` -> **Role 5B (Web & Brand App Builder):** Build token-locked drop pages, websites, storefronts, or interactive brand mini-apps & verify live in browser
-- `/studio package <campaign>` -> **Role 6 (Funnel Packager):** DM autoresponder, order/lead flow, bio, email & launch kit -> `06_funnel/`
-- `/studio verify <campaign>` -> Run `validate-campaign.mjs` (schema, word budgets, zero em-dashes, zero cliché words)
-- `/studio ship <topic>` -> Run the full pipeline across the user's chosen surfaces (post/reel/video/web/app/funnel) with checkpoints after Art Direction and Copy
+- `/studio init` -> **Role 0 (Interactive Art-Direction Picker):** Generate 3–4 tailored visual directions + launch `studio-picker.mjs` in browser to lock palette, typography, **Energy Dial** (`editorial | commercial | kinetic | tactile | hardware`), surface, and `BRAND.md` + `brand.tokens.json`.
+- `/studio taste [links|folder]` -> **Role 0 (Taste Synthesizer):** Extract visual DNA from moodboard references & anti-references -> launch `studio-picker.mjs` -> lock `taste-profile.json`, `BRAND.md`, `brand.tokens.json`.
+- `/studio scout <topic|product>` -> **Role 1 (Strategist):** Niche-native angles, 3% twist, Tourist hook + Purist depth, pricing/offer strategy -> `01_brief.json`.
+- `/studio plan <campaign>` -> **Role 2 (Creative Director):** Multi-surface visual, motion, audio, and 3D/cinema storyboard -> `02_storyboard.json`.
+- `/studio write <campaign>` -> **Role 3 (Copywriter):** Human, zero-slop slide/video/web copy + caption -> `03_copy.json` + `caption.txt` + `validate-campaign.mjs`.
+- `/studio assets <campaign>` -> **Role 4 (Visual Director):** Cohesive single-shoot hero stills, procedural WAV audio (`studio-sfx.mjs`), 3D renders, or cinema keyframes -> `04_assets/`.
+- `/studio render <campaign>` -> **Role 5A (Motion & Video Builder):** Bespoke Remotion (or optional Hyperframes) renders (`4:5`, `9:16`, `16:9`) + procedural audio + `visual-critic.mjs` QA + Frame-0 poster baking -> `05_out/`.
+- `/studio 3d <project|campaign>` -> **Role 5C (3D & Spatial Studio):** Code-first Three.js/WebGL PBR cyclorama studio stage (or optional Blender headless `bpy` render).
+- `/studio cinema <campaign>` -> **Role 5D (AI Cinema Director):** 4-layer camera/lens/velocity shot sheet + locked first/last-frame anchors -> `cinema-shots.json` (routes to Gemini Omni / Higgsfield / Kling / Veo or Remotion camera physics fallback).
+- `/studio web <project|campaign>` -> **Role 5B (Web & Brand App Builder):** Token-locked drop pages, websites, 3D showcases, storefronts, or brand mini-apps verified on mobile & desktop.
+- `/studio package <campaign>` -> **Role 6 (Funnel Packager):** DM autoresponder, lead/order flow, bio, email & launch kit -> `06_funnel/`.
+- `/studio verify <campaign>` -> Run `validate-campaign.mjs` + `visual-critic.mjs` (schema, copy lint, WCAG contrast, reading-time math, safe zones, frame/video checks).
+- `/studio engines` -> Run `detect-engines.mjs` to inspect built-in + optional installed engines (FFmpeg, Remotion, Hyperframes, Blender, Gemini API).
+- `/studio ship <topic>` -> Full end-to-end pipeline across chosen surfaces with checkpoints after Art Direction and Copy.
 
-## Multi-Surface Output Router
-One locked Brand Project File (`BRAND.md` + `brand.tokens.json`) powers every deliverable — lazy-load ONLY the reference needed for the active surface:
-- **Social Posts & Carousels (`4:5`, `1:1`)** -> `role-creative.md` + `role-editor.md`
-- **TikToks, IG Reels & Shorts (`9:16`)** -> `role-creative.md` + `role-editor.md`
-- **Promo & Product Launch Videos (`16:9`)** -> `role-creative.md` + `role-editor.md`
-- **Websites, Drop Pages & Interactive Brand Apps** -> `role-web-app.md`
-- **DM Automation, Email Lists & Launch Kits** -> `role-funnel.md`
+## Core Creative Doctrine (Always On — Details in `references/design-philosophy.md`)
+- **Brand & Cultural Thinking (Virgil Abloh Principles — Style-Agnostic):** Apply the **3% Rule** (surgical twist on proven archetypes), **Tourist + Purist** dual appeal (2-second hook for strangers + hidden craft depth for insiders), **Context Shifting**, **Living Ecosystem** voice, **Open Process (`FREE-GAME`)**, **Ship Over Toxic Perfectionism**, and **Genre-Less Cross-Pollination** (17-year-old compass). Never force quotation-mark streetwear styling onto unrelated brands.
+- **8 Non-Negotiable Craft Laws:** (1) One dominant focal point per frame; (2) Physical materiality over digital plastic; (3) Earned physics motion & zero muddy crossfades; (4) `≥ 0.3s/word` settled read time + `9:16` safe zones (`y: 13%–80%`, clear lower-right `140px`); (5) Show the real thing (sanitize secrets/PII); (6) Unified beat-synced audio & subtle RMS reactivity (zero cheesy equalizer bars); (7) Every frame postable + strongest settled frame baked as Frame 0; (8) Human brand-native voice, zero AI clichés.
 
-## Non-Negotiable Architecture Rules
-1. **Mandatory Art Direction Gate FIRST (Never Force a House Style):** Never assume monochrome streetwear or reuse another brand's templates. Before planning or rendering ANY campaign for a new brand, product, or niche (e.g., food/F&B, fashion drop, skincare, SaaS, local service), verify that a matching `BRAND.md` + `brand.tokens.json` exists for **that specific brand**. If not, run Role 0 (`/studio init` or `/studio taste`) first to settle the user's art direction, color world, typography mood, and conversion format.
-2. **Niche-Matched Layouts (Code Bespoke Templates):** The coding agent's superpower is writing React/Remotion code — not stuffing every business into one fixed template. If the user is selling ₱70 Christmas food, build a warm appetizing food poster + price badge + menu card; if they're launching a streetwear drop, build an editorial lookbook; if they're shipping a dev tool, build a sharp spec showcase.
-3. **Single Source of Truth & Multi-Brand Isolation:** Every role reads `<campaign>/brand.tokens.json` (if present for multi-brand/client work) or `content-studio/brand/brand.tokens.json`. Never leak one brand's logo, quotation-mark styling, or color filter onto another brand.
-4. **Lazy-Load References (Token Discipline):** Open ONLY the reference file needed for the active role:
-   - Brand setup -> [brand-file-schema.md](./references/brand-file-schema.md)
-   - Moodboard synthesis -> [role-taste.md](./references/role-taste.md)
-   - Role 1 (`/studio scout`) -> [role-strategist.md](./references/role-strategist.md)
-   - Role 2 (`/studio plan`) -> [role-creative.md](./references/role-creative.md)
-   - Role 3 (`/studio write`) -> [role-copywriter.md](./references/role-copywriter.md)
-   - Role 4 (`/studio assets`) -> [role-visuals.md](./references/role-visuals.md)
-   - Role 5A (`/studio render`) -> [role-editor.md](./references/role-editor.md)
-   - Role 5B (`/studio web` / `/studio app`) -> [role-web-app.md](./references/role-web-app.md)
-   - Role 6 (`/studio package`) -> [role-funnel.md](./references/role-funnel.md)
-5. **Mechanical Enforcement:** Always run `node .agents/skills/perplex-studio/scripts/validate-campaign.mjs <campaign-dir>` after writing copy and before rendering.
-6. **Visual Proof Before Done:** After rendering `--slides-only`, visually inspect **every rendered slide** (`slide-01.png` .. final CTA) to verify niche fit, legibility, header contrast, and visual coherence before encoding MP4/Reel or declaring done.
+## Progressive-Disclosure Playbook Router (Lazy-Load ONLY What You Need)
+- Philosophy, Energy Dials & Anti-Slop Kill List -> [design-philosophy.md](./references/design-philosophy.md)
+- Brand Project File schema -> [brand-file-schema.md](./references/brand-file-schema.md)
+- Moodboard synthesis -> [role-taste.md](./references/role-taste.md)
+- Strategy & offers -> [role-strategist.md](./references/role-strategist.md)
+- Storyboarding -> [role-creative.md](./references/role-creative.md)
+- Copywriting -> [role-copywriter.md](./references/role-copywriter.md)
+- Hero photography & stills -> [role-visuals.md](./references/role-visuals.md)
+- Remotion & code compositing -> [role-editor.md](./references/role-editor.md)
+- **Broadcast Motion, Choreography & Procedural Audio** -> [motion-choreography.md](./references/motion-choreography.md)
+- **3D & Spatial Craft (Three.js PBR + Blender CLI)** -> [spatial-3d.md](./references/spatial-3d.md)
+- **AI Cinema & First/Last-Frame Direction** -> [ai-cinema.md](./references/ai-cinema.md)
+- **Websites, Drop Pages & Brand Apps** -> [role-web-app.md](./references/role-web-app.md)
+- **Optional Pluggable Engine Adapters** -> [engine-adapters.md](./references/engine-adapters.md)
+- Funnels & launch kits -> [role-funnel.md](./references/role-funnel.md)
 
-## Campaign Directory Contract
-Every campaign lives in `content-studio/campaigns/<NNN>-<slug>/`:
+## Non-Negotiable Execution Rules
+1. **Mandatory Art-Direction Gate FIRST:** Never assume a house style or reuse another brand's tokens. Verify a matching `BRAND.md` + `brand.tokens.json` exists for the active brand; if not, run Role 0 (`studio-picker.mjs`) first.
+2. **Self-Contained Core + Graceful Optional Adapters:** Run `node .agents/skills/perplex-studio/scripts/detect-engines.mjs` before invoking optional engines (`hyperframes`, `blender`, `gemini-omni`). Always fall back cleanly to built-in engines when optional tools aren't installed.
+3. **Mechanical Verification Before Delivery:**
+   - Copy/Schema: `node .agents/skills/perplex-studio/scripts/validate-campaign.mjs <campaign-dir>`
+   - Contrast, Reading Time, Safe Zones & Visual QA: `node .agents/skills/perplex-studio/scripts/visual-critic.mjs audit <campaign-dir>`
+   - Video Thumbnail Ownership: `node .agents/skills/perplex-studio/scripts/visual-critic.mjs bake-poster --video <file.mp4> --timestamp <sec> --poster <poster.jpg>`
+4. **Visual Proof Before Done:** Inspect rendered stills (including **mid-transition frames** for video) and mobile+desktop screenshots for web/3D before reporting completion.
+
+## Campaign Directory Contract (`content-studio/campaigns/<NNN>-<slug>/`)
 ```text
 brand.tokens.json      # Optional per-campaign brand override (falls back to content-studio/brand/brand.tokens.json)
-01_brief.json          # Strategist output (niche angle, offer/price hook, proof list, CTA keyword)
-02_storyboard.json     # Creative Director output (format, bespoke template map, motion cues)
-03_copy.json           # Copywriter output (headlines, menu/offer blocks, body, CTA)
+01_brief.json          # Strategist output (3% twist, Tourist/Purist angle, offer/price hook, CTA)
+02_storyboard.json     # Creative Director output (energyDial, beat timings, bespoke layout/motion map)
+03_copy.json           # Copywriter output (headlines, body, CTA — linted by validate-campaign.mjs)
 caption.txt            # Post caption ready to paste
-04_assets/             # Visual Director outputs (cohesive single-shoot photos or user's real photos)
-05_out/                # Code Editor outputs (slides/*.png, cards/*.mp4, reel-9x16.mp4)
-06_funnel/             # Funnel Packager outputs (dm_reply.md, launch-kit.md, offer_copy.md)
+audio-cues.json        # Optional procedural beat/SFX cue sheet for studio-sfx.mjs
+cinema-shots.json      # Optional 4-layer AI cinema shot sheet + start/end frame anchors
+04_assets/             # Hero stills, procedural soundtrack.wav + audio-energy.json, 3D renders, clips
+05_out/                # slides/*.png, cards/*.mp4, reel-9x16.mp4, launch-16x9.mp4, poster.jpg
+06_funnel/             # dm_reply.md, launch-kit.md, offer_copy.md
 ```
