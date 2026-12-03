@@ -51,7 +51,7 @@ test("buildBrandArtifacts outputs valid white-label brand tokens and BRAND.md", 
 test("studio-picker HTTP server serves UI and locks art direction to disk", async () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "perplex-picker-test-"));
   let lockedPayload = null;
-  const { server, url } = await startPickerServer({
+  const { server, url, lockToken } = await startPickerServer({
     outDir: tmpDir,
     proposals: DEFAULT_PROPOSALS,
     port: 0,
@@ -69,7 +69,7 @@ test("studio-picker HTTP server serves UI and locks art direction to disk", asyn
 
     const postRes = await fetch(`${url}/api/lock`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Studio-Token": lockToken },
       body: JSON.stringify({
         directionId: "warm-artisanal-food",
         directionName: "Warm Artisanal Promo",
@@ -110,7 +110,7 @@ test("studio-picker HTTP server serves UI and locks art direction to disk", asyn
 
 test("renderPickerHtml emits valid client JS and 5 distinct visual archetype stages", () => {
   const html = renderPickerHtml(DEFAULT_PROPOSALS);
-  const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
+  const scriptMatch = html.match(/<script[^>]*>([\s\S]*?)<\/script>/);
   assert.ok(scriptMatch, "Expected inline <script> block");
   // Parse client JS mechanically to catch syntax errors before browser load
   assert.doesNotThrow(() => new Function(scriptMatch[1]));

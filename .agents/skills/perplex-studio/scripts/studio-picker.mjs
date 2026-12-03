@@ -11,13 +11,92 @@
  *   node content-studio/scripts/studio-picker.mjs [--out <dir>] [--proposals <file.json>] [--port 4173] [--no-open]
  */
 
+import crypto from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
+const VALID_ENERGY_DIALS = ["editorial", "commercial", "kinetic", "tactile", "hardware"];
+// Font stacks end up inside HTML style attributes and CSS, so only plain font-name characters are allowed.
+const FONT_STACK_RE = /^[A-Za-z0-9 ,'"._-]{1,200}$/;
+// Logo paths are repo-relative file paths; anything else (markup, URLs with quotes, etc.) is dropped.
+const LOGO_PATH_RE = /^[A-Za-z0-9 _./@()+-]{1,300}$/;
+
+/** Normalize "#abc" / "#AABBCC" to "#AABBCC"; returns null for anything else. */
+export function normalizeHexColor(val) {
+  const s = String(val ?? "").trim();
+  const short = s.match(/^#([0-9a-fA-F]{3})$/);
+  if (short) return `#${[...short[1]].map((c) => c + c).join("")}`.toUpperCase();
+  const full = s.match(/^#([0-9a-fA-F]{6})$/);
+  return full ? `#${full[1]}`.toUpperCase() : null;
+}
+
+/** Returns the font stack if it only contains font-name characters with balanced quotes, else null. */
+export function sanitizeFontStack(val) {
+  const s = String(val ?? "").trim();
+  if (!FONT_STACK_RE.test(s)) return null;
+  if ((s.match(/"/g) || []).length % 2 !== 0 || (s.match(/'/g) || []).length % 2 !== 0) return null;
+  return s;
+}
+
+function sanitizeLogo(logo) {
+  if (!logo || typeof logo !== "object") return undefined;
+  const out = {};
+  for (const key of ["ink", "light"]) {
+    const v = typeof logo[key] === "string" ? logo[key].trim() : "";
+    if (v && LOGO_PATH_RE.test(v) && !v.includes("..")) out[key] = v;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
+function sanitizeTypography(typo) {
+  if (!typo || typeof typo !== "object") return null;
+  const out = {};
+  for (const key of ["display", "editorial", "sans", "mono"]) {
+    const v = sanitizeFontStack(typo[key]);
+    if (v) out[key] = v;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+/**
+ * Proposals come from agent-written JSON or from absorb-brand.mjs scanning a repo, so treat them as
+ * untrusted data: keep only valid hex colors, plain font stacks, safe logo paths, and known enum values.
+ */
+export function normalizeProposals(raw) {
+  const src = raw && typeof raw === "object" ? raw : {};
+  const dirs = Array.isArray(src.directions) && src.directions.length ? src.directions : DEFAULT_PROPOSALS.directions;
+  const directions = dirs
+    .filter((d) => d && typeof d === "object")
+    .map((d, idx) => {
+      const pal = d.palette && typeof d.palette === "object" ? d.palette : {};
+      const palette = {
+        paper: normalizeHexColor(pal.paper) || "#F7F7F5",
+        ink: normalizeHexColor(pal.ink) || "#111111",
+        accent: normalizeHexColor(pal.accent) || "#2F5BEA",
+      };
+      for (const key of ["surface", "muted", "darkSurface", "border", "darkBorder"]) {
+        const hex = normalizeHexColor(pal[key]);
+        if (hex) palette[key] = hex;
+      }
+      const customTypography = sanitizeTypography(d.customTypography);
+      const logo = sanitizeLogo(d.logo);
+      return {
+        ...d,
+        id: String(d.id || `direction-${idx + 1}`),
+        name: String(d.name || `Direction ${idx + 1}`),
+        energyDial: VALID_ENERGY_DIALS.includes(d.energyDial) ? d.energyDial : undefined,
+        palette,
+        customTypography: customTypography || undefined,
+        logo,
+        absorbedFrom: Array.isArray(d.absorbedFrom) ? d.absorbedFrom.map(String) : undefined,
+        sample: d.sample && typeof d.sample === "object" ? d.sample : {},
+      };
+    });
+  return { ...src, directions };
+}
 
 export const DEFAULT_PROPOSALS = {
   projectTitle: "New Brand / Campaign",
@@ -258,7 +337,33 @@ export function computeContrastRatio(hexA, hexB) {
 }
 
 function sanitizeHex(val, fallback) {
-  return HEX_RE.test(String(val || "").trim()) ? String(val).trim().toUpperCase() : fallback;
+  return normalizeHexColor(val) || fallback;
+}
+
+/**
+ * Write brand files into outDir. Any existing file whose content would change is first copied to
+ * outDir/.history/<timestamp>/ so a re-lock never silently destroys hand-edited BRAND.md / tokens.
+ * Returns the backup directory, or null when nothing needed backing up.
+ */
+export function writeBrandFiles(outDir, files) {
+  fs.mkdirSync(outDir, { recursive: true });
+  const changed = Object.entries(files).filter(([name, content]) => {
+    const target = path.join(outDir, name);
+    return fs.existsSync(target) && fs.readFileSync(target, "utf8") !== content;
+  });
+  let backupDir = null;
+  if (changed.length) {
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+    backupDir = path.join(outDir, ".history", stamp);
+    fs.mkdirSync(backupDir, { recursive: true });
+    for (const [name] of changed) {
+      fs.copyFileSync(path.join(outDir, name), path.join(backupDir, name));
+    }
+  }
+  for (const [name, content] of Object.entries(files)) {
+    fs.writeFileSync(path.join(outDir, name), content, "utf8");
+  }
+  return backupDir;
 }
 
 export function buildBrandArtifacts(selection) {
@@ -292,9 +397,7 @@ export function buildBrandArtifacts(selection) {
     ? selection.typographyPreset
     : "heritage-editorial";
   const typo = TYPOGRAPHY_PRESETS[typoKey];
-  const customTypo = selection.customTypography && typeof selection.customTypography === "object"
-    ? selection.customTypography
-    : null;
+  const customTypo = sanitizeTypography(selection.customTypography);
   const resolvedTypography = {
     display: String(customTypo?.display || typo.display),
     editorial: String(customTypo?.editorial || typo.editorial),
@@ -328,14 +431,7 @@ export function buildBrandArtifacts(selection) {
     aesthetic: String(selection.directionId || "custom-direction"),
     energyDial: energyKey,
     stylePack: String(selection.stylePack || "commerce-promo"),
-    ...(selection.logo && typeof selection.logo === "object" && (selection.logo.ink || selection.logo.light)
-      ? {
-          logo: {
-            ...(selection.logo.ink ? { ink: String(selection.logo.ink) } : {}),
-            ...(selection.logo.light ? { light: String(selection.logo.light) } : {}),
-          },
-        }
-      : {}),
+    ...(sanitizeLogo(selection.logo) ? { logo: sanitizeLogo(selection.logo) } : {}),
     ghostLines: ghostParts.length ? ghostParts : ["BRAND", "DROP"],
     palette: {
       paper,
@@ -448,8 +544,8 @@ export function buildBrandArtifacts(selection) {
   return { tokens, brandMarkdown, selectionRecord };
 }
 
-export function renderPickerHtml(proposals) {
-  const safeDataJson = JSON.stringify(proposals)
+export function renderPickerHtml(proposals, { nonce = "", lockToken = "" } = {}) {
+  const safeDataJson = JSON.stringify(normalizeProposals(proposals))
     .replace(/</g, "\\u003c")
     .replace(/>/g, "\\u003e")
     .replace(/&/g, "\\u0026");
@@ -1371,8 +1467,9 @@ html, body {
   </aside>
 </main>
 
-<script>
+<script${nonce ? ` nonce="${nonce}"` : ""}>
 const PROPOSALS = ${safeDataJson};
+const LOCK_TOKEN = ${JSON.stringify(String(lockToken))};
 const directions = PROPOSALS.directions || [];
 let selectedDir = directions.find((d) => d.recommended) || directions[0];
 
@@ -1624,7 +1721,7 @@ function buildPosterHtml(dir, pal, opts) {
       '</div>' +
       compactStage +
       '<div class="mini-copy-block">' +
-        '<h3 class="' + headClass + '" style="font-family:' + headFont + ';color:' + pol.fgColor + '">' + headText + '</h3>' +
+        '<h3 class="' + headClass + '" style="font-family:' + escHtml(headFont) + ';color:' + pol.fgColor + '">' + headText + '</h3>' +
         '<p class="mini-sub" style="color:' + pol.fgColor + '">' + escHtml(opts.subline || dir.sample?.subline || "") + '</p>' +
         '<span class="' + ctaClass + '" style="' + ctaStyle + '">' + escHtml(dir.sample?.ctaLabel || "SWIPE →") + '</span>' +
       '</div>' +
@@ -1737,10 +1834,10 @@ function renderLivePreview(replay = false) {
     sugs.push('<li class="sug-warn">Tip: Food &amp; seasonal products usually convert better in Rich Full Color or Warm Analog Film than B&amp;W.</li>');
   }
   if (state.price && !state.showPriceSeal) {
-    sugs.push('<li>You entered a price (' + state.price + ') — enabling the bold Price Seal on Slide 1 boosts scroll-stop conversion.</li>');
+    sugs.push('<li>You entered a price (' + escHtml(state.price) + ') — enabling the bold Price Seal on Slide 1 boosts scroll-stop conversion.</li>');
   }
   if (state.format === "3-slide-promo") {
-    sugs.push('<li>3-Slide Promo Arc: Slide 1 Craving Hero + Price → Slide 2 Menu/Offer → Slide 3 How to Order (' + state.dmKeyword + ').</li>');
+    sugs.push('<li>3-Slide Promo Arc: Slide 1 Craving Hero + Price → Slide 2 Menu/Offer → Slide 3 How to Order (' + escHtml(state.dmKeyword) + ').</li>');
   } else if (state.format === "5-7-slide-carousel") {
     sugs.push('<li>Editorial Carousel Arc: Cover Hook → 3–5 Focused Plates (1 hero idea per slide) → Clean Monogram CTA.</li>');
   } else if (state.format === "reel-9x16") {
@@ -1819,7 +1916,7 @@ document.getElementById("lock-btn").addEventListener("click", async () => {
   try {
     const res = await fetch("/api/lock", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Studio-Token": LOCK_TOKEN },
       body: JSON.stringify(state),
     });
     const data = await res.json();
@@ -1847,61 +1944,127 @@ renderLivePreview();
 </html>`;
 }
 
+function safeTokenEqual(a, b) {
+  const ab = Buffer.from(String(a || ""));
+  const bb = Buffer.from(String(b || ""));
+  return ab.length === bb.length && crypto.timingSafeEqual(ab, bb);
+}
+
+/**
+ * Local-only picker server. Hardening:
+ *  - binds to 127.0.0.1 only
+ *  - rejects requests whose Host header is not 127.0.0.1/localhost:<port> (DNS-rebinding guard)
+ *  - /api/lock requires application/json (forces a CORS preflight that we never answer),
+ *    a matching Origin when one is sent, and a per-session token embedded in the served page
+ *  - strict CSP with a per-response script nonce, so injected markup cannot run script
+ */
 export function startPickerServer({ outDir, proposals = DEFAULT_PROPOSALS, port = 4173, onLocked }) {
-  const html = renderPickerHtml(proposals);
+  const normalized = normalizeProposals(proposals);
+  const lockToken = crypto.randomBytes(24).toString("hex");
+  let boundPort = port;
+
+  const allowedHost = (host) => {
+    const h = String(host || "").toLowerCase();
+    return h === `127.0.0.1:${boundPort}` || h === `localhost:${boundPort}`;
+  };
+  const sendJson = (res, status, body) => {
+    res.writeHead(status, {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+    });
+    res.end(JSON.stringify(body));
+  };
 
   const server = http.createServer((req, res) => {
     const urlPath = (req.url || "/").split("?")[0];
 
+    if (!allowedHost(req.headers.host)) {
+      sendJson(res, 403, { error: "Forbidden host" });
+      return;
+    }
+
     if (req.method === "GET" && urlPath === "/") {
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-      res.end(html);
+      const nonce = crypto.randomBytes(16).toString("base64");
+      res.writeHead(200, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer",
+        "X-Frame-Options": "DENY",
+        "Content-Security-Policy": [
+          "default-src 'none'",
+          `script-src 'nonce-${nonce}'`,
+          "style-src 'unsafe-inline' https://fonts.googleapis.com",
+          "font-src https://fonts.gstatic.com",
+          "img-src data:",
+          "connect-src 'self'",
+          "base-uri 'none'",
+          "form-action 'none'",
+          "frame-ancestors 'none'",
+        ].join("; "),
+      });
+      res.end(renderPickerHtml(normalized, { nonce, lockToken }));
       return;
     }
 
     if (req.method === "GET" && urlPath === "/api/proposals") {
-      res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-      res.end(JSON.stringify(proposals));
+      sendJson(res, 200, normalized);
       return;
     }
 
     if (req.method === "POST" && urlPath === "/api/lock") {
+      const origin = req.headers.origin;
+      if (origin && origin !== `http://127.0.0.1:${boundPort}` && origin !== `http://localhost:${boundPort}`) {
+        sendJson(res, 403, { error: "Cross-origin request rejected" });
+        return;
+      }
+      if (!/^application\/json\b/i.test(String(req.headers["content-type"] || ""))) {
+        sendJson(res, 415, { error: "Content-Type must be application/json" });
+        return;
+      }
+      if (!safeTokenEqual(req.headers["x-studio-token"], lockToken)) {
+        sendJson(res, 403, { error: "Missing or invalid picker session token" });
+        return;
+      }
+
       let body = "";
+      let tooLarge = false;
+      req.setEncoding("utf8");
       req.on("data", (chunk) => {
+        if (tooLarge) return;
         body += chunk;
         if (body.length > 1024 * 1024) {
-          res.writeHead(413, { "Content-Type": "application/json" });
-          res.end(JSON.stringify({ error: "Payload too large" }));
+          tooLarge = true;
+          sendJson(res, 413, { error: "Payload too large" });
           req.destroy();
         }
       });
       req.on("end", () => {
+        if (tooLarge) return;
         try {
           const selection = JSON.parse(body || "{}");
+          if (!String(selection.brandName || "").trim()) {
+            sendJson(res, 400, { error: "Brand name is required" });
+            return;
+          }
           const { tokens, brandMarkdown, selectionRecord } = buildBrandArtifacts(selection);
-          fs.mkdirSync(outDir, { recursive: true });
+          const backupDir = writeBrandFiles(outDir, {
+            "brand.tokens.json": JSON.stringify(tokens, null, 2) + "\n",
+            "BRAND.md": brandMarkdown,
+            "art-direction-selection.json": JSON.stringify(selectionRecord, null, 2) + "\n",
+          });
           const tokensPath = path.join(outDir, "brand.tokens.json");
           const brandMdPath = path.join(outDir, "BRAND.md");
           const selectionPath = path.join(outDir, "art-direction-selection.json");
 
-          fs.writeFileSync(tokensPath, JSON.stringify(tokens, null, 2) + "\n", "utf8");
-          fs.writeFileSync(brandMdPath, brandMarkdown, "utf8");
-          fs.writeFileSync(selectionPath, JSON.stringify(selectionRecord, null, 2) + "\n", "utf8");
-
-          res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-          res.end(
-            JSON.stringify({
-              ok: true,
-              files: { tokensPath, brandMdPath, selectionPath },
-            })
-          );
+          sendJson(res, 200, { ok: true, files: { tokensPath, brandMdPath, selectionPath }, backupDir });
 
           if (typeof onLocked === "function") {
-            onLocked({ tokensPath, brandMdPath, selectionPath, selectionRecord });
+            onLocked({ tokensPath, brandMdPath, selectionPath, selectionRecord, backupDir });
           }
         } catch (err) {
-          res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
-          res.end(JSON.stringify({ error: err.message }));
+          sendJson(res, 400, { error: err.message });
         }
       });
       return;
@@ -1915,8 +2078,8 @@ export function startPickerServer({ outDir, proposals = DEFAULT_PROPOSALS, port 
     server.once("error", reject);
     server.listen(port, "127.0.0.1", () => {
       const addr = server.address();
-      const actualPort = typeof addr === "object" && addr ? addr.port : port;
-      resolve({ server, port: actualPort, url: `http://127.0.0.1:${actualPort}` });
+      boundPort = typeof addr === "object" && addr ? addr.port : port;
+      resolve({ server, port: boundPort, url: `http://127.0.0.1:${boundPort}`, lockToken });
     });
   });
 }
@@ -1955,8 +2118,9 @@ export async function runCli(args = process.argv.slice(2)) {
   }
 
   let running;
-  const handleLocked = ({ tokensPath, brandMdPath, selectionPath }) => {
+  const handleLocked = ({ tokensPath, brandMdPath, selectionPath, backupDir }) => {
     console.log(`\n[locked] Art direction saved:`);
+    if (backupDir) console.log(`  (previous brand files backed up to ${backupDir})`);
     console.log(`  - ${tokensPath}`);
     console.log(`  - ${brandMdPath}`);
     console.log(`  - ${selectionPath}`);

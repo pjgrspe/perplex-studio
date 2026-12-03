@@ -1,20 +1,24 @@
 # PERPLEX Studios Cross-Agent Installer (PowerShell 5.1+ and 7+)
 # Works BOTH via `irm https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.ps1 | iex`
-# AND locally via `.\install.ps1 [-Scope Project|Global] [-TargetDir PATH] [-WithRemotion]`
+# AND locally via `.\install.ps1 [-Scope Project|Global] [-TargetDir PATH] [-WithRemotion] [-ForceRemotion]`
+# Re-running is upgrade-safe: skill files are refreshed, content-studio/brand/ is never touched, and existing
+# remotion/ files (which you may have customized) are preserved unless you pass -ForceRemotion.
 
 $ErrorActionPreference = "Stop"
 
 $Scope = if ($env:PERPLEX_SCOPE) { $env:PERPLEX_SCOPE } else { "Project" }
 $TargetDir = (Get-Location).Path
 $WithRemotion = ($env:PERPLEX_WITH_REMOTION -eq "1" -or $env:PERPLEX_WITH_REMOTION -eq "true")
+$ForceRemotion = $false
 
 for ($i = 0; $i -lt $args.Count; $i++) {
     switch -Regex ([string]$args[$i]) {
-        '^-Scope$'        { if ($i + 1 -lt $args.Count) { $Scope = [string]$args[++$i] } }
-        '^-TargetDir$'    { if ($i + 1 -lt $args.Count) { $TargetDir = [string]$args[++$i] } }
-        '^-WithRemotion$' { $WithRemotion = $true }
+        '^-Scope$'         { if ($i + 1 -lt $args.Count) { $Scope = [string]$args[++$i] } }
+        '^-TargetDir$'     { if ($i + 1 -lt $args.Count) { $TargetDir = [string]$args[++$i] } }
+        '^-WithRemotion$'  { $WithRemotion = $true }
+        '^-ForceRemotion$' { $WithRemotion = $true; $ForceRemotion = $true }
         '^-h$|^--help$' {
-            Write-Host "Usage: install.ps1 [-Scope Project|Global] [-TargetDir PATH] [-WithRemotion]"
+            Write-Host "Usage: install.ps1 [-Scope Project|Global] [-TargetDir PATH] [-WithRemotion] [-ForceRemotion]"
             return
         }
     }
@@ -150,7 +154,7 @@ if ($Scope -eq "Project") {
 
     if ($WithRemotion) {
         foreach ($rel in $RemotionFiles) {
-            Install-StudioFile -RepoRelativePath $rel -DestinationPath (Join-Path $resolvedTarget ($rel -replace "/", "\")) -AllowOverwrite $true
+            Install-StudioFile -RepoRelativePath $rel -DestinationPath (Join-Path $resolvedTarget ($rel -replace "/", "\")) -AllowOverwrite $ForceRemotion
         }
     }
 
@@ -160,6 +164,9 @@ if ($Scope -eq "Project") {
     Write-Host "  New brand?     Run '/perplex-studio init' (or 'node .agents/skills/perplex-studio/scripts/studio-picker.mjs') to lock a fresh direction."
     if ($WithRemotion) {
         Write-Host "  Remotion: run 'cd remotion && npm install' to enable PNG/MP4/Reel/16:9 rendering."
+        if (-not $ForceRemotion) {
+            Write-Host "  Existing remotion/ files were preserved. Pass -ForceRemotion to overwrite them with the latest starter."
+        }
     } else {
         Write-Host "  Tip: pass -WithRemotion (or set PERPLEX_WITH_REMOTION=1) to also install Remotion starter templates."
     }

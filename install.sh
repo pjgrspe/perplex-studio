@@ -4,11 +4,14 @@
 #   curl -fsSL https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.sh | bash
 #   curl -fsSL https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.sh | bash -s -- --with-remotion
 #   curl -fsSL https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.sh | bash -s -- --global
+# Re-running is upgrade-safe: skill files are refreshed, content-studio/brand/ is never touched, and existing
+# remotion/ files (which you may have customized) are preserved unless you pass --force-remotion.
 set -euo pipefail
 
 SCOPE="project"
 TARGET_DIR="$(pwd)"
 WITH_REMOTION="false"
+FORCE_REMOTION="false"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -16,8 +19,9 @@ while [[ $# -gt 0 ]]; do
     --project) SCOPE="project"; shift ;;
     --target) TARGET_DIR="$2"; shift 2 ;;
     --with-remotion) WITH_REMOTION="true"; shift ;;
+    --force-remotion) WITH_REMOTION="true"; FORCE_REMOTION="true"; shift ;;
     -h|--help)
-      echo "Usage: install.sh [--project|--global] [--target DIR] [--with-remotion]"
+      echo "Usage: install.sh [--project|--global] [--target DIR] [--with-remotion] [--force-remotion]"
       exit 0
       ;;
     *) echo "Unknown option: $1" >&2; exit 1 ;;
@@ -130,7 +134,7 @@ if [[ "$SCOPE" == "project" ]]; then
       "remotion/src/studio/ProofWidgets.tsx" \
       "remotion/src/studio/SlideRenderer.tsx" \
       "remotion/src/studio/StudioCompositions.tsx"; do
-      install_file "$rel" "$TARGET_DIR/$rel" "true"
+      install_file "$rel" "$TARGET_DIR/$rel" "$FORCE_REMOTION"
     done
   fi
 
@@ -140,6 +144,9 @@ if [[ "$SCOPE" == "project" ]]; then
   echo "  New brand?     Run '/perplex-studio init' (or 'node .agents/skills/perplex-studio/scripts/studio-picker.mjs') to lock a fresh direction."
   if [[ "$WITH_REMOTION" == "true" ]]; then
     echo "  Remotion: run 'cd remotion && npm install' to enable PNG/MP4/Reel/16:9 rendering."
+    if [[ "$FORCE_REMOTION" != "true" ]]; then
+      echo "  Existing remotion/ files were preserved. Pass --force-remotion to overwrite them with the latest starter."
+    fi
   else
     echo "  Tip: pass --with-remotion to also install Remotion starter templates."
   fi

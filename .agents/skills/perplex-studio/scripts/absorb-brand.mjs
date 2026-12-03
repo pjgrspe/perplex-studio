@@ -18,7 +18,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { buildBrandArtifacts, computeContrastRatio } from "./studio-picker.mjs";
+import { buildBrandArtifacts, computeContrastRatio, sanitizeFontStack, writeBrandFiles } from "./studio-picker.mjs";
 
 const SKIP_DIRS = new Set([
   "node_modules",
@@ -224,43 +224,44 @@ function isGenericFont(name) {
   );
 }
 
+const SAFE_FONT_NAME_RE = /^[A-Za-z0-9 ._-]{1,60}$/;
+
+function addFont(fonts, name, stack, source, contextKey = "") {
+  if (!name || isGenericFont(name) || !SAFE_FONT_NAME_RE.test(name)) return;
+  const bucket = classifyFontBucket(name, contextKey);
+  if (fonts[bucket].some((f) => f.name.toLowerCase() === name.toLowerCase())) return;
+  const fallback = bucket === "mono" ? "monospace" : bucket === "editorial" ? "Georgia, serif" : "sans-serif";
+  // Repo-supplied stacks are untrusted: keep them only if they are plain font lists.
+  const safeStack = (stack && sanitizeFontStack(stack)) || `'${name}', ${fallback}`;
+  fonts[bucket].push({ name, stack: safeStack, source });
+}
+
 function extractFonts(content, relPath, fonts) {
+  let m;
   // 1. Google Fonts URL: family=Inter+Tight:wght@600;700&family=Instrument+Serif
   const gfRe = /family=([A-Za-z0-9+_-]+)(?::[^&"'\s)]*)?/g;
-  let m;
   while ((m = gfRe.exec(content)) !== null) {
-    const name = cleanFontName(m[1]);
-    if (!name || isGenericFont(name)) continue;
-    const bucket = classifyFontBucket(name);
-    if (!fonts[bucket].some((f) => f.name.toLowerCase() === name.toLowerCase())) {
-      fonts[bucket].push({ name, stack: `'${name}', ${bucket === "mono" ? "monospace" : bucket === "editorial" ? "Georgia, serif" : "sans-serif"}`, source: relPath });
-    }
+    addFont(fonts, cleanFontName(m[1]), null, relPath);
   }
 
   // 2. next/font/google imports: import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google"
   const nextFontRe = /import\s*\{([^}]+)\}\s*from\s*["']next\/font\/google["']/g;
   while ((m = nextFontRe.exec(content)) !== null) {
     for (const part of m[1].split(",")) {
-      const name = cleanFontName(part.split(/\s+as\s+/i)[0]);
-      if (!name || isGenericFont(name)) continue;
-      const bucket = classifyFontBucket(name);
-      if (!fonts[bucket].some((f) => f.name.toLowerCase() === name.toLowerCase())) {
-        fonts[bucket].push({ name, stack: `'${name}', ${bucket === "mono" ? "monospace" : bucket === "editorial" ? "Georgia, serif" : "sans-serif"}`, source: relPath });
-      }
+      addFont(fonts, cleanFontName(part.split(/\s+as\s+/i)[0]), null, relPath);
     }
   }
 
   // 3. CSS custom font vars: --font-display: 'Space Grotesk', sans-serif;
+  //    Skip non-family tokens such as --font-size-base / --font-weight-bold / --font-feature-settings.
   const cssFontVarRe = /(--font(?:-[a-zA-Z0-9_-]+)?)\s*:\s*([^;}\n]+)/g;
   while ((m = cssFontVarRe.exec(content)) !== null) {
     const varName = m[1];
+    if (/(size|weight|leading|line-height|tracking|letter|feature|variation|style|smoothing|stretch|optical|synthesis)/i.test(varName)) continue;
     const stackRaw = m[2].trim();
     const first = cleanFontName(stackRaw.split(",")[0]);
-    if (!first || isGenericFont(first)) continue;
-    const bucket = classifyFontBucket(first, varName);
-    if (!fonts[bucket].some((f) => f.name.toLowerCase() === first.toLowerCase())) {
-      fonts[bucket].push({ name: first, stack: stackRaw, source: `${relPath} (${varName})` });
-    }
+    if (/^[\d.]/.test(first)) continue;
+    addFont(fonts, first, stackRaw, `${relPath} (${varName})`, varName);
   }
 }
 
@@ -395,15 +396,8 @@ export function analyzeRepoBrand(repoDir) {
       if (dep.startsWith("@fontsource/")) {
         const rawName = dep.replace("@fontsource/", "").replace(/-/g, " ");
         const pretty = rawName.replace(/\b\w/g, (c) => c.toUpperCase());
-        const bucket = classifyFontBucket(pretty);
-        if (!fonts[bucket].some((f) => f.name.toLowerCase() === pretty.toLowerCase())) {
-          fonts[bucket].push({
-            name: pretty,
-            stack: `'${pretty}', ${bucket === "mono" ? "monospace" : bucket === "editorial" ? "Georgia, serif" : "sans-serif"}`,
-            source: `package.json (${dep})`,
-          });
-          scannedSources.add("package.json");
-        }
+        addFont(fonts, pretty, null, `package.json (${dep})`);
+        scannedSources.add("package.json");
       }
     }
   }
@@ -729,13 +723,14 @@ export function lockAbsorbedBrand(report, outDir, options = {}) {
   });
 
   const absOut = path.resolve(outDir);
-  fs.mkdirSync(absOut, { recursive: true });
-  fs.writeFileSync(path.join(absOut, "brand.tokens.json"), JSON.stringify(tokens, null, 2) + "\n", "utf8");
-  fs.writeFileSync(path.join(absOut, "BRAND.md"), brandMarkdown, "utf8");
-  fs.writeFileSync(path.join(absOut, "art-direction-selection.json"), JSON.stringify(selectionRecord, null, 2) + "\n", "utf8");
-  fs.writeFileSync(path.join(absOut, "absorbed-brand-report.json"), JSON.stringify(report, null, 2) + "\n", "utf8");
+  const backupDir = writeBrandFiles(absOut, {
+    "brand.tokens.json": JSON.stringify(tokens, null, 2) + "\n",
+    "BRAND.md": brandMarkdown,
+    "art-direction-selection.json": JSON.stringify(selectionRecord, null, 2) + "\n",
+    "absorbed-brand-report.json": JSON.stringify(report, null, 2) + "\n",
+  });
 
-  return { outDir: absOut, tokens, report };
+  return { outDir: absOut, tokens, report, backupDir };
 }
 
 function getArg(args, flag, fallback = null) {
@@ -767,6 +762,7 @@ export function runCli(argv = process.argv.slice(2)) {
     console.log(
       `PASS: Absorbed & locked existing brand "${report.brandName}" (${report.polarity}, ${report.confidence} confidence) -> ${locked.outDir}`
     );
+    if (locked.backupDir) console.log(`  Previous brand files backed up to ${locked.backupDir}`);
     return;
   }
 

@@ -129,3 +129,54 @@ test("install.ps1 project install works into a path with spaces", { skip: !PWSH 
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+function assertRemotionPreservation(runInstall, target) {
+  const tpl = path.join(target, "remotion", "src", "studio", "SlideRenderer.tsx");
+  let res = runInstall(["remotion"]);
+  assert.equal(res.status, 0, `install --with-remotion failed: ${res.stderr}${res.stdout}`);
+  fs.appendFileSync(tpl, "\n// MY BESPOKE TEMPLATE\n");
+  res = runInstall(["remotion"]);
+  assert.equal(res.status, 0, `re-install failed: ${res.stderr}${res.stdout}`);
+  assert.ok(fs.readFileSync(tpl, "utf8").includes("MY BESPOKE TEMPLATE"), "re-install overwrote customized remotion/ files");
+  res = runInstall(["force"]);
+  assert.equal(res.status, 0, `forced re-install failed: ${res.stderr}${res.stdout}`);
+  assert.ok(!fs.readFileSync(tpl, "utf8").includes("MY BESPOKE TEMPLATE"), "--force-remotion should refresh remotion/ files");
+}
+
+test("install.ps1 re-install preserves customized remotion/ files unless -ForceRemotion", { skip: !PWSH && "PowerShell not available", timeout: 240000 }, () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "perplex install ps remotion "));
+  try {
+    const clone = makeTempClone(root);
+    const target = path.join(root, "proj");
+    fs.mkdirSync(target);
+    assertRemotionPreservation(
+      ([mode]) =>
+        spawnSync(
+          PWSH,
+          ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(clone, "install.ps1"), "-TargetDir", target, mode === "force" ? "-ForceRemotion" : "-WithRemotion"],
+          { encoding: "utf8" }
+        ),
+      target
+    );
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("install.sh re-install preserves customized remotion/ files unless --force-remotion", { skip: !RUN_SH_E2E && "bash e2e disabled (set STUDIO_TEST_SH_E2E=1 on Windows)", timeout: 900000 }, () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "perplex install sh remotion "));
+  try {
+    const clone = makeTempClone(root);
+    const target = path.join(root, "proj");
+    fs.mkdirSync(target);
+    assertRemotionPreservation(
+      ([mode]) =>
+        spawnSync(BASH, [posix(path.join(clone, "install.sh")), "--target", posix(target), mode === "force" ? "--force-remotion" : "--with-remotion"], {
+          encoding: "utf8",
+        }),
+      target
+    );
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
