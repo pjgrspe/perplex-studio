@@ -22,7 +22,7 @@ A brand-agnostic, cross-agent **Creative OS** for **Claude Code**, **Antigravity
     <td align="center"><img src="docs/gallery/media/ninth-room-03.webp" alt="Ninth Room poster Stack" width="230" /><br/><sub>Seed 3 — <em>Stack</em></sub></td>
   </tr>
   <tr>
-    <td align="center" colspan="2"><img src="docs/gallery/media/ledgerly-trailer.webp" alt="Ledgerly product trailer" width="570" /><br/><sub><strong>Ledgerly</strong> — SaaS trailer where the product UI is live React, not a screen capture</sub></td>
+    <td align="center" colspan="2"><img src="docs/gallery/media/ledgerly-trailer.webp" alt="Ledgerly product trailer" width="570" /><br/><sub><strong>Ledgerly</strong> — bookkeeping trailer art-directed as a columnar ledger; the UI is live React, not a screen capture</sub></td>
     <td align="center"><img src="docs/gallery/media/ledgerly-ad.webp" alt="Ledgerly 4:5 ad" width="230" /><br/><sub><strong>Commercial</strong> dial — 4:5 ad</sub></td>
   </tr>
 </table>

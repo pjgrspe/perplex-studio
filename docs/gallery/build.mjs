@@ -34,7 +34,7 @@ const PIECES = [
   { name: "ninth-room-01", id: "NinthRoom01", still: 89, video: true },
   { name: "ninth-room-02", id: "NinthRoom02", still: 89 },
   { name: "ninth-room-03", id: "NinthRoom03", still: 89 },
-  { name: "ledgerly-trailer", id: "LedgerlyTrailer", still: 195, video: true },
+  { name: "ledgerly-trailer", id: "LedgerlyTrailer", still: 218, video: true, strip: [55, 110, 160, 200, 230, 285] },
   { name: "ledgerly-ad", id: "LedgerlyAd", still: 0 },
 ];
 
