@@ -75,17 +75,13 @@ export function runCli(args = process.argv.slice(2)) {
   }
   console.log(`[ok] Campaign validated: ${path.basename(campaignDir)}`);
 
-  // 2. Locate Remotion project with friendly first-run onboarding if missing
+  // 2. Locate Remotion project with clear local setup instructions if missing
   const { remotionDir, installed } = findRemotionDir(campaignDir, process.cwd());
   if (!remotionDir) {
-    console.error("\nRemotion starter templates are not installed in this workspace yet.");
-    console.error("Install them in 1 command:");
-    console.error(
-      '  macOS / Linux:  curl -fsSL https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.sh | bash -s -- --with-remotion && (cd remotion && npm install)'
-    );
-    console.error(
-      '  Windows (PS):   $env:PERPLEX_WITH_REMOTION="1"; irm https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.ps1 | iex; cd remotion; npm install'
-    );
+    console.error("\nRemotion project directory not found in this workspace.");
+    console.error("Set up a local Remotion workspace first, then re-run render-campaign.mjs:");
+    console.error("  1. Create or copy a local `remotion/` workspace (e.g. `npx create-video@latest remotion` or clone & inspect the starter templates before copying `remotion/`).");
+    console.error("  2. Install dependencies inside it: `cd remotion && npm install`");
     process.exit(1);
   }
   if (!installed) {

@@ -1400,6 +1400,15 @@ const state = {
   antiReferences: "",
 };
 
+function escHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function hexLum(hex) {
   const c = (hex || "#000000").replace("#", "");
   if (c.length !== 6) return 0;
@@ -1574,14 +1583,14 @@ function buildPosterHtml(dir, pal, opts) {
   const headFont = opts.customTypography?.display
     ? opts.customTypography.display
     : (isSerifHead ? "'Instrument Serif', Georgia, serif" : "'Inter Tight', sans-serif");
-  const rawHead = opts.headline || dir.sample?.headline || "Headline";
+  const rawHead = escHtml(opts.headline || dir.sample?.headline || "Headline");
   const headText = opts.quoteAccent
-    ? rawHead.replace(/(\\S+)$/, '<span style="font-family:\\'Instrument Serif\\',serif;font-style:italic;"><span style="color:' + pal.accent + '">&ldquo;</span>$1<span style="color:' + pal.accent + '">&rdquo;</span></span>')
+    ? rawHead.replace(/(\\S+)$/, '<span style="font-family:Instrument Serif,serif;font-style:italic;"><span style="color:' + pal.accent + '">&ldquo;</span>$1<span style="color:' + pal.accent + '">&rdquo;</span></span>')
     : (archetype === "kinetic"
         ? rawHead.replace(/(\\S+)$/, '<span style="color:' + pal.accent + '">$1</span>')
         : rawHead);
   const seal = opts.showPriceSeal && opts.price
-    ? '<div class="mini-seal" style="background:' + pal.accent + ';color:' + pol.btnText + '">' + opts.price + '</div>'
+    ? '<div class="mini-seal" style="background:' + pal.accent + ';color:' + pol.btnText + '">' + escHtml(opts.price) + '</div>'
     : "";
   const goldFrame = archetype === "tactile" ? '<div class="mini-frame"></div>' : "";
   const headClass = "mini-headline" + (archetype === "editorial" ? " is-editorial" : archetype === "kinetic" ? " is-kinetic" : "");
@@ -1592,7 +1601,7 @@ function buildPosterHtml(dir, pal, opts) {
     : "background:" + pal.accent + ";color:" + pol.btnText + (archetype === "hardware" ? ";border-color:" + pol.fgColor : "");
 
   const browserBar = opts.previewFormat === "landing-drop-page" || opts.previewFormat === "interactive-brand-app"
-    ? '<div class="preview-browser-bar" style="color:' + pol.fgColor + '"><span>● ● ●</span><span>' + (opts.eyebrow || "BRAND").toLowerCase().replace(/[^a-z0-9]/g, "") + '.app</span></div>'
+    ? '<div class="preview-browser-bar" style="color:' + pol.fgColor + '"><span>● ● ●</span><span>' + escHtml((opts.eyebrow || "BRAND").toLowerCase().replace(/[^a-z0-9]/g, "")) + '.app</span></div>'
     : "";
   const safeZone = opts.previewFormat === "reel-9x16" ? '<div class="preview-safezone"></div>' : "";
   const timeline = opts.previewFormat === "launch-video-16x9"
@@ -1610,14 +1619,14 @@ function buildPosterHtml(dir, pal, opts) {
       goldFrame +
       seal +
       '<div class="mini-eyebrow-row" style="color:' + pol.fgColor + '">' +
-        '<span class="mini-eyebrow">' + (opts.eyebrow || dir.sample?.eyebrow || "DROP 001") + '</span>' +
+        '<span class="mini-eyebrow">' + escHtml(opts.eyebrow || dir.sample?.eyebrow || "DROP 001") + '</span>' +
         '<span class="mini-dial-tag" style="color:' + safeAccentText + ';border-color:' + safeAccentText + '">' + dialInfo.cue + '</span>' +
       '</div>' +
       compactStage +
       '<div class="mini-copy-block">' +
         '<h3 class="' + headClass + '" style="font-family:' + headFont + ';color:' + pol.fgColor + '">' + headText + '</h3>' +
-        '<p class="mini-sub" style="color:' + pol.fgColor + '">' + (opts.subline || dir.sample?.subline || "") + '</p>' +
-        '<span class="' + ctaClass + '" style="' + ctaStyle + '">' + (dir.sample?.ctaLabel || "SWIPE →") + '</span>' +
+        '<p class="mini-sub" style="color:' + pol.fgColor + '">' + escHtml(opts.subline || dir.sample?.subline || "") + '</p>' +
+        '<span class="' + ctaClass + '" style="' + ctaStyle + '">' + escHtml(dir.sample?.ctaLabel || "SWIPE →") + '</span>' +
       '</div>' +
       timeline,
   };
@@ -1653,10 +1662,10 @@ function renderCards() {
         built.html +
       '</div>' +
       '<div class="card-meta-top">' +
-        '<span class="card-name">' + dir.name + '</span>' +
+        '<span class="card-name">' + escHtml(dir.name) + '</span>' +
         (dir.recommended ? '<span class="rec-badge">Recommended</span>' : '') +
       '</div>' +
-      '<p class="card-rationale">' + dir.rationale + '</p>' +
+      '<p class="card-rationale">' + escHtml(dir.rationale) + '</p>' +
       '<div class="card-footer-row">' +
         '<div class="swatch-row">' +
           '<span class="swatch-chip" style="background:' + dir.palette.paper + '" title="Canvas: ' + dir.palette.paper + '"></span>' +
@@ -1913,12 +1922,15 @@ export function startPickerServer({ outDir, proposals = DEFAULT_PROPOSALS, port 
 }
 
 function openBrowser(url) {
+  if (!/^http:\/\/127\.0\.0\.1:\d+\/?$/.test(String(url || ""))) {
+    return;
+  }
   if (process.platform === "win32") {
-    spawn("cmd", ["/c", "start", "", url], { detached: true, stdio: "ignore" }).unref();
+    spawn("cmd", ["/c", "start", "", url], { detached: true, stdio: "ignore", shell: false }).unref();
   } else if (process.platform === "darwin") {
-    spawn("open", [url], { detached: true, stdio: "ignore" }).unref();
+    spawn("open", [url], { detached: true, stdio: "ignore", shell: false }).unref();
   } else {
-    spawn("xdg-open", [url], { detached: true, stdio: "ignore" }).unref();
+    spawn("xdg-open", [url], { detached: true, stdio: "ignore", shell: false }).unref();
   }
 }
 

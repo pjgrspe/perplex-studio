@@ -287,3 +287,35 @@ test("CLI scripts execute cleanly when invoked through a symlinked skill directo
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test("skill package contains zero pipe-to-shell commands or raw.githubusercontent.com download URLs", () => {
+  const thisDir = path.dirname(fileURLToPath(import.meta.url));
+  const skillRoot = path.resolve(thisDir, "..", "..", ".agents", "skills", "perplex-studio");
+
+  function walk(dir) {
+    const out = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...walk(full));
+      else if (entry.isFile()) out.push(full);
+    }
+    return out;
+  }
+
+  const forbidden = [
+    /curl\s+[^|\n]*\|\s*(ba)?sh/i,
+    /\birm\b[^|\n]*\|\s*iex\b/i,
+    /raw\.githubusercontent\.com/i,
+  ];
+
+  for (const file of walk(skillRoot)) {
+    const content = fs.readFileSync(file, "utf8");
+    for (const re of forbidden) {
+      assert.equal(
+        re.test(content),
+        false,
+        `Forbidden remote pipe-to-shell or raw GitHub download URL found in ${path.relative(skillRoot, file)}`
+      );
+    }
+  }
+});
