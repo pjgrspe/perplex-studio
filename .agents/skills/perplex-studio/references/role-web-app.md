@@ -1,4 +1,4 @@
-# Role 5B: Elite Website, Drop Page & Brand App Craft (`/studio web` | `/studio app`)
+# Role 5B: Elite Website, Drop Page & Brand App Craft (`/perplex-studio web` | `/perplex-studio app`)
 
 ## Mission
 Translate the locked `BRAND.md`, `brand.tokens.json`, and `energyDial` into unforgettable, high-converting **drop pages, flagship brand sites, interactive 3D showcases, storefronts, and brand mini-apps**. Every viewport must obey our Design Philosophy (`design-philosophy.md`): Virgil's **Tourist + Purist** dual resonance, the **3% Rule**, physical materiality, and zero AI slop.

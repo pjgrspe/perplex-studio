@@ -125,7 +125,7 @@ function Install-SkillToDir {
     }
 }
 
-Write-Host "Installing PERPLEX Studios (/studio) - Scope: $Scope..." -ForegroundColor Cyan
+Write-Host "Installing PERPLEX Studios (/perplex-studio) - Scope: $Scope..." -ForegroundColor Cyan
 
 if ($Scope -eq "Project") {
     $resolvedTarget = (Resolve-Path $TargetDir).Path
@@ -142,7 +142,7 @@ if ($Scope -eq "Project") {
     Install-StudioFile -RepoRelativePath "content-studio/scripts/studio-sfx.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\studio-sfx.mjs") -AllowOverwrite $true
     Install-StudioFile -RepoRelativePath "content-studio/scripts/visual-critic.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\visual-critic.mjs") -AllowOverwrite $true
 
-    # Leave content-studio/brand/ clean (zero pre-baked branding) so /studio absorb or /studio init locks YOUR brand
+    # Leave content-studio/brand/ clean (zero pre-baked branding) so /perplex-studio absorb or /perplex-studio init locks YOUR brand
     $brandDir = Join-Path $resolvedTarget "content-studio\brand"
     if (-not (Test-Path $brandDir)) {
         New-Item -ItemType Directory -Force -Path $brandDir | Out-Null
@@ -155,9 +155,9 @@ if ($Scope -eq "Project") {
     }
 
     Write-Host ""
-    Write-Host "Done! Installed /studio into $resolvedTarget (clean white-label workspace)" -ForegroundColor Cyan
-    Write-Host "  Existing repo? Run '/studio absorb' (or 'node .agents/skills/perplex-studio/scripts/absorb-brand.mjs . --open-picker') to preserve your brand."
-    Write-Host "  New brand?     Run '/studio init' (or 'node .agents/skills/perplex-studio/scripts/studio-picker.mjs') to lock a fresh direction."
+    Write-Host "Done! Installed /perplex-studio into $resolvedTarget (clean white-label workspace)" -ForegroundColor Cyan
+    Write-Host "  Existing repo? Run '/perplex-studio absorb' (or 'node .agents/skills/perplex-studio/scripts/absorb-brand.mjs . --open-picker') to preserve your brand."
+    Write-Host "  New brand?     Run '/perplex-studio init' (or 'node .agents/skills/perplex-studio/scripts/studio-picker.mjs') to lock a fresh direction."
     if ($WithRemotion) {
         Write-Host "  Remotion: run 'cd remotion && npm install' to enable PNG/MP4/Reel/16:9 rendering."
     } else {
@@ -175,8 +175,8 @@ if ($Scope -eq "Project") {
     Install-StudioFile -RepoRelativePath ".claude/commands/studio.md" -DestinationPath $claudeCmdPath -AllowOverwrite $true
 
     Write-Host ""
-    Write-Host "Done! Installed /studio globally:" -ForegroundColor Cyan
+    Write-Host "Done! Installed /perplex-studio globally:" -ForegroundColor Cyan
     Write-Host "  Antigravity / Gemini: $agySkillDir"
-    Write-Host "  Claude Code:          $claudeSkillDir (+ /studio command)"
+    Write-Host "  Claude Code:          $claudeSkillDir (+ /perplex-studio command)"
     Write-Host "  Codex:                $codexSkillDir"
 }

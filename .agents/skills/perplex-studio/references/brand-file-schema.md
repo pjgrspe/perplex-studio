@@ -1,8 +1,8 @@
 # Brand Project File Schema (`BRAND.md` + `brand.tokens.json`)
 
-Every role, motion template, 3D stage, and web builder in `/studio` reads these files before generating anything. They live globally at `content-studio/brand/` OR per-campaign at `content-studio/campaigns/<NNN>-<slug>/brand.tokens.json` (which automatically overrides global tokens for multi-brand client work).
+Every role, motion template, 3D stage, and web builder in `/perplex-studio` reads these files before generating anything. They live globally at `content-studio/brand/` OR per-campaign at `content-studio/campaigns/<NNN>-<slug>/brand.tokens.json` (which automatically overrides global tokens for multi-brand client work).
 
-## Already Have an Existing Brand / Codebase? (`/studio absorb`)
+## Already Have an Existing Brand / Codebase? (`/perplex-studio absorb`)
 Never rebrand a repo that already has colors, fonts, and logos. Run the zero-dependency read-only repo absorber first:
 ```bash
 # Inspect detected brand DNA (CSS vars, Tailwind, Google/next fonts, logos, docs)
@@ -15,8 +15,8 @@ node .agents/skills/perplex-studio/scripts/absorb-brand.mjs . --open-picker --ou
 node .agents/skills/perplex-studio/scripts/absorb-brand.mjs . --lock --out content-studio/brand
 ```
 
-## Fast Setup for New Brands via Interactive Visual Picker (`/studio init`)
-Run Role 0 (`/studio init`) by launching the zero-dependency browser picker:
+## Fast Setup for New Brands via Interactive Visual Picker (`/perplex-studio init`)
+Run Role 0 (`/perplex-studio init`) by launching the zero-dependency browser picker:
 ```bash
 node .agents/skills/perplex-studio/scripts/studio-picker.mjs --out content-studio/brand
 ```

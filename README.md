@@ -90,25 +90,25 @@ Run `npm run engines` (`detect-engines.mjs`) to probe your environment cleanly (
 
 ---
 
-## Slash Commands (`/studio <cmd>`)
+## Slash Commands (`/perplex-studio <cmd>`)
 
 | Command | Role | Output |
 | :--- | :--- | :--- |
-| `/studio absorb [repo-dir]` | 0. Existing Brand Absorber | Read-only scan (`absorb-brand.mjs`) extracts an existing repo's colors, fonts, logos & docs into `BRAND.md` + `brand.tokens.json` with **zero rebranding** |
-| `/studio init` | 0. Art-Direction Picker | Auto-absorbs existing repo branding if present, or launches `studio-picker.mjs` to lock palette, fonts, **Energy Dial**, surface -> `BRAND.md` + `brand.tokens.json` |
-| `/studio taste [links\|folder]` | 0. Taste Synthesizer | Extracts visual DNA from moodboard references & opens the visual picker -> `taste-profile.json` |
-| `/studio scout <topic>` | 1. Strategist | 3% twist, Tourist + Purist angles, offer/pricing hooks -> `01_brief.json` |
-| `/studio plan <campaign>` | 2. Creative Director | Multi-surface visual, motion, audio & 3D storyboard -> `02_storyboard.json` |
-| `/studio write <campaign>` | 3. Copywriter | Human zero-slop copy + `caption.txt` + linter check -> `03_copy.json` |
-| `/studio assets <campaign>` | 4. Visual Director | Cohesive hero stills, procedural WAV audio (`studio-sfx.mjs`), or keyframes -> `04_assets/` |
-| `/studio render <campaign>` | 5A. Motion & Video Builder | Remotion (or Hyperframes) renders (`4:5`, `9:16`, `16:9`) + Frame-0 poster baking -> `05_out/` |
-| `/studio web <project>` | 5B. Web & Brand App Builder | Token-locked drop pages, websites, 3D showcases, or interactive mini-apps |
-| `/studio 3d <project>` | 5C. 3D & Spatial Studio | Three.js PBR cyclorama product stage (or optional Blender headless Cycles render) |
-| `/studio cinema <campaign>` | 5D. AI Cinema Director | 4-layer camera/lens/velocity shot sheet + locked first/last-frame anchors -> `cinema-shots.json` |
-| `/studio package <campaign>` | 6. Funnel Packager | DM autoresponder, lead magnet, offer copy & launch kit -> `06_funnel/` |
-| `/studio verify <campaign>` | Automated Critic | Runs `validate-campaign.mjs` + `visual-critic.mjs` (copy, WCAG contrast, read time, safe zones, video checks) |
-| `/studio engines` | Engine Probe | Runs `detect-engines.mjs` to inspect built-in + optional installed engines |
-| `/studio ship <topic>` | Full Pipeline | Runs end-to-end across chosen surfaces with checkpoints after Art Direction and Copy |
+| `/perplex-studio absorb [repo-dir]` | 0. Existing Brand Absorber | Read-only scan (`absorb-brand.mjs`) extracts an existing repo's colors, fonts, logos & docs into `BRAND.md` + `brand.tokens.json` with **zero rebranding** |
+| `/perplex-studio init` | 0. Art-Direction Picker | Auto-absorbs existing repo branding if present, or launches `studio-picker.mjs` to lock palette, fonts, **Energy Dial**, surface -> `BRAND.md` + `brand.tokens.json` |
+| `/perplex-studio taste [links\|folder]` | 0. Taste Synthesizer | Extracts visual DNA from moodboard references & opens the visual picker -> `taste-profile.json` |
+| `/perplex-studio scout <topic>` | 1. Strategist | 3% twist, Tourist + Purist angles, offer/pricing hooks -> `01_brief.json` |
+| `/perplex-studio plan <campaign>` | 2. Creative Director | Multi-surface visual, motion, audio & 3D storyboard -> `02_storyboard.json` |
+| `/perplex-studio write <campaign>` | 3. Copywriter | Human zero-slop copy + `caption.txt` + linter check -> `03_copy.json` |
+| `/perplex-studio assets <campaign>` | 4. Visual Director | Cohesive hero stills, procedural WAV audio (`studio-sfx.mjs`), or keyframes -> `04_assets/` |
+| `/perplex-studio render <campaign>` | 5A. Motion & Video Builder | Remotion (or Hyperframes) renders (`4:5`, `9:16`, `16:9`) + Frame-0 poster baking -> `05_out/` |
+| `/perplex-studio web <project>` | 5B. Web & Brand App Builder | Token-locked drop pages, websites, 3D showcases, or interactive mini-apps |
+| `/perplex-studio 3d <project>` | 5C. 3D & Spatial Studio | Three.js PBR cyclorama product stage (or optional Blender headless Cycles render) |
+| `/perplex-studio cinema <campaign>` | 5D. AI Cinema Director | 4-layer camera/lens/velocity shot sheet + locked first/last-frame anchors -> `cinema-shots.json` |
+| `/perplex-studio package <campaign>` | 6. Funnel Packager | DM autoresponder, lead magnet, offer copy & launch kit -> `06_funnel/` |
+| `/perplex-studio verify <campaign>` | Automated Critic | Runs `validate-campaign.mjs` + `visual-critic.mjs` (copy, WCAG contrast, read time, safe zones, video checks) |
+| `/perplex-studio engines` | Engine Probe | Runs `detect-engines.mjs` to inspect built-in + optional installed engines |
+| `/perplex-studio ship <topic>` | Full Pipeline | Runs end-to-end across chosen surfaces with checkpoints after Art Direction and Copy |
 
 ---
 

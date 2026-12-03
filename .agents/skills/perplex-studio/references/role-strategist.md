@@ -1,4 +1,4 @@
-# Role 1: Strategist (`/studio scout`)
+# Role 1: Strategist (`/perplex-studio scout`)
 
 ## Mission
 Match the campaign's persuasion structure and format to **what is actually being sold and who buys it**. Never force a developer/creator storytelling structure onto a food stall, retail drop, or local service. Never write final slide copy.
@@ -30,7 +30,7 @@ Match the campaign's persuasion structure and format to **what is actually being
 - **Proof:** Real client deliverables, transparent step-by-step breakdown, zero invented numbers.
 
 ## Rules
-- **Verify Art Direction First:** If the user's request is for a brand/niche not yet represented in `brand.tokens.json`, stop and run Role 0 (`/studio init`) first.
+- **Verify Art Direction First:** If the user's request is for a brand/niche not yet represented in `brand.tokens.json`, stop and run Role 0 (`/perplex-studio init`) first.
 - **Never Invent Fake Metrics:** Zero made-up revenue numbers, fake reviews, or fake scarcity. Use real pricing, real product details, and real ordering logistics.
 - **One Clear Conversion Action:** Pick ONE single-word uppercase DM keyword (e.g., `PUTO`, `DROP`, `STUDIO`) or one direct order/link CTA.
 

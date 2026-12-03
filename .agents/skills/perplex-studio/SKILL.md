@@ -8,7 +8,7 @@ description: >-
   laws and automated visual QA, and runs 100% self-contained (Remotion,
   procedural beat-synced SFX, Three.js PBR 3D, static/React web) with optional
   adapters for Hyperframes, Blender CLI, and AI video engines (Gemini Omni,
-  Veo, Higgsfield, Kling). Use for /studio commands or when creating promos,
+  Veo, Higgsfield, Kling). Use for /perplex-studio commands or when creating promos,
   posts, carousels, Reels/TikToks, 16:9 launch trailers, 3D stages, cinema shot
   sheets, brand websites, or marketing apps.
 ---
@@ -17,22 +17,22 @@ description: >-
 
 > Lock your taste and Energy Dial once. Ship across posts, Reels, broadcast launch trailers, 3D stages, AI cinema, drop sites, and funnels — self-contained out of the box, pluggable when power engines are installed.
 
-## Commands (`/studio <cmd>`)
-- `/studio absorb [repo-dir]` -> **Role 0 (Existing Brand Absorber):** Read-only scan of an existing codebase (`absorb-brand.mjs`) to extract its real colors (CSS vars, Tailwind, tokens), fonts, logos, and brand docs -> lock `BRAND.md` + `brand.tokens.json` with **zero rebranding** (or open `studio-picker.mjs` pre-loaded with *"Keep Existing Brand (Detected)"* as Option #1).
-- `/studio init` -> **Role 0 (Interactive Art-Direction Picker):** Auto-runs `absorb-brand.mjs` first if an existing codebase is detected; otherwise generates 3–4 tailored visual directions and launches `studio-picker.mjs` in browser to lock palette, typography, **Energy Dial** (`editorial | commercial | kinetic | tactile | hardware`), surface, and `BRAND.md` + `brand.tokens.json`.
-- `/studio taste [links|folder]` -> **Role 0 (Taste Synthesizer):** Extract visual DNA from moodboard references, live URLs, or existing brand kits -> launch `studio-picker.mjs` -> lock `taste-profile.json`, `BRAND.md`, `brand.tokens.json`.
-- `/studio scout <topic|product>` -> **Role 1 (Strategist):** Niche-native angles, 3% twist, Tourist hook + Purist depth, pricing/offer strategy -> `01_brief.json`.
-- `/studio plan <campaign>` -> **Role 2 (Creative Director):** Multi-surface visual, motion, audio, and 3D/cinema storyboard -> `02_storyboard.json`.
-- `/studio write <campaign>` -> **Role 3 (Copywriter):** Human, zero-slop slide/video/web copy + caption -> `03_copy.json` + `caption.txt` + `validate-campaign.mjs`.
-- `/studio assets <campaign>` -> **Role 4 (Visual Director):** Cohesive single-shoot hero stills, procedural WAV audio (`studio-sfx.mjs`), 3D renders, or cinema keyframes -> `04_assets/`.
-- `/studio render <campaign>` -> **Role 5A (Motion & Video Builder):** Bespoke Remotion (or optional Hyperframes) renders (`4:5`, `9:16`, `16:9`) + procedural audio + `visual-critic.mjs` QA + Frame-0 poster baking -> `05_out/`.
-- `/studio 3d <project|campaign>` -> **Role 5C (3D & Spatial Studio):** Code-first Three.js/WebGL PBR cyclorama studio stage (or optional Blender headless `bpy` render).
-- `/studio cinema <campaign>` -> **Role 5D (AI Cinema Director):** 4-layer camera/lens/velocity shot sheet + locked first/last-frame anchors -> `cinema-shots.json` (routes to Gemini Omni / Higgsfield / Kling / Veo or Remotion camera physics fallback).
-- `/studio web <project|campaign>` -> **Role 5B (Web & Brand App Builder):** Token-locked drop pages, websites, 3D showcases, storefronts, or brand mini-apps verified on mobile & desktop.
-- `/studio package <campaign>` -> **Role 6 (Funnel Packager):** DM autoresponder, lead/order flow, bio, email & launch kit -> `06_funnel/`.
-- `/studio verify <campaign>` -> Run `validate-campaign.mjs` + `visual-critic.mjs` (schema, copy lint, WCAG contrast, reading-time math, safe zones, frame/video checks).
-- `/studio engines` -> Run `detect-engines.mjs` to inspect built-in + optional installed engines (FFmpeg, Remotion, Hyperframes, Blender, Gemini API).
-- `/studio ship <topic>` -> Full end-to-end pipeline across chosen surfaces with checkpoints after Art Direction and Copy.
+## Commands (`/perplex-studio <cmd>`)
+- `/perplex-studio absorb [repo-dir]` -> **Role 0 (Existing Brand Absorber):** Read-only scan of an existing codebase (`absorb-brand.mjs`) to extract its real colors (CSS vars, Tailwind, tokens), fonts, logos, and brand docs -> lock `BRAND.md` + `brand.tokens.json` with **zero rebranding** (or open `studio-picker.mjs` pre-loaded with *"Keep Existing Brand (Detected)"* as Option #1).
+- `/perplex-studio init` -> **Role 0 (Interactive Art-Direction Picker):** Auto-runs `absorb-brand.mjs` first if an existing codebase is detected; otherwise generates 3–4 tailored visual directions and launches `studio-picker.mjs` in browser to lock palette, typography, **Energy Dial** (`editorial | commercial | kinetic | tactile | hardware`), surface, and `BRAND.md` + `brand.tokens.json`.
+- `/perplex-studio taste [links|folder]` -> **Role 0 (Taste Synthesizer):** Extract visual DNA from moodboard references, live URLs, or existing brand kits -> launch `studio-picker.mjs` -> lock `taste-profile.json`, `BRAND.md`, `brand.tokens.json`.
+- `/perplex-studio scout <topic|product>` -> **Role 1 (Strategist):** Niche-native angles, 3% twist, Tourist hook + Purist depth, pricing/offer strategy -> `01_brief.json`.
+- `/perplex-studio plan <campaign>` -> **Role 2 (Creative Director):** Multi-surface visual, motion, audio, and 3D/cinema storyboard -> `02_storyboard.json`.
+- `/perplex-studio write <campaign>` -> **Role 3 (Copywriter):** Human, zero-slop slide/video/web copy + caption -> `03_copy.json` + `caption.txt` + `validate-campaign.mjs`.
+- `/perplex-studio assets <campaign>` -> **Role 4 (Visual Director):** Cohesive single-shoot hero stills, procedural WAV audio (`studio-sfx.mjs`), 3D renders, or cinema keyframes -> `04_assets/`.
+- `/perplex-studio render <campaign>` -> **Role 5A (Motion & Video Builder):** Bespoke Remotion (or optional Hyperframes) renders (`4:5`, `9:16`, `16:9`) + procedural audio + `visual-critic.mjs` QA + Frame-0 poster baking -> `05_out/`.
+- `/perplex-studio 3d <project|campaign>` -> **Role 5C (3D & Spatial Studio):** Code-first Three.js/WebGL PBR cyclorama studio stage (or optional Blender headless `bpy` render).
+- `/perplex-studio cinema <campaign>` -> **Role 5D (AI Cinema Director):** 4-layer camera/lens/velocity shot sheet + locked first/last-frame anchors -> `cinema-shots.json` (routes to Gemini Omni / Higgsfield / Kling / Veo or Remotion camera physics fallback).
+- `/perplex-studio web <project|campaign>` -> **Role 5B (Web & Brand App Builder):** Token-locked drop pages, websites, 3D showcases, storefronts, or brand mini-apps verified on mobile & desktop.
+- `/perplex-studio package <campaign>` -> **Role 6 (Funnel Packager):** DM autoresponder, lead/order flow, bio, email & launch kit -> `06_funnel/`.
+- `/perplex-studio verify <campaign>` -> Run `validate-campaign.mjs` + `visual-critic.mjs` (schema, copy lint, WCAG contrast, reading-time math, safe zones, frame/video checks).
+- `/perplex-studio engines` -> Run `detect-engines.mjs` to inspect built-in + optional installed engines (FFmpeg, Remotion, Hyperframes, Blender, Gemini API).
+- `/perplex-studio ship <topic>` -> Full end-to-end pipeline across chosen surfaces with checkpoints after Art Direction and Copy.
 
 ## Core Creative Doctrine (Always On — Details in `references/design-philosophy.md`)
 - **Brand & Cultural Thinking (Virgil Abloh Principles — Style-Agnostic):** Apply the **3% Rule** (surgical twist on proven archetypes), **Tourist + Purist** dual appeal (2-second hook for strangers + hidden craft depth for insiders), **Context Shifting**, **Living Ecosystem** voice, **Open Process (`FREE-GAME`)**, **Ship Over Toxic Perfectionism**, and **Genre-Less Cross-Pollination** (17-year-old compass). Never force quotation-mark streetwear styling onto unrelated brands.

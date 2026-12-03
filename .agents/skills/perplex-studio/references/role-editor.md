@@ -1,4 +1,4 @@
-# Role 5: Code Editor & Renderer (`/studio render`)
+# Role 5: Code Editor & Renderer (`/perplex-studio render`)
 
 ## Mission
 Bring Role 2's art direction to life in **Remotion code** across every visual & video surface — **static posts (`4:5`, `1:1`), animated carousel cards, TikToks/Reels (`9:16`), and full product/brand launch videos (`16:9`)**. Use existing starter templates when they fit, or **author bespoke React/Remotion compositions** whenever a brand needs its own visual language or video storytelling cadence.

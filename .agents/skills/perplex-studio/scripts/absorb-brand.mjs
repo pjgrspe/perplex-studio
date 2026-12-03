@@ -5,7 +5,7 @@
  * Scans an existing repository (read-only) to extract its real brand identity —
  * palette (CSS vars, Tailwind v3/v4, JSON design tokens), typography (Google Fonts,
  * next/font, @fontsource, CSS font stacks), logos/wordmarks, and existing brand docs —
- * so established brands can use /studio WITHOUT getting rebranded.
+ * so established brands can use /perplex-studio WITHOUT getting rebranded.
  *
  * Usage:
  *   node .agents/skills/perplex-studio/scripts/absorb-brand.mjs [repo-dir]

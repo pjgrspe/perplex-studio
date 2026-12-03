@@ -40,7 +40,7 @@ Always active on every deliverable across every surface:
 
 ## Part 3: The 5 Creative Energy Dials
 
-Locked in `brand.tokens.json` (`"energyDial"`) during Role 0 (`/studio init`) to tune motion, pacing, lighting, typography, and sound across all deliverables:
+Locked in `brand.tokens.json` (`"energyDial"`) during Role 0 (`/perplex-studio init`) to tune motion, pacing, lighting, typography, and sound across all deliverables:
 
 | Energy Dial | Reference World | Beat Cadence | Motion Physics | Lighting & Materiality | Audio / SFX Palette |
 |---|---|---|---|---|---|

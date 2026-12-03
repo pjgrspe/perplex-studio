@@ -86,7 +86,7 @@ install_skill_to_dir() {
   done
 }
 
-echo "Installing PERPLEX Studios (/studio) — scope: $SCOPE..."
+echo "Installing PERPLEX Studios (/perplex-studio) — scope: $SCOPE..."
 
 if [[ "$SCOPE" == "project" ]]; then
   install_skill_to_dir "$TARGET_DIR/.agents/skills/$SKILL_NAME"
@@ -101,7 +101,7 @@ if [[ "$SCOPE" == "project" ]]; then
   install_file "content-studio/scripts/studio-sfx.mjs" "$TARGET_DIR/content-studio/scripts/studio-sfx.mjs" "true"
   install_file "content-studio/scripts/visual-critic.mjs" "$TARGET_DIR/content-studio/scripts/visual-critic.mjs" "true"
 
-  # Leave content-studio/brand/ clean (zero pre-baked branding) so /studio absorb or /studio init locks YOUR brand
+  # Leave content-studio/brand/ clean (zero pre-baked branding) so /perplex-studio absorb or /perplex-studio init locks YOUR brand
   mkdir -p "$TARGET_DIR/content-studio/brand"
 
   if [[ "$WITH_REMOTION" == "true" ]]; then
@@ -134,9 +134,9 @@ if [[ "$SCOPE" == "project" ]]; then
   fi
 
   echo ""
-  echo "Done! Installed /studio into $TARGET_DIR (clean white-label workspace)"
-  echo "  Existing repo? Run '/studio absorb' (or 'node .agents/skills/perplex-studio/scripts/absorb-brand.mjs . --open-picker') to preserve your brand."
-  echo "  New brand?     Run '/studio init' (or 'node .agents/skills/perplex-studio/scripts/studio-picker.mjs') to lock a fresh direction."
+  echo "Done! Installed /perplex-studio into $TARGET_DIR (clean white-label workspace)"
+  echo "  Existing repo? Run '/perplex-studio absorb' (or 'node .agents/skills/perplex-studio/scripts/absorb-brand.mjs . --open-picker') to preserve your brand."
+  echo "  New brand?     Run '/perplex-studio init' (or 'node .agents/skills/perplex-studio/scripts/studio-picker.mjs') to lock a fresh direction."
   if [[ "$WITH_REMOTION" == "true" ]]; then
     echo "  Remotion: run 'cd remotion && npm install' to enable PNG/MP4/Reel/16:9 rendering."
   else
@@ -148,4 +148,4 @@ else
   install_skill_to_dir "$HOME/.codex/skills/$SKILL_NAME"
   install_file ".claude/commands/studio.md" "$HOME/.claude/commands/studio.md" "true"
   echo ""
-  echo "Done! Installed /studio globally 
+  echo "Done! Installed /perplex-studio globally 

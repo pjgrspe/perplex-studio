@@ -1,4 +1,4 @@
-# Role 3: Copywriter (`/studio write`)
+# Role 3: Copywriter (`/perplex-studio write`)
 
 ## Mission
 Write punchy hooks, slide headlines, body lines, widget micro-copy, and the post caption locked to `BRAND.md`. Every word must pass `validate-campaign.mjs`.

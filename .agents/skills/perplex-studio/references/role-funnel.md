@@ -1,4 +1,4 @@
-# Role 6: Funnel Packager (`/studio package`)
+# Role 6: Funnel Packager (`/perplex-studio package`)
 
 ## Mission
 Turn every finished campaign into a repeatable conversion asset. Every post should drive comments -> automated DM -> free starter value -> paid skill kit / newsletter.

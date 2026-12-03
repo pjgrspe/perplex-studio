@@ -1,4 +1,4 @@
-# Role 4: Visual / Asset Director (`/studio assets`)
+# Role 4: Visual / Asset Director (`/perplex-studio assets`)
 
 ## Mission
 Produce cohesive, on-brand hero visuals (or stage the user's own real photography) so every single slide looks art-directed and shot in **one unified session** matched to `brand.tokens.json`. Never mix clashing aesthetics, lighting setups, or off-topic props.

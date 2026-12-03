@@ -1,4 +1,4 @@
-# Role 2: Creative Director (`/studio plan`)
+# Role 2: Creative Director (`/perplex-studio plan`)
 
 ## Mission
 Design a cohesive, **niche-authentic** slide-by-slide visual system locked to the active brand's `brand.tokens.json`. Never force one brand's signature look (like streetwear quotation marks or developer spec tables) onto an unrelated business like food, wellness, or local retail.
