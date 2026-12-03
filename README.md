@@ -115,7 +115,7 @@ Run `npm run engines` (`detect-engines.mjs`) to probe your environment cleanly (
 ## Deterministic Tooling (Zero Dependencies)
 
 ```bash
-# Run all 14 unit tests + example campaign validation + visual critic audit
+# Run all 20 unit tests + example campaign validation + visual critic audit
 npm run verify
 
 # Probe installed built-in & optional creative engines
@@ -138,10 +138,6 @@ node content-studio/scripts/visual-critic.mjs bake-poster --video launch.mp4 --t
 - **Upgrade-Safe White-Label Installers:** Re-running `install.ps1` or `install.sh` updates skills, scripts, and templates while leaving `content-studio/brand/` untouched for your own brand.
 
 ---
-
-## Companion Projects
-- **[Bastion](https://github.com/pjgrspe/bastion)** — Cross-agent engineering guardrails, verification loops, and safe self-learning.
-- **[Meridian](https://github.com/pjgrspe/citadel)** — Passive multi-project agent & GitHub dashboard.
 
 ## License
 MIT
