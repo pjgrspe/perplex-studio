@@ -127,6 +127,7 @@
       font-size: 14px;
       color: var(--muted);
     }
+    .no-hud .hud-top, .no-hud .hud-bottom { display: none; }
   </style>
 </head>
 <body>
@@ -155,8 +156,13 @@
     import * as THREE from "https://esm.sh/three@0.170.0";
     import { RoundedBoxGeometry } from "https://esm.sh/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js";
 
-    // Optional URL overrides: ?accent=%23C8102E&brand=YOUR+BRAND&title=Model+01&t=2.5
+    // Optional URL overrides: ?accent=%23C8102E&brand=YOUR+BRAND&title=Model+01&sub=Tagline&t=2.5&cam=macro&hud=0
+    //   t    fixed time -> deterministic single frame (for screenshots / turntable frame sequences)
+    //   cam  starting camera preset: hero | top | macro
+    //   hud  0 hides the overlay text and controls (clean plates for Remotion / posters)
     const params = new URLSearchParams(window.location.search);
+    if (params.get("hud") === "0") document.documentElement.classList.add("no-hud");
+    if (params.get("sub")) document.getElementById("product-sub").textContent = params.get("sub");
     const accentHex = params.get("accent") || "#D9480F";
     const bgHex = params.get("bg") || "#0E1014";
     const fixedTime = params.has("t") ? Number(params.get("t")) : null;
@@ -192,7 +198,8 @@
       top: { pos: new THREE.Vector3(0.01, 6.2, 1.35), target: new THREE.Vector3(0, 0.25, 0) },
       macro: { pos: new THREE.Vector3(2.15, 1.18, 2.35), target: new THREE.Vector3(0.55, 0.42, 0.25) },
     };
-    let activePreset = CAM_PRESETS.hero;
+    let activePreset = CAM_PRESETS[params.get("cam")] || CAM_PRESETS.hero;
+    document.querySelectorAll("[data-cam]").forEach((b) => b.classList.toggle("active", CAM_PRESETS[b.dataset.cam] === activePreset));
     camera.position.copy(activePreset.pos);
     const camTarget = activePreset.target.clone();
 

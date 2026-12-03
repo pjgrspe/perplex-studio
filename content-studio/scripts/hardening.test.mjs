@@ -713,3 +713,14 @@ test("safe-zone numbers are consistent between docs and the critic", () => {
   assert.equal(zone.minSafeY, Math.round(1920 * 0.13));
   assert.equal(zone.maxSafeY, Math.round(1920 * 0.8));
 });
+
+test("threejs-studio template supports clean-plate capture params (cam, hud, sub, t)", () => {
+  const html = fs.readFileSync(path.join(skillDir, "templates/threejs-studio/index.html"), "utf8");
+  assert.match(html, /CAM_PRESETS\[params\.get\("cam"\)\] \|\| CAM_PRESETS\.hero/, "?cam= selects the starting preset, falling back to hero");
+  assert.match(html, /params\.get\("hud"\) === "0"/, "?hud=0 hides the overlay");
+  assert.match(html, /\.no-hud \.hud-top, \.no-hud \.hud-bottom \{ display: none; \}/);
+  assert.match(html, /params\.get\("sub"\)/);
+  assert.match(html, /fixedTime !== null \? -0\.22 \+ fixedTime \* 0\.35/, "?t= must stay deterministic for frame capture");
+  // sub/brand/title are user-controlled: they must only ever be assigned as text, never as HTML.
+  assert.doesNotMatch(html, /innerHTML\s*=\s*params/);
+});
