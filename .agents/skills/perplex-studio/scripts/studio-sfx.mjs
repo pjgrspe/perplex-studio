@@ -181,6 +181,222 @@ function synthPluckNote(left, right, startSample, freqHz, durationSec, gain, pan
   }
 }
 
+// ============================================================================
+// DARK STREETWEAR HIP-HOP / HALF-TIME TRAP ENGINE (style: "hiphop")
+// Half-time bounce (e.g. 128 BPM = 64 BPM head-nod pocket):
+//   - Saturated Spinz-style 808 bass with harmonic warmth (audible on laptops) + pitch glides
+//   - Layered 3-tap studio hip-hop clap/snare on beat 3 (step 8 of 16)
+//   - Crisp trap hi-hats with 32nd-note triplet rolls & stereo swing
+//   - Dark moody FM Rhodes electric piano minor-9th chords + dusty vinyl texture
+// ============================================================================
+
+function synthVinylDust(left, right, volume, rand) {
+  let lpL = 0;
+  let lpR = 0;
+  for (let i = 0; i < left.length; i++) {
+    const nL = rand();
+    const nR = rand();
+    lpL = lpL * 0.92 + nL * 0.08;
+    lpR = lpR * 0.92 + nR * 0.08;
+    // Occasional tiny warm vinyl crackle pops
+    const pop = Math.abs(rand()) > 0.9994 ? rand() * 0.45 : 0;
+    left[i] += (lpL * 0.35 + pop) * volume;
+    right[i] += (lpR * 0.35 + pop * 0.85) * volume;
+  }
+}
+
+function synth808Note(left, right, startSample, freqHz, nextFreqHz, durationSec, gain = 0.72, slide = false) {
+  const len = Math.floor(SAMPLE_RATE * durationSec);
+  let phase = 0;
+  for (let i = 0; i < len; i++) {
+    const t = i / SAMPLE_RATE;
+    const p = i / len;
+    // Initial 808 knock transient (160Hz -> target in 18ms)
+    const knock = 115 * Math.exp(-t * 95);
+    const baseF = slide && p > 0.55
+      ? freqHz + (nextFreqHz - freqHz) * ((p - 0.55) / 0.45)
+      : freqHz;
+    const f = baseF + knock;
+    phase += (2 * Math.PI * f) / SAMPLE_RATE;
+    const attack = Math.min(1, t / 0.004);
+    const release = p > 0.88 ? (1 - p) / 0.12 : 1;
+    const env = attack * Math.exp(-t * 1.45) * release;
+    // Warm harmonic drive so 2nd/3rd harmonics knock cleanly on laptop & phone speakers
+    const raw = Math.sin(phase) * 1.65 + Math.sin(phase * 2) * 0.42 + Math.sin(phase * 3) * 0.18;
+    const sat = Math.tanh(raw * 1.25) * 0.78;
+    addStereoSample(left, right, startSample + i, sat * env * gain, sat * env * gain);
+  }
+}
+
+function synthTrapClap(left, right, startSample, gain = 0.58, rand) {
+  // 3 staggered micro-bursts (0ms, 10ms, 21ms) + crisp snare snap + dark room tail
+  const offsets = [0, Math.floor(SAMPLE_RATE * 0.01), Math.floor(SAMPLE_RATE * 0.021)];
+  for (const off of offsets) {
+    const bLen = Math.floor(SAMPLE_RATE * 0.024);
+    let lp = 0;
+    let hp = 0;
+    for (let i = 0; i < bLen; i++) {
+      const t = i / SAMPLE_RATE;
+      const n = rand();
+      lp = lp * 0.55 + n * 0.45;
+      hp = lp - hp * 0.45;
+      const env = Math.exp(-t * 150);
+      addStereoSample(left, right, startSample + off + i, hp * env * gain * 0.9, hp * env * gain * 1.1);
+    }
+  }
+  const tailLen = Math.floor(SAMPLE_RATE * 0.17);
+  let lp2 = 0;
+  let hp2 = 0;
+  for (let i = 0; i < tailLen; i++) {
+    const t = i / SAMPLE_RATE;
+    const n = rand();
+    lp2 = lp2 * 0.62 + n * 0.38;
+    hp2 = lp2 - hp2 * 0.38;
+    const body = Math.sin(2 * Math.PI * 215 * t) * Math.exp(-t * 42) * 0.48;
+    const tail = hp2 * Math.exp(-t * 24) * 0.82;
+    addStereoSample(left, right, startSample + offsets[2] + i, (tail + body) * gain, (tail * 0.94 + body) * gain);
+  }
+}
+
+function synthTrapHat(left, right, startSample, gain = 0.24, open = false, pan = 0, rand) {
+  const len = Math.floor(SAMPLE_RATE * (open ? 0.16 : 0.036));
+  let prev1 = 0;
+  let prev2 = 0;
+  const decay = open ? 22 : 115;
+  const gL = gain * (0.52 - pan * 0.32);
+  const gR = gain * (0.52 + pan * 0.32);
+  for (let i = 0; i < len; i++) {
+    const t = i / SAMPLE_RATE;
+    const n = rand();
+    // Crisp high-passed metallic sheen
+    const hp1 = n - prev1 * 0.88;
+    const hp2 = hp1 - prev2 * 0.72;
+    prev1 = n;
+    prev2 = hp1;
+    const env = Math.exp(-t * decay);
+    addStereoSample(left, right, startSample + i, hp2 * env * gL * 2, hp2 * env * gR * 2);
+  }
+}
+
+// Dark Moody FM Rhodes Electric Piano Chord (warm, lo-fi luxury streetwear feel — zero Euro-synth!)
+function synthRhodesChord(left, right, startSample, rootHz, semis, durationSec, gain = 0.28) {
+  const len = Math.floor(SAMPLE_RATE * durationSec);
+  let lpL = 0;
+  let lpR = 0;
+  for (let i = 0; i < len; i++) {
+    const t = i / SAMPLE_RATE;
+    const p = i / len;
+    const attack = Math.min(1, t / 0.012);
+    const decay = Math.exp(-t * 1.15);
+    const rel = p > 0.85 ? (1 - p) / 0.15 : 1;
+    const env = attack * decay * rel;
+    // Subtle analog tape wobble
+    const wobble = 1 + 0.0014 * Math.sin(2 * Math.PI * 1.8 * t);
+
+    let sL = 0;
+    let sR = 0;
+    for (let n = 0; n < semis.length; n++) {
+      const f = semitone(rootHz, semis[n]) * wobble;
+      // Classic 2-operator FM Rhodes tine + warm sine fundamental
+      const tineIdx = 1.65 * Math.exp(-t * 9.5);
+      const mod = Math.sin(2 * Math.PI * f * 2 * t) * tineIdx;
+      const vL = Math.sin(2 * Math.PI * f * t + mod);
+      const vR = Math.sin(2 * Math.PI * (f * 1.0022) * t + mod + 0.25 * n);
+      const w = 1 / semis.length;
+      sL += vL * w;
+      sR += vR * w;
+    }
+
+    // Warm dark tape low-pass (~1.5kHz feel)
+    lpL = lpL + 0.16 * (sL - lpL);
+    lpR = lpR + 0.16 * (sR - lpR);
+    addStereoSample(left, right, startSample + i, lpL * env * gain, lpR * env * gain);
+  }
+}
+
+function synthHipHopBeat(left, right, durationSec, bpm, rootHz, grooveVol, bedVol, rand) {
+  const stepSec = 60 / bpm / 4; // 16th note at ~128 BPM (half-time = 64 BPM head-nod pocket)
+  const barSec = stepSec * 16;
+  const totalSteps = Math.floor(durationSec / stepSec);
+
+  // Subtle dusty vinyl room floor
+  synthVinylDust(left, right, 0.032, rand);
+
+  // Dark minor-9th hip-hop chord loop (Dmin9 -> Bbmaj7 -> Gmin9 -> A7alt feel)
+  const chordProg = [
+    { bass: 0, notes: [12, 15, 19, 22, 26] },   // i9
+    { bass: -4, notes: [8, 12, 15, 19, 22] },   // VImaj7
+    { bass: -7, notes: [10, 14, 17, 20, 24] },  // iv9
+    { bass: -5, notes: [7, 11, 14, 17, 22] },   // V7
+  ];
+
+  // Moody FM Rhodes chords hitting on bar 1 + subtle syncopated echo stab on beat 4
+  const totalBars = Math.ceil(durationSec / barSec);
+  const rhodesRoot = rootHz; // ~146.8 Hz (D3) -> notes land right in 290-650 Hz warm mid sweet spot!
+  for (let bar = 0; bar < totalBars; bar++) {
+    const ch = chordProg[bar % chordProg.length];
+    const barStart = Math.floor(bar * barSec * SAMPLE_RATE);
+    const barDur = Math.min(barSec * 0.96, Math.max(0.2, durationSec - bar * barSec));
+    if (barDur > 0.2) {
+      synthRhodesChord(left, right, barStart, rhodesRoot, ch.notes, barDur, bedVol * 1.05);
+    }
+    // Syncopated subtle Rhodes chord ghost-echo on step 12 of odd bars
+    if (bar % 2 === 1) {
+      const stabT = bar * barSec + stepSec * 12;
+      if (stabT < durationSec - 0.35) {
+        synthRhodesChord(left, right, Math.floor(stabT * SAMPLE_RATE), rhodesRoot, ch.notes.slice(1), stepSec * 4.5, bedVol * 0.58);
+      }
+    }
+  }
+
+  // Deep 808 Root = 1 octave below rootHz (~73.4 Hz -> down to 49 Hz, saturated so laptops bump it!)
+  const bassRootHz = rootHz * 0.5;
+  for (let step = 0; step < totalSteps; step++) {
+    const t = step * stepSec;
+    if (t > durationSec - 0.12) break;
+    const startSample = Math.floor(t * SAMPLE_RATE);
+    const barIdx = Math.floor(step / 16);
+    const s = step % 16;
+    const ch = chordProg[barIdx % chordProg.length];
+    const nextCh = chordProg[(barIdx + 1) % chordProg.length];
+
+    // Hard Half-Time Trap Kick + 808 Pocket (1, 1.75, 2.5, 4.25)
+    const isKick = s === 0 || s === 6 || s === 10 || (barIdx % 2 === 1 && s === 14);
+    if (isKick) {
+      synthKick(left, right, startSample, grooveVol * 0.92);
+    }
+
+    // Knocking Saturated 808 Bass Hits (with slick slide into next bar on step 14!)
+    if (s === 0) {
+      synth808Note(left, right, startSample, semitone(bassRootHz, ch.bass), semitone(bassRootHz, ch.bass), stepSec * 5.6, grooveVol * 0.95, false);
+    } else if (s === 6) {
+      synth808Note(left, right, startSample, semitone(bassRootHz, ch.bass), semitone(bassRootHz, ch.bass), stepSec * 3.6, grooveVol * 0.84, false);
+    } else if (s === 10) {
+      const slideNote = barIdx % 2 === 1 ? semitone(bassRootHz, ch.bass + 7) : semitone(bassRootHz, nextCh.bass);
+      synth808Note(left, right, startSample, semitone(bassRootHz, ch.bass), slideNote, stepSec * 4.2, grooveVol * 0.90, true);
+    }
+
+    // Heavy Layered Trap Clap + Snare on Beat 3 (half-time step 8!)
+    if (s === 8) {
+      synthTrapClap(left, right, startSample, grooveVol * 0.96, rand);
+    }
+
+    // Crisp Trap Hi-Hat Groove + Signature 32nd-Note Triplet Rolls!
+    if (s % 2 === 0) {
+      const openHat = s === 6 || s === 14;
+      const pan = s % 4 === 0 ? -0.28 : 0.28;
+      synthTrapHat(left, right, startSample, grooveVol * (openHat ? 0.34 : 0.24), openHat, pan, rand);
+    }
+    // Signature trap 32nd-note hi-hat rolls on steps 5, 11, and 15!
+    if (s === 5 || s === 11 || (barIdx % 2 === 1 && s === 15)) {
+      const subStep = Math.floor((stepSec / 3) * SAMPLE_RATE);
+      for (let r = 0; r < 3; r++) {
+        synthTrapHat(left, right, startSample + r * subStep, grooveVol * (0.14 + r * 0.05), false, -0.35 + r * 0.35, rand);
+      }
+    }
+  }
+}
+
 function synthMusicGroove(left, right, durationSec, bpm, rootHz, energy, grooveVol, arpVol, rand) {
   if (grooveVol <= 0 && arpVol <= 0) return;
   const stepSec = 60 / bpm / 4; // 16th-note resolution
@@ -344,7 +560,7 @@ function synthRiser(left, right, endSample, rootHz, duration = 0.75, gain = 0.34
   }
 }
 
-export function buildDefaultCueSheet({ energy = "commercial", durationSec = 15, bpm, fps = 30 }) {
+export function buildDefaultCueSheet({ energy = "commercial", style = "electronic", durationSec = 15, bpm, fps = 30 }) {
   const preset = ENERGY_AUDIO_DEFAULTS[energy] || ENERGY_AUDIO_DEFAULTS.commercial;
   const resolvedBpm = bpm || preset.bpm;
   const beatSec = 60 / resolvedBpm;
@@ -361,6 +577,7 @@ export function buildDefaultCueSheet({ energy = "commercial", durationSec = 15, 
   ].filter((c) => c.atSec < durationSec - 0.15);
 
   return {
+    style,
     energy,
     bpm: resolvedBpm,
     fps,
@@ -389,11 +606,18 @@ export function renderCueSheetToPcm(spec) {
   const right = new Float32Array(totalSamples);
   const rand = createPrng(20261203);
 
-  // 1. Warm chord progression BGM bed
-  synthChordProgression(left, right, durationSec, bpm, rootHz, bedVolume);
+  const style = String(spec.style || "electronic").toLowerCase();
 
-  // 2. Beat-synced drums, bass, and melodic synth arp
-  synthMusicGroove(left, right, durationSec, bpm, rootHz, energy, grooveVolume, arpVolume, rand);
+  if (style === "hiphop" || style === "trap" || style === "boom-bap") {
+    // Dark streetwear half-time hip-hop beat (FM Rhodes + 808 glides + trap claps & hat rolls)
+    synthHipHopBeat(left, right, durationSec, bpm, rootHz, grooveVolume, bedVolume, rand);
+  } else {
+    // 1. Warm chord progression BGM bed
+    synthChordProgression(left, right, durationSec, bpm, rootHz, bedVolume);
+
+    // 2. Beat-synced drums, bass, and melodic synth arp
+    synthMusicGroove(left, right, durationSec, bpm, rootHz, energy, grooveVolume, arpVolume, rand);
+  }
 
   // 3. Beat-locked SFX cues on scene transitions
   const beatSec = 60 / bpm;
@@ -541,6 +765,7 @@ export function runCli(argv = process.argv.slice(2)) {
     spec = JSON.parse(fs.readFileSync(path.resolve(cueSheetPath), "utf8"));
   } else {
     spec = buildDefaultCueSheet({
+      style: getArg(args, "--style", "electronic"),
       energy: getArg(args, "--energy", "commercial"),
       durationSec: Number(getArg(args, "--duration", "15")),
       bpm: getArg(args, "--bpm") ? Number(getArg(args, "--bpm")) : undefined,
