@@ -27,7 +27,7 @@ A brand-agnostic, cross-agent **Creative OS** for **Claude Code**, **Antigravity
   </tr>
 </table>
 
-**[Open the full gallery with video and sound → `docs/gallery/index.html`](docs/gallery/index.html)** · all brands are fictional · rebuild everything with `node docs/gallery/build.mjs`
+**[Open the full gallery with video and sound →](https://pjgrspe.github.io/perplex-studio/gallery/)** · all brands are fictional · rebuild everything with `node docs/gallery/build.mjs`
 
 ### Built-in Templates — One Shared Brand File
 
