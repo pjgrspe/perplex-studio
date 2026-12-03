@@ -4,15 +4,26 @@
 
 A portable, brand-agnostic, token-optimized cross-agent marketing & promo studio for **Claude Code**, **Antigravity / Gemini**, **Codex**, **Cursor**, and **OpenCode**.
 
+### Any Aesthetic — One Shared Brand File
+
 <table>
   <tr>
-    <td><img src="docs/preview/slide-01.png" alt="Cover Hook Slide" width="280" /></td>
-    <td><img src="docs/preview/slide-04.png" alt="Copywriter 35mm Typewriter Slide" width="280" /></td>
-    <td><img src="docs/preview/slide-07.png" alt="CTA Closer Slide" width="280" /></td>
+    <td align="center"><img src="docs/preview/showcase-riso.png" alt="Japanese Risograph Pop-Up Poster" width="280" /><br/><sub><strong>Risograph Print Poster</strong> — Pop-Up Cafe</sub></td>
+    <td align="center"><img src="docs/preview/showcase-brutalist.png" alt="Brutalist Hardware Launch Poster" width="280" /><br/><sub><strong>Brutalist Editorial</strong> — Hardware Drop</sub></td>
+    <td align="center"><img src="docs/preview/showcase-swiss.png" alt="Swiss Zine Exhibition Poster" width="280" /><br/><sub><strong>Swiss Typographic Zine</strong> — Event Poster</sub></td>
   </tr>
 </table>
 
-*Every slide above was validated by `validate-campaign.mjs` and rendered directly from JSON in Remotion (1080×1350 PNGs, 30fps animated MP4 cards, and a 9:16 vertical Reel).*
+### Any Surface — Not Just Social Posts
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/preview/showcase-picker.png" alt="Interactive Visual Art-Direction Picker" width="425" /><br/><sub><strong>Interactive Art-Direction Picker</strong> — Live browser studio UI (<code>studio-picker.mjs</code>)</sub></td>
+    <td align="center"><img src="docs/preview/showcase-video-16x9.png" alt="16:9 Widescreen Launch Trailer Frame" width="425" /><br/><sub><strong>16:9 Launch Video</strong> — Widescreen 1920×1080 Remotion product trailer</sub></td>
+  </tr>
+</table>
+
+*Every visual above was configured via `brand.tokens.json` and rendered directly from code in Remotion — zero Canva, zero locked house style. The same Brand Project File also routes into 9:16 TikToks/Reels, drop websites, interactive brand apps, and DM funnels.*
 
 ---
 

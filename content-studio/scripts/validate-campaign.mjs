@@ -34,6 +34,10 @@ const VALID_TEMPLATES = new Set([
   "promo-hero",
   "promo-menu",
   "promo-order",
+  "riso-poster",
+  "brutalist-poster",
+  "swiss-zine-poster",
+  "launch-video-16x9",
 ]);
 
 const HEX_RE = /^#[0-9A-Fa-f]{6}$/;

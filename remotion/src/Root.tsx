@@ -32,6 +32,15 @@ export const RemotionRoot = () => {
         defaultProps={defaultSlideProps}
       />
       <Composition
+        id="PerplexLaunch16x9"
+        component={PerplexSlideCard}
+        durationInFrames={150}
+        fps={30}
+        width={1920}
+        height={1080}
+        defaultProps={defaultSlideProps}
+      />
+      <Composition
         id="PerplexReel9x16"
         component={PerplexReel9x16}
         durationInFrames={770}

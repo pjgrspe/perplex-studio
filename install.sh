@@ -99,6 +99,7 @@ if [[ "$SCOPE" == "project" ]]; then
       "remotion/src/studio/types.ts" \
       "remotion/src/studio/EditorialChrome.tsx" \
       "remotion/src/studio/FoodPromoTemplates.tsx" \
+      "remotion/src/studio/ShowcaseStyleTemplates.tsx" \
       "remotion/src/studio/ProofWidgets.tsx" \
       "remotion/src/studio/SlideRenderer.tsx" \
       "remotion/src/studio/StudioCompositions.tsx"; do

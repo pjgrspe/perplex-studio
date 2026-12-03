@@ -21,6 +21,7 @@ import {
 } from "./EditorialChrome";
 import { FoodPromoSlide } from "./FoodPromoTemplates";
 import { ProofWidget } from "./ProofWidgets";
+import { ShowcaseStyleSlide } from "./ShowcaseStyleTemplates";
 import type { SingleSlideProps } from "./types";
 
 function resolveAsset(assetUrl?: string): string | undefined {
@@ -178,6 +179,15 @@ export const SlideRenderer: React.FC<SingleSlideProps> = ({
     slide.template === "promo-order"
   ) {
     return <FoodPromoSlide brand={brand} navTabs={navTabs} slide={slide} isReel={isReel} />;
+  }
+
+  if (
+    slide.template === "riso-poster" ||
+    slide.template === "brutalist-poster" ||
+    slide.template === "swiss-zine-poster" ||
+    slide.template === "launch-video-16x9"
+  ) {
+    return <ShowcaseStyleSlide brand={brand} navTabs={navTabs} slide={slide} isReel={isReel} />;
   }
 
   // =========================================================================

@@ -66,7 +66,11 @@ export type SlideTemplate =
   | "arthouse-cta"
   | "promo-hero"
   | "promo-menu"
-  | "promo-order";
+  | "promo-order"
+  | "riso-poster"
+  | "brutalist-poster"
+  | "swiss-zine-poster"
+  | "launch-video-16x9";
 
 export type WidgetType =
   | "outliers-table"
@@ -147,6 +151,7 @@ export interface SlideData {
   photoCaptionRight?: string;
   menuItems?: Array<{ name: string; price: string; detail?: string; tag?: string }>;
   orderSteps?: string[];
+  stackLines?: string[];
   stamp?: string;
   swipeLabel?: string;
   widgetType?: WidgetType;
