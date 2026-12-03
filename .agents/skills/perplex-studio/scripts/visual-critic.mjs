@@ -389,7 +389,17 @@ export function runCli(argv = process.argv.slice(2)) {
   process.exit(2);
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+function resolveRealPath(filePath) {
+  try {
+    return fs.realpathSync(filePath);
+  } catch {
+    return path.resolve(filePath);
+  }
+}
+
+const isMain =
+  Boolean(process.argv[1]) &&
+  resolveRealPath(process.argv[1]) === resolveRealPath(fileURLToPath(import.meta.url));
 if (isMain) {
   runCli();
 }

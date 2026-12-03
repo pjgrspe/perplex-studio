@@ -1,8 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { detectEngines } from "./detect-engines.mjs";
 import {
@@ -235,5 +237,53 @@ test("absorb-brand handles dark-mode existing repos without contrast failures", 
     assert.equal(critic.ok, true, `Expected dark-mode visual-critic pass, got: ${critic.errors.join("; ")}`);
   } finally {
     fs.rmSync(repoDir, { recursive: true, force: true });
+  }
+});
+
+test("CLI scripts execute cleanly when invoked through a symlinked skill directory", () => {
+  const thisDir = path.dirname(fileURLToPath(import.meta.url));
+  const repoRoot = path.resolve(thisDir, "..", "..");
+  const realScriptsDir = path.join(repoRoot, ".agents", "skills", "perplex-studio", "scripts");
+  const wrapperScriptsDir = path.join(repoRoot, "content-studio", "scripts");
+
+  // 1. Mechanical constraint: every CLI script with an argv[1] entrypoint check must resolve symlinks via realpathSync
+  const scriptFiles = [
+    ...fs.readdirSync(realScriptsDir).filter((f) => f.endsWith(".mjs")).map((f) => path.join(realScriptsDir, f)),
+    ...fs.readdirSync(wrapperScriptsDir).filter((f) => f.endsWith(".mjs") && !f.endsWith(".test.mjs")).map((f) => path.join(wrapperScriptsDir, f)),
+  ];
+  for (const file of scriptFiles) {
+    const src = fs.readFileSync(file, "utf8");
+    if (src.includes("process.argv[1]")) {
+      assert.ok(
+        src.includes("realpathSync"),
+        `${path.relative(repoRoot, file)} compares process.argv[1] without fs.realpathSync (breaks when run via symlink)`
+      );
+    }
+  }
+
+  // 2. Runtime verification: invoke a canonical script through a real symlink/junction when filesystem allows it
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "perplex-symlink-"));
+  const linkDir = path.join(tmpDir, "linked-scripts");
+  try {
+    let linked = false;
+    try {
+      fs.symlinkSync(realScriptsDir, linkDir, process.platform === "win32" ? "junction" : "dir");
+      linked = true;
+    } catch (err) {
+      if (err?.code !== "EPERM" && err?.code !== "EACCES") throw err;
+    }
+    const targetScript = linked
+      ? path.join(linkDir, "detect-engines.mjs")
+      : path.join(realScriptsDir, "detect-engines.mjs");
+    const res = spawnSync(process.execPath, [targetScript, "--json"], { encoding: "utf8" });
+    assert.equal(res.status, 0, `Expected exit 0, got ${res.status}: ${res.stderr}`);
+    assert.ok(
+      res.stdout.trim().length > 0,
+      "Script produced empty stdout when run directly (isDirectRun/isMain bug)"
+    );
+    const parsed = JSON.parse(res.stdout);
+    assert.equal(parsed.core.node.available, true);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });

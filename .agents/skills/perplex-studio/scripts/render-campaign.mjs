@@ -310,8 +310,17 @@ export function runCli(args = process.argv.slice(2)) {
   console.log(`\n[done] Rendered campaign -> ${outRoot}`);
 }
 
+function resolveRealPath(filePath) {
+  try {
+    return fs.realpathSync(filePath);
+  } catch {
+    return path.resolve(filePath);
+  }
+}
+
 const isDirectRun =
-  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+  Boolean(process.argv[1]) &&
+  resolveRealPath(process.argv[1]) === resolveRealPath(fileURLToPath(import.meta.url));
 
 if (isDirectRun) {
   runCli();
