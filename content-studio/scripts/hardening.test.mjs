@@ -751,7 +751,12 @@ test("threejs-studio template supports clean-plate capture params (cam, hud, sub
   assert.match(html, /params\.get\("hud"\) === "0"/, "?hud=0 hides the overlay");
   assert.match(html, /\.no-hud \.hud-top, \.no-hud \.hud-bottom \{ display: none; \}/);
   assert.match(html, /params\.get\("sub"\)/);
-  assert.match(html, /fixedTime !== null \? -0\.22 \+ fixedTime \* 0\.35/, "?t= must stay deterministic for frame capture");
+  assert.match(html, /fixedTime !== null \? ROT0 \+ fixedTime \* SPIN/, "?t= must stay deterministic for frame capture");
+  assert.match(html, /const SPIN = Number\(params\.get\("spin"\) \?\? 0\.35\)/, "turntable rate defaults to 0.35 rad per unit of t");
+  assert.match(html, /const ROT0 = Number\(params\.get\("rot"\) \?\? -0\.22\)/, "turntable start defaults to -0.22 rad");
+  // framing, play and highlight params exist and signal readiness for capture
+  for (const p of ["zoom", "px", "py", "play", "hi", "bob"]) assert.ok(html.includes(`params.get("${p}")`), `?${p}= is supported`);
+  assert.match(html, /document\.body\.dataset\.ready = "1"/, "sets body[data-ready] for capture scripts");
   // sub/brand/title are user-controlled: they must only ever be assigned as text, never as HTML.
   assert.doesNotMatch(html, /innerHTML\s*=\s*params/);
 });

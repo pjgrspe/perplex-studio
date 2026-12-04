@@ -44,3 +44,4 @@ Format: **Mistake** → **Rule** → *Check*.
 ## Process
 
 22. **We shared before checking.** → Before sharing anything, run the review gates: motion-craft §9, layout-craft §6, then this file. Look at the contact sheet and at least one full-size frame per scene. → *Check: you can name what you inspected.*
+23. **A commit went out with a failing test** (tests and commit chained with `;`, so the commit ran anyway; a template test pinned a formula the change had generalised). → Gate the commit on the tests (`node --test ... && git commit`); when a change legitimately alters a pinned value, update the test to assert the new contract and its defaults, never delete the check. → *Check: the test summary reads `fail 0` in the same command that commits.*
