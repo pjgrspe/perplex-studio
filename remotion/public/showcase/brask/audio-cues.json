@@ -1,0 +1,90 @@
+{
+  "energy": "tactile",
+  "bpm": 100,
+  "fps": 30,
+  "durationSec": 18,
+  "rootHz": 155.56,
+  "seed": 41,
+  "sections": [
+    {
+      "atBeat": 0,
+      "layers": [
+        "keys",
+        "texture"
+      ]
+    },
+    {
+      "atBeat": 3,
+      "layers": [
+        "keys",
+        "lead",
+        "texture"
+      ]
+    },
+    {
+      "atBeat": 6,
+      "layers": "all"
+    },
+    {
+      "atBeat": 12,
+      "layers": "all"
+    },
+    {
+      "atBeat": 18,
+      "layers": [
+        "keys",
+        "lead",
+        "texture"
+      ]
+    },
+    {
+      "atBeat": 22,
+      "layers": "all"
+    }
+  ],
+  "end": {
+    "atBeat": 27
+  },
+  "cues": [
+    {
+      "atBeat": 6,
+      "type": "card-slide",
+      "gain": 0.28
+    },
+    {
+      "atBeat": 8,
+      "type": "soft-thud",
+      "gain": 0.42
+    },
+    {
+      "atBeat": 12,
+      "type": "card-slide",
+      "gain": 0.28
+    },
+    {
+      "atBeat": 13,
+      "type": "mech-click",
+      "gain": 0.26
+    },
+    {
+      "atBeat": 13.5,
+      "type": "mech-click",
+      "gain": 0.24
+    },
+    {
+      "atBeat": 14,
+      "type": "mech-click",
+      "gain": 0.26
+    },
+    {
+      "atBeat": 22,
+      "type": "soft-thud",
+      "gain": 0.4
+    },
+    {
+      "atBeat": 27,
+      "type": "bell-chime",
+      "gain": 0.24
+    }
+  ]
+}

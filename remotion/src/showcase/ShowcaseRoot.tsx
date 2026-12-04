@@ -8,6 +8,7 @@ import { LAUNCH_FRAMES, PerplexLaunch } from "./Launch";
 import { LedgerlyAd, LedgerlyTrailer } from "./Ledgerly";
 import { NINTH_FRAMES, NinthRoomPoster, NinthRoomTeaser } from "./NinthRoom";
 import { OroMenu, OroOrder, OroPoster } from "./Oro";
+import { BRASK_FRAMES, BraskPoster, BraskReel } from "./Brask";
 import { TESSEL_FRAMES, TesselCard, TesselLaunch } from "./Tessel";
 import { VEYRA_HERO_FRAMES, VeyraHero, VeyraIngredients, VeyraResults, VeyraRitual, VeyraShop } from "./Veyra";
 import { VOLT_FRAMES, VoltReel } from "./Volt";
@@ -32,6 +33,8 @@ const withFonts = <P extends object>(C: React.ComponentType<P>) => {
 const HaldenPosterF = withFonts(HaldenPoster);
 const HaldenFilmF = withFonts(HaldenFilm);
 const OroPosterF = withFonts(OroPoster);
+const BraskReelF = withFonts(BraskReel);
+const BraskPosterF = withFonts(BraskPoster);
 const OroMenuF = withFonts(OroMenu);
 const OroOrderF = withFonts(OroOrder);
 const VoltReelF = withFonts(VoltReel);
@@ -57,6 +60,8 @@ export const ShowcaseRoot: React.FC = () => (
     <Composition id="HaldenPosterDark" component={HaldenPosterF} width={1080} height={1350} fps={30} durationInFrames={1} defaultProps={{ variant: "dark" as const }} />
     <Composition id="HaldenPosterLight" component={HaldenPosterF} width={1080} height={1350} fps={30} durationInFrames={1} defaultProps={{ variant: "light" as const }} />
     <Composition id="HaldenFilm" component={HaldenFilmF} width={1920} height={1080} fps={30} durationInFrames={HALDEN_FRAMES} />
+    <Composition id="BraskReel" component={BraskReelF} width={1080} height={1920} fps={30} durationInFrames={BRASK_FRAMES} />
+    <Composition id="BraskPoster" component={BraskPosterF} width={1080} height={1350} fps={30} durationInFrames={1} />
     <Composition id="OroPoster" component={OroPosterF} width={1080} height={1350} fps={30} durationInFrames={90} />
     <Composition id="OroMenu" component={OroMenuF} width={1080} height={1350} fps={30} durationInFrames={60} />
     <Composition id="OroOrder" component={OroOrderF} width={1080} height={1350} fps={30} durationInFrames={60} />
