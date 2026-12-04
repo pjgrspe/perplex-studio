@@ -41,7 +41,7 @@ function croissantSegments(cx: number, cy: number, scale = 1): Seg[] {
 }
 
 /** Ordered halftone dots inside a clip: dot size follows a diagonal light falloff. */
-const Halftone: React.FC<{ clipId: string; x: number; y: number; w: number; h: number; pitch?: number; color: string; light?: [number, number] }> = ({
+const Halftone: React.FC<{ clipId: string; x: number; y: number; w: number; h: number; pitch?: number; color: string; light?: [number, number]; falloff?: number }> = ({
   clipId,
   x,
   y,
@@ -50,6 +50,7 @@ const Halftone: React.FC<{ clipId: string; x: number; y: number; w: number; h: n
   pitch = 15,
   color,
   light = [0.2, 0.1],
+  falloff = 1.05,
 }) => {
   const dots: React.ReactNode[] = [];
   for (let gy = 0; gy <= h; gy += pitch) {
@@ -57,7 +58,7 @@ const Halftone: React.FC<{ clipId: string; x: number; y: number; w: number; h: n
       const offset = (Math.round(gy / pitch) % 2) * (pitch / 2);
       const nx = (gx + offset) / w;
       const ny = gy / h;
-      const shade = Math.min(1, Math.hypot(nx - light[0], ny - light[1]) * 1.05);
+      const shade = Math.min(1, Math.hypot(nx - light[0], ny - light[1]) * falloff);
       const r = (pitch / 2) * (0.28 + 0.78 * shade);
       dots.push(<circle key={`${gx}-${gy}`} cx={x + gx + offset} cy={y + gy} r={r} fill={color} />);
     }
@@ -88,7 +89,7 @@ const Croissant: React.FC<{ cx: number; cy: number; scale?: number; reg: number;
         ))}
       </defs>
       {/* soft cast shadow, blue plate */}
-      <ellipse cx={cx + 16 * scale} cy={cy + 292 * scale} rx={300 * scale} ry={22 * scale} fill={O.blue} opacity={0.14} style={{ mixBlendMode: "multiply" }} />
+      <ellipse cx={cx + 12 * scale} cy={Math.max(...segs.map((q) => q.cy + q.ry * 0.62)) + 14 * scale} rx={300 * scale} ry={20 * scale} fill={O.blue} opacity={0.14} style={{ mixBlendMode: "multiply" }} />
       {segs.map((s, i) => {
         const shade = 0.25 + s.depth * 0.06;
         return (
@@ -154,7 +155,10 @@ function useRegistration(start = 0) {
   return interpolate(p, [0, 1], [26, 2]);
 }
 
+const MONO_LABEL: React.CSSProperties = { fontFamily: FONT.mono, fontWeight: 500, fontSize: 26, letterSpacing: "0.14em" };
+
 /* -------------------------------- Poster -------------------------------- */
+// Headline reads across two plates: "Butter, folded" (blue) "27 times." (orange + blue).
 export const OroPoster: React.FC = () => {
   const frame = useCurrentFrame();
   const reg = useRegistration(0);
@@ -162,125 +166,32 @@ export const OroPoster: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: O.paper, overflow: "hidden" }}>
       <Paper />
-      <div
-        style={{
-          position: "absolute",
-          top: 64,
-          left: 64,
-          right: 64,
-          display: "flex",
-          justifyContent: "space-between",
-          fontFamily: FONT.mono,
-          fontSize: 22,
-          letterSpacing: "0.16em",
-          color: O.blue,
-          mixBlendMode: "multiply",
-        }}
-      >
+      <div style={{ position: "absolute", top: 60, left: 64, right: 64, display: "flex", justifyContent: "space-between", ...MONO_LABEL, color: O.blue, mixBlendMode: "multiply" }}>
         <span>ORO BAKEHOUSE</span>
-        <span>OPEN 7AM — GONE BY 11</span>
+        <span>OPEN 7AM · GONE BY 11</span>
       </div>
-
-      {/* headline, blue plate */}
-      <div
-        style={{
-          position: "absolute",
-          top: 128,
-          left: 58,
-          fontFamily: FONT.serif,
-          fontSize: 168,
-          lineHeight: 0.9,
-          letterSpacing: "-0.02em",
-          color: O.blue,
-          mixBlendMode: "multiply",
-          transform: `translate(${-reg * 1.1}px, ${reg * 0.9}px)`,
-        }}
-      >
+      <div style={{ position: "absolute", top: 132, left: 58, fontFamily: FONT.serif, fontSize: 160, lineHeight: 0.92, letterSpacing: "-0.02em", color: O.blue, mixBlendMode: "multiply", transform: `translate(${-reg * 1.1}px, ${reg * 0.9}px)` }}>
         Butter,
         <br />
         <span style={{ fontStyle: "italic" }}>folded</span>
       </div>
-      {/* giant 27, orange plate */}
-      <div
-        style={{
-          position: "absolute",
-          top: 98,
-          right: 40,
-          fontFamily: FONT.display,
-          fontWeight: 700,
-          fontSize: 430,
-          lineHeight: 0.8,
-          letterSpacing: "-0.07em",
-          color: O.orange,
-          mixBlendMode: "multiply",
-          transform: `translate(${reg * 1.4}px, ${-reg * 0.8}px)`,
-        }}
-      >
-        27
+      <div style={{ position: "absolute", top: 104, right: 52, textAlign: "right", mixBlendMode: "multiply" }}>
+        <div style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 380, lineHeight: 0.8, letterSpacing: "-0.04em", color: O.orange, transform: `translate(${reg * 1.4}px, ${-reg * 0.8}px)` }}>27</div>
+        <div style={{ fontFamily: FONT.serif, fontStyle: "italic", fontSize: 72, lineHeight: 1, marginTop: 18, marginRight: 8, color: O.blue }}>times.</div>
       </div>
-      <div
-        style={{
-          position: "absolute",
-          top: 452,
-          right: 64,
-          fontFamily: FONT.serif,
-          fontStyle: "italic",
-          fontSize: 64,
-          color: O.blue,
-          mixBlendMode: "multiply",
-        }}
-      >
-        times.
-      </div>
-
       <svg width={1080} height={1350} style={{ position: "absolute", inset: 0 }}>
-        <Croissant cx={540} cy={640} scale={1.25} reg={reg} id="poster" />
+        <Croissant cx={540} cy={560} scale={1.15} reg={reg} id="poster" />
       </svg>
-
-      {/* price stamp */}
-      <div
-        style={{
-          position: "absolute",
-          left: 74,
-          top: 1010,
-          width: 210,
-          height: 210,
-          borderRadius: 105,
-          background: O.orange,
-          mixBlendMode: "multiply",
-          display: "grid",
-          placeItems: "center",
-          transform: `rotate(-12deg) scale(${0.6 + 0.4 * stamp})`,
-          opacity: stamp,
-        }}
-      >
+      {/* price stamp: sits clear of the pastry, on the empty paper beside the right horn */}
+      <div style={{ position: "absolute", left: 790, top: 890, width: 220, height: 220, borderRadius: 110, background: O.orange, mixBlendMode: "multiply", display: "grid", placeItems: "center", transform: `rotate(-12deg) scale(${0.6 + 0.4 * stamp})`, opacity: stamp }}>
         <div style={{ textAlign: "center", color: O.paper }}>
-          <div style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 66, letterSpacing: "-0.04em", lineHeight: 1 }}>$4.50</div>
-          <div style={{ fontFamily: FONT.mono, fontSize: 16, letterSpacing: "0.2em", marginTop: 6 }}>EACH</div>
+          <div style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 68, letterSpacing: "-0.035em", lineHeight: 1 }}>$4.50</div>
+          <div style={{ ...MONO_LABEL, fontSize: 24, marginTop: 8 }}>EACH</div>
         </div>
       </div>
-
-      <div
-        style={{
-          position: "absolute",
-          left: 64,
-          right: 64,
-          bottom: 60,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-end",
-          color: O.blue,
-          mixBlendMode: "multiply",
-        }}
-      >
-        <div style={{ fontFamily: FONT.sans, fontWeight: 500, fontSize: 30, lineHeight: 1.25, maxWidth: 560 }}>
-          Three-day laminated dough. Cultured butter. Baked every morning at 5.
-        </div>
-        <div style={{ fontFamily: FONT.mono, fontSize: 20, letterSpacing: "0.16em", textAlign: "right" }}>
-          DM “BAKE”
-          <br />
-          TO PRE-ORDER
-        </div>
+      <div style={{ position: "absolute", left: 64, right: 64, bottom: 64, display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 40, color: O.blue, mixBlendMode: "multiply" }}>
+        <div style={{ fontFamily: FONT.sans, fontWeight: 500, fontSize: 32, lineHeight: 1.3, maxWidth: 540 }}>Three-day laminated dough. Cultured butter. Baked every morning at 5.</div>
+        <div style={{ height: 84, padding: "0 34px", borderRadius: 42, background: O.blue, color: O.paper, fontFamily: FONT.sans, fontWeight: 600, fontSize: 30, display: "flex", alignItems: "center", whiteSpace: "nowrap" }}>DM “BAKE” to pre-order</div>
       </div>
       <Grain opacity={0.16} blend="multiply" />
     </AbsoluteFill>
@@ -303,44 +214,31 @@ export const OroMenu: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: O.paper, overflow: "hidden" }}>
       <Paper seed={21} />
-      {/* halftone sun, orange plate */}
+      {/* halftone sun, orange plate: a decisive overprint behind "morning's", not a near miss */}
       <svg width={1080} height={1350} style={{ position: "absolute", inset: 0 }}>
         <defs>
           <clipPath id="sun">
-            <circle cx={950} cy={170} r={240} />
+            <circle cx={820} cy={250} r={250} />
           </clipPath>
         </defs>
         <g style={{ mixBlendMode: "multiply" }} transform={`translate(${reg * 1.4} ${-reg * 0.8})`}>
-          <Halftone clipId="sun" x={600} y={-50} w={520} h={520} pitch={18} color={O.orange} light={[0.15, 0.85]} />
+          <Halftone clipId="sun" x={560} y={0} w={520} h={520} pitch={18} color={O.orange} light={[0.15, 0.85]} />
         </g>
       </svg>
-
-      <div style={{ position: "absolute", left: 72, top: 80, color: O.blue, mixBlendMode: "multiply", transform: `translate(${-reg * 1.1}px, ${reg * 0.9}px)` }}>
-        <div style={{ fontFamily: FONT.mono, fontSize: 22, letterSpacing: "0.18em" }}>ORO BAKEHOUSE — MENU</div>
-        <div style={{ fontFamily: FONT.serif, fontSize: 150, lineHeight: 0.9, marginTop: 34, letterSpacing: "-0.02em" }}>
+      <div style={{ position: "absolute", left: 72, top: 72, color: O.blue, mixBlendMode: "multiply", transform: `translate(${-reg * 1.1}px, ${reg * 0.9}px)` }}>
+        <div style={MONO_LABEL}>ORO BAKEHOUSE · MENU</div>
+        <div style={{ fontFamily: FONT.serif, fontSize: 150, lineHeight: 0.92, marginTop: 40, letterSpacing: "-0.02em" }}>
           This <span style={{ fontStyle: "italic" }}>morning’s</span>
           <br />
           bake.
         </div>
       </div>
-
       <div style={{ position: "absolute", left: 72, right: 72, top: 520, color: O.blue, mixBlendMode: "multiply" }}>
         {MENU.map((m, i) => {
           const p = progress(frame, 8 + i * 5, 20);
           return (
-            <div
-              key={m.name}
-              style={{
-                display: "flex",
-                alignItems: "baseline",
-                gap: 18,
-                padding: "30px 0",
-                borderTop: `2px dashed ${O.blue}`,
-                opacity: p,
-                transform: `translateY(${(1 - p) * 18}px)`,
-              }}
-            >
-              <span style={{ fontFamily: FONT.mono, fontSize: 20, color: O.orange, width: 42 }}>{String(i + 1).padStart(2, "0")}</span>
+            <div key={m.name} style={{ display: "flex", alignItems: "baseline", gap: 18, padding: "28px 0", borderTop: `2px dashed ${O.blue}`, opacity: p, transform: `translateY(${(1 - p) * 18}px)` }}>
+              <span style={{ ...MONO_LABEL, color: O.orange, width: 52 }}>{String(i + 1).padStart(2, "0")}</span>
               <span style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 46, letterSpacing: "-0.02em" }}>{m.name}</span>
               <span style={{ fontFamily: FONT.serif, fontStyle: "italic", fontSize: 32, opacity: 0.8, flex: 1 }}>{m.note}</span>
               <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 46, letterSpacing: "-0.02em" }}>{m.price}</span>
@@ -348,22 +246,7 @@ export const OroMenu: React.FC = () => {
           );
         })}
       </div>
-
-      <div
-        style={{
-          position: "absolute",
-          left: 72,
-          right: 72,
-          bottom: 64,
-          display: "flex",
-          justifyContent: "space-between",
-          fontFamily: FONT.mono,
-          fontSize: 20,
-          letterSpacing: "0.16em",
-          color: O.blue,
-          mixBlendMode: "multiply",
-        }}
-      >
+      <div style={{ position: "absolute", left: 72, right: 72, bottom: 64, display: "flex", justifyContent: "space-between", ...MONO_LABEL, color: O.blue, mixBlendMode: "multiply" }}>
         <span>PRE-ORDER BY 9PM THE NIGHT BEFORE</span>
         <span style={{ color: O.orange }}>DM “BAKE”</span>
       </div>
@@ -375,47 +258,30 @@ export const OroMenu: React.FC = () => {
 /* ------------------------------ Order card ------------------------------ */
 export const OroOrder: React.FC = () => {
   const reg = useRegistration(0);
-  const steps = ["DM us “BAKE”", "Pick your box", "Collect warm at 7"];
+  const steps = ["DM us “BAKE”", "Pick your box", "Collect it warm"];
   return (
     <AbsoluteFill style={{ background: O.blue, overflow: "hidden" }}>
+      <div style={{ position: "absolute", top: 60, left: 72, right: 72, display: "flex", justifyContent: "space-between", ...MONO_LABEL, color: O.paper }}>
+        <span>ORO BAKEHOUSE</span>
+        <span>PRE-ORDER</span>
+      </div>
       <svg width={1080} height={1350} style={{ position: "absolute", inset: 0 }}>
-        <defs>
-          <clipPath id="order-croissant-area">
-            <rect x={0} y={0} width={1080} height={1350} />
-          </clipPath>
-        </defs>
-        <g opacity={0.95}>
-          <Croissant cx={540} cy={250} scale={1.05} reg={reg} id="order" />
-        </g>
+        <Croissant cx={540} cy={210} scale={1.05} reg={reg} id="order" />
       </svg>
       <div style={{ position: "absolute", left: 72, right: 72, top: 690, color: O.paper }}>
         <div style={{ fontFamily: FONT.serif, fontSize: 118, lineHeight: 0.92, letterSpacing: "-0.02em" }}>
           Skip the <span style={{ fontStyle: "italic", color: O.orange }}>line.</span>
         </div>
-        <div style={{ marginTop: 54, display: "flex", flexDirection: "column", gap: 0 }}>
-          {steps.map((s, i) => (
-            <div key={s} style={{ display: "flex", alignItems: "center", gap: 28, padding: "22px 0", borderTop: `2px solid rgba(243,235,220,0.35)` }}>
-              <span
-                style={{
-                  width: 58,
-                  height: 58,
-                  borderRadius: 29,
-                  background: O.orange,
-                  color: O.blue,
-                  display: "grid",
-                  placeItems: "center",
-                  fontFamily: FONT.display,
-                  fontWeight: 700,
-                  fontSize: 28,
-                }}
-              >
-                {i + 1}
-              </span>
-              <span style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 48, letterSpacing: "-0.02em" }}>{s}</span>
+        <div style={{ marginTop: 54 }}>
+          {steps.map((s2, i) => (
+            <div key={s2} style={{ display: "flex", alignItems: "center", gap: 28, padding: "22px 0", borderTop: "2px solid rgba(243,235,220,0.35)" }}>
+              <span style={{ width: 58, height: 58, borderRadius: 29, background: O.orange, color: O.blue, display: "grid", placeItems: "center", fontFamily: FONT.display, fontWeight: 700, fontSize: 28 }}>{i + 1}</span>
+              <span style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 48, letterSpacing: "-0.02em" }}>{s2}</span>
             </div>
           ))}
         </div>
       </div>
+      <div style={{ position: "absolute", left: 72, right: 72, bottom: 64, ...MONO_LABEL, color: O.paper, opacity: 0.8 }}>ORDER BY 9PM · COLLECT 7 TO 11AM</div>
       <Grain opacity={0.18} blend="overlay" />
     </AbsoluteFill>
   );
