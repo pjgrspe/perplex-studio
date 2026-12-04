@@ -614,6 +614,37 @@ test("cue sheets with unknown cue types or bad numbers are rejected, not silentl
   assert.throws(() => renderCueSheetToPcm({ cues: [{ type: "whoosh" }] }), /cues\[0\]\.type "whoosh" is not one of/);
 });
 
+test("each Energy Dial renders its own score, not one shared loop", () => {
+  const dials = ["editorial", "commercial", "kinetic", "tactile", "hardware"];
+  const render = (energy, extra = {}) => renderCueSheetToPcm({ energy, durationSec: 4, cues: [], ...extra }).left;
+  const corr = (a, b) => {
+    let ab = 0, aa = 0, bb = 0;
+    for (let i = 0; i < Math.min(a.length, b.length); i++) { ab += a[i] * b[i]; aa += a[i] * a[i]; bb += b[i] * b[i]; }
+    return ab / Math.sqrt(aa * bb);
+  };
+  // Same BPM and root for every dial, so any similarity left would come from shared material.
+  const pcm = Object.fromEntries(dials.map((d) => [d, render(d, { bpm: 120, rootHz: 110 })]));
+  for (let i = 0; i < dials.length; i++) {
+    for (let j = i + 1; j < dials.length; j++) {
+      const c = Math.abs(corr(pcm[dials[i]], pcm[dials[j]]));
+      assert.ok(c < 0.35, `${dials[i]} vs ${dials[j]} correlate at ${c.toFixed(2)}`);
+    }
+  }
+  assert.deepEqual(Array.from(render("tactile").subarray(0, 2000)), Array.from(render("tactile").subarray(0, 2000)), "scores must be deterministic");
+});
+
+test("sections arrange score layers: a drums-only intro is quieter than the full drop", () => {
+  const spec = { energy: "kinetic", durationSec: 4, bpm: 120, cues: [], sections: [{ atSec: 0, layers: ["texture"] }, { atSec: 2, layers: "all" }] };
+  const { left } = renderCueSheetToPcm(spec);
+  const rms = (a, b) => { a = Math.floor(a); b = Math.floor(b); let s = 0; for (let i = a; i < b; i++) s += left[i] * left[i]; return Math.sqrt(s / (b - a)); };
+  const sr = 44100;
+  const intro = rms(sr * 0.5, sr * 1.8);
+  const drop = rms(sr * 2.2, sr * 3.5);
+  assert.ok(intro < drop * 0.2, `intro should be near-silent before the drop (intro ${intro}, drop ${drop})`);
+  assert.deepEqual(validateCueSheet({ sections: [{ atSec: 1, layers: ["drums", "nope"] }] }).length, 1);
+  assert.deepEqual(validateCueSheet({ sections: [{ layers: "all" }] }).length, 1);
+});
+
 function runSfxCli(args, cwd) {
   return spawnSync(process.execPath, [path.join(scriptsDir, "studio-sfx.mjs"), ...args], { cwd, encoding: "utf8" });
 }

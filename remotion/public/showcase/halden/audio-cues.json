@@ -4,16 +4,84 @@
   "fps": 30,
   "durationSec": 10,
   "cues": [
-    { "atSec": 0, "type": "ambient-bed", "gain": 0.22, "duration": 10 },
-    { "atSec": 0.02, "type": "sub-impact", "gain": 0.6 },
-    { "atSec": 2.0, "type": "sub-impact", "gain": 0.72 },
-    { "atSec": 2.5, "type": "mech-click", "gain": 0.5 },
-    { "atSec": 3.0, "type": "mech-click", "gain": 0.5 },
-    { "atSec": 3.5, "type": "mech-click", "gain": 0.5 },
-    { "atSec": 4.0, "type": "mech-click", "gain": 0.5 },
-    { "atSec": 5.4, "type": "riser", "gain": 0.34, "duration": 0.6 },
-    { "atSec": 6.0, "type": "sub-impact", "gain": 0.7 },
-    { "atSec": 8.0, "type": "shutter", "gain": 0.45 },
-    { "atSec": 8.3, "type": "bell-chime", "gain": 0.36, "pitchMult": 1.5 }
+    {
+      "atSec": 0,
+      "type": "ambient-bed",
+      "gain": 0.22,
+      "duration": 10
+    },
+    {
+      "atSec": 0.02,
+      "type": "sub-impact",
+      "gain": 0.6
+    },
+    {
+      "atSec": 2.0,
+      "type": "sub-impact",
+      "gain": 0.72
+    },
+    {
+      "atSec": 2.5,
+      "type": "mech-click",
+      "gain": 0.5
+    },
+    {
+      "atSec": 3.0,
+      "type": "mech-click",
+      "gain": 0.5
+    },
+    {
+      "atSec": 3.5,
+      "type": "mech-click",
+      "gain": 0.5
+    },
+    {
+      "atSec": 4.0,
+      "type": "mech-click",
+      "gain": 0.5
+    },
+    {
+      "atSec": 5.4,
+      "type": "riser",
+      "gain": 0.34,
+      "duration": 0.6
+    },
+    {
+      "atSec": 6.0,
+      "type": "sub-impact",
+      "gain": 0.7
+    },
+    {
+      "atSec": 8.0,
+      "type": "shutter",
+      "gain": 0.45
+    },
+    {
+      "atSec": 8.3,
+      "type": "bell-chime",
+      "gain": 0.36,
+      "pitchMult": 1.5
+    }
+  ],
+  "sections": [
+    {
+      "atSec": 0,
+      "layers": [
+        "keys",
+        "texture"
+      ]
+    },
+    {
+      "atSec": 2.0,
+      "layers": "all"
+    },
+    {
+      "atSec": 8.0,
+      "layers": [
+        "keys",
+        "lead",
+        "texture"
+      ]
+    }
   ]
 }

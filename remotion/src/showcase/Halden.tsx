@@ -285,7 +285,7 @@ const EndCard: React.FC = () => {
   );
 };
 
-export const HaldenFilm: React.FC = () => (
+export const HaldenFilm: React.FC<{ muted?: boolean }> = ({ muted = false }) => (
   <AbsoluteFill style={{ background: "#0A0B0D" }}>
     <Sequence durationInFrames={60}>
       <ColdOpen />
@@ -300,6 +300,6 @@ export const HaldenFilm: React.FC = () => (
       <EndCard />
     </Sequence>
     <Grain opacity={0.08} />
-    <Audio src={staticFile("showcase/halden/soundtrack.wav")} />
+    {muted ? null : <Audio src={staticFile("showcase/halden/soundtrack.wav")} />}
   </AbsoluteFill>
 );

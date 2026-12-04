@@ -2,6 +2,7 @@ import React from "react";
 import { Composition } from "remotion";
 import { StudioFontStyles } from "../studio/fonts";
 import { HaldenFilm, HaldenPoster } from "./Halden";
+import { LAUNCH_FRAMES, PerplexLaunch } from "./Launch";
 import { LedgerlyAd, LedgerlyTrailer } from "./Ledgerly";
 import { NinthRoomPoster } from "./NinthRoom";
 import { OroMenu, OroOrder, OroPoster } from "./Oro";
@@ -33,6 +34,7 @@ const VoltReelF = withFonts(VoltReel);
 const NinthRoomF = withFonts(NinthRoomPoster);
 const LedgerlyTrailerF = withFonts(LedgerlyTrailer);
 const LedgerlyAdF = withFonts(LedgerlyAd);
+const PerplexLaunchF = withFonts(PerplexLaunch);
 
 export const ShowcaseRoot: React.FC = () => (
   <>
@@ -47,6 +49,7 @@ export const ShowcaseRoot: React.FC = () => (
     <Composition id="NinthRoom02" component={NinthRoomF} width={1080} height={1350} fps={30} durationInFrames={90} defaultProps={{ index: 1 as const }} />
     <Composition id="NinthRoom03" component={NinthRoomF} width={1080} height={1350} fps={30} durationInFrames={90} defaultProps={{ index: 2 as const }} />
     <Composition id="LedgerlyTrailer" component={LedgerlyTrailerF} width={1920} height={1080} fps={30} durationInFrames={300} />
+    <Composition id="PerplexLaunch" component={PerplexLaunchF} width={1920} height={1080} fps={30} durationInFrames={LAUNCH_FRAMES} />
     <Composition id="LedgerlyAd" component={LedgerlyAdF} width={1080} height={1350} fps={30} durationInFrames={1} />
   </>
 );

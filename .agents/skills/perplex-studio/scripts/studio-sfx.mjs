@@ -2,11 +2,10 @@
 /**
  * PERPLEX Studio v2 — Procedural Music Bed, Beat Groove & Tactile SFX Engine (Zero Dependencies)
  *
- * Generates key-coherent, beat-quantized 16-bit stereo WAV soundtracks combining:
- *   - Warm low-pass filtered analog synth chord progressions (audible on phone/laptop speakers)
- *   - Driving beat-synced bassline, punchy kick (sub + mid-punch), crisp hi-hats & rimshots
- *   - Energy-dial melodic pluck arpeggios & beat-locked foley/SFX cues
- *   - Broadcast-ready mastering (~ -13 dB LUFS/RMS) + per-frame normalized RMS JSON
+ * Generates beat-quantized 16-bit stereo WAV soundtracks. Each Energy Dial has its own score
+ * (harmony, instruments, drum kit and feel), rendered in layers (keys, bass, drums, lead, texture)
+ * that a cue sheet can arrange with `sections` for intros, drops and breakdowns, plus beat-locked
+ * foley/SFX cues and a mastered bus with a per-frame normalized RMS JSON.
  *
  * Usage:
  *   node .agents/skills/perplex-studio/scripts/studio-sfx.mjs \
@@ -30,12 +29,13 @@ import { fileURLToPath } from "node:url";
 
 const SAMPLE_RATE = 44100;
 
+// Each dial sits in its own key and mode so two films never share a harmonic world.
 export const ENERGY_AUDIO_DEFAULTS = {
-  editorial: { bpm: 92, rootHz: 110.0, bedVolume: 0.34, grooveVolume: 0.24, arpVolume: 0.14 },
-  commercial: { bpm: 116, rootHz: 130.81, bedVolume: 0.36, grooveVolume: 0.42, arpVolume: 0.26 },
-  kinetic: { bpm: 128, rootHz: 146.83, bedVolume: 0.34, grooveVolume: 0.54, arpVolume: 0.30 },
-  tactile: { bpm: 102, rootHz: 123.47, bedVolume: 0.36, grooveVolume: 0.32, arpVolume: 0.20 },
-  hardware: { bpm: 120, rootHz: 110.0, bedVolume: 0.36, grooveVolume: 0.48, arpVolume: 0.28 },
+  editorial: { bpm: 92, rootHz: 110.0, bedVolume: 0.34, grooveVolume: 0.24, arpVolume: 0.14 }, // A Dorian
+  commercial: { bpm: 116, rootHz: 164.81, bedVolume: 0.36, grooveVolume: 0.42, arpVolume: 0.26 }, // E major
+  kinetic: { bpm: 128, rootHz: 174.61, bedVolume: 0.34, grooveVolume: 0.54, arpVolume: 0.30 }, // F Phrygian
+  tactile: { bpm: 102, rootHz: 155.56, bedVolume: 0.36, grooveVolume: 0.32, arpVolume: 0.20 }, // Eb major
+  hardware: { bpm: 120, rootHz: 138.59, bedVolume: 0.36, grooveVolume: 0.48, arpVolume: 0.28 }, // C# minor
 };
 
 function createPrng(seed = 1337) {
@@ -60,131 +60,15 @@ function semitone(baseHz, semi) {
   return baseHz * Math.pow(2, semi / 12);
 }
 
-// Warm low-pass filtered analog synth chord progression (i -> VI -> III -> VII)
-// Sits squarely in 110 Hz - 900 Hz so every laptop and phone speaker reproduces it richly.
-function synthChordProgression(left, right, durationSec, bpm, rootHz, volume) {
-  if (!volume || volume <= 0) return;
-  const total = left.length;
-  const barSec = (60 / bpm) * 4;
-  // Minor 7 / add9 studio voicings (semitones above rootHz)
-  const chords = [
-    [0, 7, 12, 15, 19],      // i (m7)
-    [-4, 3, 8, 12, 15],      // VI (maj7)
-    [3, 10, 15, 19, 22],     // III (maj7)
-    [-2, 5, 10, 14, 17],     // VII (add9)
-  ];
 
-  let lpL = 0;
-  let lpR = 0;
-  const fadeSamples = Math.min(Math.floor(SAMPLE_RATE * 0.35), Math.floor(total / 6));
 
-  for (let i = 0; i < total; i++) {
-    const t = i / SAMPLE_RATE;
-    const barPos = t / barSec;
-    const chordIdx = Math.floor(barPos) % chords.length;
-    const localBar = barPos - Math.floor(barPos);
-    const notes = chords[chordIdx];
 
-    // Smooth per-bar swell + subtle sidechain pump on quarter beats
-    const beatFrac = (t * (bpm / 60)) % 1;
-    const sidechain = 0.62 + 0.38 * Math.min(1, beatFrac / 0.32);
-    const barEnv = Math.min(1, localBar / 0.06) * Math.min(1, (1 - localBar) / 0.04);
 
-    let sL = 0;
-    let sR = 0;
-    for (let n = 0; n < notes.length; n++) {
-      const f = semitone(rootHz, notes[n]);
-      // Detuned warm saw/triangle blend for analog chorus width
-      const pL = (t * f) % 1;
-      const pR = (t * (f * 1.0035) + 0.17 * n) % 1;
-      const sawL = pL * 2 - 1;
-      const sawR = pR * 2 - 1;
-      const triL = 1 - 4 * Math.abs(pL - 0.5);
-      const triR = 1 - 4 * Math.abs(pR - 0.5);
-      const weight = n === 0 ? 0.32 : 0.17;
-      sL += (sawL * 0.45 + triL * 0.55) * weight;
-      sR += (sawR * 0.45 + triR * 0.55) * weight;
-    }
 
-    // Gentle low-pass filter breathing over time
-    const cutoffAlpha = 0.11 + 0.05 * Math.sin(2 * Math.PI * 0.25 * t);
-    lpL = lpL + cutoffAlpha * (sL - lpL);
-    lpR = lpR + cutoffAlpha * (sR - lpR);
 
-    let env = 1;
-    if (i < fadeSamples) env = i / fadeSamples;
-    else if (i > total - fadeSamples) env = (total - i) / fadeSamples;
 
-    left[i] += lpL * volume * env * barEnv * sidechain;
-    right[i] += lpR * volume * env * barEnv * sidechain;
-  }
-}
 
-// Punchy Kick (sub body + 180Hz phone/laptop punch click)
-function synthKick(left, right, startSample, gain = 0.65) {
-  const len = Math.floor(SAMPLE_RATE * 0.24);
-  let phase = 0;
-  for (let i = 0; i < len; i++) {
-    const t = i / SAMPLE_RATE;
-    const freq = 52 + 165 * Math.exp(-t * 36);
-    phase += (2 * Math.PI * freq) / SAMPLE_RATE;
-    const body = Math.sin(phase) * Math.exp(-t * 14);
-    const punch = Math.sin(2 * Math.PI * 195 * t) * Math.exp(-t * 58) * 0.42;
-    const val = (body + punch) * gain;
-    addStereoSample(left, right, startSample + i, val, val);
-  }
-}
 
-// Crisp Hi-Hat (band-limited stereo shimmer)
-function synthHiHat(left, right, startSample, gain = 0.18, open = false, rand) {
-  const len = Math.floor(SAMPLE_RATE * (open ? 0.14 : 0.045));
-  let prev = 0;
-  const decay = open ? 26 : 85;
-  for (let i = 0; i < len; i++) {
-    const t = i / SAMPLE_RATE;
-    const n = rand();
-    const hp = n - prev * 0.85;
-    prev = n;
-    const env = Math.exp(-t * decay);
-    const val = hp * env * gain;
-    addStereoSample(left, right, startSample + i, val * 0.92, val * 1.08);
-  }
-}
-
-// Tight Studio Rimshot / Clap on beats 2 & 4
-function synthRimSnare(left, right, startSample, gain = 0.32, rand) {
-  const len = Math.floor(SAMPLE_RATE * 0.13);
-  let lp = 0;
-  for (let i = 0; i < len; i++) {
-    const t = i / SAMPLE_RATE;
-    const n = rand();
-    lp = lp * 0.55 + n * 0.45;
-    const snap = (n - lp) * Math.exp(-t * 34);
-    const body = Math.sin(2 * Math.PI * 240 * t) * Math.exp(-t * 48) * 0.5;
-    const val = (snap * 0.72 + body) * gain;
-    addStereoSample(left, right, startSample + i, val * 1.04, val * 0.96);
-  }
-}
-
-// Driving Analog Bass + Plucked Arp Motif (16th-note grid synced to exact BPM)
-function synthPluckNote(left, right, startSample, freqHz, durationSec, gain, pan = 0) {
-  const len = Math.floor(SAMPLE_RATE * durationSec);
-  let lp = 0;
-  const gL = gain * (0.5 - pan * 0.25);
-  const gR = gain * (0.5 + pan * 0.25);
-  for (let i = 0; i < len; i++) {
-    const t = i / SAMPLE_RATE;
-    const p = (t * freqHz) % 1;
-    const saw = p * 2 - 1;
-    const tri = 1 - 4 * Math.abs(p - 0.5);
-    const raw = saw * 0.55 + tri * 0.45;
-    // Fast pluck filter decay
-    const alpha = 0.06 + 0.38 * Math.exp(-t * 16);
-    lp = lp + alpha * (raw - lp);
-    const env = Math.min(1, t / 0.005) * Math.exp(-t * 7.5);
-    addStereoSample(left, right, startSample + i, lp * env * gL * 2, lp * env * gR * 2);
-  }
-}
 
 // ============================================================================
 // DARK STREETWEAR HIP-HOP / HALF-TIME TRAP ENGINE (style: "hiphop")
@@ -195,43 +79,9 @@ function synthPluckNote(left, right, startSample, freqHz, durationSec, gain, pan
 //   - Dark moody FM Rhodes electric piano minor-9th chords + dusty vinyl texture
 // ============================================================================
 
-function synthVinylDust(left, right, volume, rand) {
-  let lpL = 0;
-  let lpR = 0;
-  for (let i = 0; i < left.length; i++) {
-    const nL = rand();
-    const nR = rand();
-    lpL = lpL * 0.92 + nL * 0.08;
-    lpR = lpR * 0.92 + nR * 0.08;
-    // Occasional tiny warm vinyl crackle pops
-    const pop = Math.abs(rand()) > 0.9994 ? rand() * 0.45 : 0;
-    left[i] += (lpL * 0.35 + pop) * volume;
-    right[i] += (lpR * 0.35 + pop * 0.85) * volume;
-  }
-}
 
-function synth808Note(left, right, startSample, freqHz, nextFreqHz, durationSec, gain = 0.72, slide = false) {
-  const len = Math.floor(SAMPLE_RATE * durationSec);
-  let phase = 0;
-  for (let i = 0; i < len; i++) {
-    const t = i / SAMPLE_RATE;
-    const p = i / len;
-    // Initial 808 knock transient (160Hz -> target in 18ms)
-    const knock = 115 * Math.exp(-t * 95);
-    const baseF = slide && p > 0.55
-      ? freqHz + (nextFreqHz - freqHz) * ((p - 0.55) / 0.45)
-      : freqHz;
-    const f = baseF + knock;
-    phase += (2 * Math.PI * f) / SAMPLE_RATE;
-    const attack = Math.min(1, t / 0.004);
-    const release = p > 0.88 ? (1 - p) / 0.12 : 1;
-    const env = attack * Math.exp(-t * 1.45) * release;
-    // Warm harmonic drive so 2nd/3rd harmonics knock cleanly on laptop & phone speakers
-    const raw = Math.sin(phase) * 1.65 + Math.sin(phase * 2) * 0.42 + Math.sin(phase * 3) * 0.18;
-    const sat = Math.tanh(raw * 1.25) * 0.78;
-    addStereoSample(left, right, startSample + i, sat * env * gain, sat * env * gain);
-  }
-}
+
+
 
 function synthTrapClap(left, right, startSample, gain = 0.58, rand) {
   // 3 staggered micro-bursts (0ms, 10ms, 21ms) + crisp snare snap + dark room tail
@@ -283,187 +133,11 @@ function synthTrapHat(left, right, startSample, gain = 0.24, open = false, pan =
   }
 }
 
-// Dark Moody FM Rhodes Electric Piano Chord (warm, lo-fi luxury streetwear feel — zero Euro-synth!)
-function synthRhodesChord(left, right, startSample, rootHz, semis, durationSec, gain = 0.28) {
-  const len = Math.floor(SAMPLE_RATE * durationSec);
-  let lpL = 0;
-  let lpR = 0;
-  for (let i = 0; i < len; i++) {
-    const t = i / SAMPLE_RATE;
-    const p = i / len;
-    const attack = Math.min(1, t / 0.012);
-    const decay = Math.exp(-t * 1.15);
-    const rel = p > 0.85 ? (1 - p) / 0.15 : 1;
-    const env = attack * decay * rel;
-    // Subtle analog tape wobble
-    const wobble = 1 + 0.0014 * Math.sin(2 * Math.PI * 1.8 * t);
 
-    let sL = 0;
-    let sR = 0;
-    for (let n = 0; n < semis.length; n++) {
-      const f = semitone(rootHz, semis[n]) * wobble;
-      // Classic 2-operator FM Rhodes tine + warm sine fundamental
-      const tineIdx = 1.65 * Math.exp(-t * 9.5);
-      const mod = Math.sin(2 * Math.PI * f * 2 * t) * tineIdx;
-      const vL = Math.sin(2 * Math.PI * f * t + mod);
-      const vR = Math.sin(2 * Math.PI * (f * 1.0022) * t + mod + 0.25 * n);
-      const w = 1 / semis.length;
-      sL += vL * w;
-      sR += vR * w;
-    }
 
-    // Warm dark tape low-pass (~1.5kHz feel)
-    lpL = lpL + 0.16 * (sL - lpL);
-    lpR = lpR + 0.16 * (sR - lpR);
-    addStereoSample(left, right, startSample + i, lpL * env * gain, lpR * env * gain);
-  }
-}
 
-function synthHipHopBeat(left, right, durationSec, bpm, rootHz, grooveVol, bedVol, rand) {
-  const stepSec = 60 / bpm / 4; // 16th note at ~128 BPM (half-time = 64 BPM head-nod pocket)
-  const barSec = stepSec * 16;
-  const totalSteps = Math.floor(durationSec / stepSec);
 
-  // Subtle dusty vinyl room floor
-  synthVinylDust(left, right, 0.032, rand);
 
-  // Dark minor-9th hip-hop chord loop (Dmin9 -> Bbmaj7 -> Gmin9 -> A7alt feel)
-  const chordProg = [
-    { bass: 0, notes: [12, 15, 19, 22, 26] },   // i9
-    { bass: -4, notes: [8, 12, 15, 19, 22] },   // VImaj7
-    { bass: -7, notes: [10, 14, 17, 20, 24] },  // iv9
-    { bass: -5, notes: [7, 11, 14, 17, 22] },   // V7
-  ];
-
-  // Moody FM Rhodes chords hitting on bar 1 + subtle syncopated echo stab on beat 4
-  const totalBars = Math.ceil(durationSec / barSec);
-  const rhodesRoot = rootHz; // ~146.8 Hz (D3) -> notes land right in 290-650 Hz warm mid sweet spot!
-  for (let bar = 0; bar < totalBars; bar++) {
-    const ch = chordProg[bar % chordProg.length];
-    const barStart = Math.floor(bar * barSec * SAMPLE_RATE);
-    const barDur = Math.min(barSec * 0.96, Math.max(0.2, durationSec - bar * barSec));
-    if (barDur > 0.2) {
-      synthRhodesChord(left, right, barStart, rhodesRoot, ch.notes, barDur, bedVol * 1.05);
-    }
-    // Syncopated subtle Rhodes chord ghost-echo on step 12 of odd bars
-    if (bar % 2 === 1) {
-      const stabT = bar * barSec + stepSec * 12;
-      if (stabT < durationSec - 0.35) {
-        synthRhodesChord(left, right, Math.floor(stabT * SAMPLE_RATE), rhodesRoot, ch.notes.slice(1), stepSec * 4.5, bedVol * 0.58);
-      }
-    }
-  }
-
-  // Deep 808 Root = 1 octave below rootHz (~73.4 Hz -> down to 49 Hz, saturated so laptops bump it!)
-  const bassRootHz = rootHz * 0.5;
-  for (let step = 0; step < totalSteps; step++) {
-    const t = step * stepSec;
-    if (t > durationSec - 0.12) break;
-    const startSample = Math.floor(t * SAMPLE_RATE);
-    const barIdx = Math.floor(step / 16);
-    const s = step % 16;
-    const ch = chordProg[barIdx % chordProg.length];
-    const nextCh = chordProg[(barIdx + 1) % chordProg.length];
-
-    // Hard Half-Time Trap Kick + 808 Pocket (1, 1.75, 2.5, 4.25)
-    const isKick = s === 0 || s === 6 || s === 10 || (barIdx % 2 === 1 && s === 14);
-    if (isKick) {
-      synthKick(left, right, startSample, grooveVol * 0.92);
-    }
-
-    // Knocking Saturated 808 Bass Hits (with slick slide into next bar on step 14!)
-    if (s === 0) {
-      synth808Note(left, right, startSample, semitone(bassRootHz, ch.bass), semitone(bassRootHz, ch.bass), stepSec * 5.6, grooveVol * 0.95, false);
-    } else if (s === 6) {
-      synth808Note(left, right, startSample, semitone(bassRootHz, ch.bass), semitone(bassRootHz, ch.bass), stepSec * 3.6, grooveVol * 0.84, false);
-    } else if (s === 10) {
-      const slideNote = barIdx % 2 === 1 ? semitone(bassRootHz, ch.bass + 7) : semitone(bassRootHz, nextCh.bass);
-      synth808Note(left, right, startSample, semitone(bassRootHz, ch.bass), slideNote, stepSec * 4.2, grooveVol * 0.90, true);
-    }
-
-    // Heavy Layered Trap Clap + Snare on Beat 3 (half-time step 8!)
-    if (s === 8) {
-      synthTrapClap(left, right, startSample, grooveVol * 0.96, rand);
-    }
-
-    // Crisp Trap Hi-Hat Groove + Signature 32nd-Note Triplet Rolls!
-    if (s % 2 === 0) {
-      const openHat = s === 6 || s === 14;
-      const pan = s % 4 === 0 ? -0.28 : 0.28;
-      synthTrapHat(left, right, startSample, grooveVol * (openHat ? 0.34 : 0.24), openHat, pan, rand);
-    }
-    // Signature trap 32nd-note hi-hat rolls on steps 5, 11, and 15!
-    if (s === 5 || s === 11 || (barIdx % 2 === 1 && s === 15)) {
-      const subStep = Math.floor((stepSec / 3) * SAMPLE_RATE);
-      for (let r = 0; r < 3; r++) {
-        synthTrapHat(left, right, startSample + r * subStep, grooveVol * (0.14 + r * 0.05), false, -0.35 + r * 0.35, rand);
-      }
-    }
-  }
-}
-
-function synthMusicGroove(left, right, durationSec, bpm, rootHz, energy, grooveVol, arpVol, rand) {
-  if (grooveVol <= 0 && arpVol <= 0) return;
-  const stepSec = 60 / bpm / 4; // 16th-note resolution
-  const totalSteps = Math.floor(durationSec / stepSec);
-  const barBassRoots = [0, -4, 3, -2]; // matches i -> VI -> III -> VII
-  const arpPattern = [12, 15, 19, 24, 19, 15, 12, 19, 14, 19, 22, 24, 19, 15, 12, 7];
-
-  for (let step = 0; step < totalSteps; step++) {
-    const t = step * stepSec;
-    if (t > durationSec - 0.18) break;
-    const startSample = Math.floor(t * SAMPLE_RATE);
-    const barIdx = Math.floor(step / 16) % barBassRoots.length;
-    const sInBar = step % 16;
-    const bassSemi = barBassRoots[barIdx];
-
-    if (grooveVol > 0) {
-      // Kick pattern by energy dial
-      const isKick =
-        energy === "editorial"
-          ? sInBar === 0 || sInBar === 10
-          : energy === "tactile"
-            ? sInBar === 0 || sInBar === 6 || sInBar === 10
-            : sInBar === 0 || sInBar === 4 || sInBar === 8 || sInBar === 12 || (energy === "kinetic" && sInBar === 14);
-      if (isKick) synthKick(left, right, startSample, grooveVol * 0.95);
-
-      // Rimshot / snare on 2 & 4
-      if (sInBar === 4 || sInBar === 12) {
-        synthRimSnare(left, right, startSample, grooveVol * (energy === "editorial" ? 0.35 : 0.62), rand);
-      }
-
-      // 8th/16th hi-hats for forward momentum
-      if (energy !== "editorial" && sInBar % 2 === 0) {
-        const isOffbeat = sInBar % 4 === 2;
-        synthHiHat(left, right, startSample, grooveVol * (isOffbeat ? 0.34 : 0.16), isOffbeat && sInBar === 14, rand);
-      } else if (energy === "editorial" && sInBar % 4 === 2) {
-        synthHiHat(left, right, startSample, grooveVol * 0.16, false, rand);
-      }
-
-      // Warm rhythmic bass note on key 8th pulses (octave doubled so phone speakers hear it!)
-      if (sInBar === 0 || sInBar === 3 || sInBar === 6 || sInBar === 8 || sInBar === 11 || sInBar === 14) {
-        const bassHz = semitone(rootHz, bassSemi);
-        synthPluckNote(left, right, startSample, bassHz, stepSec * 2.2, grooveVol * 0.44, 0);
-      }
-    }
-
-    // Melodic analog pluck arpeggio in 220 Hz - 880 Hz clarity band
-    if (arpVol > 0) {
-      const playStep =
-        energy === "editorial"
-          ? sInBar % 4 === 0
-          : energy === "tactile"
-            ? sInBar % 2 === 0 && sInBar !== 6
-            : sInBar % 2 === 0;
-      if (playStep) {
-        const semi = bassSemi + arpPattern[sInBar];
-        const freq = semitone(rootHz, semi);
-        const pan = sInBar % 4 === 0 ? -0.35 : 0.35;
-        synthPluckNote(left, right, startSample, freq, stepSec * 2.4, arpVol, pan);
-      }
-    }
-  }
-}
 
 function synthSubImpact(left, right, startSample, rootHz, gain = 0.72) {
   const len = Math.floor(SAMPLE_RATE * 0.85);
@@ -645,12 +319,611 @@ export function validateCueSheet(spec) {
     problems.push(`energy must be one of ${Object.keys(ENERGY_AUDIO_DEFAULTS).join("|")} (got ${JSON.stringify(spec.energy)})`);
   }
   if (spec.cues !== undefined && !Array.isArray(spec.cues)) problems.push("cues must be an array");
+  problems.push(...validateSections(spec.sections));
   (Array.isArray(spec.cues) ? spec.cues : []).forEach((cue, i) => {
     if (!CUE_TYPES.includes(cue?.type)) problems.push(`cues[${i}].type ${JSON.stringify(cue?.type)} is not one of ${CUE_TYPES.join("|")}`);
     const at = cue?.atSec !== undefined ? cue.atSec : cue?.atBeat;
     if (at !== undefined && !(Number.isFinite(Number(at)) && Number(at) >= 0)) problems.push(`cues[${i}] atSec/atBeat must be a non-negative number`);
     if (cue?.gain !== undefined && !Number.isFinite(Number(cue.gain))) problems.push(`cues[${i}].gain must be a number`);
     if (cue?.duration !== undefined && !isPositiveNumber(cue.duration)) problems.push(`cues[${i}].duration must be a positive number`);
+  });
+  return problems;
+}
+
+// ============================================================================
+// SCORE ENGINE: one distinct arrangement per Energy Dial
+//
+// Every dial used to share one chord loop, one arp and one synth voice, so all
+// films sounded alike. Each dial now has its own harmony, instruments, drum kit
+// and feel, rendered into separate layers (keys, bass, drums, lead, texture) so
+// a cue sheet can arrange them with `sections` (drops, breakdowns, builds).
+//
+//   editorial  92 BPM  felt piano + string pad, Dorian, no kick, tape hiss
+//   commercial 116 BPM marimba + bright pad, major pop loop, four-on-floor house
+//   kinetic    128 BPM Phrygian reese riff, sidechain pump, big snare, rolls
+//   tactile    102 BPM swung lo-fi: Rhodes maj7 walk-down, upright bass, vinyl
+//   hardware   120 BPM minimal techno: FM bass sequence, metal perc, dark pad
+//   hiphop     any     half-time trap: FM Rhodes, 808 glides, clap, hat rolls
+// ============================================================================
+
+export const SCORE_LAYERS = ["keys", "bass", "drums", "lead", "texture"];
+
+function makeBus(n) {
+  return { L: new Float32Array(n), R: new Float32Array(n) };
+}
+
+function busAdd(bus, idx, l, r) {
+  if (idx < 0 || idx >= bus.L.length) return;
+  bus.L[idx] += l;
+  bus.R[idx] += r;
+}
+
+function hashSeed(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+// Schroeder reverb (4 combs + 2 allpasses per side), mixed back into the bus.
+function applyReverb(bus, mix = 0.25, size = 1, damp = 0.35) {
+  if (mix <= 0) return;
+  const n = bus.L.length;
+  const combsL = [1116, 1188, 1277, 1356].map((d) => Math.floor(d * size));
+  const combsR = combsL.map((d) => d + 23);
+  const aps = [556, 441];
+  const fb = 0.8;
+  const run = (input, combs) => {
+    const out = new Float32Array(n);
+    for (const d of combs) {
+      const buf = new Float32Array(d);
+      let idx = 0;
+      let lp = 0;
+      for (let i = 0; i < n; i++) {
+        const y = buf[idx];
+        lp = y * (1 - damp) + lp * damp;
+        buf[idx] = input[i] + lp * fb;
+        out[i] += y * 0.25;
+        idx = (idx + 1) % d;
+      }
+    }
+    for (const d of aps) {
+      const buf = new Float32Array(d);
+      let idx = 0;
+      for (let i = 0; i < n; i++) {
+        const b = buf[idx];
+        const y = -out[i] + b;
+        buf[idx] = out[i] + b * 0.5;
+        out[i] = y;
+        idx = (idx + 1) % d;
+      }
+    }
+    return out;
+  };
+  const wetL = run(bus.L, combsL);
+  const wetR = run(bus.R, combsR);
+  for (let i = 0; i < n; i++) {
+    bus.L[i] = bus.L[i] * (1 - mix * 0.5) + wetL[i] * mix;
+    bus.R[i] = bus.R[i] * (1 - mix * 0.5) + wetR[i] * mix;
+  }
+}
+
+// Ducks a bus on every beat, the classic "pump" under a kick.
+function applySidechain(bus, bpm, depth = 0.6, releaseFrac = 0.45) {
+  const beatSamples = (60 / bpm) * SAMPLE_RATE;
+  for (let i = 0; i < bus.L.length; i++) {
+    const frac = (i % beatSamples) / beatSamples;
+    const g = 1 - depth * Math.max(0, 1 - frac / releaseFrac) ** 2;
+    bus.L[i] *= g;
+    bus.R[i] *= g;
+  }
+}
+
+function applyLowpass(bus, alpha) {
+  let l = 0;
+  let r = 0;
+  for (let i = 0; i < bus.L.length; i++) {
+    l += alpha * (bus.L[i] - l);
+    r += alpha * (bus.R[i] - r);
+    bus.L[i] = l;
+    bus.R[i] = r;
+  }
+}
+
+const panGains = (pan) => [Math.cos(((pan + 1) * Math.PI) / 4), Math.sin(((pan + 1) * Math.PI) / 4)];
+
+// ---------- Instruments ----------
+
+function feltPiano(bus, start, hz, dur, gain, pan = 0) {
+  const len = Math.floor(SAMPLE_RATE * Math.max(0.2, dur + 0.8));
+  const [gl, gr] = panGains(pan);
+  const partials = [1, 2, 3, 4, 5, 6];
+  for (let i = 0; i < len; i++) {
+    const t = i / SAMPLE_RATE;
+    const rel = t > dur ? Math.exp(-(t - dur) * 6) : 1;
+    let s = 0;
+    for (const k of partials) {
+      const f = hz * k * (1 + 0.0004 * k * k);
+      s += Math.sin(2 * Math.PI * f * t) * (1 / k ** 1.5) * Math.exp(-t * (1.1 + k * 0.9));
+    }
+    const env = Math.min(1, t / 0.006) * rel;
+    const v = s * env * gain * 0.55;
+    busAdd(bus, start + i, v * gl, v * gr);
+  }
+}
+
+function mallet(bus, start, hz, gain, pan = 0) {
+  const len = Math.floor(SAMPLE_RATE * 0.9);
+  const [gl, gr] = panGains(pan);
+  for (let i = 0; i < len; i++) {
+    const t = i / SAMPLE_RATE;
+    const s =
+      Math.sin(2 * Math.PI * hz * t) * Math.exp(-t * 5.5) +
+      Math.sin(2 * Math.PI * hz * 3.93 * t) * 0.32 * Math.exp(-t * 22) +
+      Math.sin(2 * Math.PI * hz * 9.2 * t) * 0.1 * Math.exp(-t * 60);
+    const v = s * Math.min(1, t / 0.002) * gain;
+    busAdd(bus, start + i, v * gl, v * gr);
+  }
+}
+
+function kalimba(bus, start, hz, gain, pan = 0) {
+  const len = Math.floor(SAMPLE_RATE * 1.4);
+  const [gl, gr] = panGains(pan);
+  for (let i = 0; i < len; i++) {
+    const t = i / SAMPLE_RATE;
+    const s =
+      Math.sin(2 * Math.PI * hz * t) * Math.exp(-t * 3.2) +
+      Math.sin(2 * Math.PI * hz * 5.4 * t) * 0.18 * Math.exp(-t * 30) +
+      Math.sin(2 * Math.PI * hz * 2 * t) * 0.12 * Math.exp(-t * 6);
+    const v = s * Math.min(1, t / 0.003) * gain;
+    busAdd(bus, start + i, v * gl, v * gr);
+  }
+}
+
+function sawPad(bus, start, hzList, dur, gain, { attack = 0.4, release = 0.6, bright = 0.06 } = {}) {
+  const len = Math.floor(SAMPLE_RATE * (dur + release));
+  const det = [-0.006, 0, 0.0065];
+  let lpL = 0;
+  let lpR = 0;
+  const phases = hzList.map((_, n) => det.map((__, k) => (n * 0.371 + k * 0.613) % 1));
+  for (let i = 0; i < len; i++) {
+    const t = i / SAMPLE_RATE;
+    let sL = 0;
+    let sR = 0;
+    hzList.forEach((hz, n) => {
+      det.forEach((d, k) => {
+        const p = (t * hz * (1 + d) + phases[n][k]) % 1;
+        const v = p * 2 - 1;
+        if (k === 0) sL += v;
+        else if (k === 2) sR += v;
+        else {
+          sL += v * 0.6;
+          sR += v * 0.6;
+        }
+      });
+    });
+    const a = bright * (1 + 0.3 * Math.sin(2 * Math.PI * 0.18 * t));
+    lpL += a * (sL - lpL);
+    lpR += a * (sR - lpR);
+    const env = Math.min(1, t / attack) * (t > dur ? Math.max(0, 1 - (t - dur) / release) : 1);
+    const norm = gain / (hzList.length * 2);
+    busAdd(bus, start + i, lpL * env * norm, lpR * env * norm);
+  }
+}
+
+function subBass(bus, start, hz, dur, gain, glideTo = null) {
+  const len = Math.floor(SAMPLE_RATE * dur);
+  let phase = 0;
+  for (let i = 0; i < len; i++) {
+    const t = i / SAMPLE_RATE;
+    const p = i / len;
+    const f = glideTo ? hz + (glideTo - hz) * Math.min(1, Math.max(0, (p - 0.6) / 0.4)) : hz;
+    phase += (2 * Math.PI * f) / SAMPLE_RATE;
+    const env = Math.min(1, t / 0.006) * Math.min(1, (len - i) / (SAMPLE_RATE * 0.03));
+    const v = Math.tanh((Math.sin(phase) + 0.25 * Math.sin(phase * 2)) * 1.4) * env * gain;
+    busAdd(bus, start + i, v, v);
+  }
+}
+
+function reese(bus, start, hz, dur, gain, cutoff = 0.08) {
+  const len = Math.floor(SAMPLE_RATE * dur);
+  let lp = 0;
+  for (let i = 0; i < len; i++) {
+    const t = i / SAMPLE_RATE;
+    const a = ((t * hz) % 1) * 2 - 1;
+    const b = ((t * hz * 1.012) % 1) * 2 - 1;
+    const sub = Math.sin(2 * Math.PI * hz * 0.5 * t);
+    const raw = Math.tanh((a + b) * 1.8) * 0.6 + sub * 0.55;
+    lp += (cutoff + 0.12 * Math.exp(-t * 18)) * (raw - lp);
+    const env = Math.min(1, t / 0.004) * Math.min(1, (len - i) / (SAMPLE_RATE * 0.012));
+    const v = lp * env * gain;
+    busAdd(bus, start + i, v, v);
+  }
+}
+
+function fmBass(bus, start, hz, dur, gain, index = 2.2, cutoff = 0.2) {
+  const len = Math.floor(SAMPLE_RATE * dur);
+  let lp = 0;
+  for (let i = 0; i < len; i++) {
+    const t = i / SAMPLE_RATE;
+    const idx = index * Math.exp(-t * 14);
+    const raw = Math.sin(2 * Math.PI * hz * t + idx * Math.sin(2 * Math.PI * hz * 2 * t));
+    lp += cutoff * (raw - lp);
+    const env = Math.min(1, t / 0.003) * Math.exp(-t * 6) * Math.min(1, (len - i) / (SAMPLE_RATE * 0.01));
+    const v = lp * env * gain;
+    busAdd(bus, start + i, v, v);
+  }
+}
+
+function kick(bus, start, gain, { tight = false, soft = false } = {}) {
+  const len = Math.floor(SAMPLE_RATE * (tight ? 0.18 : 0.32));
+  let phase = 0;
+  for (let i = 0; i < len; i++) {
+    const t = i / SAMPLE_RATE;
+    const f = (soft ? 46 : 50) + (soft ? 90 : 170) * Math.exp(-t * (tight ? 48 : 34));
+    phase += (2 * Math.PI * f) / SAMPLE_RATE;
+    const body = Math.sin(phase) * Math.exp(-t * (tight ? 20 : 11));
+    const click = tight ? Math.sin(2 * Math.PI * 1800 * t) * Math.exp(-t * 400) * 0.25 : 0;
+    const v = Math.tanh((body + click) * 1.3) * gain;
+    busAdd(bus, start + i, v, v);
+  }
+}
+
+function noiseHit(bus, start, gain, rand, { len = 0.05, decay = 80, hp = 0.85, tone = 0, toneHz = 200, pan = 0 } = {}) {
+  const n = Math.floor(SAMPLE_RATE * len);
+  let prev = 0;
+  const [gl, gr] = panGains(pan);
+  for (let i = 0; i < n; i++) {
+    const t = i / SAMPLE_RATE;
+    const x = rand();
+    const h = x - prev * hp;
+    prev = x;
+    const body = tone ? Math.sin(2 * Math.PI * toneHz * t) * Math.exp(-t * 35) * tone : 0;
+    const v = (h * Math.exp(-t * decay) + body) * gain;
+    busAdd(bus, start + i, v * gl, v * gr);
+  }
+}
+
+function metalPerc(bus, start, hz, gain, pan = 0) {
+  const len = Math.floor(SAMPLE_RATE * 0.12);
+  const [gl, gr] = panGains(pan);
+  for (let i = 0; i < len; i++) {
+    const t = i / SAMPLE_RATE;
+    const v = Math.sin(2 * Math.PI * hz * t + 3 * Math.exp(-t * 40) * Math.sin(2 * Math.PI * hz * 3.5 * t)) * Math.exp(-t * 38) * gain;
+    busAdd(bus, start + i, v * gl, v * gr);
+  }
+}
+
+function rhodes(bus, start, rootHz, semis, dur, gain) {
+  const len = Math.floor(SAMPLE_RATE * (dur + 0.4));
+  for (let i = 0; i < len; i++) {
+    const t = i / SAMPLE_RATE;
+    const rel = t > dur ? Math.exp(-(t - dur) * 8) : 1;
+    const env = Math.min(1, t / 0.01) * Math.exp(-t * 0.9) * rel;
+    const wob = 1 + 0.002 * Math.sin(2 * Math.PI * 1.6 * t);
+    let sL = 0;
+    let sR = 0;
+    semis.forEach((s, n) => {
+      const f = semitone(rootHz, s) * wob;
+      const mod = Math.sin(2 * Math.PI * f * 2 * t) * 1.4 * Math.exp(-t * 8);
+      sL += Math.sin(2 * Math.PI * f * t + mod);
+      sR += Math.sin(2 * Math.PI * f * 1.002 * t + mod + 0.3 * n);
+    });
+    const w = (env * gain) / semis.length;
+    busAdd(bus, start + i, sL * w, sR * w);
+  }
+}
+
+function noiseBed(bus, gain, rand, alpha = 0.08, crackle = false) {
+  let l = 0;
+  let r = 0;
+  for (let i = 0; i < bus.L.length; i++) {
+    l += alpha * (rand() - l);
+    r += alpha * (rand() - r);
+    const pop = crackle && Math.abs(rand()) > 0.9993 ? rand() * 3 : 0;
+    busAdd(bus, i, (l + pop) * gain, (r + pop * 0.8) * gain);
+  }
+}
+
+// ---------- Arrangements ----------
+
+function grid(bpm, durationSec, swing = 0) {
+  const step = 60 / bpm / 4;
+  const steps = [];
+  for (let k = 0; k * step < durationSec; k++) {
+    const t = k * step + (k % 2 === 1 ? swing * step : 0);
+    steps.push({ k, s: k % 16, bar: Math.floor(k / 16), t, at: Math.floor(t * SAMPLE_RATE) });
+  }
+  return { step, bar: step * 16, steps };
+}
+
+function scoreEditorial(L, ctx) {
+  const { bpm, durationSec, rootHz, keysV, grooveV, leadV, texV, rand } = ctx;
+  const { bar, steps } = grid(bpm, durationSec);
+  const chords = [
+    [0, 7, 10, 14, 15],
+    [5, 12, 19, 21],
+    [10, 14, 17, 21],
+    [7, 14, 17, 22],
+  ];
+  const melody = [19, 17, 15, 14, 22, 21, 19, 17];
+  const bars = Math.ceil(durationSec / bar);
+  for (let b = 0; b < bars; b++) {
+    const ch = chords[b % chords.length];
+    const at = Math.floor(b * bar * SAMPLE_RATE);
+    ch.forEach((s, n) => feltPiano(L.keys, at + Math.floor(n * 0.045 * SAMPLE_RATE), semitone(rootHz, s), bar, keysV * 0.5, -0.3 + n * 0.15));
+    sawPad(L.keys, at, ch.slice(0, 3).map((s) => semitone(rootHz, s)), bar, keysV * 0.35, { attack: 0.5, release: 1.6, bright: 0.025 });
+    subBass(L.bass, at, semitone(rootHz / 2, ch[0]), bar * 1.02, grooveV * 0.55);
+    const m1 = Math.floor((b * bar + bar * 0.5) * SAMPLE_RATE);
+    const m2 = Math.floor((b * bar + bar * 0.75) * SAMPLE_RATE);
+    feltPiano(L.lead, m1, semitone(rootHz * 2, melody[(b * 2) % melody.length] - 12), bar * 0.3, leadV * 0.9, 0.25);
+    feltPiano(L.lead, m2, semitone(rootHz * 2, melody[(b * 2 + 1) % melody.length] - 12), bar * 0.3, leadV * 0.7, 0.3);
+  }
+  for (const st of steps) {
+    if (st.s === 0) kick(L.drums, st.at, grooveV * 0.5, { soft: true });
+    if (st.s % 4 === 2) noiseHit(L.drums, st.at, grooveV * 0.12, rand, { len: 0.12, decay: 30, hp: 0.6, pan: 0.3 });
+  }
+  noiseBed(L.texture, texV * 0.05, rand, 0.25);
+  applyReverb(L.keys, 0.45, 1.25, 0.45);
+  applyReverb(L.lead, 0.5, 1.3, 0.45);
+}
+
+function scoreCommercial(L, ctx) {
+  const { bpm, durationSec, rootHz, keysV, grooveV, leadV, rand } = ctx;
+  const { bar, steps } = grid(bpm, durationSec);
+  const chords = [
+    [0, 4, 7, 14],
+    [-5, 2, 7, 11],
+    [-3, 4, 9, 12],
+    [-7, 4, 9, 12],
+  ];
+  const bars = Math.ceil(durationSec / bar);
+  for (let b = 0; b < bars; b++) {
+    const ch = chords[b % chords.length];
+    sawPad(L.keys, Math.floor(b * bar * SAMPLE_RATE), ch.map((s) => semitone(rootHz * 2, s)), bar, keysV * 0.5, { attack: 0.05, release: 0.2, bright: 0.09 });
+  }
+  const malletSteps = [0, 3, 6, 8, 11, 14];
+  for (const st of steps) {
+    const ch = chords[st.bar % chords.length];
+    const s = st.s;
+    if (s % 4 === 0) kick(L.drums, st.at, grooveV * 0.85);
+    if (s === 4 || s === 12) {
+      noiseHit(L.drums, st.at, grooveV * 0.5, rand, { len: 0.16, decay: 26, hp: 0.5, tone: 0.4, toneHz: 1100 });
+      noiseHit(L.drums, st.at + 400, grooveV * 0.3, rand, { len: 0.12, decay: 30, hp: 0.5 });
+    }
+    noiseHit(L.drums, st.at, grooveV * (s % 4 === 2 ? 0.22 : 0.09), rand, { len: s % 4 === 2 ? 0.1 : 0.03, decay: s % 4 === 2 ? 30 : 110, hp: 0.95, pan: s % 2 ? 0.35 : -0.35 });
+    if (s % 4 === 2) subBass(L.bass, st.at, semitone(rootHz / 2, ch[0]), ctx.step * 1.8, grooveV * 0.75);
+    if (malletSteps.includes(s)) {
+      const note = ch[(malletSteps.indexOf(s) + st.bar) % ch.length] + 12;
+      mallet(L.lead, st.at, semitone(rootHz * 2, note), leadV * 0.9, s % 2 ? 0.4 : -0.4);
+    }
+  }
+  applySidechain(L.keys, bpm, 0.55);
+  applySidechain(L.bass, bpm, 0.7);
+  applyReverb(L.lead, 0.22, 0.8);
+  applyReverb(L.keys, 0.18, 0.9);
+}
+
+function scoreKinetic(L, ctx) {
+  const { bpm, durationSec, rootHz, keysV, grooveV, leadV, rand } = ctx;
+  const { bar, steps, step } = grid(bpm, durationSec);
+  const riff = [0, 0, 12, 0, 1, 0, 0, 12, 0, 0, 13, 0, 3, 0, 1, 0];
+  const roots = [0, 0, 1, -2];
+  const bars = Math.ceil(durationSec / bar);
+  for (let b = 0; b < bars; b++) {
+    const r = roots[b % roots.length];
+    for (const off of [0, 10]) {
+      const at = Math.floor((b * bar + off * step) * SAMPLE_RATE);
+      sawPad(L.keys, at, [0, 7, 12].map((s) => semitone(rootHz, s + r)), step * 1.5, keysV * 0.9, { attack: 0.004, release: 0.12, bright: 0.2 });
+    }
+  }
+  for (const st of steps) {
+    const s = st.s;
+    const r = roots[st.bar % roots.length];
+    const fill = st.bar % 4 === 3 && s >= 12;
+    if (s % 4 === 0 || s === 14) kick(L.drums, st.at, grooveV * 0.95);
+    if (s === 4 || s === 12) noiseHit(L.drums, st.at, grooveV * 0.75, rand, { len: 0.3, decay: 14, hp: 0.4, tone: 0.6, toneHz: 185 });
+    if (fill) noiseHit(L.drums, st.at, grooveV * (0.25 + (s - 12) * 0.08), rand, { len: 0.08, decay: 40, hp: 0.4, tone: 0.3, toneHz: 200 });
+    noiseHit(L.drums, st.at, grooveV * (s % 4 === 2 ? 0.26 : 0.12), rand, { len: 0.035, decay: 120, hp: 0.95, pan: s % 2 ? 0.4 : -0.4 });
+    if (riff[s] !== 0 || s % 2 === 0) reese(L.bass, st.at, semitone(rootHz / 2, riff[s] + r), step * 0.95, grooveV * 0.62, 0.07);
+    if (s === 0 && st.bar % 2 === 1) {
+      const t2 = st.at;
+      [12, 15, 19].forEach((n, i) => sawPad(L.lead, t2 + Math.floor(i * step * 2 * SAMPLE_RATE), [semitone(rootHz * 2, n + r)], step * 1.6, leadV * 0.9, { attack: 0.003, release: 0.1, bright: 0.25 }));
+    }
+  }
+  applySidechain(L.bass, bpm, 0.75, 0.5);
+  applySidechain(L.keys, bpm, 0.6);
+  applyReverb(L.drums, 0.12, 0.7);
+  applyReverb(L.lead, 0.25, 0.9);
+}
+
+function scoreTactile(L, ctx) {
+  const { bpm, durationSec, rootHz, keysV, grooveV, leadV, texV, rand } = ctx;
+  const { bar, steps, step } = grid(bpm, durationSec, 0.2);
+  const chords = [
+    [5, 9, 12, 16],
+    [4, 7, 11, 14],
+    [2, 5, 9, 12],
+    [0, 4, 7, 11],
+  ];
+  const penta = [12, 14, 16, 19, 21, 24];
+  const bars = Math.ceil(durationSec / bar);
+  for (let b = 0; b < bars; b++) {
+    const ch = chords[b % chords.length];
+    const at = Math.floor(b * bar * SAMPLE_RATE);
+    rhodes(L.keys, at, rootHz, ch, bar * 0.55, keysV * 0.95);
+    rhodes(L.keys, Math.floor((b * bar + step * 10.2) * SAMPLE_RATE), rootHz, ch.slice(1), bar * 0.3, keysV * 0.55);
+  }
+  for (const st of steps) {
+    const s = st.s;
+    const ch = chords[st.bar % chords.length];
+    if (s === 0 || s === 7 || s === 10) kick(L.drums, st.at, grooveV * 0.8, { soft: true });
+    if (s === 4 || s === 12) noiseHit(L.drums, st.at, grooveV * 0.55, rand, { len: 0.14, decay: 30, hp: 0.55, tone: 0.5, toneHz: 210 });
+    if (s % 2 === 0) noiseHit(L.drums, st.at, grooveV * 0.1, rand, { len: 0.04, decay: 90, hp: 0.9, pan: 0.25 });
+    if (s === 0) fmBass(L.bass, st.at, semitone(rootHz / 2, ch[0]), step * 5, grooveV * 0.85, 0.6, 0.12);
+    if (s === 6) fmBass(L.bass, st.at, semitone(rootHz / 2, ch[0] + 7), step * 3, grooveV * 0.7, 0.6, 0.12);
+    if (s === 14) fmBass(L.bass, st.at, semitone(rootHz / 2, ch[0] - 1), step * 2, grooveV * 0.6, 0.6, 0.12);
+    if ((s === 2 || s === 9 || (st.bar % 2 === 1 && s === 13)) && rand() > -0.4) {
+      kalimba(L.lead, st.at, semitone(rootHz * 2, penta[Math.floor((rand() + 1) * 2.99)] - 12), leadV * 0.8, s === 9 ? 0.35 : -0.25);
+    }
+  }
+  noiseBed(L.texture, texV * 0.07, rand, 0.06, true);
+  applyLowpass(L.keys, 0.25);
+  applyReverb(L.keys, 0.2, 0.7);
+  applyReverb(L.lead, 0.3, 0.8);
+}
+
+function scoreHardware(L, ctx) {
+  const { bpm, durationSec, rootHz, keysV, grooveV, leadV, rand } = ctx;
+  const { bar, steps, step } = grid(bpm, durationSec);
+  const seq = [0, 12, 0, 7, 0, 12, 3, 0, 0, 12, 0, 10, 0, 7, 12, 15];
+  const pads = [
+    [0, 7, 14, 15],
+    [-4, 3, 10, 15],
+  ];
+  const bars = Math.ceil(durationSec / bar);
+  for (let b = 0; b < bars; b += 2) {
+    sawPad(L.keys, Math.floor(b * bar * SAMPLE_RATE), pads[(b / 2) % 2].map((s) => semitone(rootHz, s)), bar * 2, keysV * 0.55, { attack: 0.9, release: 0.8, bright: 0.035 });
+  }
+  for (const st of steps) {
+    const s = st.s;
+    const shift = st.bar % 4 >= 2 ? -4 : 0;
+    const progress = st.t / durationSec;
+    if (s % 4 === 0) kick(L.drums, st.at, grooveV * 0.95, { tight: true });
+    if (s % 4 === 2) noiseHit(L.drums, st.at, grooveV * 0.22, rand, { len: 0.05, decay: 70, hp: 0.95, pan: 0.2 });
+    noiseHit(L.drums, st.at, grooveV * 0.05, rand, { len: 0.02, decay: 200, hp: 0.97, pan: -0.3 });
+    if (s === 3 || s === 11 || s === 14) metalPerc(L.drums, st.at, s === 14 ? 1240 : 880, grooveV * 0.3, s === 11 ? 0.5 : -0.4);
+    if (s === 4 || s === 12) noiseHit(L.drums, st.at, grooveV * 0.3, rand, { len: 0.06, decay: 60, hp: 0.6, tone: 0.5, toneHz: 1700 });
+    fmBass(L.bass, st.at, semitone(rootHz / 2, seq[s] + shift), step * 0.9, grooveV * 0.6, 1.5 + progress * 2.5, 0.08 + progress * 0.22);
+    if (s === 0 && st.bar % 2 === 0) metalPerc(L.lead, st.at, semitone(rootHz * 4, 7), leadV * 0.5, 0.3);
+  }
+  applySidechain(L.keys, bpm, 0.45);
+  applyReverb(L.keys, 0.25, 1.1);
+  applyReverb(L.lead, 0.4, 1.2);
+  applyReverb(L.drums, 0.08, 0.6);
+}
+
+function scoreHipHop(L, ctx) {
+  const { bpm, durationSec, rootHz, keysV, grooveV, leadV, texV, rand } = ctx;
+  const { bar, steps, step } = grid(bpm, durationSec);
+  const prog = [
+    { bass: 0, notes: [12, 15, 19, 22, 26] },
+    { bass: -4, notes: [8, 12, 15, 19, 22] },
+    { bass: -7, notes: [10, 14, 17, 20, 24] },
+    { bass: -5, notes: [7, 11, 14, 17, 22] },
+  ];
+  const bars = Math.ceil(durationSec / bar);
+  for (let b = 0; b < bars; b++) {
+    const ch = prog[b % prog.length];
+    rhodes(L.keys, Math.floor(b * bar * SAMPLE_RATE), rootHz, ch.notes, bar * 0.9, keysV * 1.1);
+    if (b % 2 === 1) rhodes(L.keys, Math.floor((b * bar + step * 12) * SAMPLE_RATE), rootHz, ch.notes.slice(1), step * 4, keysV * 0.6);
+    // Bell lead answering the chord, an octave up
+    kalimba(L.lead, Math.floor((b * bar + step * 6) * SAMPLE_RATE), semitone(rootHz * 2, ch.notes[2]), leadV * 0.7, 0.3);
+    kalimba(L.lead, Math.floor((b * bar + step * 7) * SAMPLE_RATE), semitone(rootHz * 2, ch.notes[1]), leadV * 0.55, -0.3);
+  }
+  const bassRoot = rootHz / 2;
+  for (const st of steps) {
+    const s = st.s;
+    const ch = prog[st.bar % prog.length];
+    const next = prog[(st.bar + 1) % prog.length];
+    if (s === 0 || s === 6 || s === 10 || (st.bar % 2 === 1 && s === 14)) kick(L.drums, st.at, grooveV * 0.9);
+    if (s === 0) subBass(L.bass, st.at, semitone(bassRoot, ch.bass), step * 5.6, grooveV * 0.9);
+    if (s === 6) subBass(L.bass, st.at, semitone(bassRoot, ch.bass), step * 3.6, grooveV * 0.8);
+    if (s === 10) subBass(L.bass, st.at, semitone(bassRoot, ch.bass), step * 4.2, grooveV * 0.85, semitone(bassRoot, st.bar % 2 ? ch.bass + 7 : next.bass));
+    if (s === 8) synthTrapClap(L.drums.L, L.drums.R, st.at, grooveV * 0.9, rand);
+    if (s % 2 === 0) synthTrapHat(L.drums.L, L.drums.R, st.at, grooveV * (s === 6 || s === 14 ? 0.32 : 0.22), s === 6 || s === 14, s % 4 === 0 ? -0.28 : 0.28, rand);
+    if (s === 5 || s === 11 || (st.bar % 2 === 1 && s === 15)) {
+      const sub = Math.floor((step / 3) * SAMPLE_RATE);
+      for (let r = 0; r < 3; r++) synthTrapHat(L.drums.L, L.drums.R, st.at + r * sub, grooveV * (0.13 + r * 0.05), false, -0.35 + r * 0.35, rand);
+    }
+  }
+  noiseBed(L.texture, texV * 0.04, rand, 0.08, true);
+  applyReverb(L.keys, 0.22, 0.9);
+  applyReverb(L.lead, 0.35, 1.1);
+}
+
+const SCORES = {
+  editorial: scoreEditorial,
+  commercial: scoreCommercial,
+  kinetic: scoreKinetic,
+  tactile: scoreTactile,
+  hardware: scoreHardware,
+  hiphop: scoreHipHop,
+};
+
+/** Resolves sections (arrangement) into a per-layer 0..1 gain at a sample index. */
+function buildLayerGates(sections, totalSamples, beatSec) {
+  if (!Array.isArray(sections) || !sections.length) return null;
+  const sorted = sections
+    .map((s) => ({
+      at: Math.floor((s.atSec !== undefined ? Number(s.atSec) : Number(s.atBeat || 0) * beatSec) * SAMPLE_RATE),
+      layers: s.layers === "all" || s.layers === undefined ? SCORE_LAYERS : s.layers,
+    }))
+    .sort((a, b) => a.at - b.at);
+  const ramp = Math.floor(SAMPLE_RATE * 0.012);
+  const gates = {};
+  for (const layer of SCORE_LAYERS) {
+    const g = new Float32Array(totalSamples);
+    let cur = sorted[0].at > 0 ? 1 : sorted[0].layers.includes(layer) ? 1 : 0;
+    let si = 0;
+    let target = cur;
+    for (let i = 0; i < totalSamples; i++) {
+      while (si < sorted.length && sorted[si].at <= i) {
+        target = sorted[si].layers.includes(layer) ? 1 : 0;
+        si++;
+      }
+      if (cur !== target) cur += Math.sign(target - cur) * Math.min(Math.abs(target - cur), 1 / ramp);
+      g[i] = cur;
+    }
+    gates[layer] = g;
+  }
+  return gates;
+}
+
+/** Renders the dial's score into left/right, arranged by spec.sections. */
+export function renderScore(left, right, { style, energy, durationSec, bpm, rootHz, bedVolume, grooveVolume, arpVolume, sections, seed = 0 }) {
+  const key = style === "hiphop" || style === "trap" || style === "boom-bap" ? "hiphop" : energy;
+  const fn = SCORES[key] || SCORES.commercial;
+  const n = left.length;
+  const layers = Object.fromEntries(SCORE_LAYERS.map((l) => [l, makeBus(n)]));
+  if (bedVolume <= 0 && grooveVolume <= 0 && arpVolume <= 0) return;
+  fn(layers, {
+    bpm,
+    durationSec,
+    rootHz,
+    step: 60 / bpm / 4,
+    keysV: Math.max(0, bedVolume),
+    grooveV: Math.max(0, grooveVolume),
+    leadV: Math.max(0, arpVolume),
+    texV: Math.max(0, bedVolume),
+    rand: createPrng(hashSeed(`${key}:${seed}`)),
+  });
+  const gates = buildLayerGates(sections, n, 60 / bpm);
+  for (const name of SCORE_LAYERS) {
+    const bus = layers[name];
+    const g = gates ? gates[name] : null;
+    for (let i = 0; i < n; i++) {
+      const k = g ? g[i] : 1;
+      left[i] += bus.L[i] * k;
+      right[i] += bus.R[i] * k;
+    }
+  }
+}
+
+export function validateSections(sections) {
+  const problems = [];
+  if (sections === undefined) return problems;
+  if (!Array.isArray(sections)) return ["sections must be an array"];
+  sections.forEach((s, i) => {
+    const at = s?.atSec !== undefined ? s.atSec : s?.atBeat;
+    if (at === undefined || !(Number.isFinite(Number(at)) && Number(at) >= 0)) problems.push(`sections[${i}] needs a non-negative atSec or atBeat`);
+    if (s?.layers !== undefined && s.layers !== "all") {
+      if (!Array.isArray(s.layers) || s.layers.some((l) => !SCORE_LAYERS.includes(l))) {
+        problems.push(`sections[${i}].layers must be "all" or a list of ${SCORE_LAYERS.join("|")}`);
+      }
+    }
   });
   return problems;
 }
@@ -671,20 +944,23 @@ export function renderCueSheetToPcm(spec) {
 
   const left = new Float32Array(totalSamples);
   const right = new Float32Array(totalSamples);
-  const rand = createPrng(20261203);
+  const rand = createPrng(20261203); // SFX cue noise only; the score seeds itself per dial
 
   const style = String(spec.style || "electronic").toLowerCase();
 
-  if (style === "hiphop" || style === "trap" || style === "boom-bap") {
-    // Dark streetwear half-time hip-hop beat (FM Rhodes + 808 glides + trap claps & hat rolls)
-    synthHipHopBeat(left, right, durationSec, bpm, rootHz, grooveVolume, bedVolume, rand);
-  } else {
-    // 1. Warm chord progression BGM bed
-    synthChordProgression(left, right, durationSec, bpm, rootHz, bedVolume);
-
-    // 2. Beat-synced drums, bass, and melodic synth arp
-    synthMusicGroove(left, right, durationSec, bpm, rootHz, energy, grooveVolume, arpVolume, rand);
-  }
+  // 1-2. The dial's own score (harmony, instruments, kit, feel), arranged by spec.sections
+  renderScore(left, right, {
+    style,
+    energy,
+    durationSec,
+    bpm,
+    rootHz,
+    bedVolume,
+    grooveVolume,
+    arpVolume,
+    sections: spec.sections,
+    seed: Number(spec.seed || 0),
+  });
 
   // 3. Beat-locked SFX cues on scene transitions
   const beatSec = 60 / bpm;
@@ -723,13 +999,17 @@ export function renderCueSheetToPcm(spec) {
     }
   }
 
-  // 4. Broadcast bus mastering: normalize to clean headroom + soft-clip limiter + smooth fades
+  // 4. Mastering: match loudness across dials (RMS target ~ -14 dBFS), then a soft-clip limiter
   let peak = 1e-6;
+  let sumSq = 0;
   for (let i = 0; i < totalSamples; i++) {
     const m = Math.max(Math.abs(left[i]), Math.abs(right[i]));
     if (m > peak) peak = m;
+    sumSq += left[i] * left[i] + right[i] * right[i];
   }
-  const masterGain = Math.min(1.85, 0.92 / peak);
+  const rms = Math.sqrt(sumSq / (2 * totalSamples));
+  const RMS_TARGET = 0.19;
+  const masterGain = rms > 1e-5 ? Math.min(RMS_TARGET / rms, 1.7 / peak, 8) : 1;
   const tailFade = Math.min(Math.floor(SAMPLE_RATE * 0.25), totalSamples);
 
   for (let i = 0; i < totalSamples; i++) {

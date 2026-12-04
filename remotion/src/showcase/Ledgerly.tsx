@@ -367,7 +367,7 @@ const End: React.FC = () => {
   );
 };
 
-export const LedgerlyTrailer: React.FC = () => (
+export const LedgerlyTrailer: React.FC<{ muted?: boolean }> = ({ muted = false }) => (
   <AbsoluteFill>
     <Sequence durationInFrames={75}>
       <Hook />
@@ -378,7 +378,7 @@ export const LedgerlyTrailer: React.FC = () => (
     <Sequence from={255} durationInFrames={45}>
       <End />
     </Sequence>
-    <Audio src={staticFile("showcase/ledgerly/soundtrack.wav")} />
+    {muted ? null : <Audio src={staticFile("showcase/ledgerly/soundtrack.wav")} />}
   </AbsoluteFill>
 );
 

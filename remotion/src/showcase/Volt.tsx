@@ -100,7 +100,7 @@ const Bolt: React.FC<{ size: number; color: string }> = ({ size, color }) => (
   </svg>
 );
 
-export const VoltReel: React.FC = () => {
+export const VoltReel: React.FC<{ muted?: boolean }> = ({ muted = false }) => {
   const frame = useCurrentFrame();
   const beat = Math.floor(frame / BEAT);
   const punch = usePunch();
@@ -245,7 +245,7 @@ export const VoltReel: React.FC = () => {
       {content}
       {beat < 15 ? ticker : null}
       <Grain opacity={0.1} />
-      <Audio src={staticFile("showcase/volt/soundtrack.wav")} />
+      {muted ? null : <Audio src={staticFile("showcase/volt/soundtrack.wav")} />}
     </AbsoluteFill>
   );
 };

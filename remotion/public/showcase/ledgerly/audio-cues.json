@@ -126,5 +126,26 @@
       "gain": 0.36,
       "pitchMult": 1.5
     }
+  ],
+  "sections": [
+    {
+      "atSec": 0,
+      "layers": [
+        "keys",
+        "texture"
+      ]
+    },
+    {
+      "atSec": 2.5,
+      "layers": "all"
+    },
+    {
+      "atSec": 8.5,
+      "layers": [
+        "keys",
+        "lead",
+        "texture"
+      ]
+    }
   ]
 }

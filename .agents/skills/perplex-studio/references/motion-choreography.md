@@ -74,6 +74,29 @@ node "$SKILL/scripts/studio-sfx.mjs" \
   --energy-out <campaign>/04_assets/audio-energy.json
 ```
 
+Every Energy Dial has its own score, in its own key, so two campaigns never share a soundtrack:
+
+| Dial | Default | Score |
+|---|---|---|
+| `editorial` | 92 BPM, A Dorian | Felt piano and a slow string pad, a soft heartbeat kick, tape hiss |
+| `commercial` | 116 BPM, E major | Marimba hooks over a bright pad, four-on-the-floor house kit, offbeat bass |
+| `kinetic` | 128 BPM, F Phrygian | Sidechained reese riff, power stabs, big snare, fills every fourth bar |
+| `tactile` | 102 BPM, Eb major | Swung lo-fi: Rhodes walk-down, upright-style bass, kalimba, vinyl crackle |
+| `hardware` | 120 BPM, C# minor | Minimal techno: FM bass sequence that opens over the film, metal percussion, dark pad |
+| `style: "hiphop"` | any | Half-time trap: FM Rhodes, 808 glides, layered clap, hat rolls |
+
+Arrange the score with `sections`. Each entry switches layers on at a time (`atSec` or `atBeat`); layers are `keys`, `bass`, `drums`, `lead`, `texture`, or `"all"`. Use it for a quiet cold open, a drop on the first hard cut, and a breakdown under the end card:
+
+```json
+"sections": [
+  { "atSec": 0, "layers": ["keys", "texture"] },
+  { "atSec": 4, "layers": "all" },
+  { "atSec": 16, "layers": ["keys", "lead", "texture"] }
+]
+```
+
+Override `rootHz` or `seed` per campaign when two films on the same dial sit side by side.
+
 ### Supported Built-In Procedural Cues
 - `ambient-bed` — Soft harmonic drone/pad tuned to a single musical root note (`C2`–`A2`) so every SFX lives in the same key.
 - `sub-impact` — Deep cinematic low-end boom for hero logo slams and title reveals.

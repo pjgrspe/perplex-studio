@@ -36,6 +36,7 @@ const PIECES = [
   { name: "ninth-room-03", id: "NinthRoom03", still: 89 },
   { name: "ledgerly-trailer", id: "LedgerlyTrailer", still: 218, video: true, strip: [55, 110, 160, 200, 230, 285] },
   { name: "ledgerly-ad", id: "LedgerlyAd", still: 0 },
+  { name: "perplex-launch", id: "PerplexLaunch", still: 560, video: true, strip: [30, 100, 150, 210, 270, 330, 400, 460, 560] },
 ];
 
 const filters = process.argv.slice(2);
@@ -47,7 +48,7 @@ if (!selected.length) {
 
 // 1. Soundtracks are generated, not stored: studio-sfx renders each cue sheet deterministically.
 const sfx = path.join(root, ".agents/skills/perplex-studio/scripts/studio-sfx.mjs");
-for (const brand of ["halden", "volt", "ledgerly"]) {
+for (const brand of ["halden", "volt", "ledgerly", "launch"]) {
   const dir = path.join(remotionDir, "public/showcase", brand);
   execFileSync(process.execPath, [sfx, "--cue-sheet", path.join(dir, "audio-cues.json"), "--out", path.join(dir, "soundtrack.wav")], { stdio: "inherit" });
 }
