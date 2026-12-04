@@ -26,7 +26,7 @@ const { renderMedia, renderStill, selectComposition } = require("@remotion/rende
 const PIECES = [
   { name: "halden-poster-dark", id: "HaldenPosterDark", still: 0 },
   { name: "halden-poster-light", id: "HaldenPosterLight", still: 0 },
-  { name: "halden-film", id: "HaldenFilm", still: 150, video: true },
+  { name: "halden-film", id: "HaldenFilm", still: 345, video: true, strip: [40, 100, 125, 160, 200, 262, 300, 340, 430] },
   { name: "oro-poster", id: "OroPoster", still: 89, video: true },
   { name: "oro-menu", id: "OroMenu", still: 59 },
   { name: "oro-order", id: "OroOrder", still: 59 },

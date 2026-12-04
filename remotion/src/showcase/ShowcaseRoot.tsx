@@ -2,7 +2,7 @@ import React from "react";
 import { Composition } from "remotion";
 import { StudioFontStyles } from "../studio/fonts";
 import { FERRO_FRAMES, FerroPreview, FerroShot } from "./Ferro";
-import { HaldenFilm, HaldenPoster } from "./Halden";
+import { HALDEN_FRAMES, HaldenFilm, HaldenPoster } from "./Halden";
 import { HALO_FRAMES, HaloAd, HaloReel } from "./HaloRadio";
 import { LAUNCH_FRAMES, PerplexLaunch } from "./Launch";
 import { LedgerlyAd, LedgerlyTrailer } from "./Ledgerly";
@@ -55,7 +55,7 @@ export const ShowcaseRoot: React.FC = () => (
   <>
     <Composition id="HaldenPosterDark" component={HaldenPosterF} width={1080} height={1350} fps={30} durationInFrames={1} defaultProps={{ variant: "dark" as const }} />
     <Composition id="HaldenPosterLight" component={HaldenPosterF} width={1080} height={1350} fps={30} durationInFrames={1} defaultProps={{ variant: "light" as const }} />
-    <Composition id="HaldenFilm" component={HaldenFilmF} width={1920} height={1080} fps={30} durationInFrames={300} />
+    <Composition id="HaldenFilm" component={HaldenFilmF} width={1920} height={1080} fps={30} durationInFrames={HALDEN_FRAMES} />
     <Composition id="OroPoster" component={OroPosterF} width={1080} height={1350} fps={30} durationInFrames={90} />
     <Composition id="OroMenu" component={OroMenuF} width={1080} height={1350} fps={30} durationInFrames={60} />
     <Composition id="OroOrder" component={OroOrderF} width={1080} height={1350} fps={30} durationInFrames={60} />

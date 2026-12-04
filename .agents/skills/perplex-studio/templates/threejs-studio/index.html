@@ -160,6 +160,14 @@
     //   t    fixed time -> deterministic single frame (for screenshots / turntable frame sequences)
     //   cam  starting camera preset: hero | top | macro
     //   hud  0 hides the overlay text and controls (clean plates for Remotion / posters)
+    //   zoom dolly multiplier toward the target (>1 pulls back to leave room for type)
+    //   px/py pan in SCREEN space (camera right / up, world units): frame the product for a layout
+    //        with the camera. Never slide the rendered image instead: its edge shows.
+    //   spin turntable rate in rad/s when t is fixed (default 0.35); rot = starting rotation
+    //   play 1 = the pads play an 8th-note pattern at bpm (default 120), driven by t, so captured
+    //        frames stay in time with a score on the same grid; the screen pulses with each hit
+    //   hi   pads | knobs | screen: light one part in the accent (spec callouts)
+    //   bob  0 disables the idle float
     const params = new URLSearchParams(window.location.search);
     if (params.get("hud") === "0") document.documentElement.classList.add("no-hud");
     if (params.get("sub")) document.getElementById("product-sub").textContent = params.get("sub");
@@ -202,6 +210,25 @@
     document.querySelectorAll("[data-cam]").forEach((b) => b.classList.toggle("active", CAM_PRESETS[b.dataset.cam] === activePreset));
     camera.position.copy(activePreset.pos);
     const camTarget = activePreset.target.clone();
+    const ZOOM = Number(params.get("zoom") || 1);
+    const PANX = Number(params.get("px") || 0);
+    const PANY = Number(params.get("py") || 0);
+    const SPIN = Number(params.get("spin") ?? 0.35);
+    const ROT0 = Number(params.get("rot") ?? -0.22);
+    const PLAY = params.get("play") === "1";
+    const BPM = Number(params.get("bpm") || 120);
+    const HI = params.get("hi") || "";
+    const BOB = params.get("bob") !== "0";
+    /** Preset framed by zoom and a screen-space pan (applied to camera and target alike). */
+    function framed(preset) {
+      const pos = preset.target.clone().add(preset.pos.clone().sub(preset.target).multiplyScalar(ZOOM));
+      const dir = preset.target.clone().sub(pos).normalize();
+      const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize();
+      const up = new THREE.Vector3().crossVectors(right, dir).normalize();
+      const off = right.multiplyScalar(PANX).add(up.multiplyScalar(PANY));
+      return { pos: pos.add(off), target: preset.target.clone().add(off) };
+    }
+    { const f = framed(activePreset); camera.position.copy(f.pos); camTarget.copy(f.target); }
 
     // Procedural Studio Softbox PMREM Environment (metallic reflections with zero external HDRI file)
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -234,10 +261,12 @@
         cycPoints.push(new THREE.Vector2(2.5 + Math.sin(a) * 3.8, 3.8 - Math.cos(a) * 3.8));
       }
     }
+    // Carry the sweep straight up so panned or low cameras never see past its top edge.
+    for (let i = 1; i <= 10; i++) cycPoints.push(new THREE.Vector2(6.3, 3.8 + i * 1.2));
     const cycGeo = new THREE.BufferGeometry();
     const cycVerts = [];
     const cycIdx = [];
-    const widthHalf = 11;
+    const widthHalf = 24;
     cycPoints.forEach((p) => {
       cycVerts.push(-widthHalf, p.y, -p.x);
       cycVerts.push(widthHalf, p.y, -p.x);
@@ -334,7 +363,11 @@
     product.add(screen);
 
     // 4 Precision Tactile Encoders (with accent primary encoder)
-    const knobColors = [accentMat, darkMat, chassisMat, darkMat];
+    const knobs = [];
+    const keys = [];
+    const glowMat = (m) => { const g = m.clone(); g.color = g.color.clone().lerp(new THREE.Color(accentHex), 0.55); g.emissive = new THREE.Color(accentHex); g.emissiveIntensity = 0.35; return g; };
+    const knobColors = [accentMat, darkMat, chassisMat, darkMat].map((m) => (HI === "knobs" ? glowMat(m) : m));
+    if (HI === "screen") screenMat.emissiveIntensity = 0.9;
     knobColors.forEach((mat, i) => {
       const grp = new THREE.Group();
       const base = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.125, 0.16, 40), mat);
@@ -346,6 +379,8 @@
       grp.add(base, cap, indicator);
       grp.position.set(0.08 + i * 0.34, 0.34, -0.26);
       grp.rotation.y = (i - 1) * 0.55;
+      grp.userData.rot0 = grp.rotation.y;
+      knobs.push(grp);
       product.add(grp);
     });
 
@@ -353,10 +388,11 @@
     for (let i = 0; i < 8; i++) {
       const key = new THREE.Mesh(
         new RoundedBoxGeometry(0.24, 0.085, 0.44, 4, 0.022),
-        i === 0 ? accentMat : keyCapMat
+        i === 0 ? accentMat : HI === "pads" ? glowMat(keyCapMat) : keyCapMat
       );
       key.position.set(-1.05 + i * 0.3, 0.295, 0.28);
       key.castShadow = true;
+      keys.push(key);
       product.add(key);
     }
 
@@ -366,8 +402,8 @@
     let dragging = false;
     let lastX = 0;
     let manualRotY = -0.22;
-    let desiredPos = activePreset.pos.clone();
-    let desiredTarget = activePreset.target.clone();
+    let desiredPos = framed(activePreset).pos;
+    let desiredTarget = framed(activePreset).target;
 
     canvas.addEventListener("pointerdown", (e) => {
       dragging = true;
@@ -407,8 +443,19 @@
       const dt = clock.getDelta();
       const t = fixedTime !== null ? fixedTime : clock.elapsedTime;
       if (spinEnabled && !dragging) manualRotY += dt * 0.26;
-      product.rotation.y = fixedTime !== null ? -0.22 + fixedTime * 0.35 : manualRotY;
-      product.position.y = Math.sin(t * 1.1) * 0.018;
+      product.rotation.y = fixedTime !== null ? ROT0 + fixedTime * SPIN : manualRotY;
+      product.position.y = BOB ? Math.sin(t * 1.1) * 0.018 : 0;
+      if (PLAY) {
+        // 8th-note pattern: each hit drops one pad 3.5mm and decays; the screen pulses with it
+        const PAT = [0, 3, 5, 3, 1, 6, 4, 7];
+        const stepLen = 60 / BPM / 2;
+        const step = Math.floor(t / stepLen);
+        const since = t - step * stepLen;
+        const depth = Math.exp(-since / 0.07);
+        keys.forEach((k, i) => { k.position.y = 0.295 - (i === PAT[((step % 8) + 8) % 8] ? 0.035 * depth : 0); });
+        screenMat.emissiveIntensity = 0.18 + 0.55 * depth;
+        knobs[0].rotation.y = knobs[0].userData.rot0 - t * 0.9;
+      }
 
       camera.position.lerp(desiredPos, fixedTime !== null ? 1 : 0.08);
       camTarget.lerp(desiredTarget, fixedTime !== null ? 1 : 0.08);
@@ -418,6 +465,7 @@
       if (fixedTime === null) requestAnimationFrame(renderFrame);
     }
     renderFrame();
+    requestAnimationFrame(() => { renderFrame(); document.body.dataset.ready = "1"; });
   </script>
 </body>
 </html>

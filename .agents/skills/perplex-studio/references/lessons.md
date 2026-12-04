@@ -27,19 +27,20 @@ Format: **Mistake** → **Rule** → *Check*.
 ## Camera and motion
 
 12. **A 3D plate was slid sideways in the layout and its edge showed as a band;** a fade over a close-up cut through the product. → Frame products with the 3D camera (`px`/`py` pan, presets), never by translating the rendered image. When a close shot is taller than the free area, switch to a split layout with a deliberate edge. → *Check: no plate edge, seam or fade crosses the product or shows inside the frame.*
-13. **Generic motion** (word rises, a punch on every beat, fades). → Shot plan first; every seam has a cause; 3–5 seam types; accent bars, not beats (motion-craft). → *Check: the contact sheet shows a different handoff at each seam.*
-14. **The camera zoomed toward an element near the edge and showed empty canvas.** → Clamp the camera so a zoomed surface always fills the frame; a surface smaller than the frame at that zoom must be centred, or zoom more. → *Check: no frame shows canvas past the edge of a zoomed window or card.*
-15. **A highlight passed too fast to read** (the dial's Editorial step). → Readable states hold at least `max(1.2s, 0.3s per word)`; a highlighted option holds at least about 1s. → *Check: step through the frames; can you read every state?*
-16. **The drag stuttered like a low frame rate** (detents eased into every day column, and the cursor rode along). → A cursor and the thing it carries move on ONE continuous curve. Show snapping with a ghost or drop preview, and settle only on release. Stepped motion is allowed only as a deliberate register (`<Posterize>`), never by accident. → *Check: sample the gesture's position every frame; the velocity never drops to zero mid-gesture.*
-17. **The film opened on black frames.** → Frame 0 shows content; entrances start slightly before 0 or from a visible state. → *Check: frame 0 is a usable poster.*
+13. **Panning the 3D camera showed past the backdrop** (a dark corner where the cyclorama ended). → Before framing, make sure the set is larger than any framing you will use: extend the sweep up and out, then pan. → *Check: every corner of every plate shows lit backdrop, not scene background.*
+14. **Generic motion** (word rises, a punch on every beat, fades). → Shot plan first; every seam has a cause; 3–5 seam types; accent bars, not beats (motion-craft). → *Check: the contact sheet shows a different handoff at each seam.*
+15. **The camera zoomed toward an element near the edge and showed empty canvas.** → Clamp the camera so a zoomed surface always fills the frame; a surface smaller than the frame at that zoom must be centred, or zoom more. → *Check: no frame shows canvas past the edge of a zoomed window or card.*
+16. **A highlight passed too fast to read** (the dial's Editorial step). → Readable states hold at least `max(1.2s, 0.3s per word)`; a highlighted option holds at least about 1s. → *Check: step through the frames; can you read every state?*
+17. **The drag stuttered like a low frame rate** (detents eased into every day column, and the cursor rode along). → A cursor and the thing it carries move on ONE continuous curve. Show snapping with a ghost or drop preview, and settle only on release. Stepped motion is allowed only as a deliberate register (`<Posterize>`), never by accident. → *Check: sample the gesture's position every frame; the velocity never drops to zero mid-gesture.*
+18. **The film opened on black frames.** → Frame 0 shows content; entrances start slightly before 0 or from a visible state. → *Check: frame 0 is a usable poster.*
 
-18. **Map labels jumped off their pins for single frames during a camera zoom** (SVG `<text>` with `letterSpacing` inside a CSS-scaled camera), and a contact sheet sampled every 24 frames hid it. → Labels that track world points render as HTML in screen space, positioned through the camera transform each frame (constant size, crisp); no SVG letter-spacing under a transform. → *Check: step EVERY frame of each camera move (or a 1-frame strip of it), not a sampled sheet.*
+19. **Map labels jumped off their pins for single frames during a camera zoom** (SVG `<text>` with `letterSpacing` inside a CSS-scaled camera), and a contact sheet sampled every 24 frames hid it. → Labels that track world points render as HTML in screen space, positioned through the camera transform each frame (constant size, crisp); no SVG letter-spacing under a transform. → *Check: step EVERY frame of each camera move (or a 1-frame strip of it), not a sampled sheet.*
 
 ## Audio
 
-19. **Every film had the same background music.** → Each piece gets its own score: dial, style, key (`rootHz`), BPM, `seed` and `sections`. → *Check: chroma (Pearson) against EVERY existing film is at most about 0.35; sweep `rootHz` candidates and keep the one with the lowest worst case.*
-20. **`"seed": "halo-static"` silently became NaN.** → Seeds are integers. → *Check: cue sheets validate; `seed` is a number.*
+20. **Every film had the same background music.** → Each piece gets its own score: dial, style, key (`rootHz`), BPM, `seed` and `sections`. → *Check: chroma (Pearson) against EVERY existing film is at most about 0.35; sweep `rootHz` candidates and keep the one with the lowest worst case.*
+21. **`"seed": "halo-static"` silently became NaN.** → Seeds are integers. → *Check: cue sheets validate; `seed` is a number.*
 
 ## Process
 
-21. **We shared before checking.** → Before sharing anything, run the review gates: motion-craft §9, layout-craft §6, then this file. Look at the contact sheet and at least one full-size frame per scene. → *Check: you can name what you inspected.*
+22. **We shared before checking.** → Before sharing anything, run the review gates: motion-craft §9, layout-craft §6, then this file. Look at the contact sheet and at least one full-size frame per scene. → *Check: you can name what you inspected.*
