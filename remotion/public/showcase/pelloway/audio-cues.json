@@ -1,0 +1,135 @@
+{
+  "energy": "commercial",
+  "bpm": 112.5,
+  "fps": 30,
+  "durationSec": 30.93,
+  "rootHz": 261.63,
+  "seed": 52,
+  "sections": [
+    {
+      "atBeat": 0,
+      "layers": [
+        "keys"
+      ]
+    },
+    {
+      "atBeat": 6,
+      "layers": [
+        "keys",
+        "bass"
+      ]
+    },
+    {
+      "atBeat": 9,
+      "layers": [
+        "keys",
+        "bass",
+        "drums"
+      ]
+    },
+    {
+      "atBeat": 17,
+      "layers": [
+        "keys"
+      ]
+    },
+    {
+      "atBeat": 21,
+      "layers": [
+        "keys",
+        "bass"
+      ]
+    },
+    {
+      "atBeat": 28,
+      "layers": [
+        "keys",
+        "bass",
+        "drums"
+      ]
+    },
+    {
+      "atBeat": 34,
+      "layers": [
+        "keys",
+        "bass"
+      ],
+      "phrase": false
+    },
+    {
+      "atBeat": 39,
+      "layers": "all"
+    },
+    {
+      "atBeat": 47,
+      "layers": "all"
+    }
+  ],
+  "end": {
+    "atBeat": 54
+  },
+  "cues": [
+    {
+      "atBeat": 4,
+      "type": "mech-click",
+      "gain": 0.25
+    },
+    {
+      "atBeat": 9,
+      "type": "soft-thud",
+      "gain": 0.4
+    },
+    {
+      "atBeat": 17,
+      "type": "soft-thud",
+      "gain": 0.4
+    },
+    {
+      "atBeat": 21,
+      "type": "card-slide",
+      "gain": 0.2
+    },
+    {
+      "atBeat": 28,
+      "type": "card-slide",
+      "gain": 0.2
+    },
+    {
+      "atBeat": 34,
+      "type": "mech-click",
+      "gain": 0.25
+    },
+    {
+      "atBeat": 39,
+      "type": "riser",
+      "gain": 0.2,
+      "duration": 2.4
+    },
+    {
+      "atBeat": 39,
+      "type": "sub-impact",
+      "gain": 0.5
+    },
+    {
+      "atBeat": 47,
+      "type": "riser",
+      "gain": 0.18,
+      "duration": 1
+    },
+    {
+      "atBeat": 47,
+      "type": "soft-thud",
+      "gain": 0.35
+    },
+    {
+      "atBeat": 49.5,
+      "type": "mech-click",
+      "gain": 0.22
+    },
+    {
+      "atBeat": 54,
+      "type": "bell-chime",
+      "gain": 0.2
+    }
+  ]
+}

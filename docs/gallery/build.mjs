@@ -30,6 +30,8 @@ const PIECES = [
   { name: "linden-reel", id: "LindenReel", still: 150, video: true, strip: [20, 70, 150, 215, 260, 330, 380, 440, 480, 580] },
   { name: "linden-cover", id: "LindenCover", still: 0 },
   { name: "linden-plan", id: "LindenPlan", still: 0 },
+  { name: "pelloway-explainer", id: "PellowayExplainer", still: 680, video: true, strip: [10, 70, 120, 180, 250, 300, 380, 490, 580, 680, 735, 860] },
+  { name: "pelloway-ad", id: "PellowayAd", still: 0 },
   { name: "brask-reel", id: "BraskReel", still: 120, video: true, strip: [10, 70, 100, 125, 160, 230, 262, 300, 345, 420, 500] },
   { name: "brask-poster", id: "BraskPoster", still: 0 },
   { name: "oro-poster", id: "OroPoster", still: 89, video: true },
@@ -67,7 +69,7 @@ if (!selected.length) {
 
 // 1. Soundtracks are generated, not stored: studio-sfx renders each cue sheet deterministically.
 const sfx = path.join(root, ".agents/skills/perplex-studio/scripts/studio-sfx.mjs");
-for (const brand of ["halden", "volt", "ledgerly", "launch", "halo", "tessel", "ferro", "ninth", "brask", "linden"]) {
+for (const brand of ["halden", "volt", "ledgerly", "launch", "halo", "tessel", "ferro", "ninth", "brask", "linden", "pelloway"]) {
   const dir = path.join(remotionDir, "public/showcase", brand);
   execFileSync(process.execPath, [sfx, "--cue-sheet", path.join(dir, "audio-cues.json"), "--out", path.join(dir, "soundtrack.wav")], { stdio: "inherit" });
 }
