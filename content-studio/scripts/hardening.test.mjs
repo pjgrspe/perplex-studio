@@ -21,7 +21,7 @@ import {
 import { analyzeRepoBrand, getPositional, lockAbsorbedBrand, parseCssColor } from "./absorb-brand.mjs";
 import { auditCampaignVisuals, bakePosterFrame, checkVerticalSafeZone, slideWordCount } from "./visual-critic.mjs";
 import { probeCommand, probePython } from "./detect-engines.mjs";
-import { CUE_TYPES,encodeStereoWav, mixExternalBgmWithFfmpeg, renderCueSheetToPcm, validateCueSheet } from "./studio-sfx.mjs";
+import { CUE_TYPES, composeMotif, encodeStereoWav, lintRisers, mixExternalBgmWithFfmpeg, renderCueSheetToPcm, validateCueSheet } from "./studio-sfx.mjs";
 import { buildConcatList, cardTiming, parseSlideArg, resolveSoundtrack, stageBrandLogos, stillFrameFor } from "./render-campaign.mjs";
 
 const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
@@ -643,6 +643,44 @@ test("sections arrange score layers: a drums-only intro is quieter than the full
   assert.ok(intro < drop * 0.2, `intro should be near-silent before the drop (intro ${intro}, drop ${drop})`);
   assert.deepEqual(validateCueSheet({ sections: [{ atSec: 1, layers: ["drums", "nope"] }] }).length, 1);
   assert.deepEqual(validateCueSheet({ sections: [{ layers: "all" }] }).length, 1);
+});
+
+const rmsOf = (arr, a, b) => { a = Math.floor(a * 44100); b = Math.floor(b * 44100); let s = 0; for (let i = a; i < b; i++) s += arr[i] * arr[i]; return Math.sqrt(s / (b - a)); };
+
+test("a riser's time is where it lands: one that ends short of its hit is rejected", () => {
+  assert.deepEqual(lintRisers({ bpm: 120, cues: [{ type: "riser", atSec: 2 }, { type: "sub-impact", atSec: 2 }] }), []);
+  const early = lintRisers({ bpm: 120, cues: [{ type: "riser", atSec: 1.6, duration: 0.4 }, { type: "sub-impact", atSec: 2 }] });
+  assert.equal(early.length, 1);
+  assert.match(early[0], /set it to 2.000/);
+  assert.equal(lintRisers({ bpm: 120, sections: [{ atBeat: 8, layers: "all" }], cues: [{ type: "riser", atSec: 3.7 }] }).length, 1, "a section change counts as a hit");
+  assert.ok(validateCueSheet({ bpm: 120, cues: [{ type: "riser", atSec: 1.6 }, { type: "sub-impact", atSec: 2 }] }).length > 0);
+});
+
+test("section changes let notes ring out, but an empty section is a hard stop", () => {
+  const base = { energy: "editorial", bpm: 120, durationSec: 4, cues: [] };
+  const off = renderCueSheetToPcm({ ...base, sections: [{ atSec: 0, layers: ["keys"] }, { atSec: 1.9, layers: ["drums"] }] }).left;
+  assert.ok(rmsOf(off, 1.95, 2.15) > rmsOf(off, 1.6, 1.85) * 0.3, "keys were chopped at the section change");
+  const stop = renderCueSheetToPcm({ ...base, sections: [{ atSec: 0, layers: "all" }, { atSec: 1.5, layers: [] }, { atSec: 2.5, layers: "all" }] }).left;
+  assert.ok(rmsOf(stop, 1.6, 2.4) < rmsOf(stop, 0.5, 1.4) * 0.05, "the stop should be silent");
+});
+
+test("the score ends on a button that rings out, with no new notes after it", () => {
+  const { left } = renderCueSheetToPcm({ energy: "commercial", bpm: 120, durationSec: 5, cues: [], end: { atBeat: 6 } });
+  const atButton = rmsOf(left, 3.0, 3.3);
+  assert.ok(atButton > 0.01, "the button should sound");
+  assert.ok(rmsOf(left, 4.3, 4.7) < atButton * 0.6, "the tail should decay, not keep grooving");
+  assert.ok(validateCueSheet({ end: {} }).length === 1);
+});
+
+test("the motif is a composed 4-bar sentence: deterministic, answer resolves to the root", () => {
+  const prng = (seed) => { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return (s / 0xffffffff) * 2 - 1; }; };
+  const major = [0, 2, 4, 5, 7, 9, 11];
+  const chords = () => [0, 4, 7];
+  const a = composeMotif(prng(5), major, chords);
+  assert.deepEqual(a, composeMotif(prng(5), major, chords));
+  assert.equal(a[a.length - 1].semis % 12, 0, "the answer ends on the root");
+  assert.ok(a.every((n) => n.st >= 0 && n.st < 64));
+  assert.ok(a.filter((n) => n.st % 8 === 0).every((n) => [0, 4, 7].includes(((n.semis % 12) + 12) % 12)), "strong beats sit on chord tones");
 });
 
 function runSfxCli(args, cwd) {

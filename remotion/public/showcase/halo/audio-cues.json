@@ -4,21 +4,21 @@
   "bpm": 100,
   "fps": 30,
   "durationSec": 14.4,
-  "rootHz": 185.0,
+  "rootHz": 146.83,
   "seed": 7,
   "bedVolume": 0.36,
   "grooveVolume": 0.52,
   "arpVolume": 0.28,
   "sections": [
     {
-      "atSec": 0,
+      "atBeat": 0,
       "layers": [
         "keys",
         "texture"
       ]
     },
     {
-      "atSec": 2.4,
+      "atBeat": 4,
       "layers": [
         "keys",
         "lead",
@@ -27,15 +27,15 @@
       ]
     },
     {
-      "atSec": 4.5,
+      "atBeat": 7.5,
       "layers": []
     },
     {
-      "atSec": 4.8,
+      "atBeat": 8,
       "layers": "all"
     },
     {
-      "atSec": 9.6,
+      "atBeat": 16,
       "layers": [
         "keys",
         "lead",
@@ -43,18 +43,11 @@
       ]
     },
     {
-      "atSec": 12.0,
+      "atBeat": 20,
       "layers": [
         "keys",
         "lead",
         "bass",
-        "texture"
-      ]
-    },
-    {
-      "atSec": 13.5,
-      "layers": [
-        "keys",
         "texture"
       ]
     }
@@ -81,10 +74,10 @@
       "gain": 0.32
     },
     {
-      "atSec": 2.16,
       "type": "riser",
       "gain": 0.3,
-      "duration": 0.24
+      "duration": 0.3,
+      "atSec": 2.4
     },
     {
       "atSec": 2.4,
@@ -92,10 +85,10 @@
       "gain": 0.5
     },
     {
-      "atSec": 3.6,
       "type": "riser",
       "gain": 0.34,
-      "duration": 0.9
+      "duration": 1.2,
+      "atSec": 4.8
     },
     {
       "atSec": 4.8,
@@ -108,7 +101,7 @@
       "gain": 0.28
     },
     {
-      "atSec": 6.0,
+      "atSec": 6,
       "type": "mech-click",
       "gain": 0.28
     },
@@ -133,10 +126,10 @@
       "gain": 0.3
     },
     {
-      "atSec": 9.12,
       "type": "riser",
       "gain": 0.28,
-      "duration": 0.48
+      "duration": 0.48,
+      "atSec": 9.6
     },
     {
       "atSec": 9.6,
@@ -148,5 +141,8 @@
       "type": "sub-impact",
       "gain": 0.55
     }
-  ]
+  ],
+  "end": {
+    "atBeat": 22
+  }
 }

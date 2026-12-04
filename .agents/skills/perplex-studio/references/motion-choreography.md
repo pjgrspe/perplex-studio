@@ -96,6 +96,26 @@ Arrange the score with `sections`. Each entry switches layers on at a time (`atS
 ]
 ```
 
+How the arranger reads them:
+
+- **Every non-empty section starts a new phrase**: the progression restarts at bar 1 there, snapped to the nearest beat, so a drop on the picture lands on the home chord instead of wherever the loop happened to be. Put sections on the picture's real hit beats. Use `"phrase": false` for a layer change that should not restart the harmony (a bass that joins mid-phrase).
+- **Layers that leave let their notes ring out.** A section change only stops new notes from starting; sustains and reverb tails finish naturally.
+- **`"layers": []` is a deliberate stop**: everything chokes in 15 ms until the next section. Use it for the half-beat or one-beat breath before a hit, with a riser across it.
+- **`"end": { "atBeat": n }` is the button**: a home chord on that downbeat that rings out and fades to silence by the last frame, with no new notes after it. Every film gets one; put it where the end card settles, leaving 1 to 2 s to ring.
+- **The motif**: each dial's lead plays one 4-bar melodic sentence composed from `seed` (bars 1-2 state an idea and end open; bars 3-4 restate it and resolve to the root). It repeats through the film, so the tune is recognizable rather than random. Change `seed` for a different tune.
+
+```json
+"sections": [
+  { "atBeat": 0, "layers": ["keys", "texture"] },
+  { "atBeat": 4, "layers": "all" },
+  { "atBeat": 19, "layers": [] },
+  { "atBeat": 20, "layers": "all" }
+],
+"end": { "atBeat": 34 }
+```
+
+Make the picture and the music share one beat grid: the film's beat in frames and the cue sheet's `bpm` must agree (`bpm = 60 * fps / BEAT`). If a film was cut in seconds, pick the BPM that puts its hits on beats rather than leaving them between.
+
 Override `rootHz` or `seed` per campaign when two films on the same dial sit side by side.
 
 ### Supported Built-In Procedural Cues
@@ -106,7 +126,7 @@ Override `rootHz` or `seed` per campaign when two films on the same dial sit sid
 - `shutter` — 35mm analog camera shutter snap for photographic lookbook cuts (`editorial`).
 - `card-slide` — Filtered paper-friction swoosh for tactile card/menu transitions (`tactile`).
 - `bell-chime` — Restrained resonant harmonic accent for final CTA / completion payoffs.
-- `riser` — Smooth filtered tension swell leading into a major beat cut.
+- `riser` — Smooth filtered tension swell leading into a major beat cut. **Its `atSec`/`atBeat` is where it LANDS (the hit), not where it starts**; `duration` is how far back it begins. Validation rejects a riser that ends just short of a hit.
 
 ### Audio-Reactive Rules (Subtlety First)
 - Sample `audio-energy.json` (`rms[frame]`, normalized `0..1`) to gently modulate:

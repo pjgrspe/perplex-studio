@@ -7,26 +7,27 @@
   "seed": 5,
   "sections": [
     {
-      "atSec": 0,
+      "atBeat": 0,
       "layers": [
         "keys",
         "texture"
       ]
     },
     {
-      "atSec": 0.234,
+      "atBeat": 0.5,
       "layers": [
         "keys",
         "bass",
         "texture"
-      ]
+      ],
+      "phrase": false
     },
     {
-      "atSec": 1.875,
+      "atBeat": 4,
       "layers": "all"
     },
     {
-      "atSec": 5.391,
+      "atBeat": 12,
       "layers": [
         "keys",
         "bass",
@@ -34,15 +35,15 @@
       ]
     },
     {
-      "atSec": 8.906,
+      "atBeat": 19,
       "layers": []
     },
     {
-      "atSec": 9.375,
+      "atBeat": 20,
       "layers": "all"
     },
     {
-      "atSec": 12.188,
+      "atBeat": 26,
       "layers": [
         "keys",
         "lead",
@@ -50,15 +51,8 @@
       ]
     },
     {
-      "atSec": 14.062,
+      "atBeat": 30,
       "layers": "all"
-    },
-    {
-      "atSec": 16.875,
-      "layers": [
-        "keys",
-        "texture"
-      ]
     }
   ],
   "cues": [
@@ -73,10 +67,10 @@
       "gain": 0.35
     },
     {
-      "atBeat": 3.7,
+      "atBeat": 4,
       "type": "riser",
       "gain": 0.28,
-      "duration": 0.3
+      "duration": 0.6
     },
     {
       "atBeat": 4,
@@ -119,10 +113,10 @@
       "gain": 0.4
     },
     {
-      "atBeat": 19.5,
+      "atBeat": 20,
       "type": "riser",
       "gain": 0.3,
-      "duration": 0.23
+      "duration": 0.47
     },
     {
       "atBeat": 20,
@@ -135,10 +129,10 @@
       "gain": 0.3
     },
     {
-      "atBeat": 25.6,
+      "atBeat": 26,
       "type": "riser",
       "gain": 0.26,
-      "duration": 0.19
+      "duration": 0.4
     },
     {
       "atBeat": 26,
@@ -146,10 +140,10 @@
       "gain": 0.4
     },
     {
-      "atBeat": 29.6,
+      "atBeat": 30,
       "type": "riser",
       "gain": 0.28,
-      "duration": 0.19
+      "duration": 0.4
     },
     {
       "atBeat": 30,
@@ -161,5 +155,8 @@
       "type": "bell-chime",
       "gain": 0.3
     }
-  ]
+  ],
+  "end": {
+    "atBeat": 34
+  }
 }

@@ -136,28 +136,28 @@
       "gain": 0.32
     },
     {
-      "atSec": 6.0,
+      "atSec": 6,
       "type": "riser",
       "gain": 0.36,
       "duration": 1.6
     },
     {
-      "atSec": 6.0,
+      "atSec": 6,
       "type": "sub-impact",
       "gain": 0.8
     },
     {
-      "atSec": 8.0,
+      "atSec": 8,
       "type": "shutter",
       "gain": 0.4
     },
     {
-      "atSec": 10.0,
+      "atSec": 10,
       "type": "shutter",
       "gain": 0.4
     },
     {
-      "atSec": 12.0,
+      "atSec": 12,
       "type": "card-slide",
       "gain": 0.45
     },
@@ -167,7 +167,7 @@
       "gain": 0.45
     },
     {
-      "atSec": 13.0,
+      "atSec": 13,
       "type": "card-slide",
       "gain": 0.45
     },
@@ -182,7 +182,7 @@
       "gain": 0.4
     },
     {
-      "atSec": 15.0,
+      "atSec": 15,
       "type": "mech-click",
       "gain": 0.4
     },
@@ -193,18 +193,18 @@
       "pitchMult": 1.5
     },
     {
-      "atSec": 16.0,
+      "atSec": 16,
       "type": "riser",
       "gain": 0.32,
       "duration": 0.9
     },
     {
-      "atSec": 16.0,
+      "atSec": 16,
       "type": "sub-impact",
       "gain": 0.75
     },
     {
-      "atSec": 18.0,
+      "atSec": 18,
       "type": "sub-impact",
       "gain": 0.7
     },
@@ -214,5 +214,8 @@
       "gain": 0.34,
       "pitchMult": 1
     }
-  ]
+  ],
+  "end": {
+    "atBeat": 40
+  }
 }

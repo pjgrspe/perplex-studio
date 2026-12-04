@@ -7,14 +7,14 @@
   "seed": 31,
   "sections": [
     {
-      "atSec": 0,
+      "atBeat": 0,
       "layers": [
         "keys",
         "texture"
       ]
     },
     {
-      "atSec": 2.667,
+      "atBeat": 4,
       "layers": [
         "keys",
         "bass",
@@ -22,15 +22,15 @@
       ]
     },
     {
-      "atSec": 5.167,
+      "atBeat": 7.75,
       "layers": []
     },
     {
-      "atSec": 5.333,
+      "atBeat": 8,
       "layers": "all"
     },
     {
-      "atSec": 7.333,
+      "atBeat": 11,
       "layers": [
         "keys",
         "lead",
@@ -40,16 +40,16 @@
   ],
   "cues": [
     {
-      "atSec": 0.0,
+      "atSec": 0,
       "type": "ambient-bed",
       "gain": 0.2,
       "duration": 10
     },
     {
-      "atSec": 2.333,
       "type": "riser",
       "gain": 0.22,
-      "duration": 0.33
+      "duration": 0.5,
+      "atSec": 2.667
     },
     {
       "atSec": 2.667,
@@ -62,10 +62,10 @@
       "gain": 0.25
     },
     {
-      "atSec": 5.067,
       "type": "riser",
       "gain": 0.2,
-      "duration": 0.27
+      "duration": 0.4,
+      "atSec": 5.333
     },
     {
       "atSec": 5.333,
@@ -78,10 +78,10 @@
       "gain": 0.3
     },
     {
-      "atSec": 7.267,
       "type": "riser",
       "gain": 0.2,
-      "duration": 0.1
+      "duration": 0.3,
+      "atSec": 7.333
     },
     {
       "atSec": 7.333,
@@ -98,5 +98,8 @@
       "type": "mech-click",
       "gain": 0.3
     }
-  ]
+  ],
+  "end": {
+    "atBeat": 13
+  }
 }

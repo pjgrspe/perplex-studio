@@ -10,14 +10,14 @@
   "arpVolume": 0.26,
   "sections": [
     {
-      "atSec": 0,
+      "atBeat": 0,
       "layers": [
         "keys",
         "texture"
       ]
     },
     {
-      "atSec": 1.867,
+      "atBeat": 4,
       "layers": [
         "keys",
         "bass",
@@ -25,7 +25,7 @@
       ]
     },
     {
-      "atSec": 4.2,
+      "atBeat": 9,
       "layers": [
         "keys",
         "bass",
@@ -34,30 +34,23 @@
       ]
     },
     {
-      "atSec": 7.0,
+      "atBeat": 15,
       "layers": []
     },
     {
-      "atSec": 7.467,
+      "atBeat": 16,
       "layers": "all"
     },
     {
-      "atSec": 14.933,
+      "atBeat": 32,
       "layers": [
         "keys",
         "lead"
       ]
     },
     {
-      "atSec": 15.867,
+      "atBeat": 34,
       "layers": "all"
-    },
-    {
-      "atSec": 18.4,
-      "layers": [
-        "keys",
-        "texture"
-      ]
     }
   ],
   "cues": [
@@ -97,7 +90,7 @@
       "gain": 0.32
     },
     {
-      "atSec": 7.0,
+      "atSec": 7,
       "type": "card-slide",
       "gain": 0.28
     },
@@ -122,10 +115,10 @@
       "gain": 0.3
     },
     {
-      "atSec": 12.567,
       "type": "riser",
       "gain": 0.24,
-      "duration": 0.5
+      "duration": 0.5,
+      "atSec": 13.067
     },
     {
       "atSec": 13.067,
@@ -133,10 +126,10 @@
       "gain": 0.3
     },
     {
-      "atSec": 14.483,
       "type": "riser",
       "gain": 0.22,
-      "duration": 0.45
+      "duration": 0.45,
+      "atSec": 14.933
     },
     {
       "atSec": 14.933,
@@ -148,5 +141,8 @@
       "type": "bell-chime",
       "gain": 0.26
     }
-  ]
+  ],
+  "end": {
+    "atBeat": 38
+  }
 }

@@ -89,7 +89,7 @@ Springs come from a damping ratio via `springOf(zeta, stiffness)`. 1.0 never ove
 - Beats are `beat(i, bpm)` = `round(i * fpb)`. Never accumulate rounded beats.
 - Cuts go on beats, layout changes on bars, and energy changes on phrases. **Do not accent every beat**; accent bar downbeats and phrase turns.
 - A move that must land on a hit starts early (`leadIn`, ~3f). A reaction starts 0–1f after.
-- Score and picture share the arrangement: `sections` in the cue sheet drop layers for verses, empty them for the pre-drop silence, and bring everything back on the hit.
+- Score and picture share the arrangement: `sections` in the cue sheet drop layers for verses, empty them for the pre-drop silence, and bring everything back on the hit. Each section restarts the phrase on its beat, risers land ON the hit, and an `end` button resolves under the end card (motion-choreography §4).
 - Rotate SFX: never put the same whoosh on every cut.
 
 ## 8. Generic tells (reject in review)

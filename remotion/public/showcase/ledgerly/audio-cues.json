@@ -1,6 +1,6 @@
 {
   "energy": "commercial",
-  "bpm": 116,
+  "bpm": 120,
   "fps": 30,
   "durationSec": 10,
   "cues": [
@@ -105,18 +105,18 @@
       "gain": 0.36
     },
     {
-      "atSec": 6.4,
       "type": "riser",
       "gain": 0.32,
-      "duration": 0.6
+      "duration": 0.6,
+      "atSec": 7
     },
     {
-      "atSec": 7.0,
+      "atSec": 7,
       "type": "sub-impact",
       "gain": 0.8
     },
     {
-      "atSec": 7.0,
+      "atSec": 7,
       "type": "shutter",
       "gain": 0.5
     },
@@ -138,14 +138,9 @@
     {
       "atSec": 2.5,
       "layers": "all"
-    },
-    {
-      "atSec": 8.5,
-      "layers": [
-        "keys",
-        "lead",
-        "texture"
-      ]
     }
-  ]
+  ],
+  "end": {
+    "atSec": 8.5
+  }
 }
