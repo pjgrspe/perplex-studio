@@ -60,6 +60,7 @@ $SkillFiles = @(
     "references/role-funnel.md",
     "templates/threejs-studio/index.html",
     "templates/threejs-studio/glass-bottle.html",
+    "templates/threejs-studio/vendor/three.js",
     "templates/blender-studio/studio_stage.py",
     "templates/cinema/shot-sheet.example.json"
 )

@@ -10,6 +10,7 @@
   </style>
 </head>
 <body>
+  <script src="./vendor/three.js"></script>
   <script type="module">
     // Glass dropper-bottle product stage (skincare, serums, oils, fragrance testers).
     // Physically based glass (transmission + IOR + thickness), a liquid fill, a brushed metal collar,
@@ -28,7 +29,7 @@
     //   px, py   pan the camera (world units, 1 = 10 cm): frame the product left/right/up/down for
     //            layouts. Never shift the rendered image instead: its edge shows.
     //   zoom     dolly distance multiplier (>1 pulls back to leave room for type)
-    import * as THREE from "https://esm.sh/three@0.170.0";
+    const THREE = window.THREE;
 
     const q = new URLSearchParams(location.search);
     const P = (k, d) => (q.has(k) ? q.get(k) : d);

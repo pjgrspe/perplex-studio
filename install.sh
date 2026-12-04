@@ -95,6 +95,7 @@ install_skill_to_dir() {
     "references/role-funnel.md" \
     "templates/threejs-studio/index.html" \
     "templates/threejs-studio/glass-bottle.html" \
+    "templates/threejs-studio/vendor/three.js" \
     "templates/blender-studio/studio_stage.py" \
     "templates/cinema/shot-sheet.example.json"; do
     install_file ".agents/skills/$SKILL_NAME/$rel" "$skill_dir/$rel" "true"

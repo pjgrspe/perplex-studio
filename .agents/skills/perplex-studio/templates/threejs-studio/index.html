@@ -152,9 +152,10 @@
     </div>
   </footer>
 
+  <script src="./vendor/three.js"></script>
   <script type="module">
-    import * as THREE from "https://esm.sh/three@0.170.0";
-    import { RoundedBoxGeometry } from "https://esm.sh/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js";
+    const THREE = window.THREE;
+    const { RoundedBoxGeometry } = THREE;
 
     // Optional URL overrides: ?accent=%23C8102E&brand=YOUR+BRAND&title=Model+01&sub=Tagline&t=2.5&cam=macro&hud=0
     //   t    fixed time -> deterministic single frame (for screenshots / turntable frame sequences)

@@ -8,7 +8,7 @@
 // Writes remotion/public/showcase/halden/{play.mp4, specs.mp4, top.jpg, end.jpg, poster-dark.jpg, poster-light.jpg,
 // turntable.mp4, macro.jpg}. Framing uses the template's zoom / px / py (camera, never a slid image);
 // play=1 presses the pads on the film's 120 BPM grid, hi= lights the part each spec names.
-// Needs FFmpeg on PATH and network access the first time (the template imports three@0.170 from esm.sh).
+// Needs FFmpeg on PATH.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
