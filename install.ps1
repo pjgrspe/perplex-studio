@@ -42,6 +42,9 @@ $SkillFiles = @(
     "scripts/visual-critic.mjs",
     "references/design-philosophy.md",
     "references/motion-choreography.md",
+    "references/motion-craft.md",
+    "references/layout-craft.md",
+    "references/lessons.md",
     "references/spatial-3d.md",
     "references/ai-cinema.md",
     "references/engine-adapters.md",
@@ -56,6 +59,7 @@ $SkillFiles = @(
     "references/role-web-app.md",
     "references/role-funnel.md",
     "templates/threejs-studio/index.html",
+    "templates/threejs-studio/glass-bottle.html",
     "templates/blender-studio/studio_stage.py",
     "templates/cinema/shot-sheet.example.json"
 )
@@ -77,6 +81,7 @@ $RemotionFiles = @(
     "remotion/src/Root.tsx",
     "remotion/src/studio/fonts.tsx",
     "remotion/src/studio/types.ts",
+    "remotion/src/studio/motion.tsx",
     "remotion/src/studio/EditorialChrome.tsx",
     "remotion/src/studio/FoodPromoTemplates.tsx",
     "remotion/src/studio/ShowcaseStyleTemplates.tsx",

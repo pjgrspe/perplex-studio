@@ -79,6 +79,9 @@ test("installers list every skill file and every content-studio wrapper (no mani
     for (const rel of listFiles(skillRoot)) {
       assert.ok(src.includes(`"${rel}"`), `${installer} does not install skill file ${rel}`);
     }
+    for (const f of fs.readdirSync(path.join(repoRoot, "remotion", "src", "studio"))) {
+      assert.ok(src.includes(`"remotion/src/studio/${f}"`), `${installer} does not install remotion/src/studio/${f}`);
+    }
     for (const w of wrappers) {
       assert.ok(src.includes(`content-studio/scripts/${w}`), `${installer} does not install wrapper ${w}`);
     }
