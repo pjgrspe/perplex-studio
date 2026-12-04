@@ -130,6 +130,7 @@ type GanttState = {
   launchLabel?: React.ReactNode;
   conflictBadge?: number;
   toast?: number; // 0..1
+  ghost?: { task: number; days: number } | null; // drop preview while dragging
 };
 const CONNS: { a: number; b: number }[] = TASKS.flatMap((t, bi) => t.deps.map((a) => ({ a, b: bi })));
 
@@ -231,6 +232,21 @@ const Gantt: React.FC<{ s: GanttState }> = ({ s }) => {
             })()
           : null}
       </svg>
+      {/* drop preview: where the dragged bar will land */}
+      {s.ghost ? (
+        <div
+          style={{
+            position: "absolute",
+            left: dayX(TASKS[s.ghost.task].start + s.ghost.days) + 6,
+            top: rowY(s.ghost.task) - 22,
+            width: TASKS[s.ghost.task].len * DAY_W - 12,
+            height: 44,
+            borderRadius: 12,
+            border: `2px dashed ${teamColor(TASKS[s.ghost.task].team)}`,
+            opacity: 0.7,
+          }}
+        />
+      ) : null}
       {/* bars */}
       {TASKS.map((tk, i) => {
         const lift = s.lift?.[i] ?? 0;
@@ -377,15 +393,16 @@ const focus = (x: number, y: number, scale: number, t: number, ease?: (x: number
   ease,
 });
 
-/** Drag Design review by +3 days: press, carry with detents on each day column, release. */
+/**
+ * Drag Design review by +3 days, the way a real app behaves: the cursor and the bar glide on one
+ * continuous ease (never stop-start), a ghost outline previews the column it will land in, and
+ * the bar settles onto that column only after release.
+ */
 function dragState(t: number, start: number) {
   const press = ramp(t, start, 3, EASE.arrive) * (1 - ramp(t, start + 30, 3, EASE.arrive));
-  const raw = ramp(t, start + 3, 24, EASE.travel) * 3;
-  // detent: ease into each whole day so the bar visibly snaps to columns
-  const whole = Math.floor(raw);
-  const frac = raw - whole;
-  const snapped = whole + EASE.arriveHard(Math.min(1, frac * 1.6));
-  return { press, days: Math.min(3, snapped), lift: press };
+  const days = ramp(t, start + 3, 26, EASE.travel) * 3;
+  const dragging = t >= start + 3 && t < start + 31;
+  return { press, days, lift: press, ghost: dragging ? Math.round(days) : null };
 }
 
 export const TesselLaunch: React.FC<{ muted?: boolean }> = ({ muted = false }) => {
@@ -485,7 +502,7 @@ export const TesselLaunch: React.FC<{ muted?: boolean }> = ({ muted = false }) =
         <AbsoluteFill>
           <Cam cam={pCam} origin="0 0" style={{ transformOrigin: "960px 540px" }}>
             <div style={{ position: "absolute", left: WX, top: WY }}>
-              <Gantt s={{ offsets: [0, pDrag.days, 0, 0, 0, 0], lift: [0, pDrag.lift], conflict: pConflict, conflictBadge: ramp(t, 48, 6) }} />
+              <Gantt s={{ offsets: [0, pDrag.days, 0, 0, 0, 0], lift: [0, pDrag.lift], conflict: pConflict, conflictBadge: ramp(t, 48, 6), ghost: pDrag.ghost !== null ? { task: 1, days: pDrag.ghost } : null }} />
             </div>
             {t < 44 ? <Cursor x={bar2.x} y={bar2.y} press={pDrag.press} /> : null}
           </Cam>
@@ -587,6 +604,7 @@ export const TesselLaunch: React.FC<{ muted?: boolean }> = ({ muted = false }) =
                 s={{
                   offsets,
                   lift: [0, dDrag.lift],
+                  ghost: dDrag.ghost !== null ? { task: 1, days: dDrag.ghost } : null,
                   lit,
                   pulse,
                   toast,

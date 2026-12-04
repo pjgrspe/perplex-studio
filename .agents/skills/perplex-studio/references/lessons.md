@@ -25,13 +25,14 @@ Format: **Mistake** → **Rule** → *Check*.
 9. **Generic motion** (word rises, a punch on every beat, fades). → Shot plan first; every seam has a cause; 3–5 seam types; accent bars, not beats (motion-craft). → *Check: the contact sheet shows a different handoff at each seam.*
 10. **The camera zoomed toward an element near the edge and showed empty canvas.** → Clamp the camera so a zoomed surface always fills the frame; a surface smaller than the frame at that zoom must be centred, or zoom more. → *Check: no frame shows canvas past the edge of a zoomed window or card.*
 11. **A highlight passed too fast to read** (the dial's Editorial step). → Readable states hold at least `max(1.2s, 0.3s per word)`; a highlighted option holds at least about 1s. → *Check: step through the frames; can you read every state?*
-12. **The film opened on black frames.** → Frame 0 shows content; entrances start slightly before 0 or from a visible state. → *Check: frame 0 is a usable poster.*
+12. **The drag stuttered like a low frame rate** (detents eased into every day column, and the cursor rode along). → A cursor and the thing it carries move on ONE continuous curve. Show snapping with a ghost or drop preview, and settle only on release. Stepped motion is allowed only as a deliberate register (`<Posterize>`), never by accident. → *Check: sample the gesture's position every frame; the velocity never drops to zero mid-gesture.*
+13. **The film opened on black frames.** → Frame 0 shows content; entrances start slightly before 0 or from a visible state. → *Check: frame 0 is a usable poster.*
 
 ## Audio
 
-13. **Every film had the same background music.** → Each piece gets its own score: dial, style, key (`rootHz`), BPM, `seed` and `sections`. → *Check: chroma (Pearson) against EVERY existing film is at most about 0.35; sweep `rootHz` candidates and keep the one with the lowest worst case.*
-14. **`"seed": "halo-static"` silently became NaN.** → Seeds are integers. → *Check: cue sheets validate; `seed` is a number.*
+14. **Every film had the same background music.** → Each piece gets its own score: dial, style, key (`rootHz`), BPM, `seed` and `sections`. → *Check: chroma (Pearson) against EVERY existing film is at most about 0.35; sweep `rootHz` candidates and keep the one with the lowest worst case.*
+15. **`"seed": "halo-static"` silently became NaN.** → Seeds are integers. → *Check: cue sheets validate; `seed` is a number.*
 
 ## Process
 
-15. **We shared before checking.** → Before sharing anything, run the review gates: motion-craft §9, layout-craft §6, then this file. Look at the contact sheet and at least one full-size frame per scene. → *Check: you can name what you inspected.*
+16. **We shared before checking.** → Before sharing anything, run the review gates: motion-craft §9, layout-craft §6, then this file. Look at the contact sheet and at least one full-size frame per scene. → *Check: you can name what you inspected.*
