@@ -8,16 +8,16 @@ import { easeInOut, easeOut, FONT, Grain, progress, WordRise } from "./shared";
 import { VoltReel } from "./Volt";
 
 /**
- * PERPLEX Studio launch film. 20s at 120 BPM: one beat = 15 frames, one bar = 60.
+ * PERPLEX Studio launch film. 22s at 120 BPM: one beat = 15 frames, one bar = 60.
  * Every brand on screen is the real gallery composition rendered live, not a video file.
  *
- *   0-120   cold open: /studio init, then "One brand file." while the Energy Dial sweeps
- *   120-360 the work, one bar each: Reels (Volt), 3D product (Halden), launch films (Ledgerly), posters
- *   360-420 breakdown: checked before it ships
- *   420-480 the wall: every piece snaps in on the 16ths
- *   480-600 end card
+ *   0-180   cold open: /studio init, then "One brand file." while the Energy Dial sweeps
+ *   180-420 the work, one bar each: Reels (Volt), 3D product (Halden), launch films (Ledgerly), posters
+ *   420-480 breakdown: checked before it ships
+ *   480-540 the wall: every piece snaps in on the 16ths
+ *   540-660 end card
  */
-export const LAUNCH_FRAMES = 600;
+export const LAUNCH_FRAMES = 660;
 const BEAT = 15;
 
 const P = {
@@ -76,18 +76,21 @@ const ColdOpen: React.FC = () => {
   const cmd = "/studio init";
   const typed = cmd.slice(0, Math.max(0, Math.floor((f - 8) / 3)));
   const cursorOn = Math.floor(f / 7.5) % 2 === 0;
-  const termOut = progress(f, 48, 10, easeInOut);
+  const termOut = progress(f, 46, 10, easeInOut);
 
-  // Dial sweep: lands on a new stop every beat from frame 60
-  const stopF = (i: number) => 60 + i * BEAT;
-  const pos = interpolate(f, [60, 75, 90, 105, 112], [0, 1, 2, 3, 4], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: easeOut });
+  // Dial sweep: Editorial holds for a full second once the panel is in, then one stop every 24 frames
+  const pos = interpolate(f, [52, 84, 92, 108, 116, 132, 140, 156, 164], [0, 0, 1, 1, 2, 2, 3, 3, 4], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: easeInOut,
+  });
   const idx = Math.min(4, Math.round(pos));
-  const accent = f >= 60 ? DIALS[idx].color : P.crimson;
-  const panel = progress(f, 56, 14);
+  const accent = DIALS[idx].color;
+  const panel = progress(f, 50, 12);
 
   return (
     <AbsoluteFill style={{ background: P.bg }}>
-      {f < 62 ? (
+      {f < 58 ? (
         <AbsoluteFill style={{ justifyContent: "center", paddingLeft: 200, opacity: 1 - termOut, transform: `translateY(${-termOut * 30}px)` }}>
           <div style={{ fontFamily: FONT.mono, fontSize: 72, color: P.ink, display: "flex", alignItems: "center" }}>
             <span style={{ color: P.muted, marginRight: 28 }}>$</span>
@@ -127,7 +130,7 @@ const ColdOpen: React.FC = () => {
             </div>
             <div style={{ display: "flex", marginTop: 22 }}>
               {DIALS.map((d, i) => {
-                const on = f >= stopF(i) && idx === i;
+                const on = idx === i;
                 return (
                   <div key={d.name} style={{ width: "20%" }}>
                     <div style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 38, letterSpacing: "-0.02em", color: on ? P.ink : P.muted }}>
@@ -366,42 +369,42 @@ const EndCard: React.FC = () => {
 
 export const PerplexLaunch: React.FC = () => (
   <AbsoluteFill style={{ background: P.bg }}>
-    <Sequence durationInFrames={120}>
+    <Sequence durationInFrames={180}>
       <ColdOpen />
     </Sequence>
-    <Sequence from={120} durationInFrames={60}>
+    <Sequence from={180} durationInFrames={60}>
       <WorkBlock word="Reels." meta="Kinetic · 9:16 · 128 bpm" accent="#D4FF3A" mediaW={497}>
         <Embed w={1080} h={1920} scale={0.46} offset={96}>
           <VoltReel muted />
         </Embed>
       </WorkBlock>
     </Sequence>
-    <Sequence from={180} durationInFrames={60}>
+    <Sequence from={240} durationInFrames={60}>
       <WorkBlock word="3D product." meta="Hardware · Three.js · 120 bpm" accent="#E7E3DA" mediaW={1040}>
         <Embed w={1920} h={1080} scale={0.54} offset={96}>
           <HaldenFilm muted />
         </Embed>
       </WorkBlock>
     </Sequence>
-    <Sequence from={240} durationInFrames={60}>
+    <Sequence from={300} durationInFrames={60}>
       <WorkBlock word="Launch films." meta="Commercial · live React UI" accent="#F2DC4B" mediaW={1040}>
         <Embed w={1920} h={1080} scale={0.54} offset={168}>
           <LedgerlyTrailer muted />
         </Embed>
       </WorkBlock>
     </Sequence>
-    <Sequence from={300} durationInFrames={60}>
+    <Sequence from={360} durationInFrames={60}>
       <WorkBlock word="Posters." meta="Tactile · Editorial · Hardware" accent="#FF6A2B" mediaW={1000}>
         <PosterFan />
       </WorkBlock>
     </Sequence>
-    <Sequence from={360} durationInFrames={60}>
+    <Sequence from={420} durationInFrames={60}>
       <Checks />
     </Sequence>
-    <Sequence from={420} durationInFrames={60}>
+    <Sequence from={480} durationInFrames={60}>
       <Wall />
     </Sequence>
-    <Sequence from={480} durationInFrames={120}>
+    <Sequence from={540} durationInFrames={120}>
       <EndCard />
     </Sequence>
     <Grain opacity={0.06} />

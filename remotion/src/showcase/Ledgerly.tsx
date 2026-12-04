@@ -1,351 +1,254 @@
 import React from "react";
 import { AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
-import { FONT, Grain, prng, progress } from "./shared";
+import { easeInOut, easeOut, FONT, Grain, progress } from "./shared";
 
 /**
  * LEDGERLY — fictional bookkeeping app (energy dial: commercial).
- * Art direction: the accountant's columnar pad, not another white-card dashboard. Pale green
- * ledger paper, green-black and red inks, serif figures with double-ruled totals, journal rows
- * that ink themselves in, and a rubber stamp that closes the month. Everything is React, so the
- * "screen recording" is fully art-directed.
+ * One idea per shot: a counter of transactions to review drops from 1,284 to 0 while the app
+ * matches them, then the month closes. The app is a real, readable product screen (React, not
+ * a screen recording): paper-white, near-black ink, one marker-yellow accent.
+ *
+ *   0-75    hook: "1,284 transactions to review." counts up on paper
+ *   75-255  product: the app matches rows on the beat, the counter falls to 0 at frame 210
+ *   255-300 end: wordmark + line
  */
 const L = {
-  paper: "#EEF2E4",
-  paperDeep: "#E3EAD6",
-  rule: "#C5D3B6",
-  ruleStrong: "#9DB38A",
-  ink: "#17261B",
-  inkSoft: "#4E5F50",
-  red: "#C23B2E",
-  desk: "#132017",
+  paper: "#F4F3EE",
+  card: "#FFFFFF",
+  ink: "#121211",
+  ink2: "#5C5B55",
+  muted: "#8E8D86",
+  line: "#E7E5DE",
   marker: "#F2DC4B",
+  ok: "#1E8E4E",
+  okBg: "#E3F4EA",
 };
 
-const money = (n: number, cents = true) =>
-  "$" + n.toLocaleString("en-US", { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 });
+const money = (n: number) => {
+  const s = Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return n < 0 ? `(${s})` : s;
+};
 
-/** Accounting double underline under a total. */
-const DoubleRule: React.FC<{ color?: string; width?: number | string; p?: number }> = ({ color = L.ink, width = "100%", p = 1 }) => (
-  <div style={{ width, transform: `scaleX(${p})`, transformOrigin: "left" }}>
-    <div style={{ height: 2.5, background: color }} />
-    <div style={{ height: 4 }} />
-    <div style={{ height: 2.5, background: color }} />
+const Wordmark: React.FC<{ size: number; color?: string }> = ({ size, color = L.ink }) => (
+  <div style={{ fontFamily: FONT.serif, fontSize: size, lineHeight: 1, letterSpacing: "-0.02em", color, whiteSpace: "nowrap" }}>
+    Ledger<span style={{ fontStyle: "italic" }}>ly</span>
   </div>
 );
 
-const Wordmark: React.FC<{ size: number; color?: string; rule?: string }> = ({ size, color = L.ink, rule = L.red }) => (
-  <div style={{ display: "inline-block" }}>
-    <div style={{ fontFamily: FONT.serif, fontSize: size, lineHeight: 1, letterSpacing: "-0.02em", color }}>
-      Ledger<span style={{ fontStyle: "italic" }}>ly</span>
-    </div>
-    <div style={{ marginTop: size * 0.08 }}>
-      <DoubleRule color={rule} />
-    </div>
-  </div>
+/** Highlighter swipe behind inline text, drawn left to right. */
+const Marker: React.FC<{ p: number; children: React.ReactNode }> = ({ p, children }) => (
+  <span style={{ position: "relative", display: "inline-block" }}>
+    <span
+      style={{
+        position: "absolute",
+        left: "-0.06em",
+        right: "-0.08em",
+        top: "0.52em",
+        bottom: "0.02em",
+        background: L.marker,
+        transform: `scaleX(${p}) skewX(-8deg)`,
+        transformOrigin: "left",
+        borderRadius: 4,
+      }}
+    />
+    <span style={{ position: "relative" }}>{children}</span>
+  </span>
 );
 
-/** Ruled ledger paper with a red double margin rule. */
-const LedgerPaper: React.FC<{ w: number; h: number; pitch?: number; margin?: number }> = ({ w, h, pitch = 44, margin = 96 }) => (
-  <svg width={w} height={h} style={{ position: "absolute", inset: 0 }}>
-    <rect width={w} height={h} fill={L.paper} />
-    {Array.from({ length: Math.ceil(h / pitch) }, (_, i) => (
-      <line key={i} x1={0} x2={w} y1={(i + 1) * pitch} y2={(i + 1) * pitch} stroke={L.rule} strokeWidth={1.5} />
-    ))}
-    <line x1={margin} x2={margin} y1={0} y2={h} stroke={L.red} strokeWidth={1.5} opacity={0.7} />
-    <line x1={margin + 6} x2={margin + 6} y1={0} y2={h} stroke={L.red} strokeWidth={1.5} opacity={0.7} />
-  </svg>
-);
-
-const JOURNAL = [
-  { d: "03/24", who: "Stripe payout", acct: "4000", dr: 12480, cr: 0 },
-  { d: "03/24", who: "Figtree Cloud — hosting", acct: "6120", dr: 0, cr: 1290 },
-  { d: "03/25", who: "Atlas Co. — invoice #118", acct: "4000", dr: 8200, cr: 0 },
-  { d: "03/25", who: "Kestrel Insurance", acct: "6300", dr: 0, cr: 640 },
-  { d: "03/26", who: "Harbor Rent — April", acct: "6000", dr: 0, cr: 4200 },
-  { d: "03/26", who: "Northwind Coffee", acct: "6510", dr: 0, cr: 18.4 },
-  { d: "03/27", who: "Lumen Studio — retainer", acct: "4000", dr: 5650, cr: 0 },
-  { d: "03/27", who: "Courier Labs", acct: "6200", dr: 0, cr: 96 },
+const ROWS = [
+  { who: "Stripe payout", what: "Matched to deposit 03/24", cat: "Revenue", amt: 12480 },
+  { who: "Figtree Cloud", what: "Hosting · recurring", cat: "Software", amt: -1290 },
+  { who: "Atlas Co.", what: "Matched to invoice #118", cat: "Revenue", amt: 8200 },
+  { who: "Kestrel Insurance", what: "Annual policy, split monthly", cat: "Insurance", amt: -640 },
+  { who: "Harbor Rent", what: "Matched to lease", cat: "Rent", amt: -4200 },
+  { who: "Northwind Coffee", what: "Receipt attached", cat: "Meals", amt: -18.4 },
+  { who: "Lumen Studio", what: "Matched to invoice #121", cat: "Revenue", amt: 5650 },
+  { who: "Courier Labs", what: "Shipping · recurring", cat: "Shipping", amt: -96 },
+  { who: "Gusto payroll", what: "Matched to payroll run", cat: "Payroll", amt: -18420 },
+  { who: "AWS", what: "Hosting · recurring", cat: "Software", amt: -2311.08 },
+  { who: "Pine & Co.", what: "Matched to invoice #122", cat: "Revenue", amt: 3900 },
+  { who: "Delta Air", what: "Receipt attached", cat: "Travel", amt: -486.2 },
+  { who: "Notion", what: "Software · recurring", cat: "Software", amt: -96 },
+  { who: "Ferro Supply", what: "Matched to bill #88", cat: "Materials", amt: -1204.5 },
+  { who: "Stripe payout", what: "Matched to deposit 03/29", cat: "Revenue", amt: 9310 },
+  { who: "Verizon", what: "Phone · recurring", cat: "Utilities", amt: -142 },
 ];
 
-const CASH = [182, 188, 186, 195, 201, 198, 210, 219, 214, 226, 238, 233, 249, 262, 258, 284];
+/** Local product frame at which row i is matched: on the 8-frame click grid first, then faster. */
+const matchAt = (i: number) => (i < 8 ? 20 + i * 8 : 84 + (i - 8) * 6);
 
-/** Cash balance drawn in red ink over the ledger grid. */
-const CashChart: React.FC<{ w: number; h: number; p: number }> = ({ w, h, p }) => {
-  const min = 170;
-  const max = 290;
-  const pts = CASH.map((v, i) => [(i / (CASH.length - 1)) * w, h - ((v - min) / (max - min)) * h] as const);
-  const d = pts.map(([x, y], i) => `${i ? "L" : "M"} ${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
-  const LEN = 2400;
-  const lastIdx = Math.min(pts.length - 1, Math.floor(p * (pts.length - 1)));
-  return (
-    <svg width={w} height={h + 30} style={{ overflow: "visible" }}>
-      {pts.map(([x], i) => (
-        <line key={i} x1={x} x2={x} y1={0} y2={h} stroke={L.rule} strokeWidth={1} />
-      ))}
-      <path d={d} fill="none" stroke={L.red} strokeWidth={3.5} strokeLinejoin="round" strokeDasharray={LEN} strokeDashoffset={LEN * (1 - p)} />
-      {pts.slice(0, lastIdx + 1).map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r={i === lastIdx ? 7 : 3.5} fill={i === lastIdx ? L.paper : L.red} stroke={L.red} strokeWidth={3} />
-      ))}
-      {["W1", "W4", "W8", "W12", "W16"].map((t, i) => (
-        <text key={t} x={(i / 4) * w} y={h + 26} fill={L.inkSoft} fontFamily="IBM Plex Mono" fontSize={15} textAnchor={i === 0 ? "start" : i === 4 ? "end" : "middle"}>
-          {t}
-        </text>
-      ))}
+const CheckPill: React.FC<{ p: number; label?: string }> = ({ p, label = "Matched" }) => (
+  <div
+    style={{
+      display: "flex",
+      alignItems: "center",
+      gap: 8,
+      padding: "6px 14px 6px 10px",
+      borderRadius: 999,
+      background: L.okBg,
+      color: L.ok,
+      fontFamily: FONT.sans,
+      fontWeight: 600,
+      fontSize: 20,
+      opacity: p,
+      transform: `scale(${0.8 + 0.2 * p})`,
+    }}
+  >
+    <svg width="18" height="18" viewBox="0 0 18 18">
+      <path d="M4 9.5l3.2 3L14 5.5" fill="none" stroke={L.ok} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="16" strokeDashoffset={16 * (1 - p)} />
     </svg>
-  );
-};
+    {label}
+  </div>
+);
 
-/** The product UI as a columnar ledger page. `f` drives every micro-animation. */
-const LedgerPage: React.FC<{ f: number; stamped?: number }> = ({ f, stamped = 0 }) => {
-  const W = 1600;
-  const H = 900;
-  const totalP = progress(f, 4, 45);
-  const chartP = progress(f, 18, 70);
-  const ROW0 = 20;
-  const ROW_GAP = 8;
-  const col = { date: 0, who: 96, acct: 430, dr: 520, cr: 680, chk: 830 };
+const RowView: React.FC<{ row: (typeof ROWS)[number]; p: number }> = ({ row, p }) => (
+  <div style={{ display: "flex", alignItems: "center", height: 84, borderBottom: `1px solid ${L.line}`, padding: "0 8px", gap: 24 }}>
+    <div style={{ flex: 1, minWidth: 0 }}>
+      <div style={{ fontFamily: FONT.sans, fontWeight: 600, fontSize: 26, color: L.ink }}>{row.who}</div>
+      <div style={{ fontFamily: FONT.sans, fontSize: 19, color: L.muted, marginTop: 2, opacity: 0.4 + 0.6 * p }}>{p > 0.05 ? row.what : "Needs review"}</div>
+    </div>
+    <div style={{ fontFamily: FONT.sans, fontSize: 19, color: L.ink2, width: 130 }}>{row.cat}</div>
+    <div style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 26, color: row.amt < 0 ? L.ink2 : L.ink, width: 170, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>
+      {money(row.amt)}
+    </div>
+    <div style={{ width: 150, display: "flex", justifyContent: "flex-end" }}>
+      {p > 0 ? <CheckPill p={p} /> : <div style={{ width: 22, height: 22, borderRadius: 11, border: `2px solid ${L.line}` }} />}
+    </div>
+  </div>
+);
+
+/** The app window: big counter on the left, transactions on the right. `f` is the product-local frame. */
+const AppWindow: React.FC<{ f: number; closeAt: number }> = ({ f, closeAt }) => {
+  const countP = interpolate(f, [16, closeAt - 75], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: easeInOut });
+  const remaining = Math.round(1284 * (1 - countP));
+  const closed = f >= closeAt - 75;
+  const closeP = progress(f, closeAt - 75, 14);
+  const matched = ROWS.filter((_, i) => f >= matchAt(i)).length;
+  const scroll = interpolate(Math.max(0, matched - 6), [0, ROWS.length], [0, ROWS.length * 84], { extrapolateRight: "clamp" });
+  const smoothScroll = scroll - Math.max(0, Math.min(84, (matchAt(Math.max(0, matched - 1)) + 8 - f) * 10));
+
   return (
-    <div style={{ position: "relative", width: W, height: H, overflow: "hidden", color: L.ink, boxShadow: "0 50px 110px rgba(0,0,0,0.45)" }}>
-      <LedgerPaper w={W} h={H} margin={64} />
-
-      {/* masthead */}
-      <div style={{ position: "absolute", left: 100, right: 56, top: 34, display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
-        <Wordmark size={54} />
-        <div style={{ fontFamily: FONT.mono, fontSize: 17, letterSpacing: "0.2em", color: L.inkSoft, paddingBottom: 14 }}>GENERAL LEDGER · MARCH 2027</div>
-        <div style={{ display: "flex", gap: 14, alignItems: "center", paddingBottom: 8 }}>
-          <span style={{ fontFamily: FONT.mono, fontSize: 17, letterSpacing: "0.16em", color: L.inkSoft }}>FOLIO 03</span>
-          <span
-            style={{
-              fontFamily: FONT.mono,
-              fontSize: 15,
-              letterSpacing: "0.14em",
-              color: stamped ? L.ink : L.red,
-              border: `2px solid ${stamped ? L.ink : L.red}`,
-              padding: "6px 12px",
-            }}
-          >
-            {stamped ? "MARCH CLOSED" : "3 DAYS TO CLOSE"}
-          </span>
+    <div
+      style={{
+        width: 1640,
+        height: 860,
+        background: L.card,
+        borderRadius: 24,
+        boxShadow: "0 1px 0 rgba(0,0,0,0.04), 0 30px 80px rgba(20,20,10,0.16)",
+        overflow: "hidden",
+        display: "flex",
+        flexDirection: "column",
+      }}
+    >
+      <div style={{ height: 84, display: "flex", alignItems: "center", padding: "0 40px", borderBottom: `1px solid ${L.line}`, gap: 32 }}>
+        <Wordmark size={40} />
+        <div style={{ display: "flex", gap: 28, fontFamily: FONT.sans, fontSize: 20, color: L.muted }}>
+          <span style={{ color: L.ink, fontWeight: 600 }}>Review</span>
+          <span>Reports</span>
+          <span>Invoices</span>
         </div>
+        <div style={{ marginLeft: "auto", fontFamily: FONT.sans, fontSize: 20, color: L.ink2, padding: "8px 16px", border: `1px solid ${L.line}`, borderRadius: 10 }}>March 2027 ▾</div>
       </div>
-      <div style={{ position: "absolute", left: 100, right: 56, top: 122 }}>
-        <DoubleRule color={L.ink} />
-      </div>
-
-      {/* left: cash on hand */}
-      <div style={{ position: "absolute", left: 100, top: 160, width: 560 }}>
-        <div style={{ fontFamily: FONT.mono, fontSize: 16, letterSpacing: "0.2em", color: L.inkSoft }}>CASH ON HAND</div>
-        <div style={{ fontFamily: FONT.serif, fontSize: 104, lineHeight: 1, letterSpacing: "-0.02em", marginTop: 14, fontVariantNumeric: "tabular-nums" }}>
-          {money(284190 * totalP)}
-        </div>
-        <div style={{ marginTop: 10 }}>
-          <DoubleRule color={L.ink} width={520} p={progress(f, 40, 16)} />
-        </div>
-        <div style={{ marginTop: 26 }}>
-          {[
-            ["Revenue, month", "+18.2%"],
-            ["Burn, month", "−6.4%"],
-            ["Runway", "18.4 mo"],
-          ].map(([k, v], i) => (
-            <div key={k} style={{ display: "flex", alignItems: "baseline", height: 44, fontFamily: FONT.mono, fontSize: 19, opacity: progress(f, 16 + i * 5, 12) }}>
-              <span>{k}</span>
-              <span style={{ flex: 1, borderBottom: `2px dotted ${L.ruleStrong}`, margin: "0 12px", transform: "translateY(-6px)" }} />
-              <span style={{ color: v.startsWith("−") ? L.red : L.ink, fontWeight: 500 }}>{v}</span>
+      <div style={{ flex: 1, display: "flex", minHeight: 0 }}>
+        <div style={{ width: 600, padding: "64px 56px", borderRight: `1px solid ${L.line}`, display: "flex", flexDirection: "column" }}>
+          <div style={{ fontFamily: FONT.sans, fontSize: 22, color: L.muted }}>{closed ? "Month status" : "To review"}</div>
+          <div style={{ position: "relative", height: 230, marginTop: 8 }}>
+            <div
+              style={{
+                position: "absolute",
+                fontFamily: FONT.display,
+                fontWeight: 600,
+                fontSize: 176,
+                lineHeight: 1,
+                letterSpacing: "-0.04em",
+                color: L.ink,
+                fontVariantNumeric: "tabular-nums",
+                opacity: 1 - closeP,
+                transform: `translateY(${-closeP * 40}px)`,
+              }}
+            >
+              {remaining.toLocaleString("en-US")}
             </div>
-          ))}
-        </div>
-        <div style={{ marginTop: 34 }}>
-          <div style={{ fontFamily: FONT.mono, fontSize: 16, letterSpacing: "0.2em", color: L.inkSoft, marginBottom: 14 }}>CASH, 16 WEEKS</div>
-          <CashChart w={520} h={190} p={chartP} />
-        </div>
-      </div>
-
-      {/* right: journal */}
-      <div style={{ position: "absolute", left: 700, top: 160, right: 56 }}>
-        <div style={{ position: "relative", height: 44, fontFamily: FONT.mono, fontSize: 15, letterSpacing: "0.18em", color: L.inkSoft }}>
-          {[
-            ["DATE", col.date],
-            ["PARTICULARS", col.who],
-            ["ACCT", col.acct],
-          ].map(([t, x]) => (
-            <span key={t as string} style={{ position: "absolute", left: x as number, top: 10 }}>{t}</span>
-          ))}
-          <span style={{ position: "absolute", left: col.dr, width: 140, textAlign: "right", top: 10 }}>DEBIT</span>
-          <span style={{ position: "absolute", left: col.cr, width: 140, textAlign: "right", top: 10 }}>CREDIT</span>
-        </div>
-        <div style={{ position: "relative" }}>
-          {/* columnar rules */}
-          {[col.who - 16, col.acct - 16, col.dr - 8, col.cr + 4, col.chk - 4].map((x, i) => (
-            <div key={i} style={{ position: "absolute", left: x, top: -44, height: 44 * (JOURNAL.length + 2), width: 1.5, background: i >= 2 && i <= 3 ? L.red : L.ruleStrong, opacity: i >= 2 && i <= 3 ? 0.6 : 1 }} />
-          ))}
-          {JOURNAL.map((r, i) => {
-            const start = ROW0 + i * ROW_GAP;
-            const typed = progress(f, start, 12, (t) => t);
-            const chars = Math.round(r.who.length * typed);
-            const amtP = progress(f, start + 8, 6);
-            const acctP = progress(f, start + 12, 6);
-            const tick = progress(f, start + 16, 8);
-            const amt = r.dr || r.cr;
-            return (
-              <div key={i} style={{ position: "relative", height: 44, fontFamily: FONT.mono, fontSize: 19 }}>
-                <span style={{ position: "absolute", left: col.date, top: 11, color: L.inkSoft, opacity: typed > 0 ? 1 : 0 }}>{r.d}</span>
-                <span style={{ position: "absolute", left: col.who, top: 11, whiteSpace: "nowrap" }}>
-                  {r.who.slice(0, chars)}
-                  {typed > 0 && typed < 1 ? <span style={{ background: L.ink, display: "inline-block", width: 10, height: 20, verticalAlign: -3 }} /> : null}
-                </span>
-                <span
-                  style={{
-                    position: "absolute",
-                    left: col.acct - 6,
-                    top: 7,
-                    padding: "2px 6px",
-                    border: `1.5px solid ${L.ink}`,
-                    fontSize: 16,
-                    opacity: acctP,
-                    transform: `scale(${1.3 - 0.3 * acctP}) rotate(${(i % 3) - 1}deg)`,
-                  }}
-                >
-                  {r.acct}
-                </span>
-                <span
-                  style={{
-                    position: "absolute",
-                    left: r.dr ? col.dr : col.cr,
-                    width: 140,
-                    textAlign: "right",
-                    top: 11,
-                    color: r.cr ? L.red : L.ink,
-                    opacity: amtP,
-                    fontVariantNumeric: "tabular-nums",
-                  }}
-                >
-                  {r.cr ? `(${amt.toLocaleString("en-US", { minimumFractionDigits: 2 })})` : amt.toLocaleString("en-US", { minimumFractionDigits: 2 })}
-                </span>
-                <svg width={28} height={28} style={{ position: "absolute", left: col.chk + 10, top: 8 }} viewBox="0 0 28 28">
-                  <path d="M4 15 L11 22 L24 5" fill="none" stroke={L.red} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={40} strokeDashoffset={40 * (1 - tick)} />
-                </svg>
-              </div>
-            );
-          })}
-          {/* column totals with the accountant's double rule */}
-          <div style={{ position: "relative", height: 70, fontFamily: FONT.mono, fontSize: 20, fontWeight: 500, opacity: progress(f, ROW0 + JOURNAL.length * ROW_GAP + 8, 10) }}>
-            <span style={{ position: "absolute", left: col.who, top: 14, letterSpacing: "0.16em", fontSize: 15, color: L.inkSoft }}>TOTALS · 8 ENTRIES, 8 RECONCILED</span>
-            <span style={{ position: "absolute", left: col.dr, width: 140, textAlign: "right", top: 12 }}>26,330.00</span>
-            <span style={{ position: "absolute", left: col.cr, width: 140, textAlign: "right", top: 12, color: L.red }}>(6,344.40)</span>
-            <div style={{ position: "absolute", left: col.dr + 20, width: 120, top: 44 }}>
-              <DoubleRule color={L.ink} />
-            </div>
-            <div style={{ position: "absolute", left: col.cr + 20, width: 120, top: 44 }}>
-              <DoubleRule color={L.red} />
+            <div
+              style={{
+                position: "absolute",
+                top: 40,
+                fontFamily: FONT.display,
+                fontWeight: 600,
+                fontSize: 120,
+                lineHeight: 1.05,
+                letterSpacing: "-0.035em",
+                color: L.ink,
+                opacity: closeP,
+                transform: `translateY(${(1 - closeP) * 40}px)`,
+              }}
+            >
+              March
+              <br />
+              <Marker p={progress(f, closeAt - 70, 12)}>closed.</Marker>
             </div>
           </div>
+          <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 18, fontFamily: FONT.sans, fontSize: 22 }}>
+            {[
+              ["Matched automatically", closed ? "1,284" : (1284 - remaining).toLocaleString("en-US")],
+              ["Needs your eyes", closed ? "0" : String(Math.min(9, remaining))],
+              ["Time this month", closed ? "3.5 h" : `${(0.4 + countP * 3.1).toFixed(1)} h`],
+            ].map(([k, v]) => (
+              <div key={k} style={{ display: "flex", justifyContent: "space-between", color: L.ink2, borderTop: `1px solid ${L.line}`, paddingTop: 16 }}>
+                <span>{k}</span>
+                <span style={{ color: L.ink, fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{v}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div style={{ flex: 1, padding: "28px 40px 0", overflow: "hidden", position: "relative", display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", fontFamily: FONT.sans, fontSize: 17, color: L.muted, padding: "0 8px 12px", gap: 24, borderBottom: `1px solid ${L.line}` }}>
+            <span style={{ flex: 1 }}>Transaction</span>
+            <span style={{ width: 130 }}>Category</span>
+            <span style={{ width: 170, textAlign: "right" }}>Amount</span>
+            <span style={{ width: 150, textAlign: "right" }}>Status</span>
+          </div>
+          <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
+            <div style={{ transform: `translateY(${-Math.max(0, smoothScroll)}px)` }}>
+              {ROWS.map((row, i) => (
+                <RowView key={i} row={row} p={progress(f, matchAt(i), 7)} />
+              ))}
+            </div>
+          </div>
+          <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 120, background: `linear-gradient(transparent, ${L.card})` }} />
         </div>
       </div>
-
-      {stamped ? <Stamp p={stamped} x={1130} y={735} /> : null}
-      <Grain opacity={0.14} blend="multiply" />
     </div>
   );
 };
 
-/** Rubber stamp: overshoots in from above, lands with uneven ink coverage. */
-const Stamp: React.FC<{ p: number; x: number; y: number; scale?: number }> = ({ p, x, y, scale = 1 }) => {
-  const s = interpolate(p, [0, 0.55, 0.75, 1], [2.1, 0.94, 1.03, 1]);
-  const o = interpolate(p, [0, 0.4], [0, 1], { extrapolateRight: "clamp" });
-  const rnd = prng(17);
-  const voids = Array.from({ length: 90 }, () => ({ cx: rnd() * 520, cy: rnd() * 220, r: 1 + rnd() * 4.5 }));
-  return (
-    <div style={{ position: "absolute", left: x - 260 * scale, top: y - 110 * scale, width: 520 * scale, height: 220 * scale, transform: `rotate(-8deg) scale(${s})`, opacity: o * 0.9, mixBlendMode: "multiply" }}>
-      <svg width={520 * scale} height={220 * scale} viewBox="0 0 520 220">
-        <defs>
-          <mask id="stamp-ink">
-            <rect width={520} height={220} fill="#fff" />
-            {voids.map((v, i) => (
-              <circle key={i} cx={v.cx} cy={v.cy} r={v.r} fill="#000" />
-            ))}
-          </mask>
-        </defs>
-        <g mask="url(#stamp-ink)" fill="none" stroke={L.red}>
-          <rect x={8} y={8} width={504} height={204} rx={14} strokeWidth={9} />
-          <rect x={24} y={24} width={472} height={172} rx={6} strokeWidth={3} />
-          <text x={260} y={126} textAnchor="middle" fill={L.red} stroke="none" fontFamily="Inter Tight" fontWeight={700} fontSize={104} letterSpacing={6}>
-            CLOSED
-          </text>
-          <text x={260} y={172} textAnchor="middle" fill={L.red} stroke="none" fontFamily="IBM Plex Mono" fontSize={24} letterSpacing={8}>
-            MARCH 2027 · LEDGERLY
-          </text>
-        </g>
-      </svg>
-    </div>
-  );
-};
-
-/* ------------------------------- Trailer ------------------------------- */
 const Hook: React.FC = () => {
   const f = useCurrentFrame();
-  const line1 = "Your books,";
-  const line2 = "closed by Friday.";
-  const t1 = Math.round(line1.length * progress(f, 2, 16, (t) => t));
-  const t2 = Math.round(line2.length * progress(f, 20, 20, (t) => t));
-  const sweep = progress(f, 44, 14);
+  const n = Math.round(1284 * interpolate(f, [0, 34], [0, 1], { extrapolateRight: "clamp", easing: easeOut }));
+  const sub = progress(f, 20, 14);
   return (
-    <AbsoluteFill style={{ background: L.paper }}>
-      <LedgerPaper w={1920} h={1080} pitch={60} margin={120} />
-      <div style={{ position: "absolute", left: 200, top: 300, fontFamily: FONT.serif, fontSize: 176, lineHeight: 1.02, letterSpacing: "-0.02em", color: L.ink }}>
-        <div>{line1.slice(0, t1)}</div>
-        <div style={{ position: "relative", display: "inline-block" }}>
-          {/* highlighter stroke: slightly skewed, ragged ends */}
-          <div
-            style={{
-              position: "absolute",
-              left: "56%",
-              right: -14,
-              top: "38%",
-              height: "52%",
-              background: L.marker,
-              mixBlendMode: "multiply",
-              transform: `scaleX(${sweep}) skewX(-8deg) rotate(-1deg)`,
-              transformOrigin: "left",
-              borderRadius: "6px 18px 10px 22px",
-              opacity: 0.85,
-            }}
-          />
-          <span style={{ position: "relative" }}>
-            {line2.slice(0, Math.min(t2, 10))}
-            <span style={{ fontStyle: "italic" }}>{line2.slice(10, Math.max(10, t2))}</span>
-          </span>
-        </div>
+    <AbsoluteFill style={{ background: L.paper, padding: "0 160px", justifyContent: "center" }}>
+      <div style={{ fontFamily: FONT.sans, fontSize: 30, color: L.ink2, opacity: progress(f, 0, 10) }}>March 28. Three days to close.</div>
+      <div style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 300, lineHeight: 1, letterSpacing: "-0.045em", color: L.ink, marginTop: 20, fontVariantNumeric: "tabular-nums" }}>
+        {n.toLocaleString("en-US")}
       </div>
-      <div style={{ position: "absolute", left: 200, top: 740, fontFamily: FONT.mono, fontSize: 24, letterSpacing: "0.22em", color: L.inkSoft, opacity: progress(f, 46, 12) }}>
-        MONTH-END, WITHOUT THE MONTH
+      <div style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 84, letterSpacing: "-0.03em", color: L.ink, marginTop: 8, opacity: sub, transform: `translateY(${(1 - sub) * 24}px)` }}>
+        transactions to <Marker p={progress(f, 34, 14)}>review.</Marker>
       </div>
-      <Grain opacity={0.14} blend="multiply" />
     </AbsoluteFill>
   );
 };
 
 const Product: React.FC = () => {
-  const f = useCurrentFrame(); // 0..180
-  const inP = progress(f, 0, 40);
-  const tilt = interpolate(inP, [0, 1], [16, 0]);
-  const scale = interpolate(f, [0, 120], [0.93, 1.0], { extrapolateRight: "clamp" });
-  // push in on the stamp after it lands (stamp at local 135)
-  const push = interpolate(f, [128, 180], [1, 1.22], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const stamped = f >= 135 ? progress(f, 135, 9, (t) => t) : 0;
-  const shake = f >= 140 && f < 146 ? Math.sin(f * 9) * (146 - f) * 1.4 : 0;
+  const f = useCurrentFrame();
+  const enter = progress(f, 0, 18);
+  const CLOSE = 135 + 75; // global frame 210 = 7.0s, on the sub-impact
+  const push = interpolate(f, [CLOSE - 75, CLOSE - 75 + 40], [1, 1.05], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: easeOut });
   return (
-    <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 40%, #1E3023 0%, ${L.desk} 70%)`, perspective: 2400 }}>
-      <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
-        <div
-          style={{
-            transform: `translate(${shake}px, ${shake * 0.6}px) scale(${push}) rotateX(${tilt}deg) scale(${scale}) translateY(${tilt * 5}px)`,
-            transformOrigin: "66% 80%",
-            opacity: inP,
-          }}
-        >
-          <LedgerPage f={f} stamped={stamped} />
-        </div>
-      </AbsoluteFill>
+    <AbsoluteFill style={{ background: L.paper, alignItems: "center", justifyContent: "center" }}>
+      <div style={{ transform: `translateY(${(1 - enter) * 120}px) scale(${(0.94 + 0.06 * enter) * push})`, opacity: enter, transformOrigin: "30% 40%" }}>
+        <AppWindow f={f} closeAt={CLOSE} />
+      </div>
     </AbsoluteFill>
   );
 };
@@ -353,16 +256,14 @@ const Product: React.FC = () => {
 const End: React.FC = () => {
   const f = useCurrentFrame();
   return (
-    <AbsoluteFill style={{ background: L.desk, justifyContent: "center", alignItems: "center", color: L.paper }}>
-      <div style={{ opacity: progress(f, 0, 12), transform: `translateY(${(1 - progress(f, 0, 18)) * 16}px)` }}>
-        <Wordmark size={170} color={L.paper} rule={L.red} />
+    <AbsoluteFill style={{ background: L.paper, alignItems: "center", justifyContent: "center" }}>
+      <div style={{ opacity: progress(f, 0, 10), transform: `translateY(${(1 - progress(f, 0, 14)) * 20}px)` }}>
+        <Wordmark size={170} />
       </div>
-      <div style={{ fontFamily: FONT.serif, fontStyle: "italic", fontSize: 54, marginTop: 40, color: "#C9D6BC", opacity: progress(f, 8, 14) }}>
-        Close the month in an afternoon.
+      <div style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 64, letterSpacing: "-0.03em", color: L.ink, marginTop: 36, opacity: progress(f, 6, 12) }}>
+        Close the month in an <Marker p={progress(f, 12, 12)}>afternoon.</Marker>
       </div>
-      <div style={{ marginTop: 44, fontFamily: FONT.mono, fontSize: 24, letterSpacing: "0.22em", color: L.paper, opacity: progress(f, 16, 14), borderTop: `1.5px solid #3A4D3E`, paddingTop: 22 }}>
-        START FREE — NO CARD, NO ACCOUNTANT JARGON
-      </div>
+      <div style={{ fontFamily: FONT.sans, fontSize: 26, color: L.ink2, marginTop: 30, opacity: progress(f, 16, 12) }}>Start free · no card</div>
     </AbsoluteFill>
   );
 };
@@ -378,43 +279,41 @@ export const LedgerlyTrailer: React.FC<{ muted?: boolean }> = ({ muted = false }
     <Sequence from={255} durationInFrames={45}>
       <End />
     </Sequence>
+    <Grain opacity={0.04} blend="multiply" />
     {muted ? null : <Audio src={staticFile("showcase/ledgerly/soundtrack.wav")} />}
   </AbsoluteFill>
 );
 
-/** 4:5 paid-social ad: one ledger total, one stamp, one line. */
+/** 4:5 paid-social ad: the closed month as one card, one line. */
 export const LedgerlyAd: React.FC = () => (
-  <AbsoluteFill style={{ background: L.paper, color: L.ink, overflow: "hidden" }}>
-    <LedgerPaper w={1080} h={1350} pitch={54} margin={72} />
-    <div style={{ position: "absolute", left: 120, top: 92 }}>
-      <Wordmark size={60} />
+  <AbsoluteFill style={{ background: L.paper, padding: "90px 84px", display: "flex", flexDirection: "column" }}>
+    <Wordmark size={64} />
+    <div style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 104, lineHeight: 1.02, letterSpacing: "-0.04em", color: L.ink, marginTop: 70 }}>
+      Close the month in an <Marker p={1}>afternoon.</Marker>
     </div>
-    <div style={{ position: "absolute", left: 120, right: 72, top: 260, fontFamily: FONT.serif, fontSize: 132, lineHeight: 0.98, letterSpacing: "-0.02em" }}>
-      Close the month in an <span style={{ fontStyle: "italic", color: L.red }}>afternoon.</span>
-    </div>
-    <div style={{ position: "absolute", left: 120, right: 90, top: 640 }}>
-      {[
-        ["Entries reconciled", "1,284"],
-        ["Needs your review", "0"],
-        ["Hours this month", "3.5"],
-      ].map(([k, v]) => (
-        <div key={k} style={{ display: "flex", alignItems: "baseline", height: 54, fontFamily: FONT.mono, fontSize: 26 }}>
-          <span>{k}</span>
-          <span style={{ flex: 1, borderBottom: `2px dotted ${L.ruleStrong}`, margin: "0 14px", transform: "translateY(-8px)" }} />
-          <span style={{ fontWeight: 500 }}>{v}</span>
-        </div>
-      ))}
-      <div style={{ marginTop: 34, display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
-        <div>
-          <div style={{ fontFamily: FONT.mono, fontSize: 18, letterSpacing: "0.2em", color: L.inkSoft }}>CASH ON HAND</div>
-          <div style={{ fontFamily: FONT.serif, fontSize: 96, lineHeight: 1, marginTop: 8 }}>$284,190.00</div>
-          <div style={{ marginTop: 10 }}>
-            <DoubleRule width={470} />
-          </div>
-        </div>
+    <div
+      style={{
+        marginTop: "auto",
+        background: L.card,
+        borderRadius: 28,
+        padding: "44px 48px",
+        boxShadow: "0 1px 0 rgba(0,0,0,0.04), 0 24px 60px rgba(20,20,10,0.14)",
+      }}
+    >
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+        <div style={{ fontFamily: FONT.sans, fontSize: 26, color: L.muted }}>March 2027</div>
+        <CheckPill p={1} label="Closed" />
+      </div>
+      <div style={{ fontFamily: FONT.display, fontWeight: 600, fontSize: 150, lineHeight: 1, letterSpacing: "-0.045em", color: L.ink, marginTop: 18 }}>0</div>
+      <div style={{ fontFamily: FONT.sans, fontSize: 30, color: L.ink2, marginTop: 6 }}>transactions left to review</div>
+      <div style={{ display: "flex", gap: 40, marginTop: 36, paddingTop: 28, borderTop: `1px solid ${L.line}`, fontFamily: FONT.sans, fontSize: 26, color: L.ink2 }}>
+        <span>
+          <b style={{ color: L.ink, fontWeight: 600 }}>1,284</b> matched
+        </span>
+        <span>
+          <b style={{ color: L.ink, fontWeight: 600 }}>3.5 h</b> spent
+        </span>
       </div>
     </div>
-    <Stamp p={1} x={770} y={1100} scale={0.82} />
-    <Grain opacity={0.14} blend="multiply" />
   </AbsoluteFill>
 );
