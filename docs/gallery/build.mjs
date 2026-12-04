@@ -36,8 +36,8 @@ const PIECES = [
   { name: "ninth-room-03", id: "NinthRoom03", still: 89 },
   { name: "ledgerly-trailer", id: "LedgerlyTrailer", still: 218, video: true, strip: [55, 110, 160, 200, 230, 285] },
   { name: "ledgerly-ad", id: "LedgerlyAd", still: 0 },
-  { name: "halo-cover", id: "HaloCover", still: 0 },
-  { name: "halo-reel", id: "HaloReel", still: 250, video: true, strip: [30, 100, 140, 160, 200, 250, 330, 400] },
+  { name: "halo-ad", id: "HaloAd", still: 0 },
+  { name: "halo-reel", id: "HaloReel", still: 330, video: true, strip: [20, 60, 120, 165, 200, 250, 330, 400] },
   { name: "perplex-launch", id: "PerplexLaunch", still: 620, video: true, strip: [30, 120, 210, 270, 330, 390, 460, 520, 620] },
 ];
 

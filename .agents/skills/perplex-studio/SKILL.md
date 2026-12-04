@@ -29,8 +29,8 @@ description: >-
 | `scout <topic>` | 1 Strategist | [role-strategist](./references/role-strategist.md) | `01_brief.json` |
 | `plan <campaign>` | 2 Creative Director | [role-creative](./references/role-creative.md), [campaign-schema](./references/campaign-schema.md) | `02_storyboard.json` |
 | `write <campaign>` | 3 Copywriter | [role-copywriter](./references/role-copywriter.md), [campaign-schema](./references/campaign-schema.md) | `03_copy.json`, `caption.txt` → `validate-campaign.mjs` |
-| `assets <campaign>` | 4 Visual Director | [role-visuals](./references/role-visuals.md), [motion-choreography](./references/motion-choreography.md) (audio) | `04_assets/` (+ `studio-sfx.mjs --out 04_assets/soundtrack.wav`) |
-| `render <campaign>` | 5A Motion & Video | [role-editor](./references/role-editor.md), [motion-choreography](./references/motion-choreography.md) | `render-campaign.mjs` → `05_out/`; then `visual-critic.mjs audit` + `bake-poster` |
+| `assets <campaign>` | 4 Visual Director | [role-visuals](./references/role-visuals.md), [layout-craft](./references/layout-craft.md), [motion-choreography](./references/motion-choreography.md) (audio) | `04_assets/` (+ `studio-sfx.mjs --out 04_assets/soundtrack.wav`) |
+| `render <campaign>` | 5A Motion & Video | [role-editor](./references/role-editor.md), [motion-choreography](./references/motion-choreography.md), [motion-craft](./references/motion-craft.md), [layout-craft](./references/layout-craft.md) | `render-campaign.mjs` → `05_out/`; then `visual-critic.mjs audit` + `bake-poster` |
 | `3d <target>` | 5C 3D & Spatial | [spatial-3d](./references/spatial-3d.md) | `templates/threejs-studio` (or Blender if `engines` finds it) |
 | `cinema <campaign>` | 5D AI Cinema | [ai-cinema](./references/ai-cinema.md) | `cinema-shots.json` |
 | `web <target>` | 5B Web & Brand Apps | [role-web-app](./references/role-web-app.md) | Token-locked site/app, checked on mobile + desktop |

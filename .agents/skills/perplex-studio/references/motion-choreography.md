@@ -1,6 +1,6 @@
 # Broadcast Motion, Choreography & Tactile Audio Playbook
 
-Load this playbook when creating Reels/TikToks (`9:16`), launch trailers (`16:9`), animated social cards (`4:5` / `1:1`), or kinetic typography.
+Load this playbook when creating Reels/TikToks (`9:16`), launch trailers (`16:9`), animated social cards (`4:5` / `1:1`), or kinetic typography. Load [motion-craft](./motion-craft.md) with it: that file owns the motion language (seams, kinetic type, camera, generic tells) and the `remotion/src/studio/motion.tsx` kit.
 
 ---
 
