@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Glass Bottle Studio</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #EFE8DE; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <script type="module">
+    // Glass dropper-bottle product stage (skincare, serums, oils, fragrance testers).
+    // Physically based glass (transmission + IOR + thickness), a liquid fill, a brushed metal collar,
+    // a matte bulb, a screen-printed label drawn from the URL, and a window "gobo" light.
+    //
+    // URL params (all optional):
+    //   t        fixed time in seconds -> deterministic frame (turntable = t * spin)
+    //   spin     radians per second of turntable rotation (default 0.45)
+    //   cam      hero | macro | low | top
+    //   dropper  in | out   (out = pipette lifted with a drop at the tip)
+    //   glass    hex tint of the glass (default #DCE5D6)   liquid  hex (default #E7BF73)
+    //   metal    hex collar (default #C8A46A)               bulb    hex (default #1E1F1C)
+    //   bg       hex backdrop (default #EFE8DE)             ink     hex label ink (default #1F2A22)
+    //   brand, name, size   label text lines
+    //   gobo     1 = window light pattern across the set (default 1)
+    //   px, py   pan the camera (world units, 1 = 10 cm): frame the product left/right/up/down for
+    //            layouts. Never shift the rendered image instead: its edge shows.
+    //   zoom     dolly distance multiplier (>1 pulls back to leave room for type)
+    import * as THREE from "https://esm.sh/three@0.170.0";
+
+    const q = new URLSearchParams(location.search);
+    const P = (k, d) => (q.has(k) ? q.get(k) : d);
+    const fixedT = q.has("t") ? Number(q.get("t")) : null;
+    const spin = Number(P("spin", 0.45));
+    const camName = P("cam", "hero");
+    const dropperOut = P("dropper", "in") === "out";
+    const col = (k, d) => new THREE.Color(P(k, d));
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(1);
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.92;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    document.body.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const bg = col("bg", "#EFE8DE");
+    scene.background = bg.clone();
+
+    // ── soft studio environment (procedural, no HDRI download)
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    envScene.background = bg.clone().multiplyScalar(0.9);
+    const box = (w, h, x, y, z, c, ry = 0) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide }));
+      m.position.set(x, y, z);
+      m.rotation.y = ry;
+      envScene.add(m);
+    };
+    box(6, 3, -5, 2, 0, new THREE.Color(5, 4.8, 4.5), Math.PI / 2); // big key softbox, left
+    box(3, 4, 5, 1.5, -1, new THREE.Color(1.6, 1.6, 1.7), -Math.PI / 2); // fill, right
+    box(0.9, 6, -1.6, 2, -5, new THREE.Color(6, 5.8, 5.5)); // strip behind-left (rim on glass)
+    box(0.6, 6, 1.8, 2, -5, new THREE.Color(4, 4, 4.2)); // strip behind-right
+    box(0.5, 6, 1.4, 2, 5, new THREE.Color(5, 5, 5), Math.PI); // front strip: the long vertical highlight
+    scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+
+    // ── backdrop: seamless sweep
+    // Cyclorama: flat floor that curves (radius 2.5) into a back wall, no horizon line.
+    const sweepGeo = new THREE.PlaneGeometry(30, 1, 1, 120);
+    const pos = sweepGeo.attributes.position;
+    const FLAT = 7, RAD = 2.5, WALL = 12, L = FLAT + (Math.PI / 2) * RAD + WALL;
+    for (let i = 0; i < pos.count; i++) {
+      const v = (pos.getY(i) + 0.5) * L; // 0 at the front edge
+      let y, z;
+      if (v < FLAT) { y = 0; z = 5 - v; }
+      else if (v < FLAT + (Math.PI / 2) * RAD) { const a = (v - FLAT) / RAD; y = RAD - RAD * Math.cos(a); z = 5 - FLAT - RAD * Math.sin(a); }
+      else { y = RAD + (v - FLAT - (Math.PI / 2) * RAD); z = 5 - FLAT - RAD; }
+      pos.setXYZ(i, pos.getX(i), y, z);
+    }
+    sweepGeo.computeVertexNormals();
+    const sweep = new THREE.Mesh(sweepGeo, new THREE.MeshStandardMaterial({ color: bg, roughness: 0.96, side: THREE.DoubleSide }));
+    sweep.receiveShadow = true;
+    scene.add(sweep);
+
+    // ── lights: warm key through a window gobo, cool fill
+    const hemi = new THREE.HemisphereLight(0xfff6ea, 0xd9cbb8, 0.3);
+    scene.add(hemi);
+    const key = new THREE.SpotLight(0xfff1dc, 150, 30, 0.5, 0.3, 1.6);
+    key.position.set(-4.2, 5.4, 3.2);
+    key.target.position.set(0.2, 0.2, 0);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.bias = -0.0002;
+    key.shadow.radius = 6;
+    scene.add(key, key.target);
+    if (P("gobo", "1") === "1") {
+      // window panes: 2 x 3 lights with soft mullions, slightly skewed
+      const c = document.createElement("canvas");
+      c.width = c.height = 512;
+      const g = c.getContext("2d");
+      g.fillStyle = "#fff";
+      g.fillRect(0, 0, 512, 512);
+      g.fillStyle = "#2a2a2a";
+      g.filter = "blur(6px)";
+      for (let i = 1; i < 3; i++) g.fillRect((512 / 3) * i - 10, 0, 20, 512);
+      g.fillRect(0, 256 - 12, 512, 24);
+      g.filter = "none";
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      key.map = tex;
+    }
+    const rim = new THREE.DirectionalLight(0xdfe8ff, 1.2);
+    rim.position.set(3, 3, -4);
+    scene.add(rim);
+
+    // ── the bottle (units: 1 = 10 cm)
+    const product = new THREE.Group();
+    scene.add(product);
+
+    // contact shadow: soft ambient occlusion where the base meets the set
+    {
+      const c = document.createElement("canvas");
+      c.width = c.height = 256;
+      const g = c.getContext("2d");
+      const grd = g.createRadialGradient(128, 128, 10, 128, 128, 128);
+      grd.addColorStop(0, "rgba(40,30,20,0.55)");
+      grd.addColorStop(0.45, "rgba(40,30,20,0.22)");
+      grd.addColorStop(1, "rgba(40,30,20,0)");
+      g.fillStyle = grd;
+      g.fillRect(0, 0, 256, 256);
+      const ao = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+      ao.rotation.x = -Math.PI / 2;
+      ao.position.y = 0.002;
+      scene.add(ao);
+    }
+
+    // Boston round profile (x = radius, y = height), revolved.
+    const R = 0.17, H = 0.5, NECK_R = 0.062, NECK_H = 0.06;
+    const outer = [];
+    outer.push(new THREE.Vector2(0.0001, 0));
+    outer.push(new THREE.Vector2(R - 0.02, 0));
+    outer.push(new THREE.Vector2(R, 0.02));
+    outer.push(new THREE.Vector2(R, H * 0.72));
+    for (let i = 1; i <= 10; i++) {
+      const a = (i / 10) * (Math.PI / 2);
+      outer.push(new THREE.Vector2(NECK_R + (R - NECK_R) * Math.cos(a), H * 0.72 + (H * 0.2) * Math.sin(a)));
+    }
+    outer.push(new THREE.Vector2(NECK_R, H * 0.92 + NECK_H));
+    outer.push(new THREE.Vector2(0.0001, H * 0.92 + NECK_H));
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: col("glass", "#DCE5D6"),
+      metalness: 0,
+      roughness: 0.04,
+      transmission: 1,
+      thickness: 0.5,
+      ior: 1.5,
+      attenuationColor: col("glass", "#DCE5D6"),
+      attenuationDistance: 1.4,
+      clearcoat: 1,
+      clearcoatRoughness: 0.05,
+      specularIntensity: 1,
+    });
+    const bottle = new THREE.Mesh(new THREE.LatheGeometry(outer, 96), glassMat);
+    bottle.castShadow = true;
+    product.add(bottle);
+
+    // liquid: inner volume filled to 78%
+    const fill = H * 0.66;
+    const inner = [new THREE.Vector2(0.0001, 0.035), new THREE.Vector2(R - 0.03, 0.035), new THREE.Vector2(R - 0.022, 0.05), new THREE.Vector2(R - 0.022, fill), new THREE.Vector2(0.0001, fill)];
+    // three.js does not render transmissive objects inside other transmissive objects, so the
+    // serum is an opaque, glossy, slightly self-lit body: it then refracts through the glass.
+    const liquidMat = new THREE.MeshPhysicalMaterial({
+      color: col("liquid", "#E7BF73"),
+      roughness: 0.12,
+      metalness: 0,
+      clearcoat: 1,
+      clearcoatRoughness: 0.08,
+      sheen: 0.5,
+      sheenColor: new THREE.Color(1, 0.9, 0.7),
+      emissive: col("liquid", "#E7BF73"),
+      emissiveIntensity: 0.18,
+    });
+    const liquid = new THREE.Mesh(new THREE.LatheGeometry(inner, 96), liquidMat);
+    product.add(liquid);
+
+    // label: screen print on the glass (canvas texture on a slightly larger partial cylinder)
+    async function makeLabel() {
+      const base = new URL("../../../../../remotion/public/fonts/", location.href).href;
+      const faces = [
+        new FontFace("Inter Tight", `url(${base}InterTight-600.woff2)`, { weight: "600" }),
+        new FontFace("Instrument Serif", `url(${base}InstrumentSerif-400.woff2)`, { weight: "400" }),
+        new FontFace("IBM Plex Mono", `url(${base}IBMPlexMono-500.woff2)`, { weight: "500" }),
+      ];
+      for (const f of faces) {
+        try { document.fonts.add(await f.load()); } catch (e) { /* fall back to system fonts */ }
+      }
+      const c = document.createElement("canvas");
+      // canvas aspect matches the label's unrolled size (arc * R by H * 0.6) so type is not stretched
+      c.width = 870;
+      c.height = 1024;
+      const g = c.getContext("2d");
+      const ink = P("ink", "#1F2A22");
+      g.fillStyle = ink;
+      g.textAlign = "center";
+      g.font = `600 118px "Inter Tight"`;
+      g.letterSpacing = "28px";
+      g.fillText(P("brand", "VEYRA").toUpperCase(), 435 + 14, 300);
+      g.letterSpacing = "0px";
+      g.font = `400 92px "Instrument Serif"`;
+      g.fillText(P("name", "Daily Barrier"), 435, 520);
+      g.fillText(P("line2", "Serum"), 435, 620);
+      g.fillRect(375, 690, 120, 3);
+      g.font = `500 44px "IBM Plex Mono"`;
+      g.letterSpacing = "6px";
+      g.fillText(P("size", "30 ml · 1 fl oz"), 435 + 3, 800);
+      g.font = `500 30px "IBM Plex Mono"`;
+      g.fillText(P("spec", "5% NIACINAMIDE + CERAMIDES"), 435 + 3, 880);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      const arc = 1.5; // radians of the label wrap
+      const geo = new THREE.CylinderGeometry(R + 0.0015, R + 0.0015, H * 0.6, 96, 1, true, -arc / 2, arc);
+      const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.6, alphaTest: 0.02 });
+      const label = new THREE.Mesh(geo, mat);
+      label.position.y = H * 0.38;
+      product.add(label);
+    }
+
+    // collar + bulb (or lifted pipette)
+    const metalMat = new THREE.MeshPhysicalMaterial({ color: col("metal", "#C8A46A"), metalness: 1, roughness: 0.32, clearcoat: 0.3 });
+    const bulbMat = new THREE.MeshPhysicalMaterial({ color: col("bulb", "#1E1F1C"), roughness: 0.62, sheen: 0.4, sheenRoughness: 0.8 });
+    const cap = new THREE.Group();
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.11, 64), metalMat);
+    collar.position.y = 0.055;
+    collar.castShadow = true;
+    cap.add(collar);
+    const ridgeMat = metalMat.clone();
+    ridgeMat.roughness = 0.2;
+    for (let i = 0; i < 2; i++) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.079, 0.004, 12, 64), ridgeMat);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = 0.012 + i * 0.086;
+      cap.add(ring);
+    }
+    const bulbProfile = [];
+    for (let i = 0; i <= 24; i++) {
+      const a = (i / 24) * Math.PI;
+      const y = 0.11 + (1 - Math.cos(a)) * 0.085;
+      const r = 0.05 + Math.sin(a) * 0.012 - (i > 18 ? (i - 18) * 0.006 : 0);
+      bulbProfile.push(new THREE.Vector2(Math.max(0.0001, i === 24 ? 0.0001 : r), y));
+    }
+    const bulb = new THREE.Mesh(new THREE.LatheGeometry(bulbProfile, 64), bulbMat);
+    bulb.castShadow = true;
+    cap.add(bulb);
+    // pipette: glass tube under the collar with serum in its lower half and a drop at the tip
+    const pipette = new THREE.Group();
+    const tubeLen = 0.42;
+    const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.012, tubeLen, 32, 1, true), glassMat);
+    tube.position.y = -tubeLen / 2;
+    pipette.add(tube);
+    const serum = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.009, tubeLen * 0.45, 24), liquidMat);
+    serum.position.y = -tubeLen + tubeLen * 0.225 + 0.01;
+    pipette.add(serum);
+    cap.add(pipette);
+    let drop = null;
+    if (dropperOut) {
+      drop = new THREE.Mesh(new THREE.SphereGeometry(0.02, 32, 24), liquidMat);
+      drop.scale.set(1, 1.35, 1);
+      drop.position.y = -tubeLen - 0.022;
+      cap.add(drop);
+      cap.position.set(0.0, H * 0.92 + NECK_H + 0.4, 0.0);
+      cap.rotation.z = -0.08;
+    } else {
+      cap.position.y = H * 0.92 + NECK_H - 0.005;
+    }
+    product.add(cap);
+
+    // ── camera presets (85mm-ish, low distortion)
+    const camera = new THREE.PerspectiveCamera(22, innerWidth / innerHeight, 0.05, 100);
+    const PRESETS = {
+      hero: { pos: [0.0, 0.7, 3.9], look: [0, dropperOut ? 0.68 : 0.56, 0] },
+      macro: { pos: [0.42, 0.5, 1.75], look: [0, 0.46, 0] },
+      low: { pos: [0.6, 0.16, 2.6], look: [0, 0.42, 0] },
+      top: { pos: [0.0, 3.4, 0.6], look: [0, 0, 0] },
+    };
+    const pr = PRESETS[camName] || PRESETS.hero;
+    const panX = Number(P("px", 0));
+    const panY = Number(P("py", 0));
+    const zoom = Number(P("zoom", 1));
+    const d = pr.pos.map((v, i) => pr.look[i] + (v - pr.look[i]) * zoom);
+    camera.position.set(d[0] + panX, d[1] + panY, d[2]);
+    camera.lookAt(pr.look[0] + panX, pr.look[1] + panY, pr.look[2]);
+
+    function frame(t) {
+      product.rotation.y = -0.35 + t * spin;
+      if (drop) {
+        // the drop swells slightly over time, like it is about to fall
+        const s = 1 + 0.15 * Math.min(1, t / 4);
+        drop.scale.set(s, 1.35 * s, s);
+      }
+      renderer.render(scene, camera);
+    }
+
+    await makeLabel();
+    if (fixedT !== null) {
+      frame(fixedT);
+      document.body.dataset.ready = "1";
+    } else {
+      const clock = new THREE.Clock();
+      renderer.setAnimationLoop(() => frame(clock.getElapsedTime()));
+      document.body.dataset.ready = "1";
+    }
+    addEventListener("resize", () => {
+      renderer.setSize(innerWidth, innerHeight);
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+    });
+  </script>
+</body>
+</html>

@@ -40,6 +40,11 @@ const PIECES = [
   { name: "halo-reel", id: "HaloReel", still: 330, video: true, strip: [20, 60, 120, 165, 200, 250, 330, 400] },
   { name: "tessel-launch", id: "TesselLaunch", still: 330, video: true, strip: [30, 70, 140, 230, 300, 340, 400, 470, 560] },
   { name: "tessel-card", id: "TesselCard", still: 0 },
+  { name: "veyra-01-hero", id: "VeyraHero", still: 120, video: true },
+  { name: "veyra-02-ingredients", id: "VeyraIngredients", still: 0 },
+  { name: "veyra-03-ritual", id: "VeyraRitual", still: 0 },
+  { name: "veyra-04-results", id: "VeyraResults", still: 0 },
+  { name: "veyra-05-shop", id: "VeyraShop", still: 0 },
   { name: "perplex-launch", id: "PerplexLaunch", still: 620, video: true, strip: [30, 120, 210, 270, 330, 390, 460, 520, 620] },
 ];
 

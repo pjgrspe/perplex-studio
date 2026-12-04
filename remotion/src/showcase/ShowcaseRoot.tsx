@@ -8,6 +8,7 @@ import { LedgerlyAd, LedgerlyTrailer } from "./Ledgerly";
 import { NinthRoomPoster } from "./NinthRoom";
 import { OroMenu, OroOrder, OroPoster } from "./Oro";
 import { TESSEL_FRAMES, TesselCard, TesselLaunch } from "./Tessel";
+import { VEYRA_HERO_FRAMES, VeyraHero, VeyraIngredients, VeyraResults, VeyraRitual, VeyraShop } from "./Veyra";
 import { VOLT_FRAMES, VoltReel } from "./Volt";
 
 /**
@@ -41,6 +42,11 @@ const HaloAdF = withFonts(HaloAd);
 const HaloReelF = withFonts(HaloReel);
 const TesselLaunchF = withFonts(TesselLaunch);
 const TesselCardF = withFonts(TesselCard);
+const VeyraHeroF = withFonts(VeyraHero);
+const VeyraIngredientsF = withFonts(VeyraIngredients);
+const VeyraRitualF = withFonts(VeyraRitual);
+const VeyraResultsF = withFonts(VeyraResults);
+const VeyraShopF = withFonts(VeyraShop);
 
 export const ShowcaseRoot: React.FC = () => (
   <>
@@ -60,6 +66,11 @@ export const ShowcaseRoot: React.FC = () => (
     <Composition id="HaloReel" component={HaloReelF} width={1080} height={1920} fps={30} durationInFrames={HALO_FRAMES} />
     <Composition id="TesselLaunch" component={TesselLaunchF} width={1920} height={1080} fps={30} durationInFrames={TESSEL_FRAMES} />
     <Composition id="TesselCard" component={TesselCardF} width={1080} height={1350} fps={30} durationInFrames={1} />
+    <Composition id="VeyraHero" component={VeyraHeroF} width={1080} height={1350} fps={30} durationInFrames={VEYRA_HERO_FRAMES} />
+    <Composition id="VeyraIngredients" component={VeyraIngredientsF} width={1080} height={1350} fps={30} durationInFrames={1} />
+    <Composition id="VeyraRitual" component={VeyraRitualF} width={1080} height={1350} fps={30} durationInFrames={1} />
+    <Composition id="VeyraResults" component={VeyraResultsF} width={1080} height={1350} fps={30} durationInFrames={1} />
+    <Composition id="VeyraShop" component={VeyraShopF} width={1080} height={1350} fps={30} durationInFrames={1} />
     <Composition id="LedgerlyAd" component={LedgerlyAdF} width={1080} height={1350} fps={30} durationInFrames={1} />
   </>
 );
