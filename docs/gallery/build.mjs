@@ -45,6 +45,10 @@ const PIECES = [
   { name: "veyra-03-ritual", id: "VeyraRitual", still: 0 },
   { name: "veyra-04-results", id: "VeyraResults", still: 0 },
   { name: "veyra-05-shop", id: "VeyraShop", still: 0 },
+  { name: "ferro-preview", id: "FerroPreview", still: 290, video: true, strip: [20, 100, 175, 240, 330, 400, 462, 560] },
+  { name: "ferro-shot-1", id: "FerroShot1", still: 0 },
+  { name: "ferro-shot-2", id: "FerroShot2", still: 0 },
+  { name: "ferro-shot-3", id: "FerroShot3", still: 0 },
   { name: "perplex-launch", id: "PerplexLaunch", still: 620, video: true, strip: [30, 120, 210, 270, 330, 390, 460, 520, 620] },
 ];
 
@@ -57,7 +61,7 @@ if (!selected.length) {
 
 // 1. Soundtracks are generated, not stored: studio-sfx renders each cue sheet deterministically.
 const sfx = path.join(root, ".agents/skills/perplex-studio/scripts/studio-sfx.mjs");
-for (const brand of ["halden", "volt", "ledgerly", "launch", "halo", "tessel"]) {
+for (const brand of ["halden", "volt", "ledgerly", "launch", "halo", "tessel", "ferro"]) {
   const dir = path.join(remotionDir, "public/showcase", brand);
   execFileSync(process.execPath, [sfx, "--cue-sheet", path.join(dir, "audio-cues.json"), "--out", path.join(dir, "soundtrack.wav")], { stdio: "inherit" });
 }

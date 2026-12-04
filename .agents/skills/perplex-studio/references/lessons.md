@@ -20,20 +20,23 @@ Format: **Mistake** → **Rule** → *Check*.
 7. **`gap: "0.24em"` on a flex row collapsed to ~4px** (em resolves against the container, not the text). → Use px gaps, or put the font size on the container. → *Check: words in karaoke or flex rows have visible spaces.*
 8. **An overlay covered the key information** (the toast sat on the launch date). → Toasts, badges and captions go where they cannot cover the subject of the shot. → *Check: in the shot's final frame, is the thing the shot is about fully visible?*
 
+9. **A unit floated far from its number** ("60      kg") because it sat after a slot pre-sized for the widest value. → Pre-size the slot so the roll never reflows the line, but anything after it (a unit, a label) follows the ink width of the value on show, interpolated during the roll. → *Check: in the frames before and after every roll, the unit sits one normal space from the number.*
+10. **Fake UI data broke its own sequence** (a week strip ran 4, 6, 7). → Generate dates, totals and sequences from one source and read them back like a user would. → *Check: dates follow the calendar, sums add up, before/after values match the story.*
+
 ## Camera and motion
 
-9. **A 3D plate was slid sideways in the layout and its edge showed as a band;** a fade over a close-up cut through the product. → Frame products with the 3D camera (`px`/`py` pan, presets), never by translating the rendered image. When a close shot is taller than the free area, switch to a split layout with a deliberate edge. → *Check: no plate edge, seam or fade crosses the product or shows inside the frame.*
-10. **Generic motion** (word rises, a punch on every beat, fades). → Shot plan first; every seam has a cause; 3–5 seam types; accent bars, not beats (motion-craft). → *Check: the contact sheet shows a different handoff at each seam.*
-11. **The camera zoomed toward an element near the edge and showed empty canvas.** → Clamp the camera so a zoomed surface always fills the frame; a surface smaller than the frame at that zoom must be centred, or zoom more. → *Check: no frame shows canvas past the edge of a zoomed window or card.*
-12. **A highlight passed too fast to read** (the dial's Editorial step). → Readable states hold at least `max(1.2s, 0.3s per word)`; a highlighted option holds at least about 1s. → *Check: step through the frames; can you read every state?*
-13. **The drag stuttered like a low frame rate** (detents eased into every day column, and the cursor rode along). → A cursor and the thing it carries move on ONE continuous curve. Show snapping with a ghost or drop preview, and settle only on release. Stepped motion is allowed only as a deliberate register (`<Posterize>`), never by accident. → *Check: sample the gesture's position every frame; the velocity never drops to zero mid-gesture.*
-14. **The film opened on black frames.** → Frame 0 shows content; entrances start slightly before 0 or from a visible state. → *Check: frame 0 is a usable poster.*
+11. **A 3D plate was slid sideways in the layout and its edge showed as a band;** a fade over a close-up cut through the product. → Frame products with the 3D camera (`px`/`py` pan, presets), never by translating the rendered image. When a close shot is taller than the free area, switch to a split layout with a deliberate edge. → *Check: no plate edge, seam or fade crosses the product or shows inside the frame.*
+12. **Generic motion** (word rises, a punch on every beat, fades). → Shot plan first; every seam has a cause; 3–5 seam types; accent bars, not beats (motion-craft). → *Check: the contact sheet shows a different handoff at each seam.*
+13. **The camera zoomed toward an element near the edge and showed empty canvas.** → Clamp the camera so a zoomed surface always fills the frame; a surface smaller than the frame at that zoom must be centred, or zoom more. → *Check: no frame shows canvas past the edge of a zoomed window or card.*
+14. **A highlight passed too fast to read** (the dial's Editorial step). → Readable states hold at least `max(1.2s, 0.3s per word)`; a highlighted option holds at least about 1s. → *Check: step through the frames; can you read every state?*
+15. **The drag stuttered like a low frame rate** (detents eased into every day column, and the cursor rode along). → A cursor and the thing it carries move on ONE continuous curve. Show snapping with a ghost or drop preview, and settle only on release. Stepped motion is allowed only as a deliberate register (`<Posterize>`), never by accident. → *Check: sample the gesture's position every frame; the velocity never drops to zero mid-gesture.*
+16. **The film opened on black frames.** → Frame 0 shows content; entrances start slightly before 0 or from a visible state. → *Check: frame 0 is a usable poster.*
 
 ## Audio
 
-15. **Every film had the same background music.** → Each piece gets its own score: dial, style, key (`rootHz`), BPM, `seed` and `sections`. → *Check: chroma (Pearson) against EVERY existing film is at most about 0.35; sweep `rootHz` candidates and keep the one with the lowest worst case.*
-16. **`"seed": "halo-static"` silently became NaN.** → Seeds are integers. → *Check: cue sheets validate; `seed` is a number.*
+17. **Every film had the same background music.** → Each piece gets its own score: dial, style, key (`rootHz`), BPM, `seed` and `sections`. → *Check: chroma (Pearson) against EVERY existing film is at most about 0.35; sweep `rootHz` candidates and keep the one with the lowest worst case.*
+18. **`"seed": "halo-static"` silently became NaN.** → Seeds are integers. → *Check: cue sheets validate; `seed` is a number.*
 
 ## Process
 
-17. **We shared before checking.** → Before sharing anything, run the review gates: motion-craft §9, layout-craft §6, then this file. Look at the contact sheet and at least one full-size frame per scene. → *Check: you can name what you inspected.*
+19. **We shared before checking.** → Before sharing anything, run the review gates: motion-craft §9, layout-craft §6, then this file. Look at the contact sheet and at least one full-size frame per scene. → *Check: you can name what you inspected.*

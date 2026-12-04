@@ -1,6 +1,7 @@
 import React from "react";
 import { Composition } from "remotion";
 import { StudioFontStyles } from "../studio/fonts";
+import { FERRO_FRAMES, FerroPreview, FerroShot } from "./Ferro";
 import { HaldenFilm, HaldenPoster } from "./Halden";
 import { HALO_FRAMES, HaloAd, HaloReel } from "./HaloRadio";
 import { LAUNCH_FRAMES, PerplexLaunch } from "./Launch";
@@ -47,6 +48,8 @@ const VeyraIngredientsF = withFonts(VeyraIngredients);
 const VeyraRitualF = withFonts(VeyraRitual);
 const VeyraResultsF = withFonts(VeyraResults);
 const VeyraShopF = withFonts(VeyraShop);
+const FerroPreviewF = withFonts(FerroPreview);
+const FerroShotF = withFonts(FerroShot);
 
 export const ShowcaseRoot: React.FC = () => (
   <>
@@ -71,6 +74,10 @@ export const ShowcaseRoot: React.FC = () => (
     <Composition id="VeyraRitual" component={VeyraRitualF} width={1080} height={1350} fps={30} durationInFrames={1} />
     <Composition id="VeyraResults" component={VeyraResultsF} width={1080} height={1350} fps={30} durationInFrames={1} />
     <Composition id="VeyraShop" component={VeyraShopF} width={1080} height={1350} fps={30} durationInFrames={1} />
+    <Composition id="FerroPreview" component={FerroPreviewF} width={886} height={1920} fps={30} durationInFrames={FERRO_FRAMES} />
+    <Composition id="FerroShot1" component={FerroShotF} width={1290} height={2796} fps={30} durationInFrames={1} defaultProps={{ index: 0 }} />
+    <Composition id="FerroShot2" component={FerroShotF} width={1290} height={2796} fps={30} durationInFrames={1} defaultProps={{ index: 1 }} />
+    <Composition id="FerroShot3" component={FerroShotF} width={1290} height={2796} fps={30} durationInFrames={1} defaultProps={{ index: 2 }} />
     <Composition id="LedgerlyAd" component={LedgerlyAdF} width={1080} height={1350} fps={30} durationInFrames={1} />
   </>
 );
