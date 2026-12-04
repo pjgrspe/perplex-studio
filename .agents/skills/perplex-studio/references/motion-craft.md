@@ -109,5 +109,6 @@ Before you share a render:
 1. **Contact sheet at a 9-frame step** across the whole piece (`ffmpeg select='not(mod(n\,9))',tile=12x4`). Every seam should show a visibly different handoff.
 2. **Frames −2/0/+2 around every seam.** No empty frame, no doubled text, and the vector continues across the cut.
 3. **Sample each move at 0/25/50/75/100%.** At 50%, an ease-out should be past the midpoint.
-4. **Story with the words covered:** the beats should still read from motion and framing alone.
-5. If it feels busy, remove a third of the motion.
+4. **Every frame of every camera move** (a 1-frame strip, `select='between(n\,A\,B)'`). Text and pins must stay locked to what they label; sampled sheets hide single-frame glitches.
+5. **Story with the words covered:** the beats should still read from motion and framing alone.
+6. If it feels busy, remove a third of the motion.

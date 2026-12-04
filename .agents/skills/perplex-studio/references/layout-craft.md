@@ -15,6 +15,7 @@ CSS line boxes carry leading and descender room, so "gap: 16px" between two disp
 | Token | x cap height | Use |
 |---|---|---|
 | `GAP.lockup` | 0.22 | Two lines that read as one unit ("40,000 / live stations") |
+| `GAP.eyebrow` | 0.3 of the LARGER cap (`scaleBy: "max"`) | A small label above a big headline ("GROUP PACE PER KM" over "5′30″") |
 | `GAP.line` | 0.42 | Lines of one sentence or list |
 | `GAP.label` | 0.6 | Headline to its sub-label or spec line |
 | `GAP.group` | 1.5 | Between two ideas in the same frame |

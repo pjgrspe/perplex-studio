@@ -2,20 +2,164 @@
   "energy": "kinetic",
   "bpm": 128,
   "fps": 30,
-  "durationSec": 8.44,
+  "durationSec": 17.81,
+  "rootHz": 174.61,
+  "seed": 5,
+  "sections": [
+    {
+      "atSec": 0,
+      "layers": [
+        "keys",
+        "texture"
+      ]
+    },
+    {
+      "atSec": 0.234,
+      "layers": [
+        "keys",
+        "bass",
+        "texture"
+      ]
+    },
+    {
+      "atSec": 1.875,
+      "layers": "all"
+    },
+    {
+      "atSec": 5.391,
+      "layers": [
+        "keys",
+        "bass",
+        "lead"
+      ]
+    },
+    {
+      "atSec": 8.906,
+      "layers": []
+    },
+    {
+      "atSec": 9.375,
+      "layers": "all"
+    },
+    {
+      "atSec": 12.188,
+      "layers": [
+        "keys",
+        "lead",
+        "texture"
+      ]
+    },
+    {
+      "atSec": 14.062,
+      "layers": "all"
+    },
+    {
+      "atSec": 16.875,
+      "layers": [
+        "keys",
+        "texture"
+      ]
+    }
+  ],
   "cues": [
-    { "atBeat": 0, "type": "sub-impact", "gain": 0.75 },
-    { "atBeat": 2, "type": "sub-impact", "gain": 0.7 },
-    { "atBeat": 4, "type": "sub-impact", "gain": 0.75 },
-    { "atBeat": 5, "type": "shutter", "gain": 0.45 },
-    { "atBeat": 6.4, "type": "mech-click", "gain": 0.5 },
-    { "atBeat": 7.0, "type": "mech-click", "gain": 0.5 },
-    { "atBeat": 7.6, "type": "mech-click", "gain": 0.5 },
-    { "atBeat": 9, "type": "sub-impact", "gain": 0.7 },
-    { "atBeat": 13, "type": "sub-impact", "gain": 0.7 },
-    { "atBeat": 13.6, "type": "riser", "gain": 0.36, "duration": 0.65 },
-    { "atBeat": 14, "type": "shutter", "gain": 0.45 },
-    { "atBeat": 15, "type": "sub-impact", "gain": 0.8 },
-    { "atBeat": 15, "type": "bell-chime", "gain": 0.36, "pitchMult": 1.5 }
+    {
+      "atBeat": 0.5,
+      "type": "sub-impact",
+      "gain": 0.75
+    },
+    {
+      "atBeat": 0.5,
+      "type": "shutter",
+      "gain": 0.35
+    },
+    {
+      "atBeat": 3.7,
+      "type": "riser",
+      "gain": 0.28,
+      "duration": 0.3
+    },
+    {
+      "atBeat": 4,
+      "type": "sub-impact",
+      "gain": 0.8
+    },
+    {
+      "atBeat": 4.05,
+      "type": "shutter",
+      "gain": 0.4
+    },
+    {
+      "atBeat": 6.5,
+      "type": "mech-click",
+      "gain": 0.4
+    },
+    {
+      "atBeat": 7.5,
+      "type": "bell-chime",
+      "gain": 0.22
+    },
+    {
+      "atBeat": 11.4,
+      "type": "card-slide",
+      "gain": 0.4
+    },
+    {
+      "atBeat": 12,
+      "type": "soft-thud",
+      "gain": 0.4
+    },
+    {
+      "atBeat": 14.22,
+      "type": "mech-click",
+      "gain": 0.4
+    },
+    {
+      "atBeat": 17.04,
+      "type": "mech-click",
+      "gain": 0.4
+    },
+    {
+      "atBeat": 19.5,
+      "type": "riser",
+      "gain": 0.3,
+      "duration": 0.23
+    },
+    {
+      "atBeat": 20,
+      "type": "sub-impact",
+      "gain": 0.8
+    },
+    {
+      "atBeat": 24,
+      "type": "bell-chime",
+      "gain": 0.3
+    },
+    {
+      "atBeat": 25.6,
+      "type": "riser",
+      "gain": 0.26,
+      "duration": 0.19
+    },
+    {
+      "atBeat": 26,
+      "type": "card-slide",
+      "gain": 0.4
+    },
+    {
+      "atBeat": 29.6,
+      "type": "riser",
+      "gain": 0.28,
+      "duration": 0.19
+    },
+    {
+      "atBeat": 30,
+      "type": "sub-impact",
+      "gain": 0.75
+    },
+    {
+      "atBeat": 31.3,
+      "type": "bell-chime",
+      "gain": 0.3
+    }
   ]
 }

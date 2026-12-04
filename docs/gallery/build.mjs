@@ -30,7 +30,7 @@ const PIECES = [
   { name: "oro-poster", id: "OroPoster", still: 89, video: true },
   { name: "oro-menu", id: "OroMenu", still: 59 },
   { name: "oro-order", id: "OroOrder", still: 59 },
-  { name: "volt-reel", id: "VoltReel", still: 140, video: true, strip: [10, 40, 64, 100, 150, 205, 240] },
+  { name: "volt-reel", id: "VoltReel", still: 120, video: true, strip: [40, 75, 130, 200, 255, 300, 345, 400, 470] },
   { name: "ninth-room-01", id: "NinthRoom01", still: 89, video: true },
   { name: "ninth-room-02", id: "NinthRoom02", still: 89 },
   { name: "ninth-room-03", id: "NinthRoom03", still: 89 },

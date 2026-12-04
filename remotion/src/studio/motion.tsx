@@ -565,12 +565,14 @@ export type StackItem = {
   maxSize?: number;
   lineHeight?: number;
   gap?: number;
+  /** "max": scale this gap by the larger cap of the two lines even below GAP.group (an eyebrow above a big headline). */
+  scaleBy?: "above" | "max";
   block?: { w: number; h: number };
 };
 export type StackPlaced = { size: number; top: number; inkTop: number; baseline: number; cap: number; lineHeight: number };
 
 /** Ink-gap tokens, in cap heights of the line above. Tight lockups < label < group: keep the contrast. */
-export const GAP = { lockup: 0.22, line: 0.42, label: 0.6, group: 1.5, section: 2.4 };
+export const GAP = { lockup: 0.22, eyebrow: 0.3, line: 0.42, label: 0.6, group: 1.5, section: 2.4 };
 
 /**
  * Lay out a vertical stack by INK, not line boxes: gaps run cap-bottom (baseline) to next cap-top,
@@ -589,7 +591,7 @@ export function layoutStack(items: StackItem[], opts: { cy: number; r?: number; 
     // A gap scales with the LARGER cap of the two lines it separates, so a big headline under a
     // small label still gets real separation; blocks count as half their height.
     const capOf = (i: number) => (metrics[i] ? caps[i] : caps[i] * 0.5);
-    const gaps = items.map((it, i) => (i === 0 ? 0 : (it.gap ?? GAP.line) * Math.max(capOf(i - 1), it.gap !== undefined && it.gap < GAP.group ? 0 : capOf(i))));
+    const gaps = items.map((it, i) => (i === 0 ? 0 : (it.gap ?? GAP.line) * Math.max(capOf(i - 1), it.scaleBy !== "max" && it.gap !== undefined && it.gap < GAP.group ? 0 : capOf(i))));
     const total = caps.reduce((a, c) => a + c, 0) + gaps.reduce((a, g) => a + g, 0);
     let y = cy - total / 2 - optical * caps[0];
     placed = items.map((it, i) => {
