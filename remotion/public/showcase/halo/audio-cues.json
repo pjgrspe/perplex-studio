@@ -1,0 +1,101 @@
+{
+  "style": "synthpop",
+  "energy": "kinetic",
+  "bpm": 100,
+  "fps": 30,
+  "durationSec": 14.4,
+  "rootHz": 185.0,
+  "seed": 7,
+  "bedVolume": 0.36,
+  "grooveVolume": 0.52,
+  "arpVolume": 0.28,
+  "sections": [
+    {
+      "atSec": 0,
+      "layers": [
+        "keys",
+        "texture"
+      ]
+    },
+    {
+      "atSec": 2.4,
+      "layers": [
+        "keys",
+        "lead",
+        "bass",
+        "texture"
+      ]
+    },
+    {
+      "atSec": 4.8,
+      "layers": "all"
+    },
+    {
+      "atSec": 9.6,
+      "layers": [
+        "keys",
+        "lead",
+        "texture"
+      ]
+    },
+    {
+      "atSec": 12.0,
+      "layers": [
+        "keys",
+        "lead",
+        "bass",
+        "texture"
+      ]
+    },
+    {
+      "atSec": 13.5,
+      "layers": [
+        "keys",
+        "texture"
+      ]
+    }
+  ],
+  "cues": [
+    {
+      "atSec": 1.2,
+      "type": "mech-click",
+      "gain": 0.3
+    },
+    {
+      "atSec": 2.04,
+      "type": "bell-chime",
+      "gain": 0.3
+    },
+    {
+      "atSec": 3.6,
+      "type": "riser",
+      "gain": 0.34,
+      "duration": 1.2
+    },
+    {
+      "atSec": 4.8,
+      "type": "sub-impact",
+      "gain": 0.7
+    },
+    {
+      "atSec": 7.8,
+      "type": "shutter",
+      "gain": 0.4
+    },
+    {
+      "atSec": 9.6,
+      "type": "soft-thud",
+      "gain": 0.55
+    },
+    {
+      "atSec": 9.6,
+      "type": "card-slide",
+      "gain": 0.4
+    },
+    {
+      "atSec": 12.6,
+      "type": "sub-impact",
+      "gain": 0.55
+    }
+  ]
+}

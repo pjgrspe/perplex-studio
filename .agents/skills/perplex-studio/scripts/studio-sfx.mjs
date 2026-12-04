@@ -344,6 +344,7 @@ export function validateCueSheet(spec) {
 //   tactile    102 BPM swung lo-fi: Rhodes maj7 walk-down, upright bass, vinyl
 //   hardware   120 BPM minimal techno: FM bass sequence, metal perc, dark pad
 //   hiphop     any     half-time trap: FM Rhodes, 808 glides, clap, hat rolls
+//   synthpop   any     arpeggio with ping-pong echo, gated snare, octave bass, wide pad
 // ============================================================================
 
 export const SCORE_LAYERS = ["keys", "bass", "drums", "lead", "texture"];
@@ -844,6 +845,63 @@ function scoreHipHop(L, ctx) {
   applyReverb(L.lead, 0.35, 1.1);
 }
 
+
+// Feedback delay (echo) mixed into a bus: `time` in seconds, ping-pongs left/right.
+function applyDelay(bus, time, feedback = 0.35, mix = 0.3) {
+  const d = Math.max(1, Math.floor(time * SAMPLE_RATE));
+  const n = bus.L.length;
+  const bl = new Float32Array(d);
+  const br = new Float32Array(d);
+  let idx = 0;
+  for (let i = 0; i < n; i++) {
+    const yl = bl[idx];
+    const yr = br[idx];
+    bl[idx] = bus.L[i] + yr * feedback;
+    br[idx] = bus.R[i] + yl * feedback;
+    bus.L[i] += yl * mix;
+    bus.R[i] += yr * mix;
+    idx = (idx + 1) % d;
+  }
+}
+
+function scoreSynthpop(L, ctx) {
+  const { bpm, durationSec, rootHz, keysV, grooveV, leadV, texV, rand } = ctx;
+  const { bar, steps, step } = grid(bpm, durationSec);
+  // vi - IV - I - V in the major key: bittersweet, radio-friendly
+  const chords = [
+    [9, 12, 16, 19],
+    [5, 9, 12, 16],
+    [0, 4, 7, 11],
+    [7, 11, 14, 19],
+  ];
+  const bars = Math.ceil(durationSec / bar);
+  for (let b = 0; b < bars; b++) {
+    const ch = chords[b % chords.length];
+    sawPad(L.keys, Math.floor(b * bar * SAMPLE_RATE), ch.map((s) => semitone(rootHz, s)), bar, keysV * 0.6, { attack: 0.08, release: 0.5, bright: 0.07 });
+  }
+  for (const st of steps) {
+    const s = st.s;
+    const ch = chords[st.bar % chords.length];
+    if (s % 4 === 0) kick(L.drums, st.at, grooveV * 0.85);
+    if (s === 4 || s === 12) {
+      // Gated snare: a burst of noise with a hard-cut room tail
+      noiseHit(L.drums, st.at, grooveV * 0.7, rand, { len: 0.22, decay: 9, hp: 0.35, tone: 0.5, toneHz: 200 });
+    }
+    if (s % 2 === 1) noiseHit(L.drums, st.at, grooveV * 0.12, rand, { len: 0.03, decay: 120, hp: 0.95, pan: s % 4 === 1 ? -0.3 : 0.3 });
+    if (s % 2 === 0) subBass(L.bass, st.at, semitone(rootHz / 2, ch[0] - (ch[0] >= 9 ? 12 : 0) + (s % 4 === 2 ? 12 : 0)), step * 1.7, grooveV * 0.55);
+    // 16th-note arpeggio over the chord, up two octaves and back
+    const arp = [0, 1, 2, 3, 2, 1, 0, 1][s % 8];
+    const oct = s >= 8 ? 24 : 12;
+    sawPad(L.lead, st.at, [semitone(rootHz, ch[arp] + oct)], step * 0.8, leadV * 0.8, { attack: 0.002, release: 0.08, bright: 0.18 });
+  }
+  noiseBed(L.texture, texV * 0.03, rand, 0.12);
+  applyDelay(L.lead, (60 / bpm) * 0.75, 0.38, 0.35);
+  applySidechain(L.keys, bpm, 0.5);
+  applyReverb(L.lead, 0.25, 1.0);
+  applyReverb(L.keys, 0.3, 1.2);
+  applyReverb(L.drums, 0.14, 0.8);
+}
+
 const SCORES = {
   editorial: scoreEditorial,
   commercial: scoreCommercial,
@@ -851,6 +909,7 @@ const SCORES = {
   tactile: scoreTactile,
   hardware: scoreHardware,
   hiphop: scoreHipHop,
+  synthpop: scoreSynthpop,
 };
 
 /** Resolves sections (arrangement) into a per-layer 0..1 gain at a sample index. */
@@ -884,7 +943,7 @@ function buildLayerGates(sections, totalSamples, beatSec) {
 
 /** Renders the dial's score into left/right, arranged by spec.sections. */
 export function renderScore(left, right, { style, energy, durationSec, bpm, rootHz, bedVolume, grooveVolume, arpVolume, sections, seed = 0 }) {
-  const key = style === "hiphop" || style === "trap" || style === "boom-bap" ? "hiphop" : energy;
+  const key = style === "hiphop" || style === "trap" || style === "boom-bap" ? "hiphop" : style === "synthpop" ? "synthpop" : energy;
   const fn = SCORES[key] || SCORES.commercial;
   const n = left.length;
   const layers = Object.fromEntries(SCORE_LAYERS.map((l) => [l, makeBus(n)]));
