@@ -1,0 +1,37 @@
+# Lessons Log: Mistakes We Already Made
+
+Read this before planning any campaign, and again in `verify`. Every entry is a real mistake caught in review, the rule it became, and how to check for it. **When a review catches something new, add an entry here in the same turn as the fix.** One line of rule beats a paragraph of story.
+
+Format: **Mistake** → **Rule** → *Check*.
+
+---
+
+## Concept and copy
+
+1. **The viewer couldn't tell what was being sold** (a band's single, presented as abstract art). → Every piece is a recognizable product or service with an audience and a CTA (price, Shop, Download, Book, Try free). Say what it is in the first 2s. → *Check: cover the visuals; does the copy alone name the product, the benefit and the action?*
+2. **The selling point was a negative** ("without the app"). → Lead with what the buyer gets; put "no X" in a supporting line, if anywhere. Modern buyers expect connectivity; make extras optional, not absent. → *Check: does the headline name a benefit, not a missing feature?*
+3. **The SaaS UI looked "basic and AI."** → Art-direct product UI like a real product: real chrome, real names, real data, one accent, a single dominant idea per frame ("one big number"). → *Check: would a designer at that company believe this is a screenshot of their app?*
+
+## Layout and type
+
+4. **Text overlapped rings and frame edges because sizes were guessed.** → Never eyeball hero type. Use `layoutStack` / `fitInCircle` / `fitSize` (layout-craft). Text inside a shape fits the shape's clear area with padding. → *Check: every settled frame, no ink touches a stroke, an edge or another block.*
+5. **Uneven spacing: labels crowded headlines, groups had no separation.** → Space by ink using `GAP` tokens; group gaps scale with the larger line. → *Check: adjacent gaps differ unless the items are siblings.*
+6. **A line broke leaving one word alone** ("dial" on its own row). → Break lines by hand between phrases, or fit to width. → *Check: no orphan words in any hero line.*
+7. **`gap: "0.24em"` on a flex row collapsed to ~4px** (em resolves against the container, not the text). → Use px gaps, or put the font size on the container. → *Check: words in karaoke or flex rows have visible spaces.*
+8. **An overlay covered the key information** (the toast sat on the launch date). → Toasts, badges and captions go where they cannot cover the subject of the shot. → *Check: in the shot's final frame, is the thing the shot is about fully visible?*
+
+## Camera and motion
+
+9. **Generic motion** (word rises, a punch on every beat, fades). → Shot plan first; every seam has a cause; 3–5 seam types; accent bars, not beats (motion-craft). → *Check: the contact sheet shows a different handoff at each seam.*
+10. **The camera zoomed toward an element near the edge and showed empty canvas.** → Clamp the camera so a zoomed surface always fills the frame; a surface smaller than the frame at that zoom must be centred, or zoom more. → *Check: no frame shows canvas past the edge of a zoomed window or card.*
+11. **A highlight passed too fast to read** (the dial's Editorial step). → Readable states hold at least `max(1.2s, 0.3s per word)`; a highlighted option holds at least about 1s. → *Check: step through the frames; can you read every state?*
+12. **The film opened on black frames.** → Frame 0 shows content; entrances start slightly before 0 or from a visible state. → *Check: frame 0 is a usable poster.*
+
+## Audio
+
+13. **Every film had the same background music.** → Each piece gets its own score: dial, style, key (`rootHz`), BPM, `seed` and `sections`. → *Check: chroma (Pearson) against EVERY existing film is at most about 0.35; sweep `rootHz` candidates and keep the one with the lowest worst case.*
+14. **`"seed": "halo-static"` silently became NaN.** → Seeds are integers. → *Check: cue sheets validate; `seed` is a number.*
+
+## Process
+
+15. **We shared before checking.** → Before sharing anything, run the review gates: motion-craft §9, layout-craft §6, then this file. Look at the contact sheet and at least one full-size frame per scene. → *Check: you can name what you inspected.*

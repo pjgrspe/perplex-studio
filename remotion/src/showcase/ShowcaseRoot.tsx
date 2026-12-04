@@ -7,6 +7,7 @@ import { LAUNCH_FRAMES, PerplexLaunch } from "./Launch";
 import { LedgerlyAd, LedgerlyTrailer } from "./Ledgerly";
 import { NinthRoomPoster } from "./NinthRoom";
 import { OroMenu, OroOrder, OroPoster } from "./Oro";
+import { TESSEL_FRAMES, TesselCard, TesselLaunch } from "./Tessel";
 import { VOLT_FRAMES, VoltReel } from "./Volt";
 
 /**
@@ -38,6 +39,8 @@ const LedgerlyAdF = withFonts(LedgerlyAd);
 const PerplexLaunchF = withFonts(PerplexLaunch);
 const HaloAdF = withFonts(HaloAd);
 const HaloReelF = withFonts(HaloReel);
+const TesselLaunchF = withFonts(TesselLaunch);
+const TesselCardF = withFonts(TesselCard);
 
 export const ShowcaseRoot: React.FC = () => (
   <>
@@ -55,6 +58,8 @@ export const ShowcaseRoot: React.FC = () => (
     <Composition id="PerplexLaunch" component={PerplexLaunchF} width={1920} height={1080} fps={30} durationInFrames={LAUNCH_FRAMES} />
     <Composition id="HaloAd" component={HaloAdF} width={1080} height={1350} fps={30} durationInFrames={1} />
     <Composition id="HaloReel" component={HaloReelF} width={1080} height={1920} fps={30} durationInFrames={HALO_FRAMES} />
+    <Composition id="TesselLaunch" component={TesselLaunchF} width={1920} height={1080} fps={30} durationInFrames={TESSEL_FRAMES} />
+    <Composition id="TesselCard" component={TesselCardF} width={1080} height={1350} fps={30} durationInFrames={1} />
     <Composition id="LedgerlyAd" component={LedgerlyAdF} width={1080} height={1350} fps={30} durationInFrames={1} />
   </>
 );
