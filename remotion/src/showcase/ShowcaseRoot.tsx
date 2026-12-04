@@ -6,7 +6,7 @@ import { HALDEN_FRAMES, HaldenFilm, HaldenPoster } from "./Halden";
 import { HALO_FRAMES, HaloAd, HaloReel } from "./HaloRadio";
 import { LAUNCH_FRAMES, PerplexLaunch } from "./Launch";
 import { LedgerlyAd, LedgerlyTrailer } from "./Ledgerly";
-import { NinthRoomPoster } from "./NinthRoom";
+import { NINTH_FRAMES, NinthRoomPoster, NinthRoomTeaser } from "./NinthRoom";
 import { OroMenu, OroOrder, OroPoster } from "./Oro";
 import { TESSEL_FRAMES, TesselCard, TesselLaunch } from "./Tessel";
 import { VEYRA_HERO_FRAMES, VeyraHero, VeyraIngredients, VeyraResults, VeyraRitual, VeyraShop } from "./Veyra";
@@ -36,6 +36,7 @@ const OroMenuF = withFonts(OroMenu);
 const OroOrderF = withFonts(OroOrder);
 const VoltReelF = withFonts(VoltReel);
 const NinthRoomF = withFonts(NinthRoomPoster);
+const NinthRoomTeaserF = withFonts(NinthRoomTeaser);
 const LedgerlyTrailerF = withFonts(LedgerlyTrailer);
 const LedgerlyAdF = withFonts(LedgerlyAd);
 const PerplexLaunchF = withFonts(PerplexLaunch);
@@ -63,6 +64,7 @@ export const ShowcaseRoot: React.FC = () => (
     <Composition id="NinthRoom01" component={NinthRoomF} width={1080} height={1350} fps={30} durationInFrames={90} defaultProps={{ index: 0 as const }} />
     <Composition id="NinthRoom02" component={NinthRoomF} width={1080} height={1350} fps={30} durationInFrames={90} defaultProps={{ index: 1 as const }} />
     <Composition id="NinthRoom03" component={NinthRoomF} width={1080} height={1350} fps={30} durationInFrames={90} defaultProps={{ index: 2 as const }} />
+    <Composition id="NinthRoomTeaser" component={NinthRoomTeaserF} width={1080} height={1920} fps={30} durationInFrames={NINTH_FRAMES} />
     <Composition id="LedgerlyTrailer" component={LedgerlyTrailerF} width={1920} height={1080} fps={30} durationInFrames={300} />
     <Composition id="PerplexLaunch" component={PerplexLaunchF} width={1920} height={1080} fps={30} durationInFrames={LAUNCH_FRAMES} />
     <Composition id="HaloAd" component={HaloAdF} width={1080} height={1350} fps={30} durationInFrames={1} />

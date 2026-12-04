@@ -1,0 +1,102 @@
+{
+  "energy": "editorial",
+  "bpm": 90,
+  "fps": 30,
+  "durationSec": 10,
+  "rootHz": 116.54,
+  "seed": 31,
+  "sections": [
+    {
+      "atSec": 0,
+      "layers": [
+        "keys",
+        "texture"
+      ]
+    },
+    {
+      "atSec": 2.667,
+      "layers": [
+        "keys",
+        "bass",
+        "texture"
+      ]
+    },
+    {
+      "atSec": 5.167,
+      "layers": []
+    },
+    {
+      "atSec": 5.333,
+      "layers": "all"
+    },
+    {
+      "atSec": 7.333,
+      "layers": [
+        "keys",
+        "lead",
+        "texture"
+      ]
+    }
+  ],
+  "cues": [
+    {
+      "atSec": 0.0,
+      "type": "ambient-bed",
+      "gain": 0.2,
+      "duration": 10
+    },
+    {
+      "atSec": 2.333,
+      "type": "riser",
+      "gain": 0.22,
+      "duration": 0.33
+    },
+    {
+      "atSec": 2.667,
+      "type": "sub-impact",
+      "gain": 0.55
+    },
+    {
+      "atSec": 2.767,
+      "type": "bell-chime",
+      "gain": 0.25
+    },
+    {
+      "atSec": 5.067,
+      "type": "riser",
+      "gain": 0.2,
+      "duration": 0.27
+    },
+    {
+      "atSec": 5.333,
+      "type": "soft-thud",
+      "gain": 0.5
+    },
+    {
+      "atSec": 5.733,
+      "type": "mech-click",
+      "gain": 0.3
+    },
+    {
+      "atSec": 7.267,
+      "type": "riser",
+      "gain": 0.2,
+      "duration": 0.1
+    },
+    {
+      "atSec": 7.333,
+      "type": "sub-impact",
+      "gain": 0.5
+    },
+    {
+      "atSec": 7.4,
+      "type": "bell-chime",
+      "gain": 0.3
+    },
+    {
+      "atSec": 7.933,
+      "type": "mech-click",
+      "gain": 0.3
+    }
+  ]
+}
