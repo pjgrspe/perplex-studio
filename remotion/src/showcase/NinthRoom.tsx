@@ -315,8 +315,8 @@ const EndCard: React.FC<{ t: number }> = ({ t }) => {
       { text: "Quiet", font: { ...SERIF, style: "italic" }, maxSize: 190, lineHeight: 1, gap: GAP.eyebrow, scaleBy: "max" },
       { text: "Structures.", font: { ...SERIF, style: "italic" }, maxSize: 190, lineHeight: 1, gap: GAP.lockup },
       { text: "New work by Mara Ilves", font: SANS, maxSize: 42, lineHeight: 1.1, gap: GAP.label },
-      { text: "12 FEB TO 28 MAR · LEVEL 2 · FREE", font: MONO, maxSize: 28, lineHeight: 1, gap: GAP.group },
-      { block: { w: 620, h: 112 }, gap: GAP.label },
+      { text: "12 FEB TO 28 MAR · LEVEL 2 · FREE", font: MONO, maxSize: 28, lineHeight: 1, gap: GAP.label },
+      { block: { w: 620, h: 112 }, gap: GAP.group },
     ],
     { cy: 770, maxWidth: 800 },
   );
