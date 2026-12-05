@@ -34,6 +34,8 @@ const CAM = [
 ];
 // ?look=x,y,z,width holds the camera still (used by the site's opening film)
 const LOOK = new URLSearchParams(location.search).get("look")?.split(",").map(Number);
+// ?loop=frames holds the scene at the repair and turns the pedals and wheel in a seamless loop of that many frames
+const LOOP = Number(new URLSearchParams(location.search).get("loop")) || 0;
 function cam(t) {
   if (LOOK) return { x: LOOK[0], y: LOOK[1], z: LOOK[2], w: LOOK[3] };
   const i = CAM.findIndex((k) => b(k.t) > t);
@@ -105,6 +107,8 @@ function cam(t) {
   const basis = (dir) => { const r = V(0, 1, 0).cross(dir).normalize(); return [r, dir.clone().cross(r)]; };
 
   function pose(t) {
+    const ph = LOOP ? (((t % LOOP) + LOOP) % LOOP) / LOOP : -1;
+    if (LOOP) t = 290;
     const q = t / 15; // beats
     const x = t < b(12) ? mix(-7.2, 0.5, ramp(t, b(K.vanIn), b(K.vanStop), E.out)) : mix(0.5, 8.5, ramp(t, b(K.go), b(K.gone), E.in));
     van.g.position.set(x, -0.14, 0);
@@ -122,10 +126,10 @@ function cam(t) {
     const air = fixed ? 1 : K.pump.reduce((s, p) => s + ramp(t, b(p), b(p) + 5, E.out) / 3, 0);
     const off = fixed ? 0 : 1 - ramp(t, b(K.chainOn) - 3, b(K.chainOn), E.in);
     const sp = Math.max(0, t - b(K.chainOn));
-    const crank = inVan ? 2.4 + (sp < 10 ? 0.011 * sp * sp : 1.1 + 0.22 * (sp - 10)) : 0.35;
+    const crank = ph >= 0 ? 3.5 + 8 * Math.PI * ph : inVan ? 2.4 + (sp < 10 ? 0.011 * sp * sp : 1.1 + 0.22 * (sp - 10)) : 0.35;
     if (inVan) { bike.g.position.set(x - 0.64, 0.8, 2.72); bike.g.rotation.set(0, 0, 0); }
     else { bike.g.position.set(-0.12, 0, 0.3); bike.g.rotation.set(-0.11, 0, 0); }
-    bike.set({ air, off, crank, rearSpin: inVan ? (crank - 2.4) * 2.4 : 0.9, frontSpin: inVan ? Math.PI / 2 + 0.02 * Math.max(0, t - b(21.2)) ** 2 : 0.4, ground: !inVan,
+    bike.set({ air, off, crank, rearSpin: ph >= 0 ? 20 * Math.PI * ph : inVan ? (crank - 2.4) * 2.4 : 0.9, frontSpin: inVan ? Math.PI / 2 + 0.02 * Math.max(0, t - b(21.2)) ** 2 : 0.4, ground: !inVan,
       seat: fixed ? 0 : 0.8 * (ramp(t, b(K.saddle), b(K.saddle) + 12, E.bounce) - ramp(t, b(K.saddleFix) - 3, b(K.saddleFix), E.in)),
       pedal: fixed || t > b(6) ? (t > b(6) && t < b(K.pedalFix) ? 0 : 0) : ramp(t, b(K.pedal), b(K.pedal) + 14, E.bounce) });
     const push = K.pump.reduce((s, p) => s + ramp(t, b(p) - 2, b(p) + 4) * (1 - ramp(t, b(p) + 5, b(p) + 7.4)), 0);

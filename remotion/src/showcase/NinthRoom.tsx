@@ -66,7 +66,8 @@ const Arcs: React.FC<ArtProps & { stroke?: number }> = ({ w, h, t, fg, hi, strok
 
 export const fieldCentre = (w: number, h: number) => ({ x: w * 0.62, y: h * 0.4, r: w * 0.09 });
 
-export const Field: React.FC<ArtProps & { circle?: boolean; stroke?: number }> = ({ w, h, t, fg, hi, circle = true, stroke = 3.5 }) => {
+/** `wave`, when given, sends a slow ripple out through the lines (one full ripple per 2π). */
+export const Field: React.FC<ArtProps & { circle?: boolean; stroke?: number; wave?: number }> = ({ w, h, t, fg, hi, circle = true, stroke = 3.5, wave }) => {
   const rnd = prng(42);
   const lines = [];
   const step = w / 28;
@@ -75,7 +76,7 @@ export const Field: React.FC<ArtProps & { circle?: boolean; stroke?: number }> =
     for (let x = step / 2; x < w; x += step) {
       const dx = x - cx;
       const dy = y - cy;
-      const a = Math.atan2(dy, dx) + Math.PI / 2 + Math.sin(x * (0.006 * 952) / w) * 0.6 + (rnd() - 0.5) * 0.25;
+      const a = Math.atan2(dy, dx) + Math.PI / 2 + Math.sin(x * (0.006 * 952) / w) * 0.6 + (rnd() - 0.5) * 0.25 + (wave === undefined ? 0 : 0.35 * Math.sin(wave - (Math.hypot(x - cx, y - cy) / w) * 9));
       const d = Math.hypot(dx, dy);
       if (d < r * 1.25) continue;
       const len = (w / 952) * (12 + Math.min(18, d * 0.03 * (952 / w)));

@@ -264,8 +264,8 @@ const SPACE = ["#f5f4ef", "#0b0b0b"];
 // the plain colour each world fades into on phones, picked from the bottom of its picture
 const GROUND = ["#000000", "#2b1b14", "#0a0a0a", "#3b3a22", "#eeebe4", "#86d8b1", "#3b1236"];
 const N = WORLDS.length + 1; // with Earth first
-const RIP = 0.8; // seconds for a world to grow out of the circle
-const HOLD = (k) => (k === 0 ? 4.2 : 2.8); // seconds each one stays when nobody is touching
+const RIP = 1.2; // seconds for a world to grow out of the circle
+const HOLD = (k) => (k === 0 ? 4.6 : 4.5); // seconds each one stays when nobody is touching (one loop of its clip)
 const open = $(".open"), stage = $(".worlds"), sky = $(".worlds canvas"), dial = $(".dial"), what = $(".what"), label = $(".what span");
 const tall = matchMedia("(max-aspect-ratio: 4/5), (max-width: 760px)");
 let globe = null, lon = 0.35, spin = 0, at = 0, layer = sky, anim = null, idle = 0, paused = 0, visible = true, bend = 0;
@@ -295,6 +295,21 @@ function spot() {
 const ease = (p) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2);
 const still = (k) => `${M}worlds/${tall.matches ? "tall" : "wide"}-${k}.webp`;
 for (let k = 1; k < N; k++) new Image().src = still(k); // fetched ahead, so every change is instant
+const calmMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const clip = (k) => still(k).replace(/\.webp$/, ".mp4");
+const fetched = new Set();
+const ahead = (k) => { if (k > 0 && !calmMotion.matches && !fetched.has(clip(k))) { fetched.add(clip(k)); document.head.append(Object.assign(document.createElement("link"), { rel: "prefetch", href: clip(k) })); } };
+ahead(1);
+/* each world keeps moving while it is on screen: a short seamless loop whose first frame is the still */
+function world(k) {
+  if (calmMotion.matches) return Object.assign(document.createElement("img"), { src: still(k), alt: "", decoding: "async", draggable: false });
+  const v = document.createElement("video");
+  v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.preload = "auto";
+  v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.disablePictureInPicture = true;
+  v.poster = still(k); v.src = clip(k);
+  v.play?.().catch(() => {});
+  return v;
+}
 
 function dress(k) {
   const w = k === 0 ? SPACE : WORLDS[k - 1], pale = tall.matches && w[5];
@@ -322,7 +337,8 @@ $(".dots").append(...dots);
 function show(k, dir) {
   k = ((k % N) + N) % N;
   if (k === at && !anim) return;
-  const next = k === 0 ? sky : Object.assign(document.createElement("img"), { src: still(k), alt: "", decoding: "async", draggable: false });
+  const next = k === 0 ? sky : world(k);
+  ahead((k + 1) % N);
   if (next !== sky) stage.append(next);
   else stage.append(sky);
   if (anim) { anim.old !== sky && anim.old.remove(); anim.layer.style.clipPath = ""; }
@@ -401,7 +417,7 @@ addEventListener("keydown", (e) => {
   show(at + (e.key === "ArrowRight" ? 1 : -1), e.key === "ArrowRight" ? 1 : -1);
 });
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(open);
-tall.addEventListener("change", () => { for (const im of stage.querySelectorAll("img")) im.src = still(at); });
+tall.addEventListener("change", () => { for (const im of stage.querySelectorAll("img, video")) if (im.tagName === "VIDEO") { im.poster = still(at); im.src = clip(at); } else im.src = still(at); });
 dress(0);
 requestAnimationFrame(frame);
 

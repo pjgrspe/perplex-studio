@@ -21,7 +21,9 @@ export const WORLD_FRAMES = n(3);
 export const CIRCLE_FRAMES = WORLDS.length * WORLD_FRAMES + n(5.2);
 
 type Spot = { x: number; y: number; r: number; w: number; h: number };
-type World = React.FC<{ u: number; c: Spot }>;
+/** `p` (0..1) is set only in the site's looping clips: the world has arrived and keeps moving, and p = 1 looks exactly like p = 0. */
+type World = React.FC<{ u: number; c: Spot; p?: number }>;
+const TAU = Math.PI * 2;
 
 /** Busy drawings fade out where the page's headline sits: left on wide screens, below on tall ones. */
 const calm = (c: Spot): React.CSSProperties => {
@@ -29,16 +31,30 @@ const calm = (c: Spot): React.CSSProperties => {
   return { WebkitMaskImage: m, maskImage: m };
 };
 
-const Orrolo: World = ({ u, c }) => {
-  const f = Math.min(44, Math.max(0, Math.round(u)));
-  return <Img src={staticFile(`showcase/circle/${c.w > c.h ? "wide" : "tall"}-${String(f).padStart(2, "0")}.jpg`)} style={{ position: "absolute", width: "100%", height: "100%" }} />;
+const Orrolo: World = ({ u, c, p }) => {
+  const plate = (f: number) => staticFile(`showcase/circle/${c.w > c.h ? "wide" : "tall"}-${String(f).padStart(2, "0")}.jpg`);
+  const full = { position: "absolute", width: "100%", height: "100%" } as const;
+  if (p === undefined) return <Img src={plate(Math.min(44, Math.max(0, Math.round(u))))} style={full} />;
+  // the globe settles a little and lifts again, blending between the rendered plates
+  const f = 44 - 12 * (0.5 - 0.5 * Math.cos(TAU * p));
+  const a = Math.floor(f);
+  const b = Math.min(44, a + 1);
+  return (
+    <>
+      <Img src={plate(a)} style={full} />
+      <Img src={plate(b)} style={{ ...full, opacity: f - a }} />
+    </>
+  );
 };
 
-const Volt: World = ({ u, c }) => {
+const Volt: World = ({ u, c, p }) => {
   const { x, y, r } = c;
   const turn = ramp(u, 0, 26, EASE.arrive);
-  const min = ((150 + 190 * turn) * Math.PI) / 180 - Math.PI * 0.56;
-  const hour = min / 12 + Math.PI * 0.94;
+  // in the loop the minute hand goes once round the dial
+  const set = ((150 + 190 * turn) * Math.PI) / 180 - Math.PI * 0.56;
+  const min = set + TAU * (p ?? 0);
+  const blink = Math.floor((p ?? 0) * 9) % 9;
+  const hour = set / 12 + Math.PI * 0.94; // stays put, so the loop has no jump
   const hand = (a: number, l: number, s: number) => <line x1={x} y1={y} x2={x + Math.sin(a) * l * r} y2={y - Math.cos(a) * l * r} stroke="#0A0A0A" strokeWidth={s * r} strokeLinecap="round" />;
   return (
     <svg width={c.w} height={c.h} style={{ position: "absolute", inset: 0, background: "#0A0A0A" }}>
@@ -52,7 +68,7 @@ const Volt: World = ({ u, c }) => {
             <rect width={w + 34} height={h} fill="#161616" />
             {Array.from({ length: Math.floor(w / 26) * Math.floor(h / 40) }, (_, k) => {
               const cols = Math.floor(w / 26);
-              const on = hash01(i * 97 + k, 3) < 0.15 + 0.6 * turn;
+              const on = hash01(i * 97 + k, 3) < 0.15 + 0.6 * turn && !(p !== undefined && hash01(i * 97 + k, 20 + blink) < 0.05);
               return <rect key={k} x={18 + (k % cols) * 28} y={22 + Math.floor(k / cols) * 40} width={13} height={20} fill={on ? "#D4FF3A" : "#202020"} />;
             })}
           </g>
@@ -73,7 +89,7 @@ const Volt: World = ({ u, c }) => {
 };
 
 /** The house at sunset: the circle is the low sun behind its roof. */
-const Linden: World = ({ u, c }) => {
+const Linden: World = ({ u, c, p }) => {
   const w = c.r * 3.7;
   const h = (w * 1000) / 1600;
   const top = c.y + 0.12 * c.r - 0.2 * h; // the ridge sits just below the middle of the sun
@@ -83,6 +99,19 @@ const Linden: World = ({ u, c }) => {
     <AbsoluteFill style={{ background: "linear-gradient(#24264a 0%, #7d4a6b 38%, #e58a5a 62%, #f6b36d 74%)" }}>
       <div style={{ position: "absolute", left: c.x - c.r * 2.2, top: c.y - c.r * 2.2 + drift, width: c.r * 4.4, height: c.r * 4.4, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,214,150,0.55) 22%, rgba(255,170,100,0.18) 40%, transparent 62%)" }} />
       <div style={{ position: "absolute", left: c.x - c.r, top: c.y - c.r + drift, width: 2 * c.r, height: 2 * c.r, borderRadius: "50%", background: "radial-gradient(circle at 50% 45%, #fff6dc 0%, #ffd79a 55%, #ffb36a 100%)" }} />
+      {p === undefined
+        ? null
+        : // thin evening clouds drift across the sun, each fading in and out on its own beat
+          [0, 0.27, 0.55, 0.8].map((ph, i) => {
+            const s = (p + ph) % 1;
+            const cw = c.r * (1.6 + 0.5 * hash01(i, 2));
+            const cx = c.x - c.r * 2.2 + c.r * 4.4 * hash01(i, 4) + c.r * 0.9 * (s - 0.5);
+            const cy = c.y - c.r * (0.75 - 1.15 * hash01(i, 6));
+            return <div key={i} style={{ position: "absolute", left: cx - cw / 2, top: cy, width: cw, height: c.r * 0.07, borderRadius: "50%", background: "#b8687a", filter: `blur(${c.r * 0.03}px)`, opacity: 0.7 * Math.sin(Math.PI * s) ** 2 }} />;
+          })}
+      {p === undefined ? null : (
+        <div style={{ position: "absolute", left: c.x - c.r * 2.2, top: c.y - c.r * 2.2 + drift, width: c.r * 4.4, height: c.r * 4.4, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,226,170,0.5) 24%, transparent 50%)", opacity: 0.25 + 0.25 * Math.sin(TAU * p) }} />
+      )}
       <div style={{ position: "absolute", left: 0, right: 0, top: lawn - 2, bottom: 0, background: "linear-gradient(#56532f, #3b3a22)" }} />
       <Img src={staticFile("showcase/circle/house-dusk.webp")} style={{ position: "absolute", left: c.x - w / 2, top, width: w, height: h, WebkitMaskImage: "linear-gradient(90deg, transparent 4%, #000 17%, #000 83%, transparent 96%)", maskImage: "linear-gradient(90deg, transparent 4%, #000 17%, #000 83%, transparent 96%)" }} />
       <div style={{ position: "absolute", left: 0, right: 0, top: lawn - 0.01 * h, height: h * 0.25, background: "linear-gradient(#56532f, #3b3a22 70%)" }} />
@@ -90,7 +119,7 @@ const Linden: World = ({ u, c }) => {
   );
 };
 
-const Ninth: World = ({ u, c }) => {
+const Ninth: World = ({ u, c, p }) => {
   // the drawing's own centre sits at 62%, 40% with a radius of 9% of its width
   const w = c.r / 0.09;
   const h = w * 0.9;
@@ -98,7 +127,7 @@ const Ninth: World = ({ u, c }) => {
     <AbsoluteFill style={{ background: "#EEEBE4" }}>
     <svg width={c.w} height={c.h} style={{ position: "absolute", inset: 0, ...calm(c) }}>
       <g transform={`translate(${c.x - w * 0.62} ${c.y - h * 0.4})`}>
-        <Field w={w} h={h} t={0.34 + u / 34} fg="#121212" hi="#E8402A" stroke={c.r * 0.034} circle={false} />
+        <Field w={w} h={h} t={0.34 + u / 34} fg="#121212" hi="#E8402A" stroke={c.r * 0.034} circle={false} wave={p === undefined ? undefined : TAU * p} />
       </g>
     </svg>
     <div style={{ position: "absolute", left: c.x - c.r, top: c.y - c.r, width: 2 * c.r, height: 2 * c.r, borderRadius: "50%", background: "#E8402A" }} />
@@ -106,12 +135,12 @@ const Ninth: World = ({ u, c }) => {
   );
 };
 
-const Spokewell: World = ({ u, c }) => {
+const Spokewell: World = ({ u, c, p }) => {
   const w = (0.345 * c.w) / c.r;
   const x = -0.64 - ((c.x - c.w / 2) / c.w) * w;
   const y = 1.145 + ((c.y - c.h / 2) / c.w) * w;
   const panel = c.w > c.h ? "linear-gradient(90deg, #86DDB5 42%, rgba(134,221,181,0) 51%)" : "linear-gradient(180deg, rgba(134,221,181,0) 53%, #8FEABF 59%)";
-  return <><Stage3D src="showcase/spokewell/set.html" query={`look=${x.toFixed(4)},${y.toFixed(4)},2.72,${w.toFixed(4)}`} at={() => n(18.4) + u * 0.8} /><AbsoluteFill style={{ background: panel }} /></>;
+  return <><Stage3D src="showcase/spokewell/set.html" query={`look=${x.toFixed(4)},${y.toFixed(4)},2.72,${w.toFixed(4)}${p === undefined ? "" : "&loop=135"}`} at={() => (p === undefined ? n(18.4) + u * 0.8 : 135 + p * 135)} /><AbsoluteFill style={{ background: panel }} /></>;
 };
 
 const Oro: World = ({ u, c }) => {
@@ -137,14 +166,14 @@ const Oro: World = ({ u, c }) => {
   );
 };
 
-const HaloRadio: World = ({ u, c }) => {
+const HaloRadio: World = ({ u, c, p }) => {
   // the speaker's light ring has an outer radius of 188 at width 520, centred 260 across and 306 down
   const k = c.r / 188;
   return (
     <AbsoluteFill>
       <Sky />
       <div style={{ position: "absolute", left: c.x - 260 * k, top: c.y - 306 * k }}>
-        <Speaker on={1} knob={u * 4} mhz={101.7} width={520 * k} id="oc-speaker" />
+        <Speaker on={p === undefined ? 1 : 0.82 + 0.18 * Math.cos(TAU * p * 2)} knob={p === undefined ? u * 4 : 180 + 360 * p} mhz={101.7} width={520 * k} id="oc-speaker" />
       </div>
     </AbsoluteFill>
   );
@@ -202,6 +231,20 @@ export const OneCircle: React.FC = () => {
       <AbsoluteFill style={p < 1 ? { clipPath: `circle(${(far * p).toFixed(1)}px at ${c.x}px ${c.y}px)` } : undefined}>
         <Scene u={u} c={c} />
       </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
+/** One world on its own, moving in a seamless loop: the site plays these while a world is on screen. */
+export const LOOP_FRAMES = 135;
+export const OneWorld: React.FC<{ k: number }> = ({ k }) => {
+  const t = useTime();
+  const { width: w, height: h } = useVideoConfig();
+  const c: Spot = w > h ? { x: w * 0.665, y: h * 0.47, r: h * 0.29, w, h } : { x: w / 2, y: h * 0.35, r: w * 0.33, w, h };
+  const Scene = SCENES[k];
+  return (
+    <AbsoluteFill style={{ background: "#0B0B0B", overflow: "hidden" }}>
+      <Scene u={WORLD_FRAMES} c={c} p={(t % LOOP_FRAMES) / LOOP_FRAMES} />
     </AbsoluteFill>
   );
 };

@@ -64,3 +64,8 @@ Format: **Mistake** → **Rule** → *Check*.
 - **Mistake:** the install command on the site sat in a flex row with `white-space: nowrap`. Flex and grid children default to `min-width: auto`, so on phones the command forced its whole section wider than the screen and the text ran off the right edge.
 - **Rule:** any flex or grid child that holds unbreakable text (code, URLs, handles) gets `min-width: 0`, and on phones the code is allowed to wrap.
 - **Check:** at 360, 390 and 430 px wide, no element's right edge goes past the viewport (`getBoundingClientRect().right > innerWidth`).
+
+### A looping 3D clip flashed sharp on its first frame
+- **Mistake:** the Spokewell loop started its 3D time at 0. The motion-blur shutter clamps sample times at 0, so frame 0 rendered with no blur and would blink once every loop. The first attempt also wrapped film time, which made the pedals jump each wrap.
+- **Rule:** a seamless loop drives every moving part from one phase (0..1) whose motion has whole turns per loop, and starts its clock a full loop in, never at 0.
+- **Check:** compare the first, middle and last frames of the clip: blur, pedal angle and lighting must continue across the wrap.
