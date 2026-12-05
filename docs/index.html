@@ -126,7 +126,7 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
     <h1 aria-label="Perplex the world."><span aria-hidden="true">Perplex</span><span aria-hidden="true">the world.</span></h1>
     <p>Your own design studio, inside your AI agent. And it's free.</p>
     <a class="btn desk" href="#how">Get the studio</a>
-    <button class="btn phone" type="button" id="send">Send it to my computer</button>
+    <button class="btn phone send" type="button">Send it to my computer</button>
   </div>
   <p class="spin" aria-hidden="true">Drag to spin the world</p>
   <a class="now" href="#work" hidden></a>
@@ -190,6 +190,7 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   <h2>Your studio is ready.</h2>
   <p>It's free, and it's yours to keep. <span class="packs" hidden>Ready-made packs for restaurants, launches and more are coming. Want to hear first?</span></p>
   <a class="btn desk" href="#how">Get the studio</a>
+  <button class="btn phone send" type="button">Send it to my computer</button>
   <form class="packs" hidden>
     <label for="email" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Email</label>
     <input id="email" name="email" type="email" required placeholder="you@example.com" autocomplete="email">
@@ -352,7 +353,7 @@ async function copy(text, btn, done) {
   setTimeout(() => (btn.textContent = old), 2200);
 }
 $("#copy").addEventListener("click", (e) => copy($(".cmd code").textContent, e.currentTarget, "Copied"));
-$("#send").addEventListener("click", async (e) => {
+for (const b of document.querySelectorAll(".send")) b.addEventListener("click", async (e) => {
   const btn = e.currentTarget, url = `${location.origin}${location.pathname}#how`;
   if (!navigator.share) return copy(url, btn, "Link copied");
   try { await navigator.share({ title: "PERPLEX Studio", text: "Open this on my computer to set up the studio.", url }); } catch {}
