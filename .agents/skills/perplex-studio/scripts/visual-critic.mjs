@@ -21,6 +21,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { ffmpegPath, ffprobePath } from "./engine/ffmpeg.mjs";
 
 const VALID_ENERGY_DIALS = new Set(["editorial", "commercial", "kinetic", "tactile", "hardware"]);
 
@@ -280,7 +281,7 @@ export function inspectVideo({ videoPath, midTransitions = [], outDir }) {
     throw new Error(`Video not found: ${absVideo}`);
   }
   const probe = spawnSync(
-    "ffprobe",
+    ffprobePath(),
     ["-v", "error", "-print_format", "json", "-show_format", "-show_streams", absVideo],
     { encoding: "utf8", windowsHide: true }
   );
@@ -313,7 +314,7 @@ export function inspectVideo({ videoPath, midTransitions = [], outDir }) {
     for (const ts of midTransitions) {
       const frameFile = path.join(targetDir, `mid-${String(ts).replace(/\./g, "_")}.png`);
       const ex = spawnSync(
-        "ffmpeg",
+        ffmpegPath(),
         ["-y", "-ss", String(ts), "-i", absVideo, "-frames:v", "1", frameFile],
         { encoding: "utf8", windowsHide: true }
       );
@@ -352,7 +353,7 @@ export function bakePosterFrame({ videoPath, timestampSec, posterPath }) {
   }
   // A timestamp past the end makes ffmpeg exit 0 with no frame, which used to surface as a cryptic failure.
   const probe = spawnSync(
-    "ffprobe",
+    ffprobePath(),
     ["-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", absVideo],
     { encoding: "utf8", windowsHide: true }
   );
@@ -367,7 +368,7 @@ export function bakePosterFrame({ videoPath, timestampSec, posterPath }) {
 
   // 1. Extract strongest settled frame as poster.jpg
   const extract = spawnSync(
-    "ffmpeg",
+    ffmpegPath(),
     ["-y", "-ss", String(timestampSec), "-i", absVideo, "-frames:v", "1", "-q:v", "2", absPoster],
     { encoding: "utf8", windowsHide: true }
   );
@@ -378,7 +379,7 @@ export function bakePosterFrame({ videoPath, timestampSec, posterPath }) {
   // 2. Replace ONLY frame 0 pixels while preserving exact duration, fps, and audio sync
   const tmpOut = `${absVideo}.poster.tmp.mp4`;
   const bake = spawnSync(
-    "ffmpeg",
+    ffmpegPath(),
     [
       "-y",
       "-i",

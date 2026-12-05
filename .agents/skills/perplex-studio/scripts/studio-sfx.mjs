@@ -28,6 +28,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { ffmpegPath, ffprobePath } from "./engine/ffmpeg.mjs";
 
 const SAMPLE_RATE = 44100;
 
@@ -1425,7 +1426,7 @@ export function mixExternalBgmWithFfmpeg({
 
   // FFmpeg silently produces a short (or empty) file when the BGM runs out; fail with the real numbers instead.
   const probe = spawnSync(
-    "ffprobe",
+    ffprobePath(),
     ["-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", absBgm],
     { encoding: "utf8", windowsHide: true }
   );
@@ -1507,7 +1508,7 @@ export function mixExternalBgmWithFfmpeg({
     absOut
   );
 
-  const res = spawnSync("ffmpeg", ffArgs, { encoding: "utf8" });
+  const res = spawnSync(ffmpegPath(), ffArgs, { encoding: "utf8" });
   if (res.error) {
     throw new Error(`FFmpeg invocation failed: ${res.error.message}`);
   }

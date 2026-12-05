@@ -14,6 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { ffmpegPath, ffprobePath } from "./engine/ffmpeg.mjs";
 
 /**
  * Run `<cmd> <args>` and report availability. A command only counts as available when it exits 0
@@ -58,8 +59,8 @@ function findLocalBinary(cwd, relPath) {
 
 export function detectEngines(cwd = process.cwd()) {
   const nodeVersion = process.version;
-  const ffmpeg = probeCommand("ffmpeg", ["-version"]);
-  const ffprobe = probeCommand("ffprobe", ["-version"]);
+  const ffmpeg = probeCommand(ffmpegPath(), ["-version"]);
+  const ffprobe = probeCommand(ffprobePath(), ["-version"]);
   const blender = probeCommand("blender", ["--version"]);
   const hyperframesGlobal = probeCommand("hyperframes", ["--version"], { viaShell: true });
   const hyperframesLocal =

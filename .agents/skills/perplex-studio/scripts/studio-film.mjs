@@ -5,7 +5,7 @@
  * renders films in it.
  *
  *   studio-film.mjs start [--dir remotion] [--yes]      copy the kit and install it (never overwrites your files);
- *                                                       --yes also downloads a headless Chrome if none is installed
+ *                                                       --yes also downloads a headless Chrome and FFmpeg if missing
  *   studio-film.mjs list                                every composition, yours first
  *   studio-film.mjs preview <Id> [--port 3210]          a scrubber page for one film; edits reload it
  *   studio-film.mjs check <Id> [--frames 0,40 | --every 12]   one numbered sheet of frames to review
@@ -15,7 +15,7 @@
  *
  * Scores: any public/**\/audio-cues.json (synth, studio-sfx) or score.mjs (real samples, studio-beat) is turned into
  * soundtrack.wav beside it when it changes. A score.mjs wins when a folder has both.
- * Needs: Node 20+, FFmpeg, and Chrome, Chromium or Edge (or the headless shell `start --yes` downloads).
+ * Needs: Node 20+, FFmpeg, and Chrome, Chromium or Edge (`start --yes` downloads whichever is missing).
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -88,7 +88,7 @@ async function readiness() {
     } catch {}
     missing.push(`no Chrome, Chromium or Edge on this machine. Ask the user, then: studio-film.mjs start --yes (downloads Google's Chrome for Testing headless shell, ${size}, into ~/.perplex-studio/chrome)`);
   }
-  if (!hasFfmpeg()) missing.push(`FFmpeg is not installed; films are encoded with it. Install it: ${ffmpegHint()}`);
+  if (!hasFfmpeg()) missing.push(`FFmpeg is not installed; it encodes the films. Ask the user, then: studio-film.mjs start --yes (downloads a ready-made FFmpeg, about 50 to 120 MB, into ~/.perplex-studio/ffmpeg; on a Mac with Homebrew it runs brew install ffmpeg). Or: ${ffmpegHint()}`);
   return missing;
 }
 
@@ -110,7 +110,9 @@ async function start(dir, yes) {
   }
   scores(dir);
   const { findChrome, downloadChrome } = await engine("chrome.mjs");
+  const { hasFfmpeg, downloadFfmpeg } = await engine("ffmpeg.mjs");
   if (yes && !findChrome()) await downloadChrome();
+  if (yes && !hasFfmpeg()) await downloadFfmpeg();
   const missing = await readiness();
   if (missing.length) throw new UsageError(`film kit copied, but it cannot render yet:\n  - ${missing.join("\n  - ")}`);
   console.log("PERPLEX Render is PERPLEX's own engine: no licence to buy. Fonts and samples keep their own licences.");

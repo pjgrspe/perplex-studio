@@ -20,6 +20,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { readJsonFile, resolveBrandTokensPath, validateCampaign } from "./validate-campaign.mjs";
+import { ffmpegPath, ffprobePath } from "./engine/ffmpeg.mjs";
 
 export const DEFAULT_FPS = 30;
 export const DEFAULT_CARD_SEC = 5;
@@ -139,7 +140,7 @@ export function buildConcatList(files) {
 }
 
 function hasFfmpeg() {
-  const res = spawnSync("ffmpeg", ["-version"], { stdio: "ignore", windowsHide: true });
+  const res = spawnSync(ffmpegPath(), ["-version"], { stdio: "ignore", windowsHide: true });
   return !res.error && res.status === 0;
 }
 
@@ -320,7 +321,7 @@ export function runCli(args = process.argv.slice(2)) {
         const listFile = path.join(tempPropsDir, "concat.txt");
         fs.writeFileSync(listFile, buildConcatList(sceneFiles));
         const joined = path.join(videoOutDir, "launch-16x9.mp4");
-        const res = spawnSync("ffmpeg", ["-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", listFile, "-c", "copy", "-movflags", "+faststart", joined], {
+        const res = spawnSync(ffmpegPath(), ["-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", listFile, "-c", "copy", "-movflags", "+faststart", joined], {
           encoding: "utf8",
           windowsHide: true,
         });

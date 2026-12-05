@@ -191,3 +191,20 @@ test("the preview page escapes its title and the preview server refuses traversa
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("ffmpeg: a downloaded copy is found in the PERPLEX cache, and the hint offers to download it", async () => {
+  const { cachedFfmpeg, ffmpegHint } = await import("./ffmpeg.mjs");
+  const fsm = await import("node:fs");
+  const pathm = await import("node:path");
+  const osm = await import("node:os");
+  const dir = fsm.mkdtempSync(pathm.join(osm.tmpdir(), "ff-cache-"));
+  assert.equal(cachedFfmpeg(dir), null);
+  const exe = process.platform === "win32" ? ".exe" : "";
+  fsm.mkdirSync(pathm.join(dir, "ffmpeg-9.1-essentials_build", "bin"), { recursive: true });
+  fsm.writeFileSync(pathm.join(dir, "ffmpeg-9.1-essentials_build", "bin", `ffmpeg${exe}`), "");
+  fsm.writeFileSync(pathm.join(dir, "ffmpeg-9.1-essentials_build", "bin", `ffprobe${exe}`), "");
+  const hit = cachedFfmpeg(dir);
+  assert.ok(hit.ffmpeg.endsWith(`ffmpeg${exe}`) && hit.ffprobe.endsWith(`ffprobe${exe}`));
+  for (const p of ["win32", "darwin", "linux"]) assert.match(ffmpegHint(p), /start --yes downloads it/);
+  fsm.rmSync(dir, { recursive: true, force: true });
+});
