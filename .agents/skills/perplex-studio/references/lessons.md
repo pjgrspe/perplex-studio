@@ -114,3 +114,8 @@ Format: **Mistake** → **Rule** → *Check*.
 - **Mistake:** all 13 gallery scores were rewritten as new real-sample pieces in "fitting" genres. Every hit was in sync, yet the CEO preferred the originals: they were composed together with the picture, and the new ones read as generic songs. Effects used as music (static bursts, half-second station snippets, a vinyl-stop and static tail) read as "random noises".
 - **Rule:** never replace a score that was written for its picture. Improve it: keep the melody, structure and hits, and upgrade the sound (real drums under the groove, a better mix). No noise effects as transitions or endings; end on a chord or hit that rings out. When a new bed is needed, let the client audition two or three by ear before arranging.
 - **Check:** A/B the change against the original on the picture, and ship it only on the client's listen. A measurement can't stand in for that.
+
+### Streaky fake water ruined the agent's best close-up
+- **Mistake:** the second Five Lines run faked its harbour reflection with stretched noise. In the close-up the water under the boat read as hair or static, and the CEO spotted it at once in the Product Hunt film. That shot had to be cut and replaced with the run's strongest real shots, because touching up the agent's output would break "made by the agent".
+- **Rule:** water is a softened planar reflection with gentle ripples (spatial-3d.md, "Water That Reads as Water"). When a film shows an agent's real output, show its strongest real moments; never repair them silently.
+- **Check:** a full-size still of any water at phone size reads as calm water at a glance.

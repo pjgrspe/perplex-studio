@@ -20,6 +20,11 @@ Whether rendering real-time in **Three.js/WebGL** (self-contained default) or pa
    - **Micro-Bevels Always:** Nothing in physical manufacturing has a mathematical `0.0mm` knife edge. Bevel every geometric edge (`0.02–0.06` radius) so rim lights catch realistic specular highlights.
    - **Roughness Contrast:** Pair matte anodized bodies (`roughness: 0.45–0.65`, `metalness: 0.7–0.85`) against glossy accents (`roughness: 0.08–0.18`, `clearcoat: 0.8`) or brushed aluminum (`metalness: 0.92`, `roughness: 0.25`). Never leave uniform `roughness: 0.5` plastic across every mesh.
    - **Environment Reflections:** Always provide a procedural Studio PMREM environment map (softbox reflections) so metallic and glass surfaces actually reflect light instead of rendering dead black.
+5. **Water That Reads as Water:**
+   - Use a real planar reflection: render the scene mirrored once, with the water plane as the mirror and text kept out of the reflection pass. Then soften it: a few pixels of blur and a slight darkening toward the viewer. Add gentle, low-frequency ripples that offset the reflection by a few pixels.
+   - Lights become soft vertical glows that break up slightly, with 2 or 3 bands at most.
+   - Never fake it with stretched noise, streaks or tall vertical scratches. At Reel size that reads as hair or static, not water. A Five Lines run did exactly this, and its close-up had to be left out of the launch film.
+   - **Check:** view a full-size still of the water at a 9:16 phone size. If it doesn't read as a calm harbour at a glance, simplify it: a darker, blurrier reflection beats a detailed one.
 
 ---
 
