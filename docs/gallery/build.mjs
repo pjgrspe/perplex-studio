@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Rebuilds every gallery asset in docs/gallery/media from code.
 //
-//   cd remotion && npm install && cd ..
+//   cd remotion && npm install && cd ..   (react, react-dom, esbuild: films render on PERPLEX Render, engine/)
 //   node docs/gallery/build.mjs            # everything
 //   node docs/gallery/build.mjs volt oro   # only pieces whose name contains one of the filters
 //
@@ -11,16 +11,13 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { Renderer } from "../../engine/render.mjs";
 
 const here = path.dirname(fs.realpathSync(fileURLToPath(import.meta.url)));
 const root = path.resolve(here, "../..");
 const remotionDir = path.join(root, "remotion");
 const media = path.join(here, "media");
-const require = createRequire(path.join(remotionDir, "package.json"));
-const { bundle } = require("@remotion/bundler");
-const { renderMedia, renderStill, selectComposition } = require("@remotion/renderer");
 
 /** still: frame to export as .webp; video: also export .mp4 (with audio if the composition has it). */
 const PIECES = [
@@ -84,20 +81,24 @@ fs.cpSync(path.join(root, ".agents/skills/perplex-studio/templates/threejs-studi
 fs.mkdirSync(media, { recursive: true });
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "studio-gallery-"));
 console.log("Bundling showcase entry...");
-const serveUrl = await bundle({ entryPoint: path.join(remotionDir, "src/showcase/index.ts"), publicDir: path.join(remotionDir, "public") });
+const entry = path.join(remotionDir, "src/showcase/index.ts");
+const renderer = new Renderer({ publicDir: path.join(remotionDir, "public") });
+const comps = Object.fromEntries((await renderer.list(entry)).map((c) => [c.id, c]));
 
 const ff = (args) => execFileSync("ffmpeg", ["-v", "error", "-y", ...args], { stdio: "inherit" });
 
 for (const piece of selected) {
-  const composition = await selectComposition({ serveUrl, id: piece.id, inputProps: {} });
+  const composition = comps[piece.id];
+  if (!composition) throw new Error(`no composition ${piece.id}`);
   const png = path.join(tmp, `${piece.name}.png`);
-  await renderStill({ composition, serveUrl, output: png, frame: piece.still, inputProps: {}, timeoutInMilliseconds: 180000, chromiumOptions: { gl: "angle" } });
+  const { shots: [shot] } = await renderer.stills({ entry, comp: piece.id, frames: [piece.still] });
+  fs.writeFileSync(png, shot.buffer);
   ff(["-i", png, "-c:v", "libwebp", "-quality", "84", path.join(media, `${piece.name}.webp`)]);
   console.log(`still  ${piece.name}.webp`);
 
   if (piece.video && !process.env.STILLS_ONLY) {
     const raw = path.join(tmp, `${piece.name}.mp4`);
-    await renderMedia({ composition, serveUrl, codec: "h264", outputLocation: raw, inputProps: {}, crf: 18, concurrency: Number(process.env.CONCURRENCY) || piece.concurrency || 4, timeoutInMilliseconds: 180000, chromiumOptions: { gl: "angle" } });
+    await renderer.render({ entry, comp: piece.id, out: raw, crf: 18, workers: Number(process.env.CONCURRENCY) || piece.concurrency || undefined });
     // Web delivery: cap the long edge at 1280, CRF 26, AAC 128k, moov atom up front for instant playback.
     const long = piece.long ?? 1280; // saturated red on blue needs full size: video halves colour resolution
     const scale = composition.width >= composition.height ? `scale=${long}:-2` : `scale=-2:${long}`;
@@ -126,5 +127,6 @@ if (!filters.length || filters.some((f) => "halden-turntable".includes(f))) {
   ff(["-i", path.join(remotionDir, "public/showcase/halden/macro.jpg"), "-c:v", "libwebp", "-quality", "84", path.join(media, "halden-turntable.webp")]);
 }
 
+await renderer.close();
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(`Gallery media written to ${path.relative(root, media)}`);

@@ -115,7 +115,7 @@ Run `/perplex-studio` on its own for the full list.
 ```bash
 npm run verify                    # tests, example campaign check and visual audit
 node tools/site.mjs pull          # get the site's videos and pictures (kept off main so installs stay small)
-node docs/gallery/build.mjs tessel   # rebuild gallery pieces; needs remotion/ installed and FFmpeg
+node docs/gallery/build.mjs tessel   # rebuild gallery pieces on PERPLEX Render; needs remotion/ installed (react, react-dom, esbuild) and FFmpeg
 node tools/site.mjs publish       # put docs/ online at perplextheworld.com
 node tools/sync-film-kit.mjs      # copy remotion/ changes into the skill's film kit
 ```

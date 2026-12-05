@@ -20,7 +20,7 @@ Every brand is fictional, and nothing in `media/` was drawn by hand or made by a
 Soundtracks come from `remotion/public/showcase/<brand>/audio-cues.json` via
 `.agents/skills/perplex-studio/scripts/studio-sfx.mjs --cue-sheet`. The WAVs are regenerated on every build and are git-ignored.
 
-The showcase compositions use their own Remotion entry (`remotion/src/showcase/index.ts`). They are not part of the white-label starter, so the installers never copy them into your project.
+The showcase compositions use their own entry (`remotion/src/showcase/index.ts`) and render on PERPLEX Render (`engine/`). They are not part of the white-label starter, so the installers never copy them into your project.
 
 ## Rebuild
 
@@ -32,7 +32,7 @@ STILLS_ONLY=1 node docs/gallery/build.mjs   # skip video renders
 CONCURRENCY=2 node docs/gallery/build.mjs   # lower this if Chrome runs out of memory
 ```
 
-To preview or tweak a piece interactively, run `npx remotion studio src/showcase/index.ts` from `remotion/`.
+To preview or tweak a piece interactively, run `node engine/preview.mjs --entry remotion/src/showcase/index.ts` from the repo root.
 
 The Halden 3D plates are already committed. To re-capture them from the Three.js template:
 
