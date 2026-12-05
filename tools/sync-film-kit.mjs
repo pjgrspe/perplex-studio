@@ -76,7 +76,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const lines = src.split(/\r?\n/).filter((l) => !l.includes('"templates/film/') && !l.includes('"scripts/engine/'));
     lines.splice(lines.findIndex((l) => l.includes('"templates/threejs-studio/index.html"')), 0, ...kit.map((f) => `    "${f}"${end}`));
     lines.splice(lines.findIndex((l) => l.includes('"scripts/studio-film.mjs"')) + 1, 0, ...engine.map((f) => `    "${f}"${end}`));
-    fs.writeFileSync(p, lines.join(eol));
+    const next = lines.join(eol);
+    if (next !== src) {
+      fs.writeFileSync(p, next);
+      console.log(`${file} changed: it now lists the kit's new files. Commit it with the kit.`);
+    }
   }
   console.log(`${kit.length} files in ${KIT}, ${engine.length} in ${ENGINE}`);
 }
