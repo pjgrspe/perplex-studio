@@ -45,12 +45,20 @@ h1 i { font-style: normal; display: inline-block; }
 .say p { font-size: clamp(18px, 1.35vw, 24px); line-height: 1.38; font-weight: 550; max-width: 25em; margin: 1.3em 0 1.4em; }
 .open .btn { background: var(--ink, #fff3df); color: var(--on, #0b0b0b); }
 .now { position: absolute; left: var(--pad); bottom: 28px; font-weight: 600; text-decoration: none; }
-.spin { position: absolute; transform: translate(-50%, 0); display: flex; align-items: center; gap: 10px; padding: 11px 18px; border-radius: 30px; background: rgb(10 10 10 / 0.42); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgb(255 255 255 / 0.22); color: #fff; font-weight: 650; font-size: 16px; white-space: nowrap; pointer-events: none; transition: opacity 0.5s; }
-.spin .l { animation: nudge 1.6s ease-in-out infinite; }
-.spin .r { animation: nudge 1.6s ease-in-out infinite reverse; }
+.dial { position: absolute; transform: translate(-50%, 0); display: flex; flex-direction: column; align-items: center; gap: 12px; z-index: 2; }
+.what { display: flex; align-items: center; gap: 10px; padding: 11px 18px; border-radius: 30px; background: rgb(10 10 10 / 0.42); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgb(255 255 255 / 0.22); color: #fff; font-weight: 650; font-size: 16px; white-space: nowrap; text-decoration: none; }
+.what b { font-weight: 800; }
+.used .what svg { display: none; }
+.what[href]:hover { background: rgb(10 10 10 / 0.6); }
+.what .l { animation: nudge 1.6s ease-in-out infinite; }
+.what .r { animation: nudge 1.6s ease-in-out infinite reverse; }
 @keyframes nudge { 50% { transform: translateX(-3px); } }
-.used .spin { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .spin path { animation: none; } }
+.dots { display: flex; gap: 4px; padding: 4px 8px; border-radius: 20px; background: rgb(10 10 10 / 0.32); }
+.dots button { width: 22px; height: 22px; border: 0; padding: 0; background: none; display: grid; place-items: center; }
+.dots button::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fff; opacity: 0.45; transition: width 0.25s, opacity 0.25s; }
+.dots button[aria-current="true"]::after { width: 18px; border-radius: 4px; opacity: 1; }
+.dots button:hover::after { opacity: 0.85; }
+@media (prefers-reduced-motion: reduce) { .what path { animation: none; } }
 [hidden] { display: none !important; }
 .now:hover { text-decoration: underline; }
 
@@ -108,7 +116,8 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   .kick { margin-bottom: 0.8em; }
   .say p { margin: 0.8em 0 1em; }
   .now { bottom: 20px; font-size: 16px; }
-  .spin { font-size: 15px; padding: 9px 15px; }
+  .what { font-size: 15px; padding: 9px 15px; }
+  .dial { gap: 8px; }
   .phone { display: inline-flex; }
   .desk { display: none; }
   .how, .think { grid-template-columns: minmax(0, 1fr); }
@@ -137,8 +146,10 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
     <a class="btn desk" href="#how">Get the studio</a>
     <button class="btn phone send" type="button">Send it to my computer</button>
   </div>
-  <p class="spin" aria-hidden="true"><svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="l" d="M7 2 2 7l5 5M2 7h7"/><path class="r" d="m19 2 5 5-5 5M24 7h-7"/></svg>Drag to explore our worlds</p>
-  <a class="now" href="#work" hidden></a>
+  <div class="dial">
+    <a class="what" href="#work"><svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="l" d="M7 2 2 7l5 5M2 7h7"/><path class="r" d="m19 2 5 5-5 5M24 7h-7"/></svg><span>Drag to explore our worlds</span></a>
+    <div class="dots" role="group" aria-label="Worlds"></div>
+  </div>
 </div>
 
 <section class="how" id="how">
@@ -220,17 +231,17 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
    It moves by itself until someone takes hold of it. The film is laid out one world a second. */
 const EARTH = 3.2, FILM = 393 / 30, LOOP = EARTH + FILM, TURN = 1.15, WS = 1.5, REST = 1.1; // WS: seconds of film per world; REST: where a world sits once its ripple is done // TURN: radians of spin per second of film
 const WORLDS = [
-  ["#2a150c", "#f4dcc0", "Orrolo, a lamp shop", "gallery/orrolo/", "#fff3df", "#33201a"],
-  ["#ffffff", "#0b0b0b", "Volt, a running club", "volt-reel"],
-  ["#fbf3e6", "#1c3a2b", "Linden Row, a house for sale", "linden-reel"],
-  ["#121212", "#eeebe4", "Ninth Room, a gallery", "ninth-room-teaser"],
-  ["#12352a", "#dff5e9", "Spokewell, a bike van", "spokewell-reel"],
-  ["#1f4f9f", "#f3ebdc", "Oro, a bakery", "oro-poster"],
-  ["#fff0e0", "#2a1030", "Halo, a radio", "halo-reel"],
+  ["#2a150c", "#f4dcc0", "Orrolo · website for a lamp shop", "gallery/orrolo/", "#fff3df", "#33201a"],
+  ["#ffffff", "#0b0b0b", "Volt · Reel for a running club", "volt-reel"],
+  ["#fbf3e6", "#1c3a2b", "Linden Row · 3D listing for a house", "linden-reel"],
+  ["#121212", "#eeebe4", "Ninth Room · art direction for a gallery", "ninth-room-teaser"],
+  ["#12352a", "#dff5e9", "Spokewell · Reel for a bike repair van", "spokewell-reel"],
+  ["#1f4f9f", "#f3ebdc", "Oro · poster for a bakery", "oro-poster"],
+  ["#fff0e0", "#2a1030", "Halo · launch film for a radio", "halo-reel"],
   ["#f5f4ef", "#0b0b0b", "", ""],
 ];
 const SPACE = ["#f5f4ef", "#0b0b0b"];
-const open = $(".open"), film = $(".open video"), sky = $(".open canvas"), grab = $(".grab"), now = $(".now"), spinTip = $(".spin");
+const open = $(".open"), film = $(".open video"), sky = $(".open canvas"), grab = $(".grab"), dial = $(".dial"), what = $(".what"), label = $(".what span");
 const tall = matchMedia("(max-aspect-ratio: 4/5), (max-width: 760px)");
 let globe = null, goal = calm ? 1.2 : 0, pos = goal, lon = 0.35, speed = 0, held = null, idle = 0, shown = "", playing = false, seeking = false, want = -1, visible = true;
 
@@ -242,16 +253,27 @@ function spot() {
   const k = Math.max(W / vw, H / vh), ox = (W - vw * k) / 2, oy = (H - vh * k) / 2;
   return t ? { x: ox + 540 * k, y: oy + 672 * k, r: 356.4 * k } : { x: ox + 1276.8 * k, y: oy + 507.6 * k, r: 313.2 * k };
 }
+const dots = ["Earth", ...WORLDS.slice(0, 7).map((w) => w[2].split(" · ")[0]), "Our mark"].map((n, k) => {
+  const b = Object.assign(document.createElement("button"), { type: "button", title: n });
+  b.setAttribute("aria-label", n);
+  b.addEventListener("click", () => { touched = true; open.classList.add("used"); shown = ""; speed = 0; idle = 0; goal = k === 0 ? 0.9 : EARTH + (k - 1) * WS + REST; });
+  return b;
+});
+$(".dots").append(...dots);
 function dress(i) {
   const w = i < 0 ? SPACE : WORLDS[i], pale = tall.matches && w[4], key = `${i}${pale}`;
   if (key === shown) return;
   shown = key;
   open.style.setProperty("--ink", pale ? w[4] : w[0]);
   open.style.setProperty("--on", pale ? w[5] : w[1]);
-  const name = i < 0 ? "" : w[2];
-  now.hidden = !name;
-  spinTip.hidden = false;
-  if (name) { now.textContent = name; now.href = w[3].endsWith("/") ? w[3] : "#work"; now.dataset.play = w[3].endsWith("/") ? "" : w[3]; }
+  if (!open.classList.contains("used")) return;
+  const name = i < 0 ? "Earth · where every brand begins" : i === 7 ? "PERPLEX Studio · our mark" : w[2];
+  label.innerHTML = name.replace(/^([^·]+)·/, "<b>$1</b>·");
+  const link = i >= 0 && i < 7 ? w[3] : "";
+  what.toggleAttribute("href", Boolean(link));
+  if (link) what.href = link.endsWith("/") ? link : "#work";
+  what.dataset.play = link && !link.endsWith("/") ? link : "";
+  dots.forEach((b, k) => b.setAttribute("aria-current", String(k === i + 1)));
 }
 
 /* headline: every letter is a slice of the same globe, so it stretches and squeezes as it turns */
@@ -298,7 +320,7 @@ function frame(t) {
       // settle on a whole world, never halfway through a ripple
       if (Math.abs(speed) < 0.6 && goal > EARTH) { speed = 0; goal = settle(goal); }
     }
-    const auto = free && !calm && (idle > 2.4 || !touched) && Math.abs(goal - pos) < 0.02;
+    const auto = free && !calm && (idle > 1.6 || !touched) && Math.abs(goal - pos) < 0.02;
     if (auto && pos < EARTH) goal += dt;
     if (pos < EARTH || !auto) lon -= dt * (0.22 + (auto ? 1.6 * Math.max(0, pos - EARTH + 0.8) ** 2 : 0));
     pos += (goal - pos) * (1 - Math.exp(-dt * (held ? 14 : 9)));
@@ -335,13 +357,13 @@ function frame(t) {
     dress(k < 0 ? (pos < RIP * 0.45 && globe ? 7 : -1) : Math.min(7, Math.floor(k / WS)));
     bend += (Math.min(1, Math.abs(held ? held.v : speed) / 5) - bend) * Math.min(1, dt * 7);
     type();
-    Object.assign(spinTip.style, { left: `${c.x}px`, top: `${tall.matches ? c.y + c.r * 0.6 : Math.min(open.clientHeight - 64, c.y + c.r + 22)}px` });
+    Object.assign(dial.style, { left: `${c.x}px`, top: `${tall.matches ? c.y + c.r * 0.38 : Math.min(open.clientHeight - 64, c.y + c.r + 22)}px` });
     Object.assign(grab.style, { left: `${c.x - c.r * 1.15}px`, top: `${c.y - c.r * 1.15}px`, width: `${c.r * 2.3}px`, height: `${c.r * 2.3}px` });
   }
   requestAnimationFrame(frame);
 }
 
-grab.addEventListener("pointerdown", (e) => { grab.setPointerCapture(e.pointerId); held = { x: e.clientX, t: e.timeStamp, v: 0 }; speed = 0; goal = pos; touched = true; open.classList.add("used"); });
+grab.addEventListener("pointerdown", (e) => { grab.setPointerCapture(e.pointerId); held = { x: e.clientX, t: e.timeStamp, v: 0 }; speed = 0; goal = pos; touched = true; open.classList.add("used"); shown = ""; });
 grab.addEventListener("pointermove", (e) => {
   if (!held) return;
   const a = (e.clientX - held.x) / spot().r, d = Math.max(1, e.timeStamp - held.t) / 1000;
@@ -383,7 +405,7 @@ for (const p of document.querySelectorAll(".piece")) {
   see.observe(v);
   if (p.tagName === "BUTTON") p.addEventListener("click", () => play(p.dataset.full || p.dataset.v));
 }
-now.addEventListener("click", (e) => { if (now.dataset.play) { e.preventDefault(); play(now.dataset.play); } });
+what.addEventListener("click", (e) => { if (what.dataset.play) { e.preventDefault(); play(what.dataset.play); } });
 $("button", dlg).addEventListener("click", () => dlg.close());
 dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
 dlg.addEventListener("close", () => { big.pause(); big.removeAttribute("src"); big.load(); });
