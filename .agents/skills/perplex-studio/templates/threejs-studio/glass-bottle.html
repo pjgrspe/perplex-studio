@@ -191,7 +191,7 @@
 
     // label: screen print on the glass (canvas texture on a slightly larger partial cylinder)
     async function makeLabel() {
-      const base = new URL("../../../../../remotion/public/fonts/", location.href).href;
+      const base = new URL("../film/public/fonts/", location.href).href;
       const faces = [
         new FontFace("Inter Tight", `url(${base}InterTight-600.woff2)`, { weight: "600" }),
         new FontFace("Instrument Serif", `url(${base}InstrumentSerif-400.woff2)`, { weight: "400" }),

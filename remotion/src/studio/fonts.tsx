@@ -57,3 +57,14 @@ export const StudioFontStyles: React.FC = () => {
 
   return <style>{css}</style>;
 };
+
+/** Load the studio fonts around a composition. */
+export const withFonts = <P extends object>(C: React.ComponentType<P>) => {
+  const Wrapped: React.FC<P> = (props) => (
+    <>
+      <StudioFontStyles />
+      <C {...props} />
+    </>
+  );
+  return Wrapped;
+};

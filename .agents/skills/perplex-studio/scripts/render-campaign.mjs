@@ -194,7 +194,7 @@ export function runCli(args = process.argv.slice(2)) {
   if (!remotionDir) {
     console.error("\nRemotion project directory not found in this workspace.");
     console.error("Set up a local Remotion workspace first, then re-run render-campaign.mjs:");
-    console.error("  1. Create or copy a local `remotion/` workspace (e.g. `npx create-video@latest remotion` or clone & inspect the starter templates before copying `remotion/`).");
+    console.error("  1. Set up the workspace: node \"<skill>/scripts/studio-film.mjs\" start");
     console.error("  2. Install dependencies inside it: `cd remotion && npm install`");
     process.exit(1);
   }

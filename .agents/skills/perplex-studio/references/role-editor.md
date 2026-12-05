@@ -3,6 +3,8 @@
 ## Mission
 Bring Role 2's art direction to life in **Remotion code** across every visual & video surface — **static posts (`4:5`, `1:1`), animated carousel cards, TikToks/Reels (`9:16`), and full product/brand launch videos (`16:9`)**. Use existing starter templates when they fit, or **author bespoke React/Remotion compositions** whenever a brand needs its own visual language or video storytelling cadence.
 
+**For a film, Reel, explainer or poster with its own idea, use the [film kit](./film-kit.md).** The template slides below are for fast, regular campaign posts.
+
 ## Multi-Format Video & Post Specs
 - **Social Posts & Carousels (`1080x1350` 4:5 or `1080x1080` 1:1):** Crisp PNGs + looping MP4 cards. Card length = slide `durationSec` > storyboard `cardDurationSec` > 5s.
 - **TikToks / IG Reels / Shorts (`1080x1920` 9:16):** Beat length = `reelFramesPerSlide / fps` (default 110 frames @ 30fps). 0.3s thumb-stop hook frame. **Safe zone (single source of truth, enforced by `visual-critic.mjs`): text between y = 13% and 80% of height (250px–1536px at 1920) and clear of the lower-right 140px engagement rail.** Declare `reelTextBox: { yTop, yBottom, xRight }` on a storyboard slide to have the critic check it. `04_assets/soundtrack.wav` (or storyboard `soundtrack`) is mixed in automatically; without it the reel is silent (fine for native trending audio).

@@ -21,6 +21,7 @@ import {
   contrastRatio,
 } from "./visual-critic.mjs";
 import { checkTiming, duckGain, mix, prepareClip, resample, validateVoiceover } from "./studio-voice.mjs";
+import { copyMissing, pickFrames, staleScores } from "./studio-film.mjs";
 import { buildBrandArtifacts } from "./studio-picker.mjs";
 import { analyzeRepoBrand, buildAbsorbedProposals, lockAbsorbedBrand } from "./absorb-brand.mjs";
 
@@ -353,4 +354,30 @@ test("studio-voice places lines on beats, flags collisions and ducks music only 
   const [l] = mix([new Float32Array(88200), new Float32Array(88200)], [{ start: 1, end: 1.5, audio: clip }]);
   assert.equal(l[44000], 0);
   assert.ok(Math.max(...l.slice(50000, 60000)) > 0.1);
+});
+
+test("the film kit in the skill matches remotion/ (run: node tools/sync-film-kit.mjs)", async () => {
+  const { drift } = await import("../../tools/sync-film-kit.mjs");
+  assert.deepEqual(drift(), []);
+});
+
+test("studio-film never overwrites user files, picks valid frames and finds scores to rebuild", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "film-"));
+  const from = path.join(dir, "kit");
+  const to = path.join(dir, "mine");
+  fs.mkdirSync(path.join(from, "src"), { recursive: true });
+  fs.mkdirSync(path.join(to, "src"), { recursive: true });
+  fs.writeFileSync(path.join(from, "src/Root.tsx"), "kit");
+  fs.writeFileSync(path.join(from, "src/new.tsx"), "kit");
+  fs.writeFileSync(path.join(to, "src/Root.tsx"), "mine");
+  assert.equal(copyMissing(from, to).length, 1);
+  assert.equal(fs.readFileSync(path.join(to, "src/Root.tsx"), "utf8"), "mine");
+  assert.deepEqual(pickFrames(10, { every: "4" }), [0, 4, 8]);
+  assert.ok(pickFrames(928, {}).length <= 40);
+  assert.throws(() => pickFrames(10, { frames: "3,10" }), /between 0 and 9/);
+  fs.writeFileSync(path.join(to, "audio-cues.json"), "{}");
+  assert.equal(staleScores(to).length, 1);
+  fs.writeFileSync(path.join(to, "soundtrack.wav"), "");
+  assert.equal(staleScores(to).length, 0);
+  fs.rmSync(dir, { recursive: true, force: true });
 });
