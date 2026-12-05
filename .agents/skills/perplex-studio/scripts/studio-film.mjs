@@ -23,6 +23,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { renderCueSheetToPcm } from "./studio-sfx.mjs";
 import { kitStatus } from "./studio-beat.mjs";
+import { ffmpegPath } from "./engine/ffmpeg.mjs";
 
 const here = path.dirname(fs.realpathSync(fileURLToPath(import.meta.url)));
 const KIT = path.join(here, "../templates/film");
@@ -73,7 +74,20 @@ function scores(dir) {
       continue;
     }
     if (path.basename(cues) === "score.mjs") execFileSync(process.execPath, [path.join(here, "studio-beat.mjs"), "render", cues, "--out", out], { stdio: ["ignore", "ignore", "inherit"] });
-    else execFileSync(process.execPath, [path.join(here, "studio-sfx.mjs"), "--cue-sheet", cues, "--out", out], { stdio: ["ignore", "ignore", "inherit"] });
+    else {
+      execFileSync(process.execPath, [path.join(here, "studio-sfx.mjs"), "--cue-sheet", cues, "--out", out], { stdio: ["ignore", "ignore", "inherit"] });
+      // layer.mjs: real recorded parts (studio-beat) mixed under the film's own score, never instead of it
+      const layer = path.join(path.dirname(cues), "layer.mjs");
+      if (fs.existsSync(layer) && kitStatus().installed) {
+        const synthWav = `${out}.synth.wav`;
+        const partsWav = `${out}.layer.wav`;
+        fs.renameSync(out, synthWav);
+        execFileSync(process.execPath, [path.join(here, "studio-beat.mjs"), "render", layer, "--out", partsWav], { stdio: ["ignore", "ignore", "inherit"] });
+        execFileSync(ffmpegPath(), ["-v", "error", "-y", "-i", synthWav, "-i", partsWav, "-filter_complex", "[1]volume=0.5[d];[0][d]amix=inputs=2:normalize=0,acompressor=threshold=0.25:ratio=2.5:attack=8:release=120:makeup=1.3,alimiter=limit=0.89", "-ar", "44100", "-c:a", "pcm_s16le", out]);
+        fs.rmSync(synthWav);
+        fs.rmSync(partsWav);
+      }
+    }
     console.log(`score  ${path.relative(dir, path.dirname(cues))}`);
   }
 }
