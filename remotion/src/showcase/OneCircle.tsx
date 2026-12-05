@@ -30,7 +30,7 @@ const calm = (c: Spot): React.CSSProperties => {
 };
 
 const Orrolo: World = ({ u, c }) => {
-  const f = Math.min(WORLD_FRAMES + 14, Math.max(0, Math.round(u)));
+  const f = Math.min(44, Math.max(0, Math.round(u)));
   return <Img src={staticFile(`showcase/circle/${c.w > c.h ? "wide" : "tall"}-${String(f).padStart(2, "0")}.jpg`)} style={{ position: "absolute", width: "100%", height: "100%" }} />;
 };
 
@@ -166,15 +166,27 @@ const Mark: World = ({ u, c }) => {
 
 const SCENES: World[] = [Orrolo, Volt, Linden, Ninth, Spokewell, Oro, HaloRadio];
 
+/** Frames for each new world to spread out from the circle, like a ripple. */
+export const RIPPLE = 10;
+const ripple = (p: number) => (p < 0.5 ? 16 * p ** 5 : 1 - (-2 * p + 2) ** 5 / 2);
+
 export const OneCircle: React.FC = () => {
   const t = useTime();
   const { width: w, height: h } = useVideoConfig();
   const c: Spot = w > h ? { x: w * 0.665, y: h * 0.47, r: h * 0.29, w, h } : { x: w / 2, y: h * 0.35, r: w * 0.33, w, h };
   const i = Math.min(SCENES.length, Math.floor(t / WORLD_FRAMES));
+  const u = t - i * WORLD_FRAMES;
   const Scene = SCENES[i] ?? Mark;
+  const Before = i > 0 ? SCENES[i - 1] : null;
+  // the circle swaps on the cut; the rest of the new world grows out from its edge
+  const far = Math.hypot(Math.max(c.x, w - c.x), Math.max(c.y, h - c.y)) + 4;
+  const p = Before && u < RIPPLE ? ripple(u / RIPPLE) : 1;
   return (
     <AbsoluteFill style={{ background: "#0B0B0B", overflow: "hidden" }}>
-      <Scene u={t - i * WORLD_FRAMES} c={c} />
+      {p < 1 && Before ? <Before u={u + WORLD_FRAMES} c={c} /> : null}
+      <AbsoluteFill style={p < 1 ? { clipPath: `circle(${(c.r + (far - c.r) * p).toFixed(1)}px at ${c.x}px ${c.y}px)` } : undefined}>
+        <Scene u={u} c={c} />
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };

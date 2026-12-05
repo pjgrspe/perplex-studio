@@ -8,34 +8,34 @@ A brand-agnostic, cross-agent **Creative OS** for **Claude Code**, **Antigravity
 
 <table>
   <tr>
-    <td align="center" colspan="2"><img src="https://perplex-studio.pages.dev/gallery/media/halden-film.webp" alt="Halden Audio H-1 launch film" width="570" /><br/><sub><strong>Halden Audio</strong> — 16:9 launch film: Three.js product renders + beat-cut type + synthesized soundtrack</sub></td>
-    <td align="center"><img src="https://perplex-studio.pages.dev/gallery/media/halden-poster-dark.webp" alt="Halden H-1 poster" width="230" /><br/><sub><strong>Hardware</strong> dial — poster</sub></td>
+    <td align="center" colspan="2"><img src="https://perplextheworld.com/gallery/media/halden-film.webp" alt="Halden Audio H-1 launch film" width="570" /><br/><sub><strong>Halden Audio</strong> — 16:9 launch film: Three.js product renders + beat-cut type + synthesized soundtrack</sub></td>
+    <td align="center"><img src="https://perplextheworld.com/gallery/media/halden-poster-dark.webp" alt="Halden H-1 poster" width="230" /><br/><sub><strong>Hardware</strong> dial — poster</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="https://perplex-studio.pages.dev/gallery/media/oro-poster.webp" alt="Oro Bakehouse riso poster" width="270" /><br/><sub><strong>Oro Bakehouse</strong> — two-ink riso, SVG halftones</sub></td>
-    <td align="center"><img src="https://perplex-studio.pages.dev/gallery/media/oro-menu.webp" alt="Oro Bakehouse menu card" width="270" /><br/><sub><strong>Tactile</strong> dial — menu carousel</sub></td>
-    <td align="center"><img src="https://perplex-studio.pages.dev/gallery/media/volt-reel.webp" alt="Volt Run Club reel frame" width="230" /><br/><sub><strong>Volt Run Club</strong> — 9:16 reel locked to 128 BPM</sub></td>
+    <td align="center"><img src="https://perplextheworld.com/gallery/media/oro-poster.webp" alt="Oro Bakehouse riso poster" width="270" /><br/><sub><strong>Oro Bakehouse</strong> — two-ink riso, SVG halftones</sub></td>
+    <td align="center"><img src="https://perplextheworld.com/gallery/media/oro-menu.webp" alt="Oro Bakehouse menu card" width="270" /><br/><sub><strong>Tactile</strong> dial — menu carousel</sub></td>
+    <td align="center"><img src="https://perplextheworld.com/gallery/media/volt-reel.webp" alt="Volt Run Club reel frame" width="230" /><br/><sub><strong>Volt Run Club</strong> — 9:16 reel locked to 128 BPM</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="https://perplex-studio.pages.dev/gallery/media/ninth-room-01.webp" alt="Ninth Room poster Arcs" width="270" /><br/><sub><strong>Ninth Room</strong> — seeded generative print</sub></td>
-    <td align="center"><img src="https://perplex-studio.pages.dev/gallery/media/ninth-room-02.webp" alt="Ninth Room poster Field" width="270" /><br/><sub><strong>Editorial</strong> dial — exhibition series</sub></td>
-    <td align="center"><img src="https://perplex-studio.pages.dev/gallery/media/ninth-room-03.webp" alt="Ninth Room poster Stack" width="230" /><br/><sub>Seed 3 — <em>Stack</em></sub></td>
+    <td align="center"><img src="https://perplextheworld.com/gallery/media/ninth-room-01.webp" alt="Ninth Room poster Arcs" width="270" /><br/><sub><strong>Ninth Room</strong> — seeded generative print</sub></td>
+    <td align="center"><img src="https://perplextheworld.com/gallery/media/ninth-room-02.webp" alt="Ninth Room poster Field" width="270" /><br/><sub><strong>Editorial</strong> dial — exhibition series</sub></td>
+    <td align="center"><img src="https://perplextheworld.com/gallery/media/ninth-room-03.webp" alt="Ninth Room poster Stack" width="230" /><br/><sub>Seed 3 — <em>Stack</em></sub></td>
   </tr>
   <tr>
-    <td align="center" colspan="2"><img src="https://perplex-studio.pages.dev/gallery/media/ledgerly-trailer.webp" alt="Ledgerly product trailer" width="570" /><br/><sub><strong>Ledgerly</strong> — bookkeeping trailer art-directed as a columnar ledger; the UI is live React, not a screen capture</sub></td>
-    <td align="center"><img src="https://perplex-studio.pages.dev/gallery/media/ledgerly-ad.webp" alt="Ledgerly 4:5 ad" width="230" /><br/><sub><strong>Commercial</strong> dial — 4:5 ad</sub></td>
+    <td align="center" colspan="2"><img src="https://perplextheworld.com/gallery/media/ledgerly-trailer.webp" alt="Ledgerly product trailer" width="570" /><br/><sub><strong>Ledgerly</strong> — bookkeeping trailer art-directed as a columnar ledger; the UI is live React, not a screen capture</sub></td>
+    <td align="center"><img src="https://perplextheworld.com/gallery/media/ledgerly-ad.webp" alt="Ledgerly 4:5 ad" width="230" /><br/><sub><strong>Commercial</strong> dial — 4:5 ad</sub></td>
   </tr>
 </table>
 
-**[Open the full gallery with video and sound →](https://perplex-studio.pages.dev/gallery/)** · all brands are fictional · rebuild everything with `node docs/gallery/build.mjs`
+**[Open the full gallery with video and sound →](https://perplextheworld.com/gallery/)** · all brands are fictional · rebuild everything with `node docs/gallery/build.mjs`
 
 ### Built-in Templates — One Shared Brand File
 
 <table>
   <tr>
-    <td align="center"><img src="https://perplex-studio.pages.dev/preview/showcase-riso.png" alt="Japanese Risograph Pop-Up Poster" width="280" /><br/><sub><strong>Risograph Print Poster</strong> — Pop-Up Cafe</sub></td>
-    <td align="center"><img src="https://perplex-studio.pages.dev/preview/showcase-brutalist.png" alt="Brutalist Hardware Launch Poster" width="280" /><br/><sub><strong>Brutalist Editorial</strong> — Hardware Drop</sub></td>
-    <td align="center"><img src="https://perplex-studio.pages.dev/preview/showcase-swiss.png" alt="Swiss Zine Exhibition Poster" width="280" /><br/><sub><strong>Swiss Typographic Zine</strong> — Event Poster</sub></td>
+    <td align="center"><img src="https://perplextheworld.com/preview/showcase-riso.png" alt="Japanese Risograph Pop-Up Poster" width="280" /><br/><sub><strong>Risograph Print Poster</strong> — Pop-Up Cafe</sub></td>
+    <td align="center"><img src="https://perplextheworld.com/preview/showcase-brutalist.png" alt="Brutalist Hardware Launch Poster" width="280" /><br/><sub><strong>Brutalist Editorial</strong> — Hardware Drop</sub></td>
+    <td align="center"><img src="https://perplextheworld.com/preview/showcase-swiss.png" alt="Swiss Zine Exhibition Poster" width="280" /><br/><sub><strong>Swiss Typographic Zine</strong> — Event Poster</sub></td>
   </tr>
 </table>
 
@@ -43,8 +43,8 @@ A brand-agnostic, cross-agent **Creative OS** for **Claude Code**, **Antigravity
 
 <table>
   <tr>
-    <td align="center"><img src="https://perplex-studio.pages.dev/preview/showcase-picker.png" alt="Interactive Visual Art-Direction Picker" width="425" /><br/><sub><strong>Interactive Art-Direction Picker</strong> — Live browser studio UI + 5 Energy Dials (<code>studio-picker.mjs</code>)</sub></td>
-    <td align="center"><img src="https://perplex-studio.pages.dev/preview/showcase-video-16x9.png" alt="16:9 Broadcast Launch Trailer Frame" width="425" /><br/><sub><strong>16:9 Broadcast Launch Trailer</strong> — Physics motion + beat-synced WAV SFX + Frame-0 poster baking</sub></td>
+    <td align="center"><img src="https://perplextheworld.com/preview/showcase-picker.png" alt="Interactive Visual Art-Direction Picker" width="425" /><br/><sub><strong>Interactive Art-Direction Picker</strong> — Live browser studio UI + 5 Energy Dials (<code>studio-picker.mjs</code>)</sub></td>
+    <td align="center"><img src="https://perplextheworld.com/preview/showcase-video-16x9.png" alt="16:9 Broadcast Launch Trailer Frame" width="425" /><br/><sub><strong>16:9 Broadcast Launch Trailer</strong> — Physics motion + beat-synced WAV SFX + Frame-0 poster baking</sub></td>
   </tr>
 </table>
 
