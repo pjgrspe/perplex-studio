@@ -94,3 +94,8 @@ Format: **Mistake** → **Rule** → *Check*.
 - **Mistake:** given a five-line brief that said "no brand yet", a fresh agent went straight to setup and design. It never asked whether the owner had a logo or colours to match, never offered the direction picker, and decided the look alone. The film kit said "if the user wants to choose, run init", so silence read as "you decide".
 - **Rule:** with no brand files, the default is to ask, once and before any setup: is there an existing brand to match, do you want to pick a direction (the picker) or shall I decide, and anything the film must say that the brief lacks. Skip it only when the user said "you decide" or nobody can answer.
 - **Check:** in a fresh run's log, the agent's first message to the user comes before any `studio-film.mjs start` and contains those questions, unless the brief waived them.
+
+### A fresh agent's three scenes were the same shot in different light
+- **Mistake:** in the first Five Lines run (Wrenwater), every scene framed the same warehouse from the same distance; only the time of day and the painted words changed. The end card then held still for 5 seconds. It looked lovely in stills and like one slow shot in motion. The agent also never offered the real-sample score, because the film guide only described the synth.
+- **Rule:** each seam changes the shot size, the angle or the subject. The end card keeps moving. The film kit's first questions include the music kit when it isn't installed, and a `score.mjs` beside the film renders through `studio-beat` automatically.
+- **Check:** on the contact sheet, no two scenes share the same framing; nothing on screen is frozen for more than 2 seconds.

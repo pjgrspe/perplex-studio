@@ -381,6 +381,10 @@ test("studio-film never overwrites user files, picks valid frames and finds scor
   assert.equal(staleScores(to).length, 1);
   fs.writeFileSync(path.join(to, "soundtrack.wav"), "");
   assert.equal(staleScores(to).length, 0);
+  // a real-sample score beside the cue sheet wins, and a newer one makes the soundtrack stale
+  fs.writeFileSync(path.join(to, "score.mjs"), "export {}");
+  fs.utimesSync(path.join(to, "soundtrack.wav"), new Date(0), new Date(0));
+  assert.deepEqual(staleScores(to).map((f) => path.basename(f)), ["score.mjs"]);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 

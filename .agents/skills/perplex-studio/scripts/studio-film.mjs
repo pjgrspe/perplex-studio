@@ -10,7 +10,8 @@
  *   studio-film.mjs render <Id> [--out film.mp4] [--voice] [--concurrency 2]    --voice also makes a narrated copy
  *   studio-film.mjs key <name>                          find the musical key least like your other films
  *
- * Scores: any public/**\/audio-cues.json is turned into soundtrack.wav beside it when it changes.
+ * Scores: any public/**\/audio-cues.json (synth, studio-sfx) or score.mjs (real samples, studio-beat) is turned into
+ * soundtrack.wav beside it when it changes. A score.mjs wins when a folder has both.
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -40,13 +41,15 @@ export function copyMissing(from, to, added = []) {
   return added;
 }
 
-/** Cue sheets whose soundtrack is missing or older than the sheet. */
+/** Score files (score.mjs or audio-cues.json) whose soundtrack is missing or older than the score. score.mjs wins in a folder with both. */
 export function staleScores(publicDir) {
   if (!fs.existsSync(publicDir)) return [];
-  return fs
+  const all = fs
     .readdirSync(publicDir, { recursive: true })
     .map((f) => path.join(publicDir, String(f)))
-    .filter((f) => path.basename(f) === "audio-cues.json")
+    .filter((f) => ["audio-cues.json", "score.mjs"].includes(path.basename(f)));
+  return all
+    .filter((f) => path.basename(f) === "score.mjs" || !all.includes(path.join(path.dirname(f), "score.mjs")))
     .filter((f) => {
       const wav = path.join(path.dirname(f), "soundtrack.wav");
       return !fs.existsSync(wav) || fs.statSync(wav).mtimeMs < fs.statSync(f).mtimeMs;
@@ -55,7 +58,9 @@ export function staleScores(publicDir) {
 
 function scores(dir) {
   for (const cues of staleScores(path.join(dir, "public"))) {
-    execFileSync(process.execPath, [path.join(here, "studio-sfx.mjs"), "--cue-sheet", cues, "--out", path.join(path.dirname(cues), "soundtrack.wav")], { stdio: ["ignore", "ignore", "inherit"] });
+    const out = path.join(path.dirname(cues), "soundtrack.wav");
+    if (path.basename(cues) === "score.mjs") execFileSync(process.execPath, [path.join(here, "studio-beat.mjs"), "render", cues, "--out", out], { stdio: ["ignore", "ignore", "inherit"] });
+    else execFileSync(process.execPath, [path.join(here, "studio-sfx.mjs"), "--cue-sheet", cues, "--out", out], { stdio: ["ignore", "ignore", "inherit"] });
     console.log(`score  ${path.relative(dir, path.dirname(cues))}`);
   }
 }

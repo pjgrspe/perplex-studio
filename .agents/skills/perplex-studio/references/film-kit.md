@@ -15,6 +15,7 @@ If it does not, **stop and ask before any setup or design**, in one short messag
 1. **Existing brand?** "Do you already have a logo, colours, a website or an Instagram I should match?" If they have one, use it (`absorb` for a repo or site, or the files they send). Never invent a brand over a real one. Skip this question if the brief already says "no brand yet".
 2. **Direction:** "Want to pick the look? I'll open a page with 3 or 4 directions made for your business. Or I can decide." If they want to pick, write 3 or 4 directions that are genuinely different and specific to this business, then run `init` (`studio-picker.mjs --proposals p.json`) and wait for LOCK.
 3. **Anything missing that the film must say,** such as the offer, the call to action or the link. Ask only if the brief doesn't already give it.
+4. **Music, if the kit is not installed** (`studio-beat.mjs status`): "Want real recorded music (drums, strings, voices)? It's a one-time 20 MB download. Or I'll compose it with the built-in synth." On a yes, run `studio-beat.mjs kit --yes`.
 
 Then decide everything else yourself (idea, shots, type, music) and don't ask again until you show the result.
 
@@ -41,11 +42,11 @@ They are in `remotion/src/showcase/`. `studio-film.mjs list` shows their names a
 
 ## Make the film
 1. **Idea.** Write one sentence: what is sold, to whom, and the single picture that proves it. If the picture would suit any other brand, find another.
-2. **Shot plan** by beats, as a comment at the top of `remotion/src/films/<Name>.tsx` ([motion-craft](./motion-craft.md) §1). Pick a BPM whose beat is a whole number of frames: `bpm = 1800 / framesPerBeat` at 30 fps.
+2. **Shot plan** by bars and beats, as a comment at the top of `remotion/src/films/<Name>.tsx` ([motion-craft](./motion-craft.md) §1). **Every scene is a different shot:** change the shot size, the angle or the subject at each seam (a wide of the place, a close-up of the product, the customer's point of view). Changing only the light or the words on one framing reads as one long shot. The end card keeps moving too (a drift, a light, the product still working); never hold a frozen frame for more than 2 seconds. Pick a BPM whose beat is a whole number of frames: `bpm = 1800 / framesPerBeat` at 30 fps.
 3. **Build** with `src/studio/motion.tsx` and `withFonts` from `src/studio/fonts`. For 3D use `<Stage3D>`: any three.js page in `public/` (load `3d/vendor/three.js`; no network needed). Real sets define `window.draw(seconds)` so the page stays open. Put the words on real surfaces in the scene (a wall, a van, a sign) rather than floating over it.
    **Fonts:** every brand gets its own. Download an open-licence `.woff2` (Google Fonts or `@fontsource` on npm) into `public/films/<name>/` and load it the way `Sandlark.tsx` does with `DisplayFont`.
 4. **Register** it in `src/Root.tsx` with a `<Composition>`.
-5. **Score** it: put `audio-cues.json` in `public/films/<name>/` ([motion-choreography](./motion-choreography.md)). The kit turns it into `soundtrack.wav` by itself. Run `studio-film.mjs key <name>` so it does not sound like your last film. Play it with `<Audio src={staticFile("films/<name>/soundtrack.wav")} />`.
+5. **Score** it ([motion-choreography](./motion-choreography.md) §4). With the sample kit installed, write `public/films/<name>/score.mjs` (start from `$SKILL/templates/beat/example-trap.mjs`, pick a genre that fits the brand, and run `studio-beat.mjs check` on it). Otherwise write `audio-cues.json` for the built-in synth and run `studio-film.mjs key <name>` so it does not sound like your last film. Either way the kit turns it into `soundtrack.wav` by itself. Play it with `<Audio src={staticFile("films/<name>/soundtrack.wav")} />`.
 6. **Check** it, fix it, check again (below).
 7. **Render.** Add `--voice` for a narrated copy when there is a `voiceover.json` beside the score ([engine-adapters](./engine-adapters.md) §4).
 
