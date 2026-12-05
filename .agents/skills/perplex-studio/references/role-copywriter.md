@@ -36,3 +36,6 @@ Immediately after writing `03_copy.json` and `caption.txt`, run:
 node "$SKILL/scripts/validate-campaign.mjs" content-studio/campaigns/<campaign>
 ```
 Fix every error before handing off to Visual Director or Code Editor.
+
+## Sounds like a person
+`validate-campaign.mjs` warns when copy reads as machine-written: a contrast reveal ("It's not X. It's Y"), "not just X, but Y", a question it answers itself, a colon reveal ("The best part: ..."), a "no X, no Y, no Z" list, an engagement-bait closer, or four one-line sentences in a row. Rewrite each one as a plain statement of what the reader gets. In a caption, state the problem plainly; never as a contrast.

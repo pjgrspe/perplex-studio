@@ -42,6 +42,36 @@ const VALID_TEMPLATES = new Set([
 const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
 const EM_EN_DASH_RE = /[—–]/;
 
+/**
+ * Patterns that make copy read as machine-written, whatever the words. Each returns a plain reason.
+ * Written for PERPLEX Studio; the list of tells was informed by coreyhaines31/marketingskills (MIT).
+ */
+const AI_TELLS = [
+  [/\b(it'?s|this is|that'?s|we'?re)\s+not\s+(just\s+|only\s+)?[^.?!\n]{1,48}[.,;]\s*(it'?s|this is|that'?s|we'?re)\b/i, 'a contrast reveal ("It\'s not X. It\'s Y"): say what it is'],
+  [/\bnot (just|only) (a |an )?[^.?!,\n]{1,32}, but\b/i, 'a "not just X, but Y" contrast: say what it is'],
+  [/\b[A-Za-z][^.?!\n]{0,40}\?\s+(because|simple|easy|the answer|here'?s why|it'?s simple)\b/i, "a question it answers itself: just say the answer"],
+  [/\b(the secret|the result|the truth|the best part|the kicker|here'?s the thing|plot twist)\s*[:?]/i, 'a colon reveal ("The best part: ..."): say it plainly'],
+  [/\bno [a-z]+, no [a-z]+,? (and )?no\b/i, 'a "no X, no Y, no Z" list: lead with what they get'],
+  [/(\bagree\?|\bthoughts\?|\bwhat do you think\?|\btag (a friend|someone)\b|\bsmash that\b|\blet me know in the comments\b|\bwho else\b)/i, "an engagement-bait closer: end on one real action"],
+];
+
+/** Reasons a piece of copy reads as AI-written. Empty when it reads as a person. */
+export function aiTells(text) {
+  const t = String(text || "");
+  const found = AI_TELLS.filter(([re]) => re.test(t)).map(([, why]) => why);
+  // one short sentence per line, line after line ("broetry")
+  const lines = t.split(/\n/).map((l) => l.trim()).filter(Boolean);
+  let run = 0;
+  for (const l of lines) {
+    run = l.split(/\s+/).length <= 7 && !/^#/.test(l) ? run + 1 : 0;
+    if (run >= 4) {
+      found.push("four or more one-line sentences in a row: write it as a paragraph");
+      break;
+    }
+  }
+  return found;
+}
+
 function countWords(text) {
   return String(text || "")
     .trim()
@@ -252,6 +282,9 @@ export function validateCampaign({ campaignDir, brandTokensPath, strictAssets = 
         if (banEmDash && EM_EN_DASH_RE.test(text)) {
           errors.push(`${field} contains forbidden em-dash or en-dash: "${text}"`);
         }
+        for (const why of aiTells(text)) {
+          warnings.push(`${field} reads as AI-written, ${why}: "${text.slice(0, 90)}"`);
+        }
         const lower = text.toLowerCase();
         for (const phrase of bannedPhrases) {
           const wordRe = new RegExp(`\\b${phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
@@ -267,6 +300,9 @@ export function validateCampaign({ campaignDir, brandTokensPath, strictAssets = 
   if (caption) {
     if (banEmDash && EM_EN_DASH_RE.test(caption)) {
       errors.push("caption.txt contains forbidden em-dash or en-dash");
+    }
+    for (const why of aiTells(caption)) {
+      warnings.push(`caption.txt reads as AI-written: ${why}`);
     }
     const lowerCap = caption.toLowerCase();
     for (const phrase of bannedPhrases) {

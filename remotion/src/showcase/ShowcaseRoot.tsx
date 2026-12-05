@@ -2,6 +2,7 @@ import React from "react";
 import { Composition } from "remotion";
 import { withFonts } from "../studio/fonts";
 import { CIRCLE_FRAMES, OneCircle } from "./OneCircle";
+import { WORLD_REEL_FRAMES, WorldReel } from "./WorldReel";
 import { ExamplesRoot } from "./ExamplesRoot";
 import { HALDEN_FRAMES, HaldenFilm, HaldenPoster } from "./Halden";
 import { HALO_FRAMES, HaloAd, HaloReel } from "./HaloRadio";
@@ -36,11 +37,13 @@ const HaloAdF = withFonts(HaloAd);
 const HaloReelF = withFonts(HaloReel);
 
 const OneCircleF = withFonts(OneCircle);
+const WorldReelF = withFonts(WorldReel);
 
 export const ShowcaseRoot: React.FC = () => (
   <>
     <ExamplesRoot />
     <Composition id="OneCircleWide" component={OneCircleF} width={1920} height={1080} fps={30} durationInFrames={CIRCLE_FRAMES} />
+    <Composition id="WorldReel" component={WorldReelF} width={1080} height={1920} fps={30} durationInFrames={WORLD_REEL_FRAMES} />
     <Composition id="OneCircleTall" component={OneCircleF} width={1080} height={1920} fps={30} durationInFrames={CIRCLE_FRAMES} />
     <Composition id="HaldenPosterDark" component={HaldenPosterF} width={1080} height={1350} fps={30} durationInFrames={1} defaultProps={{ variant: "dark" as const }} />
     <Composition id="HaldenPosterLight" component={HaldenPosterF} width={1080} height={1350} fps={30} durationInFrames={1} defaultProps={{ variant: "light" as const }} />

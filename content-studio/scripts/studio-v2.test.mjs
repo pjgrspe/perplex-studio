@@ -22,6 +22,7 @@ import {
 } from "./visual-critic.mjs";
 import { checkTiming, duckGain, mix, prepareClip, resample, validateVoiceover } from "./studio-voice.mjs";
 import { copyMissing, pickFrames, staleScores } from "./studio-film.mjs";
+import { aiTells } from "./validate-campaign.mjs";
 import { buildBrandArtifacts } from "./studio-picker.mjs";
 import { analyzeRepoBrand, buildAbsorbedProposals, lockAbsorbedBrand } from "./absorb-brand.mjs";
 
@@ -380,4 +381,11 @@ test("studio-film never overwrites user files, picks valid frames and finds scor
   fs.writeFileSync(path.join(to, "soundtrack.wav"), "");
   assert.equal(staleScores(to).length, 0);
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("aiTells flags copy that reads as machine-written and passes plain copy", () => {
+  for (const t of ["It's not a template. It's a studio.", "Not just a tool, but a partner.", "Why does it work? Simple: the light.", "The best part: it is free.", "No fees, no setup, no stress.", "Agree? Let me know in the comments.", "One.\nTwo words.\nThree more words.\nAnd four here."]) {
+    assert.ok(aiTells(t).length > 0, t);
+  }
+  assert.deepEqual(aiTells("Every world in this video was made by one studio. It is free, link in bio."), []);
 });
