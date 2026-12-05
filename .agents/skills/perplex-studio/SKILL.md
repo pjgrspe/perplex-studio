@@ -37,6 +37,7 @@ description: >-
 | `web <target>` | 5B Web & Brand Apps | [role-web-app](./references/role-web-app.md) | Token-locked site/app, checked on mobile + desktop |
 | `package <campaign>` | 6 Funnel Packager | [role-funnel](./references/role-funnel.md) | `06_funnel/` |
 | `verify <campaign>` | QA | [campaign-schema](./references/campaign-schema.md), [lessons](./references/lessons.md) | `validate-campaign.mjs <dir> --strict-assets` + `visual-critic.mjs audit <dir>` |
+| `beat <campaign>` | Optional real-sample score | [motion-choreography](./references/motion-choreography.md) §4 Mode R | `studio-beat.mjs check` then `render` → `soundtrack.wav`. Ask before `kit --yes` (20 MB) |
 | `voice <campaign>` | Optional voiceover | [engine-adapters](./references/engine-adapters.md) §4 | `studio-voice.mjs make` → narrated mix. Ask before installing any engine |
 | `engines` | Setup | [engine-adapters](./references/engine-adapters.md) | `detect-engines.mjs [--json]` |
 | `ship <topic>` | All | as each step needs | Full pipeline; stop for user approval after Art Direction and after Copy |

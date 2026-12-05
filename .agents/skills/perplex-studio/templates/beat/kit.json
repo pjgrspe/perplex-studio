@@ -1,0 +1,549 @@
+{
+  "version": 1,
+  "license": "CC0 1.0 (public domain); credits are a courtesy",
+  "base": "https://perplextheworld.com/kit/v1/",
+  "samples": {
+    "808": {
+      "file": "808.wav",
+      "role": "bass",
+      "about": "short 808 hit",
+      "bytes": 264678,
+      "sha256": "e232871fdb4f3fd9d233bf838a724ef4212b07b108d457c5f9afacc99b2acf5b",
+      "credit": {
+        "title": "Distorted 808.wav",
+        "by": "dantheman5491",
+        "source": "https://freesound.org/people/dantheman5491/sounds/47928/"
+      }
+    },
+    "kick": {
+      "file": "kick.wav",
+      "role": "drums",
+      "about": "808-style kick",
+      "bytes": 173286,
+      "sha256": "b1df960b3bfc11148cf68b1065f22e04d0f58c9a15f50d4f567ca8464babc88f",
+      "credit": {
+        "title": "808 Kick (wav format)",
+        "by": "Elektronikz",
+        "source": "https://freesound.org/people/Elektronikz/sounds/190942/"
+      }
+    },
+    "kick2": {
+      "file": "kick2.wav",
+      "role": "drums",
+      "about": "punchy kick",
+      "bytes": 211758,
+      "sha256": "8b22b7e68eb4da6a6ecc220bfff8b3eae0eac857ad7fab543e40c1d2168edd46",
+      "credit": {
+        "title": "808 Deep kick",
+        "by": "EKVelika",
+        "source": "https://freesound.org/people/EKVelika/sounds/208447/"
+      }
+    },
+    "snare": {
+      "file": "snare.wav",
+      "role": "drums",
+      "about": "snare",
+      "bytes": 211758,
+      "sha256": "6f234601a4bb205f5f080577530663d89e1cd53a87caff84a21cf8774a937f5e",
+      "credit": {
+        "title": "snare trap.wav",
+        "by": "dflee4",
+        "source": "https://freesound.org/people/dflee4/sounds/278983/"
+      }
+    },
+    "snare2": {
+      "file": "snare2.wav",
+      "role": "drums",
+      "about": "trap snare",
+      "bytes": 56778,
+      "sha256": "b8aa824ab1538debaccee36f9f8fe1609b8cc49a0b6b659c1794b8c8359a17e4",
+      "credit": {
+        "title": "AI_Snare 20.wav",
+        "by": "AlexIero_1",
+        "source": "https://freesound.org/people/AlexIero_1/sounds/387186/"
+      }
+    },
+    "clap": {
+      "file": "clap.wav",
+      "role": "drums",
+      "about": "clap",
+      "bytes": 99982,
+      "sha256": "18d4696f99de847e2dbc6d921aecb7db4904d41d0fed854e8d550c37029844b9",
+      "credit": {
+        "title": "never be clap.wav",
+        "by": "kendallbear",
+        "source": "https://freesound.org/people/kendallbear/sounds/147597/"
+      }
+    },
+    "clap2": {
+      "file": "clap2.wav",
+      "role": "drums",
+      "about": "layered clap",
+      "bytes": 73982,
+      "sha256": "02aeafeeee5bc7283860f0fcf89bd80dfadbcd3487815b014bcd6d4417574cdb",
+      "credit": {
+        "title": "Fat clap",
+        "by": "deleted_user_2906614",
+        "source": "https://freesound.org/people/deleted_user_2906614/sounds/239906/"
+      }
+    },
+    "snap": {
+      "file": "snap.wav",
+      "role": "drums",
+      "about": "finger snap",
+      "bytes": 101866,
+      "sha256": "59682285d9595d020bc571f07ea44a8b3b0e26e082cabdab07265271b37203a3",
+      "credit": {
+        "title": "Finger Snap",
+        "by": "dastudiospr",
+        "source": "https://freesound.org/people/dastudiospr/sounds/496088/"
+      }
+    },
+    "hat": {
+      "file": "hat.wav",
+      "role": "drums",
+      "about": "closed hat",
+      "bytes": 29974,
+      "sha256": "7317e113e356c8d0c5f3fe1be2c4a32d72ef46c4b6acf0cec3e086e07024f876",
+      "credit": {
+        "title": "[Drums]  hi hat",
+        "by": "waveplaySFX",
+        "source": "https://freesound.org/people/waveplaySFX/sounds/250530/"
+      }
+    },
+    "hat2": {
+      "file": "hat2.wav",
+      "role": "drums",
+      "about": "closed hat, brighter",
+      "bytes": 47906,
+      "sha256": "ba737a21f6ab11c5730fab66063e455d5c4ad0b1e5b374cd032233a1a1242a7a",
+      "credit": {
+        "title": "Zildjian A Custom Hi-Hat Cymbals Closed Hit.WAV",
+        "by": "pjcohen",
+        "source": "https://freesound.org/people/pjcohen/sounds/45664/"
+      }
+    },
+    "ohat": {
+      "file": "ohat.wav",
+      "role": "drums",
+      "about": "open hat",
+      "bytes": 79350,
+      "sha256": "a56a7680a9d23a41c6c5ed8a368676ea5ce5d6a03be87b8d785b53e67f0aaece",
+      "credit": {
+        "title": "5.wav",
+        "by": "PSYCHO BOOMER",
+        "source": "https://freesound.org/people/PSYCHO BOOMER/sounds/42548/"
+      }
+    },
+    "808long": {
+      "file": "808long.wav",
+      "role": "bass",
+      "about": "long 808, A1",
+      "midi": 33,
+      "bytes": 705678,
+      "sha256": "f91a24cd63978a0a6b3570d5e35d345dd852561340b46e245a4db57be02893d4",
+      "credit": {
+        "title": "808bass.wav",
+        "by": "infestedpasta",
+        "source": "https://freesound.org/people/infestedpasta/sounds/376206/"
+      }
+    },
+    "piano": {
+      "file": "piano.wav",
+      "role": "keys",
+      "about": "felt piano, C5",
+      "midi": 72,
+      "bytes": 271822,
+      "sha256": "8a575e730a5acd982e9563f942750122556b731638c53b6a4ec9e971a9616477",
+      "credit": {
+        "title": "Piano C.wav",
+        "by": "pinkyfinger",
+        "source": "https://freesound.org/people/pinkyfinger/sounds/68441/"
+      }
+    },
+    "musicbox": {
+      "file": "musicbox.wav",
+      "role": "keys",
+      "about": "music box, F#6",
+      "midi": 90,
+      "bytes": 439970,
+      "sha256": "b8d8f85f889d23f71bb82d1d70adf514e28b50f88efdca5196c8813706264c76",
+      "credit": {
+        "title": "Music box note",
+        "by": "thomasjaunism",
+        "source": "https://freesound.org/people/thomasjaunism/sounds/218459/"
+      }
+    },
+    "metal": {
+      "file": "metal.wav",
+      "role": "keys",
+      "about": "metallophone, E4",
+      "midi": 64,
+      "bytes": 705678,
+      "sha256": "ae6f8abf3ee80c7bd613ebc35546ea0c6dfbba611c907c57186206195302cf7a",
+      "credit": {
+        "title": "Metallophone E Note",
+        "by": "ThodorisV",
+        "source": "https://freesound.org/people/ThodorisV/sounds/193503/"
+      }
+    },
+    "celloG2": {
+      "file": "celloG2.wav",
+      "role": "strings",
+      "about": "cello, G2",
+      "midi": 43,
+      "bytes": 882078,
+      "sha256": "98e3a8814ffb978a7c88d4f386b91cb8c37f5e8923ed7c1a745f1d74fbfbe10b",
+      "credit": {
+        "title": "G2.wav",
+        "by": "smoseson",
+        "source": "https://freesound.org/people/smoseson/sounds/48028/"
+      }
+    },
+    "violin": {
+      "file": "violin.wav",
+      "role": "strings",
+      "about": "violin, G5",
+      "midi": 79,
+      "bytes": 882078,
+      "sha256": "53d0bdcdbf397e51a7cd40a7d041affb10244668817159c8a62a68894bcf263c",
+      "credit": {
+        "title": "Violin Section - vibrato sustain - F#5 (VlnEns_susVib_G4_v2.wav)",
+        "by": "sgossner",
+        "source": "https://freesound.org/people/sgossner/sounds/374598/"
+      }
+    },
+    "flute": {
+      "file": "flute.wav",
+      "role": "winds",
+      "about": "flute, D#4",
+      "midi": 63,
+      "bytes": 705678,
+      "sha256": "e84ee34319331799df4b5ea4d41125d9158ef7e0df6fdb866b72cc5eafda800c",
+      "credit": {
+        "title": "flute_note_tremolo.wav",
+        "by": "hellska",
+        "source": "https://freesound.org/people/hellska/sounds/328727/"
+      }
+    },
+    "fluteC": {
+      "file": "fluteC.wav",
+      "role": "winds",
+      "about": "breathy flute phrase",
+      "bytes": 705678,
+      "sha256": "0ca3fb9f5c3a01795ca8ece7714460f55267987029bf105f02e158ee20cbf5ec",
+      "credit": {
+        "title": "Flute Play C - 14.wav",
+        "by": "cms4f",
+        "source": "https://freesound.org/people/cms4f/sounds/159136/"
+      }
+    },
+    "horns": {
+      "file": "horns.wav",
+      "role": "brass",
+      "about": "horn section, A#4",
+      "midi": 70,
+      "bytes": 303458,
+      "sha256": "cef4245cd1e8caa1bb6c69a41f627b3e6540795526ee01ebb4a06f76b78984b5",
+      "credit": {
+        "title": "Horn Stabs Entrance",
+        "by": "bevibeldesign",
+        "source": "https://freesound.org/people/bevibeldesign/sounds/350433/"
+      }
+    },
+    "hornhit": {
+      "file": "hornhit.wav",
+      "role": "brass",
+      "about": "brass stab",
+      "bytes": 352878,
+      "sha256": "7d971387fd10ef766622cf54d49b86e545966de1a69a93fbe606d3d6c2e8c67e",
+      "credit": {
+        "title": "Cinematic Hit With Horns.wav",
+        "by": "DeVern",
+        "source": "https://freesound.org/people/DeVern/sounds/427803/"
+      }
+    },
+    "orch": {
+      "file": "orch.wav",
+      "role": "fx",
+      "about": "orchestra hit",
+      "bytes": 529278,
+      "sha256": "7d7849d46572f39f3aacc63908b0236b7ddafae7bb3bb46c2232561f42b92cb0",
+      "credit": {
+        "title": "Orchestra Stab.mp3",
+        "by": "FastForwardSoundEffects",
+        "source": "https://freesound.org/people/FastForwardSoundEffects/sounds/262448/"
+      }
+    },
+    "femaah": {
+      "file": "femaah.wav",
+      "role": "voice",
+      "about": "female 'ah', G#4",
+      "midi": 68.25,
+      "bytes": 882078,
+      "sha256": "b79aca0418dd3786553889f17c46b475d64ff3fa77b458f93605f1f98095c20b",
+      "credit": {
+        "title": "Aaahh",
+        "by": "maurolupo",
+        "source": "https://freesound.org/people/maurolupo/sounds/211628/"
+      }
+    },
+    "choirah": {
+      "file": "choirah.wav",
+      "role": "voice",
+      "about": "choir 'ah', C4",
+      "midi": 59.88,
+      "bytes": 882078,
+      "sha256": "64ff5b706d0eb494fcf7faf418d9f4e57250b96c77969e15cd573048b88aa889",
+      "credit": {
+        "title": "AHHHH",
+        "by": "random_intruder",
+        "source": "https://freesound.org/people/random_intruder/sounds/392172/"
+      }
+    },
+    "uuh": {
+      "file": "uuh.wav",
+      "role": "voice",
+      "about": "male 'uuh', F#4",
+      "midi": 65.69,
+      "bytes": 882078,
+      "sha256": "a469ce9f11a3a42ab04c1e5e758f842394b92c6b948b709d430007faa9d98dec",
+      "credit": {
+        "title": "Uuuhh",
+        "by": "maurolupo",
+        "source": "https://freesound.org/people/maurolupo/sounds/211629/"
+      }
+    },
+    "laa": {
+      "file": "laa.wav",
+      "role": "voice",
+      "about": "female 'laa', G#4 (for chops)",
+      "midi": 67.57,
+      "bytes": 705678,
+      "sha256": "0ec163ff551a79b52974095a945d1906432fbb74a11dc8804ce3eb48f37d61bc",
+      "credit": {
+        "title": "Girl sings &quot;Laa&quot;",
+        "by": "maurolupo",
+        "source": "https://freesound.org/people/maurolupo/sounds/213259/"
+      }
+    },
+    "choir": {
+      "file": "choir.wav",
+      "role": "voice",
+      "about": "choir, B4",
+      "midi": 71.24,
+      "bytes": 419030,
+      "sha256": "8e3b4de46cb608caab7b8177c7c116dcfee431199caefb3ce5cebcf0abca88ae",
+      "credit": {
+        "title": "Short Choir",
+        "by": "Breviceps",
+        "source": "https://freesound.org/people/Breviceps/sounds/444491/"
+      }
+    },
+    "choirchord": {
+      "file": "choirchord.wav",
+      "role": "voice",
+      "about": "choir chord, E major",
+      "midi": 64,
+      "bytes": 882078,
+      "sha256": "545968290600485074470581742d479651a34c45744d2a2f1f7714398a36252f",
+      "credit": {
+        "title": "Choir of Voices - Single Chord",
+        "by": "bone666138",
+        "source": "https://freesound.org/people/bone666138/sounds/274121/"
+      }
+    },
+    "hallelujah": {
+      "file": "hallelujah.wav",
+      "role": "voice",
+      "about": "choir phrase",
+      "bytes": 705678,
+      "sha256": "ba8351b2c179004bd8585430cd5cf5671eefd50ae1708fa254aafe6c0eb1892f",
+      "credit": {
+        "title": "hallelujah",
+        "by": "magixmusic",
+        "source": "https://freesound.org/people/magixmusic/sounds/187470/"
+      }
+    },
+    "hey": {
+      "file": "hey.wav",
+      "role": "voice",
+      "about": "crowd 'hey'",
+      "bytes": 228386,
+      "sha256": "807e544e78e84a75938d7dadb267ac805e6fff4c08c24945c38b1266e018eb90",
+      "credit": {
+        "title": "Men Shouting Hey.wav",
+        "by": "Jace",
+        "source": "https://freesound.org/people/Jace/sounds/57204/"
+      }
+    },
+    "hey2": {
+      "file": "hey2.wav",
+      "role": "voice",
+      "about": "shouted 'hey'",
+      "bytes": 158082,
+      "sha256": "5a9326ef28934554742c8f448ec0afb00d6bdfdac68cfede66f1601b3007af4a",
+      "credit": {
+        "title": "Trap_Hey",
+        "by": "SVProducties",
+        "source": "https://freesound.org/people/SVProducties/sounds/390533/"
+      }
+    },
+    "impact": {
+      "file": "impact.wav",
+      "role": "fx",
+      "about": "cinematic impact",
+      "bytes": 705678,
+      "sha256": "0afa208ad4b9f780ad7eec1e28ae8995705e92821d80e184b12e0913e01293b5",
+      "credit": {
+        "title": "Cinematic Impact",
+        "by": "deleted_user_3277771",
+        "source": "https://freesound.org/people/deleted_user_3277771/sounds/177242/"
+      }
+    },
+    "impactlow": {
+      "file": "impactlow.wav",
+      "role": "fx",
+      "about": "low boom",
+      "bytes": 705678,
+      "sha256": "7c495ae81aba5d92b5dbd664a47c065039845944830534a7a959e4a3d10854a9",
+      "credit": {
+        "title": "Cinematic Low Pitch Impact",
+        "by": "Jofae",
+        "source": "https://freesound.org/people/Jofae/sounds/408141/"
+      }
+    },
+    "subdrop": {
+      "file": "subdrop.wav",
+      "role": "fx",
+      "about": "sub drop",
+      "bytes": 529278,
+      "sha256": "2deb829e401a1b08eda217bdb88a0174f3a1a0807a7a4fe2f2c073f71a30df41",
+      "credit": {
+        "title": "Sub Drop Smooth.wav",
+        "by": "newagesoup",
+        "source": "https://freesound.org/people/newagesoup/sounds/428073/"
+      }
+    },
+    "riser": {
+      "file": "riser.wav",
+      "role": "fx",
+      "about": "riser, about 3 s to its peak",
+      "bytes": 472774,
+      "sha256": "c3b00a1c4d777b6cd043a2c42a052960eb38b0ffc3d4965856d464b69056bf0a",
+      "credit": {
+        "title": "Riser sound effect short.wav",
+        "by": "syntheffects",
+        "source": "https://freesound.org/people/syntheffects/sounds/685256/"
+      }
+    },
+    "riser2": {
+      "file": "riser2.wav",
+      "role": "fx",
+      "about": "short riser, about 2 s",
+      "bytes": 331170,
+      "sha256": "1abdf14f5d94a1ed6199579e71054aedd011ee041097b50fba1fb58995cac7e8",
+      "credit": {
+        "title": "Riser",
+        "by": "Rizzard",
+        "source": "https://freesound.org/people/Rizzard/sounds/561207/"
+      }
+    },
+    "revcrash": {
+      "file": "revcrash.wav",
+      "role": "fx",
+      "about": "reverse cymbal, about 3 s",
+      "bytes": 539338,
+      "sha256": "7487efca6c5fc5467764643e7d2f1ff9c2730ed0e1c1d21ca8af6cb5728ca46e",
+      "credit": {
+        "title": "reverse crash.wav",
+        "by": "genocidalguitar",
+        "source": "https://freesound.org/people/genocidalguitar/sounds/110218/"
+      }
+    },
+    "whoosh": {
+      "file": "whoosh.wav",
+      "role": "fx",
+      "about": "whoosh",
+      "bytes": 75254,
+      "sha256": "1bf41214ccdca64b461680043a0fb489aa7a8d69325865af0361f9ce438766f9",
+      "credit": {
+        "title": "Whoosh",
+        "by": "qubodup",
+        "source": "https://freesound.org/people/qubodup/sounds/60013/"
+      }
+    },
+    "whoosh2": {
+      "file": "whoosh2.wav",
+      "role": "fx",
+      "about": "air whoosh",
+      "bytes": 328862,
+      "sha256": "d0c2e974220aaeb388be3336b21ed8059d259b338574fad882cf31022b3b5dbb",
+      "credit": {
+        "title": "quick woosh",
+        "by": "florianreichelt",
+        "source": "https://freesound.org/people/florianreichelt/sounds/683101/"
+      }
+    },
+    "pop": {
+      "file": "pop.wav",
+      "role": "fx",
+      "about": "soft pop (a tap, a send)",
+      "bytes": 42862,
+      "sha256": "9b516bb43fc50806d234a1eec0acde86bdd92faaa397830976d092d055814bde",
+      "credit": {
+        "title": "Plop!",
+        "by": "Breviceps",
+        "source": "https://freesound.org/people/Breviceps/sounds/447910/"
+      }
+    },
+    "typing": {
+      "file": "typing.wav",
+      "role": "foley",
+      "about": "phone typing",
+      "bytes": 688038,
+      "sha256": "695e9d2467d4183d403fdec765d23c5a26eeb2d5eb4f5f164745ae740ecb3c70",
+      "credit": {
+        "title": "Typing_Sending_Text_Message.wav",
+        "by": "vcspran",
+        "source": "https://freesound.org/people/vcspran/sounds/344606/"
+      }
+    },
+    "scratch": {
+      "file": "scratch.wav",
+      "role": "fx",
+      "about": "record scratch",
+      "bytes": 79174,
+      "sha256": "ac34f5e8e972e684e154fd56754b1eb4efd4dbe1a58cbc719b5159c53e3c530b",
+      "credit": {
+        "title": "record_scratch.wav",
+        "by": "ludvique",
+        "source": "https://freesound.org/people/ludvique/sounds/71853/"
+      }
+    },
+    "vinylstop": {
+      "file": "vinylstop.wav",
+      "role": "fx",
+      "about": "vinyl stop",
+      "bytes": 141886,
+      "sha256": "30013dae6e955ac4a5772057e81ae0bbfaadc48ccdd375f6205a6a9da59a6498",
+      "credit": {
+        "title": "To Hell With Vinyl.wav",
+        "by": "dland",
+        "source": "https://freesound.org/people/dland/sounds/74385/"
+      }
+    },
+    "vinyldust": {
+      "file": "vinyldust.wav",
+      "role": "texture",
+      "about": "vinyl crackle bed",
+      "bytes": 1411278,
+      "sha256": "18ffd8f864c00e8b22c420c229ddcd9e3fbddf95f8dafddaf0a2adcd60795eb9",
+      "credit": {
+        "title": "Vinyl Dust 50.wav",
+        "by": "mitchanary",
+        "source": "https://freesound.org/people/mitchanary/sounds/614342/"
+      }
+    }
+  }
+}

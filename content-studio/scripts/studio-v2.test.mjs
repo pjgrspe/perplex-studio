@@ -22,6 +22,7 @@ import {
 } from "./visual-critic.mjs";
 import { checkTiming, duckGain, mix, prepareClip, resample, validateVoiceover } from "./studio-voice.mjs";
 import { copyMissing, pickFrames, staleScores } from "./studio-film.mjs";
+import { kitStatus, lintArrangement, parseNote, readManifest, renderArrangement, SR } from "./studio-beat.mjs";
 import { aiTells } from "./validate-campaign.mjs";
 import { buildBrandArtifacts } from "./studio-picker.mjs";
 import { analyzeRepoBrand, buildAbsorbedProposals, lockAbsorbedBrand } from "./absorb-brand.mjs";
@@ -388,4 +389,55 @@ test("aiTells flags copy that reads as machine-written and passes plain copy", (
     assert.ok(aiTells(t).length > 0, t);
   }
   assert.deepEqual(aiTells("Every world in this video was made by one studio. It is free, link in bio."), []);
+});
+
+test("studio-beat reads note names and knows every sample's credit and checksum", () => {
+  assert.equal(parseNote("A4"), 69);
+  assert.equal(parseNote("C#3"), 49);
+  assert.equal(parseNote("Bb2"), 46);
+  assert.throws(() => parseNote("H2"));
+  const m = readManifest();
+  assert.ok(Object.keys(m.samples).length >= 40);
+  for (const [name, s] of Object.entries(m.samples)) {
+    assert.match(s.sha256, /^[0-9a-f]{64}$/, name);
+    assert.ok(s.credit?.source?.startsWith("https://freesound.org/"), name);
+  }
+});
+
+test("studio-beat fails a section that starts mid-bar and a voice pushed into chipmunk range", () => {
+  const base = { bpm: 150, durationSec: 10, tracks: { kick: { sample: "kick" }, laa: { sample: "laa" } } };
+  const ok = lintArrangement({ ...base, sections: [{ at: 0, name: "intro" }, { at: 8, name: "drop" }], events: [{ beat: 8, track: "kick" }, { beat: 8.5, track: "laa", note: "E5" }] });
+  assert.deepEqual(ok.errors, []);
+  const offGrid = lintArrangement({ ...base, sections: [{ at: 6, name: "drop" }], events: [{ beat: 6, track: "kick" }] });
+  assert.match(offGrid.errors.join(), /mid-bar/);
+  const shrill = lintArrangement({ ...base, events: [{ beat: 0, track: "laa", note: "A5" }] });
+  assert.match(shrill.errors.join(), /chipmunked/);
+  const untuned = lintArrangement({ ...base, events: [{ beat: 0, track: "kick", note: "A4" }] });
+  assert.match(untuned.errors.join(), /not a tuned sample/);
+});
+
+test("studio-beat plays a tuned note at the right speed and normalises to -1 dBFS", () => {
+  // a fake 808 recorded at A1: one cycle of 55 Hz is 801.8 samples; asking for A2 must halve that
+  const n = SR;
+  const tone = Float32Array.from({ length: n }, (_, i) => Math.sin((2 * Math.PI * 55 * i) / SR));
+  const A = { bpm: 120, durationSec: 0.5, tracks: { b: { sample: "808long" } }, events: [{ beat: 0, track: "b", note: "A2" }], drive: 1.0001 };
+  const { L } = renderArrangement(A, () => ({ L: tone, R: tone }));
+  let crossings = 0;
+  for (let i = 1; i < L.length; i++) if (L[i - 1] < 0 && L[i] >= 0) crossings++;
+  assert.ok(Math.abs(crossings - 55) <= 2, `expected about 55 cycles in 0.5 s at A2, got ${crossings}`);
+  const peak = L.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+  assert.ok(Math.abs(peak - 0.89) < 0.01);
+});
+
+test("studio-beat downloads nothing without consent", () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "kit-"));
+  const env = { ...process.env, PERPLEX_KIT_HOME: home };
+  const r = spawnSync(process.execPath, [path.join(scriptsDir, "studio-beat.mjs"), "kit"], { encoding: "utf8", env });
+  assert.equal(r.status, 2);
+  assert.equal(fs.existsSync(path.join(home, "v1")), false);
+  const prev = process.env.PERPLEX_KIT_HOME;
+  process.env.PERPLEX_KIT_HOME = home;
+  assert.equal(kitStatus().installed, false);
+  if (prev === undefined) delete process.env.PERPLEX_KIT_HOME; else process.env.PERPLEX_KIT_HOME = prev;
+  fs.rmSync(home, { recursive: true, force: true });
 });

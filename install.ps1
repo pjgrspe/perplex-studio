@@ -41,6 +41,7 @@ $SkillFiles = @(
     "scripts/studio-sfx.mjs",
     "scripts/studio-film.mjs",
     "scripts/studio-voice.mjs",
+    "scripts/studio-beat.mjs",
     "scripts/studio_voice.py",
     "scripts/visual-critic.mjs",
     "references/design-philosophy.md",
@@ -62,6 +63,8 @@ $SkillFiles = @(
     "references/role-editor.md",
     "references/role-web-app.md",
     "references/role-funnel.md",
+    "templates/beat/kit.json",
+    "templates/beat/example-trap.mjs",
     "templates/voices/voices.json",
     "templates/voices/june.wav",
     "templates/voices/wes.wav",
@@ -224,6 +227,7 @@ if ($Scope -eq "Project") {
     Install-StudioFile -RepoRelativePath "content-studio/scripts/detect-engines.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\detect-engines.mjs") -AllowOverwrite $true
     Install-StudioFile -RepoRelativePath "content-studio/scripts/studio-sfx.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\studio-sfx.mjs") -AllowOverwrite $true
     Install-StudioFile -RepoRelativePath "content-studio/scripts/studio-voice.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\studio-voice.mjs") -AllowOverwrite $true
+    Install-StudioFile -RepoRelativePath "content-studio/scripts/studio-beat.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\studio-beat.mjs") -AllowOverwrite $true
     Install-StudioFile -RepoRelativePath "content-studio/scripts/studio-film.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\studio-film.mjs") -AllowOverwrite $true
     Install-StudioFile -RepoRelativePath "content-studio/scripts/visual-critic.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\visual-critic.mjs") -AllowOverwrite $true
 

@@ -31,8 +31,9 @@ Pick **3–5 kinds per film**: one primary for 60–70% of seams plus accents. A
 | **Crash zoom** | Entering the next world through the hero object | `crashZoom(t, hit)`: 7f pull-back of ~3.5% as anticipation, then a 6f ease-in push to 2.4–7x. Blur only the push, never the shake that follows. |
 | **Rack focus** | Two states of the same surface; end cards | `rackFocus(t, cut)`: blur peaks 8–14px, swap on the peak frame, ~1.06 lens breathing. Max once every 8s. |
 | **Light-leak burn** | A warm, emotional turn | `leakBurn(t, cut)` + `<LeakOverlay>`: intensity climbs t² into the cut, decays after, and the page itself overexposes (`grade`). Light alone reads as a sticker. |
+| **Whip** | Full-frame worlds handing over at speed (two Reels, two products) | Both worlds move as one: outgoing `translate(-p·W)`, incoming `translate((1-p)·W)`, the same `EASE.quintInOut` over 9f centred on the cut, each wrapped in `<SpeedBlur>` (gain ~0.12, max 40px). Anything on top that belongs to the outgoing world (a caption, a prompt) rides the same move. Use this, not Cut the Curve, when both sides fill the frame: a partial travel there shows black gaps and a dim fade. |
 | **Iris** | The click or circle that caused it | `iris(t, start, dur, x, y, r)` as a `clip-path` on the incoming scene, opened from the causing point. |
-| **Dip cut** | Making a hard cut read deliberate | `dip(t, cut)`: darken the outgoing frame ~40% for its last 3 frames. |
+| **Dip cut** | Making a hard cut read deliberate (slow films only; in fast montage a dip reads as flicker) | `dip(t, cut)`: darken the outgoing frame ~40% for its last 3 frames. |
 | **Colour flood** | Same hero, new mood | Hero stays put, ground changes over ~12f with `EASE.travel` (`interpolateColors`). |
 | **Match cut** | Text or shape continuity | Both sides ride one `EASE.match` (0.85,0,0.15,1) curve over ~2s; swap content on the 50% speed peak, same value on both sides. |
 
@@ -87,7 +88,9 @@ Springs come from a damping ratio via `springOf(zeta, stiffness)`. 1.0 never ove
 ## 7. Audio-picture sync beyond "punch on beat"
 
 - Beats are `beat(i, bpm)` = `round(i * fpb)`. Never accumulate rounded beats.
+- **Lay out the bars first.** A bar is 4 beats. Every seam sits on a bar line and every section lasts 2, 4 or 8 bars; write the timeline in bars, then fill in beats. A drop halfway through a bar makes the whole film feel off even when nobody can say why.
 - Cuts go on beats, layout changes on bars, and energy changes on phrases. **Do not accent every beat**; accent bar downbeats and phrase turns.
+- **Set up every drop:** thin the arrangement across the bar before it, take everything out for the last half beat (the gap), then land kick, bass and impact together on beat 1.
 - A move that must land on a hit starts early (`leadIn`, ~3f). A reaction starts 0–1f after.
 - Score and picture share the arrangement: `sections` in the cue sheet drop layers for verses, empty them for the pre-drop silence, and bring everything back on the hit. Each section restarts the phrase on its beat, risers land ON the hit, and an `end` button resolves under the end card (motion-choreography §4).
 - Rotate SFX: never put the same whoosh on every cut.

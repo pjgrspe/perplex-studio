@@ -77,8 +77,8 @@ Format: **Mistake** → **Rule** → *Check*.
 
 ### A sample tuned the wrong way played two octaves too high
 - **Mistake:** in the score the music box's `root` was written as +3 when the sample is F#6, 21 semitones *above* A4. It played near A7 and read as a shrill tone. The soul chop and bells were also pushed an octave up, which made the voice sound sped up.
-- **Rule:** measure each tonal sample's pitch (`pitch.mjs`) and set `root` = A4 minus that pitch, in semitones (negative for anything above A4). Keep melodic samples within about 7 semitones of their recorded pitch, and keep a voice chop within its natural range.
-- **Check:** list each tonal track's highest played note; nothing goes above E6 unless the part is meant to sparkle, and no voice is shifted more than +5 semitones.
+- **Rule:** give tuned samples a `note`, and let the engine work out the shift from each recording's measured pitch (`templates/beat/kit.json`). Never hand-write a root offset. Nothing goes more than 19 semitones above its recording, and no voice more than +9 (the approved Reel's chops sat at +8.4 and its bells at +17).
+- **Check:** `studio-beat.mjs check <arrangement>` passes; it fails on both limits.
 
 ### The launch Reel said "just text it", but the product is a skill for AI agents
 - **Mistake:** the Reel showed phone-style text bubbles and the line "Text it like you'd text a designer." PERPLEX Studio runs inside an AI coding agent, so the film promised an experience the product doesn't give. The CEO called it misleading.

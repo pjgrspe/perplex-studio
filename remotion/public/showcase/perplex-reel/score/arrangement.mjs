@@ -1,48 +1,58 @@
-// PERPLEX launch Reel v3 score: atmospheric trap with soul chops, 150 BPM (half-time feel), A minor. Real CC0 samples.
+// Example score (the PERPLEX launch Reel): atmospheric trap with soul chops, 150 BPM (half-time feel), A minor. Real CC0 samples.
 // Built on the bar grid (bar = 4 beats). Every section starts on a bar line and lasts 2, 4 or 8 bars, and every
 // drop is set up the same way trap does it: take everything out for the last half beat (the gap), then land on beat 1.
 //   0-8 intro (2 bars) | 8 DROP 1 | 8-40 groove, 8 bars (bars 5-8 add bells and rolls) | 40-56 peak, 4 bars
 //   56-64 break (Ferro): drums and 808 out, 60-64 build | 64 DROP 2 | 64-80 peak | 80-84 build | 84 HIT | 84-96 outro | 96 button
 export const bpm = 150;
 export const durationSec = 40.4;
-// kit: the CC0 sample kit (credits in kit.json). Render with the real-sample beat engine.
-export const kit = process.env.PERPLEX_KIT ?? "kit";
 export const drive = 1.1;
 export const end = { beat: 96 };
+export const downbeat = 0;
+// the structure: `check` fails if any of these starts mid-bar
+export const sections = [
+  { at: 0, name: "intro" }, { at: 8, name: "drop 1" }, { at: 24, name: "groove + bells" }, { at: 40, name: "peak" },
+  { at: 56, name: "break" }, { at: 60, name: "build" }, { at: 64, name: "drop 2" }, { at: 80, name: "build" },
+  { at: 84, name: "hit + outro" }, { at: 96, name: "button" },
+];
 
-// tuning: `root` moves each sample's measured pitch to A4 (A1 for the 808), so `semi` is always "semitones from A4".
-// musicbox.wav is F#6, 21 semitones above A4: its root is -21 (v3 had +3, which threw it up near A7: the shrill tone).
-const T = { femaah: 0.75, choirah: -2.88, uuh: 3.31, laa: 1.43, metal: 5, musicbox: -21, cello: -22, violin: -10 };
+// pitch: tuned samples take `note` (a name or MIDI number); the engine knows each recording's pitch.
+const A4 = 69; // semitone offsets below are counted from A4 (from A1 for the 808)
+const A1 = 33;
 export const tracks = {
-  kick: { file: "kick.wav", gain: 0.9, lowpass: 4500 },
-  b808: { file: "808long.wav", gain: 0.5, choke: "808", lowpass: 240, fade: 0.08 },
-  snare: { file: "snare2.wav", gain: 0.3, send: 0.55, lowpass: 6500 },
-  clap: { file: "clap.wav", gain: 0.3, pan: 0.05, send: 0.6 },
-  hat: { file: "hat.wav", gain: 0.13, pan: 0.2, lowpass: 7500 },
-  ohat: { file: "ohat.wav", gain: 0.26, pan: -0.2, choke: "oh", send: 0.3, lowpass: 7000 },
-  femaah: { file: "femaah.wav", root: T.femaah, gain: 0.22, pan: -0.25, send: 0.8, lowpass: 3200, attack: 0.25, fade: 0.5 },
-  choirah: { file: "choirah.wav", root: T.choirah, gain: 0.2, pan: 0.25, send: 0.8, lowpass: 2600, attack: 0.25, fade: 0.5 },
-  uuh: { file: "uuh.wav", root: T.uuh, gain: 0.2, pan: 0, send: 0.8, lowpass: 2800, attack: 0.3, fade: 0.5 },
-  laa: { file: "laa.wav", root: T.laa, gain: 0.3, send: 0.55, lowpass: 5000, fade: 0.06 },
-  metal: { file: "metal.wav", root: T.metal, gain: 0.22, send: 0.75, pan: 0.15, lowpass: 5000 },
-  musicbox: { file: "musicbox.wav", root: T.musicbox, gain: 0.3, send: 0.85, pan: -0.15, lowpass: 4500 },
-  cello: { file: "celloG2.wav", root: T.cello, gain: 0.34, send: 0.4, lowpass: 1400, attack: 0.4, fade: 0.8 },
-  violin: { file: "violin.wav", root: T.violin, gain: 0.15, send: 0.8, attack: 0.6, fade: 1.2, lowpass: 5000 },
-  vinyl: { file: "vinyldust.wav", gain: 0.5 },
-  impact: { file: "impactlow.wav", gain: 0.45 },
-  sub: { file: "subdrop.wav", gain: 0.42 },
-  riser: { file: "riser.wav", gain: 0.42 },
-  riser2: { file: "riser2.wav", gain: 0.36 },
-  revcrash: { file: "revcrash.wav", gain: 0.7 },
-  whoosh: { file: "whoosh.wav", gain: 0.4 },
-  pop: { file: "pop.wav", gain: 0.28 },
-  typing: { file: "typing.wav", gain: 2.2 },
-  stop: { file: "vinylstop.wav", gain: 0.45 },
-  hey: { file: "hey.wav", gain: 0.22, send: 0.6 },
+  kick: { sample: "kick", gain: 0.9, lowpass: 4500 },
+  b808: { sample: "808long", gain: 0.5, choke: "808", lowpass: 240, fade: 0.08 },
+  snare: { sample: "snare2", gain: 0.3, send: 0.55, lowpass: 6500 },
+  clap: { sample: "clap", gain: 0.3, pan: 0.05, send: 0.6 },
+  hat: { sample: "hat", gain: 0.13, pan: 0.2, lowpass: 7500 },
+  ohat: { sample: "ohat", gain: 0.26, pan: -0.2, choke: "oh", send: 0.3, lowpass: 7000 },
+  femaah: { sample: "femaah", gain: 0.22, pan: -0.25, send: 0.8, lowpass: 3200, attack: 0.25, fade: 0.5 },
+  choirah: { sample: "choirah", gain: 0.2, pan: 0.25, send: 0.8, lowpass: 2600, attack: 0.25, fade: 0.5 },
+  uuh: { sample: "uuh", gain: 0.2, pan: 0, send: 0.8, lowpass: 2800, attack: 0.3, fade: 0.5 },
+  laa: { sample: "laa", gain: 0.3, send: 0.55, lowpass: 5000, fade: 0.06 },
+  metal: { sample: "metal", gain: 0.22, send: 0.75, pan: 0.15, lowpass: 5000 },
+  musicbox: { sample: "musicbox", gain: 0.3, send: 0.85, pan: -0.15, lowpass: 4500 },
+  cello: { sample: "celloG2", gain: 0.34, send: 0.4, lowpass: 1400, attack: 0.4, fade: 0.8 },
+  violin: { sample: "violin", gain: 0.15, send: 0.8, attack: 0.6, fade: 1.2, lowpass: 5000 },
+  vinyl: { sample: "vinyldust", gain: 0.5 },
+  impact: { sample: "impactlow", gain: 0.45 },
+  sub: { sample: "subdrop", gain: 0.42 },
+  riser: { sample: "riser", gain: 0.42 },
+  riser2: { sample: "riser2", gain: 0.36 },
+  revcrash: { sample: "revcrash", gain: 0.7 },
+  whoosh: { sample: "whoosh", gain: 0.4 },
+  pop: { sample: "pop", gain: 0.28 },
+  typing: { sample: "typing", gain: 2.2 },
+  stop: { sample: "vinylstop", gain: 0.45 },
+  hey: { sample: "hey", gain: 0.22, send: 0.6 },
 };
 
 const ev = [];
-const add = (beat, track, o = {}) => ev.push({ beat, track, ...o });
+// each tuned part has a home note; `semi` in the parts below is counted from it
+const HOME = { femaah: A4, choirah: A4 - 12, uuh: A4, laa: A4, metal: A4, musicbox: A4, violin: A4, cello: A1, b808: A1 };
+const add = (beat, track, o = {}) => {
+  const { semi, ...rest } = o;
+  ev.push(HOME[track] != null ? { beat, track, note: HOME[track] + (semi ?? 0), ...rest } : { beat, track, semi, ...rest });
+};
 
 // Am | F | Dm | E, one chord per bar from the drop. chop = the "laa" note, kept between G#4 and E5 (no chipmunk)
 const CH = [

@@ -64,6 +64,24 @@ node "$SKILL/scripts/studio-sfx.mjs" \
 
 `sfx-cues.json` accepts an array of `{ "file": "path/to/impact.ogg", "atSec": 4.5, "db": -5 }` entries (or embed `"bgm": { "file": "...", "startSec": 42.65 }` and `"sfxCues": [...]` directly inside `--cue-sheet`). Keep SFX sparse, warm, and tucked under the beat so hits reinforce scene slams without clutter.
 
+### Mode R: Real-Sample Score (recommended when the film should sound played, not synthesized)
+`studio-beat.mjs` builds the score from a CC0 kit of real recordings: drums, a tuned 808, voices ("ah", "laa" chops, choir), cello, violin, piano, music box, bells and effects. The kit is about 20 MB; it is downloaded once, only with the user's consent (`kit --yes`), and checked by sha256.
+
+```bash
+node "$SKILL/scripts/studio-beat.mjs" status                  # installed?
+node "$SKILL/scripts/studio-beat.mjs" kit --yes               # ask the user first
+node "$SKILL/scripts/studio-beat.mjs" list                    # samples, roles, recorded pitch
+node "$SKILL/scripts/studio-beat.mjs" check  score.mjs        # bar grid and pitch rules
+node "$SKILL/scripts/studio-beat.mjs" render score.mjs --out 04_assets/soundtrack.wav --energy-out 04_assets/audio-energy.json
+```
+
+Start from `$SKILL/templates/beat/example-trap.mjs` (the PERPLEX launch Reel's score). An arrangement is an ES module, so write loops for bars. Tuned samples take `note: "A4"` and the engine works out the shift from each recording's pitch. Then:
+- **Pick the genre from the brand**, not by habit. Trap or soul chops suit hype; a felt piano and cello suit a warm house; bells and music box suit something playful.
+- **Declare `sections`** and keep them on bar lines; `check` fails anything mid-bar.
+- **Stay in range.** `check` fails anything pitched more than 19 semitones up and any voice above +9.
+- **Mix for the voice.** Most lines go where the arrangement thins (intro, break, build), and `studio-voice.mjs make --music` takes the WAV as is.
+- **Credit the kit** in the project (the installed `CREDITS.json`). It is CC0, so credit is a courtesy.
+
 ### Mode B — Zero-Dependency Procedural Audio (Offline / Minimal Ambient & Hardware Beds)
 When working 100% offline with zero external audio assets (or for understated hardware/editorial UI micro-beds), synthesize a key-coherent WAV directly in Node:
 

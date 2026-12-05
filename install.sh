@@ -76,6 +76,7 @@ install_skill_to_dir() {
     "scripts/studio-sfx.mjs" \
     "scripts/studio-film.mjs" \
     "scripts/studio-voice.mjs" \
+    "scripts/studio-beat.mjs" \
     "scripts/studio_voice.py" \
     "scripts/visual-critic.mjs" \
     "references/design-philosophy.md" \
@@ -97,6 +98,8 @@ install_skill_to_dir() {
     "references/role-editor.md" \
     "references/role-web-app.md" \
     "references/role-funnel.md" \
+    "templates/beat/kit.json" \
+    "templates/beat/example-trap.mjs" \
     "templates/voices/voices.json" \
     "templates/voices/june.wav" \
     "templates/voices/wes.wav" \
@@ -177,6 +180,7 @@ if [[ "$SCOPE" == "project" ]]; then
   install_file "content-studio/scripts/detect-engines.mjs" "$TARGET_DIR/content-studio/scripts/detect-engines.mjs" "true"
   install_file "content-studio/scripts/studio-sfx.mjs" "$TARGET_DIR/content-studio/scripts/studio-sfx.mjs" "true"
   install_file "content-studio/scripts/studio-voice.mjs" "$TARGET_DIR/content-studio/scripts/studio-voice.mjs" "true"
+  install_file "content-studio/scripts/studio-beat.mjs" "$TARGET_DIR/content-studio/scripts/studio-beat.mjs" "true"
   install_file "content-studio/scripts/studio-film.mjs" "$TARGET_DIR/content-studio/scripts/studio-film.mjs" "true"
   install_file "content-studio/scripts/visual-critic.mjs" "$TARGET_DIR/content-studio/scripts/visual-critic.mjs" "true"
 
