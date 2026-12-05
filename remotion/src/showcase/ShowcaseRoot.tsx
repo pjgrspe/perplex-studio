@@ -11,6 +11,7 @@ import { OroMenu, OroOrder, OroPoster } from "./Oro";
 import { LINDEN_FRAMES, LindenCover, LindenPlan, LindenReel } from "./Linden";
 import { BRASK_FRAMES, BraskPoster, BraskReel } from "./Brask";
 import { PELLOWAY_FRAMES, PellowayAd, PellowayExplainer } from "./Pelloway";
+import { SANDLARK_FRAMES, SandlarkReel, SandlarkTicket } from "./Sandlark";
 import { TESSEL_FRAMES, TesselCard, TesselLaunch } from "./Tessel";
 import { VEYRA_HERO_FRAMES, VeyraHero, VeyraIngredients, VeyraResults, VeyraRitual, VeyraShop } from "./Veyra";
 import { VOLT_FRAMES, VoltReel } from "./Volt";
@@ -42,6 +43,8 @@ const BraskReelF = withFonts(BraskReel);
 const BraskPosterF = withFonts(BraskPoster);
 const PellowayExplainerF = withFonts(PellowayExplainer);
 const PellowayAdF = withFonts(PellowayAd);
+const SandlarkReelF = withFonts(SandlarkReel);
+const SandlarkTicketF = withFonts(SandlarkTicket);
 const OroMenuF = withFonts(OroMenu);
 const OroOrderF = withFonts(OroOrder);
 const VoltReelF = withFonts(VoltReel);
@@ -74,6 +77,8 @@ export const ShowcaseRoot: React.FC = () => (
     <Composition id="BraskPoster" component={BraskPosterF} width={1080} height={1350} fps={30} durationInFrames={1} />
     <Composition id="PellowayExplainer" component={PellowayExplainerF} width={1920} height={1080} fps={30} durationInFrames={PELLOWAY_FRAMES} />
     <Composition id="PellowayAd" component={PellowayAdF} width={1080} height={1350} fps={30} durationInFrames={1} />
+    <Composition id="SandlarkReel" component={SandlarkReelF} width={1080} height={1920} fps={30} durationInFrames={SANDLARK_FRAMES} />
+    <Composition id="SandlarkTicket" component={SandlarkTicketF} width={1080} height={1080} fps={30} durationInFrames={1} />
     <Composition id="OroPoster" component={OroPosterF} width={1080} height={1350} fps={30} durationInFrames={90} />
     <Composition id="OroMenu" component={OroMenuF} width={1080} height={1350} fps={30} durationInFrames={60} />
     <Composition id="OroOrder" component={OroOrderF} width={1080} height={1350} fps={30} durationInFrames={60} />

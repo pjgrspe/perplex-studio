@@ -32,6 +32,8 @@ const PIECES = [
   { name: "linden-plan", id: "LindenPlan", still: 0 },
   { name: "pelloway-explainer", id: "PellowayExplainer", still: 680, video: true, voice: "pelloway", strip: [10, 70, 120, 180, 250, 300, 380, 490, 580, 680, 735, 860] },
   { name: "pelloway-ad", id: "PellowayAd", still: 0 },
+  { name: "sandlark-reel", id: "SandlarkReel", still: 20, video: true, long: 1920, voice: "sandlark", strip: [10, 85, 108, 130, 180, 240, 262, 300, 345, 470] },
+  { name: "sandlark-ticket", id: "SandlarkTicket", still: 0 },
   { name: "brask-reel", id: "BraskReel", still: 120, video: true, strip: [10, 70, 100, 125, 160, 230, 262, 300, 345, 420, 500] },
   { name: "brask-poster", id: "BraskPoster", still: 0 },
   { name: "oro-poster", id: "OroPoster", still: 89, video: true },
@@ -69,7 +71,7 @@ if (!selected.length) {
 
 // 1. Soundtracks are generated, not stored: studio-sfx renders each cue sheet deterministically.
 const sfx = path.join(root, ".agents/skills/perplex-studio/scripts/studio-sfx.mjs");
-for (const brand of ["halden", "volt", "ledgerly", "launch", "halo", "tessel", "ferro", "ninth", "brask", "linden", "pelloway"]) {
+for (const brand of ["halden", "volt", "ledgerly", "launch", "halo", "tessel", "ferro", "ninth", "brask", "linden", "pelloway", "sandlark"]) {
   const dir = path.join(remotionDir, "public/showcase", brand);
   execFileSync(process.execPath, [sfx, "--cue-sheet", path.join(dir, "audio-cues.json"), "--out", path.join(dir, "soundtrack.wav")], { stdio: "inherit" });
 }
@@ -93,14 +95,15 @@ for (const piece of selected) {
     const raw = path.join(tmp, `${piece.name}.mp4`);
     await renderMedia({ composition, serveUrl, codec: "h264", outputLocation: raw, inputProps: {}, crf: 18, concurrency: Number(process.env.CONCURRENCY) || 4 });
     // Web delivery: cap the long edge at 1280, CRF 26, AAC 128k, moov atom up front for instant playback.
-    const scale = composition.width >= composition.height ? "scale=1280:-2" : "scale=-2:1280";
+    const long = piece.long ?? 1280; // saturated red on blue needs full size: video halves colour resolution
+    const scale = composition.width >= composition.height ? `scale=${long}:-2` : `scale=-2:${long}`;
     ff(["-i", raw, "-vf", scale, "-c:v", "libx264", "-preset", "slow", "-crf", "26", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", path.join(media, `${piece.name}.mp4`)]);
     console.log(`video  ${piece.name}.mp4`);
     if (piece.voice) {
       // Same picture with the narrated mix. The spoken clips are committed, so no voice model is needed here.
       const dir = path.join(remotionDir, "public/showcase", piece.voice);
       const mixed = path.join(tmp, `${piece.name}-voice.wav`);
-      execFileSync(process.execPath, [path.join(path.dirname(sfx), "studio-voice.mjs"), "make", path.join(dir, "voiceover.json"), "--music", path.join(dir, "soundtrack.wav"), "--out", mixed], { stdio: "inherit" });
+      execFileSync(process.execPath, [path.join(path.dirname(sfx), "studio-voice.mjs"), "make", path.join(dir, "voiceover.json"), "--music", path.join(dir, "soundtrack.wav"), "--brand", dir, "--out", mixed], { stdio: "inherit" });
       ff(["-i", path.join(media, `${piece.name}.mp4`), "-i", mixed, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", path.join(media, `${piece.name}-voice.mp4`)]);
       console.log(`voice  ${piece.name}-voice.mp4`);
     }

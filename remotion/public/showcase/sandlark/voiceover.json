@@ -1,0 +1,25 @@
+{
+  "bpm": 120,
+  "lines": [
+    {
+      "atBeat": 0.8,
+      "text": "Careful with this one. It wants to fly."
+    },
+    {
+      "atBeat": 10.6,
+      "text": "First, it gets you in."
+    },
+    {
+      "atBeat": 15.2,
+      "text": "After that, it's all yours."
+    },
+    {
+      "atBeat": 21.6,
+      "text": "Every ticket turns into a kite."
+    },
+    {
+      "atBeat": 26.6,
+      "text": "Sandlark Kite Festival. April seventeenth."
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "energy": "tactile",
+  "bpm": 120,
+  "fps": 30,
+  "durationSec": 17,
+  "rootHz": 246.94,
+  "seed": 61,
+  "sections": [
+    {
+      "atBeat": 0,
+      "layers": [
+        "keys",
+        "lead"
+      ]
+    },
+    {
+      "atBeat": 5,
+      "layers": [
+        "keys"
+      ],
+      "phrase": false
+    },
+    {
+      "atBeat": 10,
+      "layers": [
+        "keys",
+        "bass",
+        "drums"
+      ]
+    },
+    {
+      "atBeat": 15,
+      "layers": [
+        "keys",
+        "bass"
+      ],
+      "phrase": false
+    },
+    {
+      "atBeat": 19,
+      "layers": []
+    },
+    {
+      "atBeat": 21,
+      "layers": "all"
+    },
+    {
+      "atBeat": 26,
+      "layers": "all"
+    }
+  ],
+  "end": {
+    "atBeat": 31
+  },
+  "cues": [
+    {
+      "atBeat": 7,
+      "type": "card-slide",
+      "gain": 0.35
+    },
+    {
+      "atBeat": 8,
+      "type": "card-slide",
+      "gain": 0.35
+    },
+    {
+      "atBeat": 10,
+      "type": "soft-thud",
+      "gain": 0.4
+    },
+    {
+      "atBeat": 16.5,
+      "type": "card-slide",
+      "gain": 0.35
+    },
+    {
+      "atBeat": 17.5,
+      "type": "card-slide",
+      "gain": 0.35
+    },
+    {
+      "atBeat": 21,
+      "type": "riser",
+      "gain": 0.22,
+      "duration": 1
+    },
+    {
+      "atBeat": 21,
+      "type": "sub-impact",
+      "gain": 0.45
+    },
+    {
+      "atBeat": 26,
+      "type": "soft-thud",
+      "gain": 0.3
+    },
+    {
+      "atBeat": 31,
+      "type": "bell-chime",
+      "gain": 0.22
+    }
+  ]
+}
