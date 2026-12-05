@@ -12,12 +12,12 @@ import { FONT } from "./shared";
  * Idea: one circle never moves. Every second the whole world around it changes, and each world is a
  * piece the studio made: a lamp, a run club, a house, a gallery, a bike van, a bakery, a radio.
  * At the end it is the circle in the studio's own mark.
- * Grid: 120 BPM, one beat = 15 frames, one world = 2 beats.
+ * Grid: 120 BPM, one beat = 15 frames, one world = 3 beats.
  */
 const B = 15;
 const n = (beats: number) => Math.round(beats * B);
 export const WORLDS = ["orrolo", "volt", "linden", "ninth", "spokewell", "oro", "halo"] as const;
-export const WORLD_FRAMES = n(2);
+export const WORLD_FRAMES = n(3);
 export const CIRCLE_FRAMES = WORLDS.length * WORLD_FRAMES + n(5.2);
 
 type Spot = { x: number; y: number; r: number; w: number; h: number };
@@ -76,7 +76,7 @@ const Volt: World = ({ u, c }) => {
 const Linden: World = ({ u, c }) => (
   <AbsoluteFill style={{ background: "#1C3A2B" }}>
     <div style={{ position: "absolute", left: c.x - c.r, top: c.y - c.r, width: 2 * c.r, height: 2 * c.r, borderRadius: "50%", overflow: "hidden", boxShadow: `${c.r * 0.1}px ${c.r * 0.16}px ${c.r * 0.36}px rgba(0,0,0,0.5)` }}>
-      <Img src={staticFile(`showcase/circle/house-${String(Math.min(31, Math.max(0, Math.round(u)))).padStart(2, "0")}.jpg`)} style={{ width: "100%", height: "100%" }} />
+      <Img src={staticFile(`showcase/circle/house-${String(Math.min(31, Math.max(0, Math.round(u * 0.47)))).padStart(2, "0")}.jpg`)} style={{ width: "100%", height: "100%" }} />
     </div>
   </AbsoluteFill>
 );
@@ -167,8 +167,8 @@ const Mark: World = ({ u, c }) => {
 const SCENES: World[] = [Orrolo, Volt, Linden, Ninth, Spokewell, Oro, HaloRadio];
 
 /** Frames for each new world to spread out from the circle, like a ripple. */
-export const RIPPLE = 10;
-const ripple = (p: number) => (p < 0.5 ? 16 * p ** 5 : 1 - (-2 * p + 2) ** 5 / 2);
+export const RIPPLE = 22;
+const ripple = (p: number) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2);
 
 export const OneCircle: React.FC = () => {
   const t = useTime();
@@ -178,13 +178,13 @@ export const OneCircle: React.FC = () => {
   const u = t - i * WORLD_FRAMES;
   const Scene = SCENES[i] ?? Mark;
   const Before = i > 0 ? SCENES[i - 1] : null;
-  // the circle swaps on the cut; the rest of the new world grows out from its edge
+  // the new world grows out of the middle of the circle and keeps going to the edges
   const far = Math.hypot(Math.max(c.x, w - c.x), Math.max(c.y, h - c.y)) + 4;
   const p = Before && u < RIPPLE ? ripple(u / RIPPLE) : 1;
   return (
     <AbsoluteFill style={{ background: "#0B0B0B", overflow: "hidden" }}>
       {p < 1 && Before ? <Before u={u + WORLD_FRAMES} c={c} /> : null}
-      <AbsoluteFill style={p < 1 ? { clipPath: `circle(${(c.r + (far - c.r) * p).toFixed(1)}px at ${c.x}px ${c.y}px)` } : undefined}>
+      <AbsoluteFill style={p < 1 ? { clipPath: `circle(${(far * p).toFixed(1)}px at ${c.x}px ${c.y}px)` } : undefined}>
         <Scene u={u} c={c} />
       </AbsoluteFill>
     </AbsoluteFill>
