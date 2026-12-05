@@ -15,7 +15,8 @@
  *   sections = []   [{ at: beat, name }]: the structure, checked against the bar grid
  *   end             { beat }: fade the tail from this beat to durationSec
  *   drive = 1.1     master saturation (1 = clean, 1.4 = pushed)
- * tracks: { name: { sample, gain=1, pan=0, choke?, lowpass? (Hz), send? (reverb 0..1), attack? (s), fade? (s) } }
+ * tracks: { name: { sample, gain=1, pan=0, choke?, lowpass? (Hz), send? (reverb 0..1), attack? (s), fade? (s), align? } }
+ *   align: "hit" starts a sample that swells into its hit (impact, subdrop, a shouted "hey") early, so the hit lands on the beat
  * events: [{ beat, track, note? ("A4", "C#3", or a MIDI number; tuned samples only), semi? (raw shift), gain?, len? (beats), lowpass?, pan?, rev? }]
  * Output is 44.1 kHz 16-bit stereo, normalised to -1 dBFS, ready for studio-voice.mjs make --music.
  */
@@ -80,6 +81,7 @@ export function lintArrangement(A, manifest = readManifest()) {
     if (e.beat >= lastBeat) warnings.push(`${e.track} at beat ${e.beat} starts after the end (${lastBeat.toFixed(1)})`);
     let shift;
     try { shift = shiftOf(e, s); } catch (err) { errors.push(err.message); continue; }
+    if (s.hitAt >= 0.09 && t.align !== "hit" && !seen.has(`align:${e.track}`)) { warnings.push(`${e.track}: ${t.sample} hits ${s.hitAt.toFixed(2)} s after it starts, so it lands late; add align: "hit" to the track to put the hit on the beat`); seen.add(`align:${e.track}`); }
     const key = `${e.track}:${Math.round(shift)}`;
     if (seen.has(key)) continue;
     if (shift > 19) { errors.push(`${e.track} (${s.about}) is pitched ${shift.toFixed(1)} semitones up: that far reads as a shrill, sped-up tone. Play it an octave lower`); seen.add(key); }
@@ -122,7 +124,7 @@ export function renderArrangement(A, load, manifest = readManifest()) {
     const pan = e.pan ?? tr.pan ?? 0;
     const gl = g * Math.cos(((pan + 1) * Math.PI) / 4) * Math.SQRT2;
     const gr = g * Math.sin(((pan + 1) * Math.PI) / 4) * Math.SQRT2;
-    const start = Math.round(e.beat * spb * SR);
+    const start = Math.round((e.beat * spb - (tr.align === "hit" ? meta.hitAt ?? 0 : 0)) * SR);
     let len = Math.floor((s.L.length - 1) / rate);
     const stop = Math.min(e.len != null ? e.beat + e.len : Infinity, stopAt.get(idx) ?? Infinity);
     if (stop !== Infinity) len = Math.min(len, Math.round((stop - e.beat) * spb * SR));
@@ -135,6 +137,7 @@ export function renderArrangement(A, load, manifest = readManifest()) {
     let yr = 0;
     for (let i = 0; i < len; i++) {
       const k = start + i;
+      if (k < 0) continue;
       if (k >= N) break;
       const p = e.rev ? s.L.length - 1 - i * rate : i * rate;
       const i0 = Math.floor(p);

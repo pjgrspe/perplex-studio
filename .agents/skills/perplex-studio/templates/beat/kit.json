@@ -73,7 +73,8 @@
         "title": "never be clap.wav",
         "by": "kendallbear",
         "source": "https://freesound.org/people/kendallbear/sounds/147597/"
-      }
+      },
+      "hitAt": 0.049
     },
     "clap2": {
       "file": "clap2.wav",
@@ -261,7 +262,8 @@
         "title": "Cinematic Hit With Horns.wav",
         "by": "DeVern",
         "source": "https://freesound.org/people/DeVern/sounds/427803/"
-      }
+      },
+      "hitAt": 0.052
     },
     "orch": {
       "file": "orch.wav",
@@ -375,7 +377,8 @@
         "title": "Men Shouting Hey.wav",
         "by": "Jace",
         "source": "https://freesound.org/people/Jace/sounds/57204/"
-      }
+      },
+      "hitAt": 0.137
     },
     "hey2": {
       "file": "hey2.wav",
@@ -387,19 +390,21 @@
         "title": "Trap_Hey",
         "by": "SVProducties",
         "source": "https://freesound.org/people/SVProducties/sounds/390533/"
-      }
+      },
+      "hitAt": 0.074
     },
     "impact": {
       "file": "impact.wav",
       "role": "fx",
-      "about": "cinematic impact",
+      "about": "cinematic impact: a 1 s swell into the hit (use align: \"hit\")",
       "bytes": 705678,
       "sha256": "0afa208ad4b9f780ad7eec1e28ae8995705e92821d80e184b12e0913e01293b5",
       "credit": {
         "title": "Cinematic Impact",
         "by": "deleted_user_3277771",
         "source": "https://freesound.org/people/deleted_user_3277771/sounds/177242/"
-      }
+      },
+      "hitAt": 0.995
     },
     "impactlow": {
       "file": "impactlow.wav",
@@ -423,7 +428,8 @@
         "title": "Sub Drop Smooth.wav",
         "by": "newagesoup",
         "source": "https://freesound.org/people/newagesoup/sounds/428073/"
-      }
+      },
+      "hitAt": 0.138
     },
     "riser": {
       "file": "riser.wav",
@@ -471,7 +477,8 @@
         "title": "Whoosh",
         "by": "qubodup",
         "source": "https://freesound.org/people/qubodup/sounds/60013/"
-      }
+      },
+      "hitAt": 0.048
     },
     "whoosh2": {
       "file": "whoosh2.wav",
@@ -519,7 +526,8 @@
         "title": "record_scratch.wav",
         "by": "ludvique",
         "source": "https://freesound.org/people/ludvique/sounds/71853/"
-      }
+      },
+      "hitAt": 0.051
     },
     "vinylstop": {
       "file": "vinylstop.wav",

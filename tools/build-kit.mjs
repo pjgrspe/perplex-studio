@@ -34,6 +34,9 @@ const KIT = {
   vinyldust: ["texture", 8, null, "vinyl crackle bed"],
 };
 
+// where the audible hit is, in seconds, for samples that swell into it (measured: first sample above 50% of the peak)
+const HIT_AT = { impact: 0.995, subdrop: 0.138, hey: 0.137, hey2: 0.074, hornhit: 0.052, clap: 0.049, scratch: 0.051, whoosh: 0.048 };
+
 const out = path.join(root, "docs/kit/v1");
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
@@ -48,7 +51,7 @@ for (const [name, [role, max, midi, about]] of Object.entries(KIT)) {
   execFileSync("ffmpeg", ["-v", "error", "-y", "-i", from, "-af", filters, "-ar", "44100", "-ac", "2", "-c:a", "pcm_s16le", path.join(out, file)]);
   const buf = fs.readFileSync(path.join(out, file));
   const c = credits[name];
-  manifest.samples[name] = { file, role, about, ...(midi != null ? { midi } : {}), bytes: buf.length, sha256: crypto.createHash("sha256").update(buf).digest("hex"), credit: { title: c.title, by: c.user, source: c.source } };
+  manifest.samples[name] = { file, role, about, ...(midi != null ? { midi } : {}), ...(HIT_AT[name] ? { hitAt: HIT_AT[name] } : {}), bytes: buf.length, sha256: crypto.createHash("sha256").update(buf).digest("hex"), credit: { title: c.title, by: c.user, source: c.source } };
 }
 fs.writeFileSync(path.join(root, ".agents/skills/perplex-studio/templates/beat/kit.json"), JSON.stringify(manifest, null, 2) + "\n");
 const total = Object.values(manifest.samples).reduce((s, x) => s + x.bytes, 0);

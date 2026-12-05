@@ -22,6 +22,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { renderCueSheetToPcm } from "./studio-sfx.mjs";
+import { kitStatus } from "./studio-beat.mjs";
 
 const here = path.dirname(fs.realpathSync(fileURLToPath(import.meta.url)));
 const KIT = path.join(here, "../templates/film");
@@ -64,6 +65,13 @@ export function staleScores(publicDir) {
 function scores(dir) {
   for (const cues of staleScores(path.join(dir, "public"))) {
     const out = path.join(path.dirname(cues), "soundtrack.wav");
+    const synth = path.join(path.dirname(cues), "audio-cues.json");
+    // a real-sample score needs the sample kit; without it, a film that also has a synth cue sheet uses that
+    if (path.basename(cues) === "score.mjs" && !kitStatus().installed && fs.existsSync(synth)) {
+      execFileSync(process.execPath, [path.join(here, "studio-sfx.mjs"), "--cue-sheet", synth, "--out", out], { stdio: ["ignore", "ignore", "inherit"] });
+      console.log(`score  ${path.relative(dir, path.dirname(cues))} (synth: the sample kit is not installed; studio-beat.mjs kit --yes for the real-sample score)`);
+      continue;
+    }
     if (path.basename(cues) === "score.mjs") execFileSync(process.execPath, [path.join(here, "studio-beat.mjs"), "render", cues, "--out", out], { stdio: ["ignore", "ignore", "inherit"] });
     else execFileSync(process.execPath, [path.join(here, "studio-sfx.mjs"), "--cue-sheet", cues, "--out", out], { stdio: ["ignore", "ignore", "inherit"] });
     console.log(`score  ${path.relative(dir, path.dirname(cues))}`);

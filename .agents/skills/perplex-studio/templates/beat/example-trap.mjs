@@ -35,7 +35,7 @@ export const tracks = {
   violin: { sample: "violin", gain: 0.15, send: 0.8, attack: 0.6, fade: 1.2, lowpass: 5000 },
   vinyl: { sample: "vinyldust", gain: 0.5 },
   impact: { sample: "impactlow", gain: 0.45 },
-  sub: { sample: "subdrop", gain: 0.42 },
+  sub: { sample: "subdrop", gain: 0.42, align: "hit" },
   riser: { sample: "riser", gain: 0.42 },
   riser2: { sample: "riser2", gain: 0.36 },
   revcrash: { sample: "revcrash", gain: 0.7 },
@@ -43,7 +43,7 @@ export const tracks = {
   pop: { sample: "pop", gain: 0.28 },
   typing: { sample: "typing", gain: 2.2 },
   stop: { sample: "vinylstop", gain: 0.45 },
-  hey: { sample: "hey", gain: 0.22, send: 0.6 },
+  hey: { sample: "hey", gain: 0.22, send: 0.6, align: "hit" },
 };
 
 const ev = [];
