@@ -6,7 +6,7 @@
 
 Your own design studio, inside your AI agent. Ask for a launch film, a Reel, an explainer with a narrator, a poster, an ad set, App Store screens or a website, and get it back finished: the idea, the brand, the motion, the music and the checks. Free and open source.
 
-Works with Claude Code, Codex, Gemini, Cursor and OpenCode. **[See it at perplextheworld.com](https://perplextheworld.com)**
+Works with Claude Code, Codex, Gemini, Cursor and OpenCode. **[See it at perplextheworld.com](https://perplextheworld.com)** · Follow [@perplextheworld](https://www.instagram.com/perplextheworld/) on Instagram and [TikTok](https://www.tiktok.com/@perplextheworld)
 
 ```bash
 npx skills add pjgrspe/perplex-studio
