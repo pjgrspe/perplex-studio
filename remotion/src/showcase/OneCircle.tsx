@@ -1,0 +1,180 @@
+import React from "react";
+import { AbsoluteFill, Img, staticFile, useVideoConfig } from "remotion";
+import { hash01, EASE, ramp, useTime } from "../studio/motion";
+import { Stage3D } from "../studio/Stage3D";
+import { Halo, Sky } from "./HaloRadio";
+import { Field } from "./NinthRoom";
+import { Croissant } from "./Oro";
+import { FONT } from "./shared";
+
+/**
+ * The opening of the PERPLEX Studio site.
+ * Idea: one circle never moves. Every second the whole world around it changes, and each world is a
+ * piece the studio made: a lamp, a run club, a house, a gallery, a bike van, a bakery, a radio.
+ * At the end it is the circle in the studio's own mark.
+ * Grid: 120 BPM, one beat = 15 frames, one world = 2 beats.
+ */
+const B = 15;
+const n = (beats: number) => Math.round(beats * B);
+export const WORLDS = ["orrolo", "volt", "linden", "ninth", "spokewell", "oro", "halo"] as const;
+export const WORLD_FRAMES = n(2);
+export const CIRCLE_FRAMES = WORLDS.length * WORLD_FRAMES + n(5.2);
+
+type Spot = { x: number; y: number; r: number; w: number; h: number };
+type World = React.FC<{ u: number; c: Spot }>;
+
+/** Busy drawings fade out where the page's headline sits: left on wide screens, below on tall ones. */
+const calm = (c: Spot): React.CSSProperties => {
+  const m = c.w > c.h ? "linear-gradient(90deg, transparent 43%, #000 52%)" : "linear-gradient(180deg, #000 55%, transparent 63%)";
+  return { WebkitMaskImage: m, maskImage: m };
+};
+
+const Orrolo: World = ({ u, c }) => {
+  const f = Math.min(WORLD_FRAMES + 14, Math.max(0, Math.round(u)));
+  return <Img src={staticFile(`showcase/circle/${c.w > c.h ? "wide" : "tall"}-${String(f).padStart(2, "0")}.jpg`)} style={{ position: "absolute", width: "100%", height: "100%" }} />;
+};
+
+const Volt: World = ({ u, c }) => {
+  const { x, y, r } = c;
+  const turn = ramp(u, 0, 26, EASE.arrive);
+  const min = ((150 + 190 * turn) * Math.PI) / 180 - Math.PI * 0.56;
+  const hour = min / 12 + Math.PI * 0.94;
+  const hand = (a: number, l: number, s: number) => <line x1={x} y1={y} x2={x + Math.sin(a) * l * r} y2={y - Math.cos(a) * l * r} stroke="#0A0A0A" strokeWidth={s * r} strokeLinecap="round" />;
+  return (
+    <svg width={c.w} height={c.h} style={{ position: "absolute", inset: 0, background: "#0A0A0A" }}>
+      <g style={{ maskImage: calm(c).maskImage, WebkitMaskImage: calm(c).WebkitMaskImage }}>
+      <rect width={c.w} height={c.h} fill="#0A0A0A" />
+      {Array.from({ length: Math.ceil(c.w / 150) + 1 }, (_, i) => {
+        const w = 108 + 70 * hash01(i, 5);
+        const h = c.h * (0.14 + 0.2 * hash01(i, 8));
+        return (
+          <g key={i} transform={`translate(${i * 150 - 20} ${(c.h > c.w ? c.h * 0.62 : c.h) - h})`}>
+            <rect width={w + 34} height={h} fill="#161616" />
+            {Array.from({ length: Math.floor(w / 26) * Math.floor(h / 40) }, (_, k) => {
+              const cols = Math.floor(w / 26);
+              const on = hash01(i * 97 + k, 3) < 0.15 + 0.6 * turn;
+              return <rect key={k} x={18 + (k % cols) * 28} y={22 + Math.floor(k / cols) * 40} width={13} height={20} fill={on ? "#D4FF3A" : "#202020"} />;
+            })}
+          </g>
+        );
+      })}
+      </g>
+      <circle cx={x} cy={y} r={r} fill="#D4FF3A" />
+      {Array.from({ length: 12 }, (_, i) => {
+        const a = (i / 12) * Math.PI * 2;
+        const q = i % 3 === 0;
+        return <line key={i} x1={x + Math.sin(a) * r * (q ? 0.78 : 0.84)} y1={y - Math.cos(a) * r * (q ? 0.78 : 0.84)} x2={x + Math.sin(a) * r * 0.92} y2={y - Math.cos(a) * r * 0.92} stroke="#0A0A0A" strokeWidth={(q ? 0.043 : 0.022) * r} strokeLinecap="round" />;
+      })}
+      {hand(hour, 0.48, 0.078)}
+      {hand(min, 0.72, 0.05)}
+      <circle cx={x} cy={y} r={r * 0.065} fill="#0A0A0A" />
+    </svg>
+  );
+};
+
+/** The house from the air: a small planet, turning. */
+const Linden: World = ({ u, c }) => (
+  <AbsoluteFill style={{ background: "#1C3A2B" }}>
+    <div style={{ position: "absolute", left: c.x - c.r, top: c.y - c.r, width: 2 * c.r, height: 2 * c.r, borderRadius: "50%", overflow: "hidden", boxShadow: `${c.r * 0.1}px ${c.r * 0.16}px ${c.r * 0.36}px rgba(0,0,0,0.5)` }}>
+      <Img src={staticFile(`showcase/circle/house-${String(Math.min(31, Math.max(0, Math.round(u)))).padStart(2, "0")}.jpg`)} style={{ width: "100%", height: "100%" }} />
+    </div>
+  </AbsoluteFill>
+);
+
+const Ninth: World = ({ u, c }) => {
+  // the drawing's own centre sits at 62%, 40% with a radius of 9% of its width
+  const w = c.r / 0.09;
+  const h = w * 0.9;
+  return (
+    <AbsoluteFill style={{ background: "#EEEBE4" }}>
+    <svg width={c.w} height={c.h} style={{ position: "absolute", inset: 0, ...calm(c) }}>
+      <g transform={`translate(${c.x - w * 0.62} ${c.y - h * 0.4})`}>
+        <Field w={w} h={h} t={0.34 + u / 34} fg="#121212" hi="#E8402A" stroke={c.r * 0.034} circle={false} />
+      </g>
+    </svg>
+    <div style={{ position: "absolute", left: c.x - c.r, top: c.y - c.r, width: 2 * c.r, height: 2 * c.r, borderRadius: "50%", background: "#E8402A" }} />
+    </AbsoluteFill>
+  );
+};
+
+const Spokewell: World = ({ u, c }) => {
+  const w = (0.345 * c.w) / c.r;
+  const x = -0.64 - ((c.x - c.w / 2) / c.w) * w;
+  const y = 1.145 + ((c.y - c.h / 2) / c.w) * w;
+  const panel = c.w > c.h ? "linear-gradient(90deg, #86DDB5 42%, rgba(134,221,181,0) 51%)" : "linear-gradient(180deg, rgba(134,221,181,0) 53%, #8FEABF 59%)";
+  return <><Stage3D src="showcase/spokewell/set.html" query={`look=${x.toFixed(4)},${y.toFixed(4)},2.72,${w.toFixed(4)}`} at={() => n(18.4) + u * 0.8} /><AbsoluteFill style={{ background: panel }} /></>;
+};
+
+const Oro: World = ({ u, c }) => {
+  const k = c.r / 300;
+  return (
+    <AbsoluteFill style={{ background: "#F3EBDC" }}>
+      <svg width={c.w} height={c.h} style={{ position: "absolute", inset: 0, ...calm(c) }}>
+        <g transform={`translate(${c.x} ${c.y}) scale(${k}) rotate(${-u * 0.9})`}>
+          {Array.from({ length: 9 }, (_, i) => (
+            <g key={i} transform={`rotate(${i * 40}) translate(0 -465)`}>
+              <Croissant cx={0} cy={0} scale={0.42} reg={3} id={`oc${i}`} />
+            </g>
+          ))}
+        </g>
+      </svg>
+      <div style={{ position: "absolute", left: c.x - c.r, top: c.y - c.r, width: 2 * c.r, height: 2 * c.r, borderRadius: "50%", background: "#FF6A2B", color: "#F3EBDC", display: "grid", placeItems: "center", transform: `rotate(${-12 - 50 * (1 - ramp(u, -3, 24, EASE.arrive))}deg)` }}>
+        <div style={{ textAlign: "center", fontFamily: FONT.display, fontWeight: 700, fontSize: c.r * 0.62, letterSpacing: "-0.04em", lineHeight: 1 }}>
+          $4.50
+          <div style={{ fontFamily: FONT.mono, fontWeight: 500, fontSize: c.r * 0.16, letterSpacing: "0.14em", marginTop: c.r * 0.08 }}>EACH</div>
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const HaloRadio: World = ({ u, c }) => (
+  <AbsoluteFill>
+    <Sky />
+    <Halo id="oc-halo" size={c.r * 2.02} x={c.x} y={c.y} glow={1.1 + 0.4 * ramp(u, 0, 10)} fill={0.22} />
+  </AbsoluteFill>
+);
+
+/** The studio's mark, drawn outward from its circle. */
+const Mark: World = ({ u, c }) => {
+  // the logo is 869 wide; its centre circle (outer edge) is 170 in radius at 434, 183
+  const near = c.r / 170;
+  // the circle has held still for seven worlds; now the camera pulls back to show what it belongs to
+  const fit = (c.w > c.h ? c.w * 0.172 : c.w * 0.4) / 434;
+  const k = Math.exp(Math.log(near) + (Math.log(Math.min(near, fit)) - Math.log(near)) * ramp(u, 10, 26, EASE.travel));
+  // the globe's lines start as the circle itself and swing open, like a globe turning into view
+  const open = ramp(u, 8, 22, EASE.travel);
+  const real = ramp(u, 29, 3, EASE.linear);
+  const art: React.CSSProperties = { position: "absolute", left: c.x - 434 * k, top: c.y - 183 * k, width: 869 * k, height: 366 * k };
+  const line = { fill: "none", stroke: "#F5F4EF", strokeWidth: 20 } as const;
+  return (
+    <AbsoluteFill style={{ background: "#0B0B0B" }}>
+      <svg viewBox="0 0 869 366" style={{ ...art, overflow: "visible", opacity: 1 - real }}>
+        <ellipse cx={434} cy={183} rx={160 + 252 * open} ry={160.5} {...line} />
+        <clipPath id="globe"><ellipse cx={434} cy={183} rx={160 + 252 * open} ry={160} /></clipPath>
+        <g clipPath="url(#globe)">
+          <ellipse cx={434} cy={183} rx={160 + 148 * open} ry={160 + 22 * open} {...line} />
+          <path d={`M${264 - 252 * open} 184.500H274M594 184.500H${605 + 252 * open}`} {...line} />
+        </g>
+        <circle cx={434} cy={183} r={160.5} {...line} />
+      </svg>
+      <Img src={staticFile("showcase/launch/logo.png")} style={{ ...art, clipPath: real < 1 ? `circle(${152 * k}px at ${434 * k}px ${183 * k}px)` : undefined }} />
+      {real > 0 && real < 1 ? <Img src={staticFile("showcase/launch/logo.png")} style={{ ...art, opacity: real }} /> : null}
+    </AbsoluteFill>
+  );
+};
+
+const SCENES: World[] = [Orrolo, Volt, Linden, Ninth, Spokewell, Oro, HaloRadio];
+
+export const OneCircle: React.FC = () => {
+  const t = useTime();
+  const { width: w, height: h } = useVideoConfig();
+  const c: Spot = w > h ? { x: w * 0.665, y: h * 0.47, r: h * 0.29, w, h } : { x: w / 2, y: h * 0.35, r: w * 0.33, w, h };
+  const i = Math.min(SCENES.length, Math.floor(t / WORLD_FRAMES));
+  const Scene = SCENES[i] ?? Mark;
+  return (
+    <AbsoluteFill style={{ background: "#0B0B0B", overflow: "hidden" }}>
+      <Scene u={t - i * WORLD_FRAMES} c={c} />
+    </AbsoluteFill>
+  );
+};

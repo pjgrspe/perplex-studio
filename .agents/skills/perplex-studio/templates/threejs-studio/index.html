@@ -164,6 +164,7 @@
     //   zoom dolly multiplier toward the target (>1 pulls back to leave room for type)
     //   px/py pan in SCREEN space (camera right / up, world units): frame the product for a layout
     //        with the camera. Never slide the rendered image instead: its edge shows.
+    //   eye/at/fov  exact camera: eye=x,y,z&at=x,y,z&fov=8 (overrides cam, zoom, px, py)
     //   spin turntable rate in rad/s when t is fixed (default 0.35); rot = starting rotation
     //   play 1 = the pads play an 8th-note pattern at bpm (default 120), driven by t, so captured
     //        frames stay in time with a score on the same grid; the screen pulses with each hit
@@ -211,6 +212,13 @@
     document.querySelectorAll("[data-cam]").forEach((b) => b.classList.toggle("active", CAM_PRESETS[b.dataset.cam] === activePreset));
     camera.position.copy(activePreset.pos);
     const camTarget = activePreset.target.clone();
+    const point = (k) => params.get(k)?.split(",").map(Number);
+    const EYE = point("eye");
+    const AT = point("at") || [0, 0.25, 0];
+    if (params.has("fov")) {
+      camera.fov = Number(params.get("fov"));
+      camera.updateProjectionMatrix();
+    }
     const ZOOM = Number(params.get("zoom") || 1);
     const PANX = Number(params.get("px") || 0);
     const PANY = Number(params.get("py") || 0);
@@ -461,6 +469,11 @@
       camera.position.lerp(desiredPos, fixedTime !== null ? 1 : 0.08);
       camTarget.lerp(desiredTarget, fixedTime !== null ? 1 : 0.08);
       camera.lookAt(camTarget);
+      if (EYE) {
+        camera.position.set(...EYE);
+        camera.up.set(0, 0, -1); // screen up is the back of the product when looking straight down
+        camera.lookAt(...AT);
+      }
       renderer.render(scene, camera);
 
       if (fixedTime === null) requestAnimationFrame(renderFrame);

@@ -55,7 +55,7 @@ export const BRASK_FRAMES = b(30);
 const W = 1080;
 const H = 1920;
 
-const MILK = b(3);
+export const MILK = b(3);
 const PAN1 = b(6);
 const PEEL = b(8);
 const PAN2 = b(12);
@@ -155,7 +155,7 @@ const TULIP = [
   { dy: -64, R: 60, hole: 0, hdy: 0 },
 ];
 
-const LatteCup: React.FC<{ x: number; y: number; t: number; id: string }> = ({ x, y, t, id }) => {
+export const LatteCup: React.FC<{ x: number; y: number; t: number; id: string }> = ({ x, y, t, id }) => {
   const bloom = 0.62 + 0.38 * ramp(t, 0, b(2.5), EASE.arrive);
   const starts = [MILK, MILK + 9, MILK + 18];
   const pull = ramp(t, MILK + 27, 10, EASE.travel);
@@ -374,7 +374,7 @@ const BEANS = (() => {
   return out;
 })();
 
-const Counter: React.FC<{ beans?: boolean }> = ({ beans = true }) => (
+export const Counter: React.FC<{ beans?: boolean }> = ({ beans = true }) => (
   <g>
     {Array.from({ length: 34 }, (_, i) => {
       const y = -400 + i * 80 + (i % 3) * 13;

@@ -66,7 +66,7 @@ const Halftone: React.FC<{ clipId: string; x: number; y: number; w: number; h: n
   return <g clipPath={`url(#${clipId})`}>{dots}</g>;
 };
 
-const Croissant: React.FC<{ cx: number; cy: number; scale?: number; reg: number; id: string; paper?: string }> = ({
+export const Croissant: React.FC<{ cx: number; cy: number; scale?: number; reg: number; id: string; paper?: string }> = ({
   cx,
   cy,
   scale = 1,

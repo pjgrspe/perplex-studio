@@ -32,7 +32,10 @@ const CAM = [
   { t: 23, x: -0.13, y: 1.1, z: 0.1, w: 3.6 },
   { t: 24.5, x: 0.17, y: 1.44, z: 0.1, w: 3.0 },
 ];
+// ?look=x,y,z,width holds the camera still (used by the site's opening film)
+const LOOK = new URLSearchParams(location.search).get("look")?.split(",").map(Number);
 function cam(t) {
+  if (LOOK) return { x: LOOK[0], y: LOOK[1], z: LOOK[2], w: LOOK[3] };
   const i = CAM.findIndex((k) => b(k.t) > t);
   if (i < 0) return CAM[CAM.length - 1];
   if (i === 0) return CAM[0];

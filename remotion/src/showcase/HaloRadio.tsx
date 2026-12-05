@@ -75,7 +75,7 @@ const Scanlines: React.FC<{ opacity?: number; gap?: number }> = ({ opacity = 0.1
 );
 
 /** The halo: a magenta-to-amber ring with a soft bloom. `fill` puts static inside the ring. */
-const Halo: React.FC<{ size: number; x: number; y: number; scale?: number; glow?: number; fill?: number; id: string }> = ({
+export const Halo: React.FC<{ size: number; x: number; y: number; scale?: number; glow?: number; fill?: number; id: string }> = ({
   size,
   x,
   y,
@@ -178,7 +178,7 @@ const Dial: React.FC<{ mhz: number; width: number; color?: string }> = ({ mhz, w
   );
 };
 
-const Sky: React.FC = () => (
+export const Sky: React.FC = () => (
   <AbsoluteFill
     style={{
       background: `linear-gradient(180deg, ${H.night} 0%, ${H.plum} 46%, #6B1748 72%, #C2364F 88%, ${H.amber} 100%)`,

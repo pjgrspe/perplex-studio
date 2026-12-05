@@ -66,7 +66,7 @@ const Arcs: React.FC<ArtProps & { stroke?: number }> = ({ w, h, t, fg, hi, strok
 
 export const fieldCentre = (w: number, h: number) => ({ x: w * 0.62, y: h * 0.4, r: w * 0.09 });
 
-const Field: React.FC<ArtProps & { circle?: boolean; stroke?: number }> = ({ w, h, t, fg, hi, circle = true, stroke = 3.5 }) => {
+export const Field: React.FC<ArtProps & { circle?: boolean; stroke?: number }> = ({ w, h, t, fg, hi, circle = true, stroke = 3.5 }) => {
   const rnd = prng(42);
   const lines = [];
   const step = w / 28;
