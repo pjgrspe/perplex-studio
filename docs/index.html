@@ -115,7 +115,9 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
 @media (max-aspect-ratio: 4/5), (max-width: 760px) {
   header { padding-top: 18px; gap: 20px; }
   header .more { display: none; }
-  .say { margin: auto 0 0; padding-bottom: max(64px, calc(env(safe-area-inset-bottom) + 58px)); }
+  /* stacked: the world fills the top of the screen at full detail, then the type sits on its colour */
+  .open { height: auto; min-height: 0; }
+  .say { margin: 0; padding-top: calc(var(--scene, 60svh) - var(--head, 64px) + 6px); padding-bottom: 48px; }
   h1 { font-size: min(11.4vw, 7.4svh); }
   .kick { margin-bottom: 0.8em; }
   .say p { margin: 0.8em 0 1em; }
@@ -124,7 +126,6 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   .dial { gap: 8px; }
   .dots, .what .long { display: none; }
   /* each world fades into its own colour above the headline, so the type always sits on a clean ground */
-  .worlds { transform-origin: 0 0; }
   .open { background: var(--bg, #000); transition: background-color 0.45s; }
   .phone { display: inline-flex; }
   .desk { display: none; }
@@ -229,10 +230,19 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
 <dialog aria-label="Film"><button type="button">Close</button><video controls playsinline></video></dialog>
 
 <script>
-// always open at the top: phones otherwise restore an old scroll position on refresh
+// always open at the top: phones otherwise restore an old scroll position, or an old #work, on refresh
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-if (!location.hash) scrollTo(0, 0);
-addEventListener("pageshow", () => { if (!location.hash) scrollTo(0, 0); });
+if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+scrollTo(0, 0);
+addEventListener("pageshow", () => scrollTo(0, 0));
+// links inside the page scroll there without adding #work to the address
+document.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || e.defaultPrevented) return;
+  e.preventDefault();
+  const id = a.getAttribute("href").slice(1);
+  (id ? document.getElementById(id) : document.body)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+});
 const $ = (s, e = document) => e.querySelector(s);
 const M = "gallery/media/";
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -262,13 +272,15 @@ import("./globe.js").then((m) => { globe = m.makeGlobe(sky); }).catch(() => {}).
    and everything around it fades into the world's own colour. Returns where it ends up on screen. */
 function fit(c) {
   if (!tall.matches) { stage.style.transform = stage.style.maskImage = stage.style.webkitMaskImage = ""; return c; }
-  const label = 46, top = $("header").offsetHeight + 6, bottom = $(".say").offsetTop - 22 - label - 14;
-  const r = Math.min(c.r, open.clientWidth * 0.33, (bottom - top) / 2);
-  const k = r / c.r, x = open.clientWidth / 2, y = (top + bottom) / 2;
-  stage.style.transform = `translate(${(x - c.x * k).toFixed(1)}px, ${(y - c.y * k).toFixed(1)}px) scale(${k.toFixed(4)})`;
-  const m = `radial-gradient(circle at ${c.x.toFixed(0)}px ${c.y.toFixed(0)}px, #000 ${(c.r * 1.02).toFixed(0)}px, transparent ${(c.r * 1.3).toFixed(0)}px)`;
+  const W = open.clientWidth, head = $("header").offsetHeight;
+  const scene = Math.round(Math.min(innerHeight * 0.6, W * 1.3, c.r * 2 + head + 120)); // circle, its label and a margin
+  open.style.setProperty("--scene", `${scene}px`);
+  open.style.setProperty("--head", `${head}px`);
+  const y = head + (scene - head - 64) / 2, ty = y - c.y;
+  stage.style.transform = `translateY(${ty.toFixed(1)}px)`;
+  const m = `linear-gradient(#000 ${(scene - 90 - ty).toFixed(0)}px, transparent ${(scene - 8 - ty).toFixed(0)}px)`;
   stage.style.maskImage = stage.style.webkitMaskImage = m;
-  return { x, y, r };
+  return { x: c.x, y, r: c.r };
 }
 
 /* where the circle sits, from the numbers the film was made with */
@@ -339,7 +351,7 @@ function frame(t) {
     if (!held && !anim && !paused && !document.hidden) { idle += dt; if (idle > HOLD(at)) { idle = 0; show(at + 1, 1); } } else idle = 0;
     type(t);
     const v = fit(c);
-    Object.assign(dial.style, { left: `${v.x}px`, top: `${tall.matches ? v.y + v.r + 14 : Math.min(open.clientHeight - 64, v.y + v.r + 22)}px` });
+    Object.assign(dial.style, { left: `${v.x}px`, top: `${tall.matches ? Math.min(v.y + v.r + 14, parseFloat(open.style.getPropertyValue("--scene")) - 56) : Math.min(open.clientHeight - 64, v.y + v.r + 22)}px` });
   }
   requestAnimationFrame(frame);
 }
