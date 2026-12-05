@@ -17,7 +17,7 @@
 :root { --black: #0b0b0b; --paper: #f5f4ef; --grey: #66645d; --pad: clamp(20px, 5vw, 96px); }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-html, body { overflow-x: clip; }
+html, body { overflow-x: clip; overflow-anchor: none; }
 body { font: 400 18px/1.5 Archivo, "Helvetica Neue", Arial, sans-serif; color: var(--black); background: var(--paper); -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-underline-offset: 4px; }
 button, input { font: inherit; }
@@ -229,11 +229,15 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
 <dialog aria-label="Film"><button type="button">Close</button><video controls playsinline></video></dialog>
 
 <script>
+// always open at the top: phones otherwise restore an old scroll position on refresh
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+if (!location.hash) scrollTo(0, 0);
+addEventListener("pageshow", () => { if (!location.hash) scrollTo(0, 0); });
 const $ = (s, e = document) => e.querySelector(s);
 const M = "gallery/media/";
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* Opening. Earth, then seven pieces we made, then our mark. One swipe moves one world; each new world
+/* Opening. Earth, then six pieces we made, and round again. One swipe moves one world; each new world
    grows out of the circle. Pictures are stills from the opening film, so what you see always matches its name. */
 const WORLDS = [
   ["#2a150c", "#f4dcc0", "Orrolo", "website for a lamp shop", "gallery/orrolo/", "#fff3df", "#33201a"],
@@ -242,11 +246,10 @@ const WORLDS = [
   ["#121212", "#eeebe4", "Ninth Room", "art direction for a gallery", "ninth-room-teaser"],
   ["#12352a", "#dff5e9", "Spokewell", "Reel for a bike repair van", "spokewell-reel"],
   ["#fff0e0", "#2a1030", "Halo", "launch film for a radio", "halo-reel"],
-  ["#f5f4ef", "#0b0b0b", "PERPLEX Studio", "our mark", ""],
 ];
 const SPACE = ["#f5f4ef", "#0b0b0b"];
 // the plain colour each world fades into on phones, picked from the bottom of its picture
-const GROUND = ["#000000", "#2b1b14", "#0a0a0a", "#3b3a22", "#eeebe4", "#86d8b1", "#3b1236", "#0b0b0b"];
+const GROUND = ["#000000", "#2b1b14", "#0a0a0a", "#3b3a22", "#eeebe4", "#86d8b1", "#3b1236"];
 const N = WORLDS.length + 1; // with Earth first
 const RIP = 0.8; // seconds for a world to grow out of the circle
 const HOLD = (k) => (k === 0 ? 4.2 : 2.8); // seconds each one stays when nobody is touching
@@ -259,11 +262,11 @@ import("./globe.js").then((m) => { globe = m.makeGlobe(sky); }).catch(() => {}).
    and everything around it fades into the world's own colour. Returns where it ends up on screen. */
 function fit(c) {
   if (!tall.matches) { stage.style.transform = stage.style.maskImage = stage.style.webkitMaskImage = ""; return c; }
-  const top = $("header").offsetHeight + 4, bottom = $(".say").offsetTop - 18;
-  const r = Math.min(c.r, open.clientWidth * 0.37, (bottom - top) / 2);
+  const label = 46, top = $("header").offsetHeight + 6, bottom = $(".say").offsetTop - 22 - label - 14;
+  const r = Math.min(c.r, open.clientWidth * 0.33, (bottom - top) / 2);
   const k = r / c.r, x = open.clientWidth / 2, y = (top + bottom) / 2;
   stage.style.transform = `translate(${(x - c.x * k).toFixed(1)}px, ${(y - c.y * k).toFixed(1)}px) scale(${k.toFixed(4)})`;
-  const m = `radial-gradient(circle at ${c.x.toFixed(0)}px ${c.y.toFixed(0)}px, #000 ${(c.r * 1.06).toFixed(0)}px, transparent ${(c.r * 1.42).toFixed(0)}px)`;
+  const m = `radial-gradient(circle at ${c.x.toFixed(0)}px ${c.y.toFixed(0)}px, #000 ${(c.r * 1.02).toFixed(0)}px, transparent ${(c.r * 1.3).toFixed(0)}px)`;
   stage.style.maskImage = stage.style.webkitMaskImage = m;
   return { x, y, r };
 }
@@ -336,7 +339,7 @@ function frame(t) {
     if (!held && !anim && !paused && !document.hidden) { idle += dt; if (idle > HOLD(at)) { idle = 0; show(at + 1, 1); } } else idle = 0;
     type(t);
     const v = fit(c);
-    Object.assign(dial.style, { left: `${v.x}px`, top: `${tall.matches ? v.y + v.r * 0.6 : Math.min(open.clientHeight - 64, v.y + v.r + 22)}px` });
+    Object.assign(dial.style, { left: `${v.x}px`, top: `${tall.matches ? v.y + v.r + 14 : Math.min(open.clientHeight - 64, v.y + v.r + 22)}px` });
   }
   requestAnimationFrame(frame);
 }
