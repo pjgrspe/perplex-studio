@@ -36,3 +36,7 @@ The Halden 3D plates are already committed. To re-capture them from the Three.js
 npm i -g playwright-core
 CHROME_PATH="/path/to/chrome" node docs/gallery/capture-3d.mjs
 ```
+
+## Media
+
+Videos, pictures and other large files are not on `main`. After cloning, run `node tools/site.mjs pull`. To put changes online, run `node tools/site.mjs publish`: it replaces the `site` branch, which Cloudflare Pages serves at https://perplex-studio.pages.dev.

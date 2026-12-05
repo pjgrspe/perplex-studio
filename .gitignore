@@ -9,3 +9,22 @@ Thumbs.db
 remotion/public/showcase/*/soundtrack.wav
 remotion/public/showcase/*/soundtrack-voice.wav
 remotion/public/3d/
+
+# Site media: lives on the `site` branch so installs stay small (tools/site.mjs pull | publish)
+docs/preview/
+docs/gallery/media/
+docs/gallery/orrolo/plates/
+remotion/public/showcase/linden/day.mp4
+remotion/public/showcase/linden/cover.jpg
+remotion/public/showcase/linden/plan.jpg
+remotion/public/showcase/halden/end.jpg
+remotion/public/showcase/halden/macro.jpg
+remotion/public/showcase/halden/play.mp4
+remotion/public/showcase/halden/poster-dark.jpg
+remotion/public/showcase/halden/poster-light.jpg
+remotion/public/showcase/halden/specs.mp4
+remotion/public/showcase/halden/top.jpg
+remotion/public/showcase/halden/turntable.mp4
+remotion/public/showcase/pelloway/voice
+remotion/public/showcase/sandlark/voice
+remotion/public/showcase/sandlark/voice-wren.wav
