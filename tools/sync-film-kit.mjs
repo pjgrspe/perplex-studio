@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const KIT = ".agents/skills/perplex-studio/templates/film";
-const EXAMPLES = ["Tessel", "Pelloway", "Sandlark", "Oro", "Ferro", "Veyra"];
+const EXAMPLES = ["Tessel", "Pelloway", "Sandlark", "Spokewell", "Oro", "Ferro", "Veyra"];
 const walk = (d) => fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
 
 export function kitFiles() {

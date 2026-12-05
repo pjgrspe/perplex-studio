@@ -34,6 +34,7 @@ const PIECES = [
   { name: "pelloway-ad", id: "PellowayAd", still: 0 },
   { name: "sandlark-reel", id: "SandlarkReel", still: 20, video: true, long: 1920, voice: "sandlark", strip: [10, 85, 108, 130, 180, 240, 262, 300, 345, 470] },
   { name: "sandlark-ticket", id: "SandlarkTicket", still: 0 },
+  { name: "spokewell-reel", id: "SpokewellReel", still: 20, video: true, concurrency: 2, strip: [20, 75, 130, 200, 235, 270, 310, 355, 470] },
   { name: "brask-reel", id: "BraskReel", still: 120, video: true, strip: [10, 70, 100, 125, 160, 230, 262, 300, 345, 420, 500] },
   { name: "brask-poster", id: "BraskPoster", still: 0 },
   { name: "oro-poster", id: "OroPoster", still: 89, video: true },
@@ -71,10 +72,13 @@ if (!selected.length) {
 
 // 1. Soundtracks are generated, not stored: studio-sfx renders each cue sheet deterministically.
 const sfx = path.join(root, ".agents/skills/perplex-studio/scripts/studio-sfx.mjs");
-for (const brand of ["halden", "volt", "ledgerly", "launch", "halo", "tessel", "ferro", "ninth", "brask", "linden", "pelloway", "sandlark"]) {
+for (const brand of ["halden", "volt", "ledgerly", "launch", "halo", "tessel", "ferro", "ninth", "brask", "linden", "pelloway", "sandlark", "spokewell"]) {
   const dir = path.join(remotionDir, "public/showcase", brand);
   execFileSync(process.execPath, [sfx, "--cue-sheet", path.join(dir, "audio-cues.json"), "--out", path.join(dir, "soundtrack.wav")], { stdio: "inherit" });
 }
+
+// 3D sets load the same three.js the skill ships.
+fs.cpSync(path.join(root, ".agents/skills/perplex-studio/templates/threejs-studio/vendor"), path.join(remotionDir, "public/3d/vendor"), { recursive: true });
 
 // 2. One bundle for every composition.
 fs.mkdirSync(media, { recursive: true });
@@ -87,17 +91,17 @@ const ff = (args) => execFileSync("ffmpeg", ["-v", "error", "-y", ...args], { st
 for (const piece of selected) {
   const composition = await selectComposition({ serveUrl, id: piece.id, inputProps: {} });
   const png = path.join(tmp, `${piece.name}.png`);
-  await renderStill({ composition, serveUrl, output: png, frame: piece.still, inputProps: {} });
+  await renderStill({ composition, serveUrl, output: png, frame: piece.still, inputProps: {}, timeoutInMilliseconds: 180000, chromiumOptions: { gl: "angle" } });
   ff(["-i", png, "-c:v", "libwebp", "-quality", "84", path.join(media, `${piece.name}.webp`)]);
   console.log(`still  ${piece.name}.webp`);
 
   if (piece.video && !process.env.STILLS_ONLY) {
     const raw = path.join(tmp, `${piece.name}.mp4`);
-    await renderMedia({ composition, serveUrl, codec: "h264", outputLocation: raw, inputProps: {}, crf: 18, concurrency: Number(process.env.CONCURRENCY) || 4 });
+    await renderMedia({ composition, serveUrl, codec: "h264", outputLocation: raw, inputProps: {}, crf: 18, concurrency: Number(process.env.CONCURRENCY) || piece.concurrency || 4, timeoutInMilliseconds: 180000, chromiumOptions: { gl: "angle" } });
     // Web delivery: cap the long edge at 1280, CRF 26, AAC 128k, moov atom up front for instant playback.
     const long = piece.long ?? 1280; // saturated red on blue needs full size: video halves colour resolution
     const scale = composition.width >= composition.height ? `scale=${long}:-2` : `scale=-2:${long}`;
-    ff(["-i", raw, "-vf", scale, "-c:v", "libx264", "-preset", "slow", "-crf", "26", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", path.join(media, `${piece.name}.mp4`)]);
+    ff(["-i", raw, "-vf", `${scale}:in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p`, "-c:v", "libx264", "-preset", "slow", "-crf", "26", "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", path.join(media, `${piece.name}.mp4`)]);
     console.log(`video  ${piece.name}.mp4`);
     if (piece.voice) {
       // Same picture with the narrated mix. The spoken clips are committed, so no voice model is needed here.

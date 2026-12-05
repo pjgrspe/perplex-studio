@@ -5,6 +5,7 @@ import { FERRO_FRAMES, FerroPreview, FerroShot } from "./Ferro";
 import { OroMenu, OroOrder, OroPoster } from "./Oro";
 import { PELLOWAY_FRAMES, PellowayAd, PellowayExplainer } from "./Pelloway";
 import { SANDLARK_FRAMES, SandlarkReel, SandlarkTicket } from "./Sandlark";
+import { SPOKEWELL_FRAMES, SpokewellReel } from "./Spokewell";
 import { TESSEL_FRAMES, TesselCard, TesselLaunch } from "./Tessel";
 import { VEYRA_HERO_FRAMES, VeyraHero, VeyraIngredients, VeyraResults, VeyraRitual, VeyraShop } from "./Veyra";
 
@@ -29,6 +30,7 @@ const VeyraResultsF = withFonts(VeyraResults);
 const VeyraShopF = withFonts(VeyraShop);
 const FerroPreviewF = withFonts(FerroPreview);
 const FerroShotF = withFonts(FerroShot);
+const SpokewellReelF = withFonts(SpokewellReel);
 
 export const ExamplesRoot: React.FC = () => (
   <>
@@ -36,6 +38,7 @@ export const ExamplesRoot: React.FC = () => (
     <Composition id="PellowayAd" component={PellowayAdF} width={1080} height={1350} fps={30} durationInFrames={1} />
     <Composition id="SandlarkReel" component={SandlarkReelF} width={1080} height={1920} fps={30} durationInFrames={SANDLARK_FRAMES} />
     <Composition id="SandlarkTicket" component={SandlarkTicketF} width={1080} height={1080} fps={30} durationInFrames={1} />
+    <Composition id="SpokewellReel" component={SpokewellReelF} width={1080} height={1920} fps={30} durationInFrames={SPOKEWELL_FRAMES} />
     <Composition id="OroPoster" component={OroPosterF} width={1080} height={1350} fps={30} durationInFrames={90} />
     <Composition id="OroMenu" component={OroMenuF} width={1080} height={1350} fps={30} durationInFrames={60} />
     <Composition id="OroOrder" component={OroOrderF} width={1080} height={1350} fps={30} durationInFrames={60} />

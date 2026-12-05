@@ -48,7 +48,7 @@ CSS line boxes carry leading and descender room, so "gap: 16px" between two disp
 | Any readable text | >= 28px (2.6% of short side); secondary >= 32px; captions >= 56px |
 | Titles | 4–9% of frame height |
 | CTA / price / URL | never the smallest line in its frame |
-| 9:16 key content | y 288–1248, x 120–888 (narrows to 780 below y 840 for the TikTok rail) |
+| 9:16 key content | y 250–1536, and clear of the lower-right 140px rail. Keep the hook and price inside y 288–1248 so they also survive TikTok's caption |
 | Any ratio | title-safe 80% (10% inset), action-safe 90% |
 
 Text is either texture (blurred or dimmed on purpose) or meant to be read. There is no in-between.

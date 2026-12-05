@@ -34,7 +34,7 @@ Works out-of-the-box with zero binary installs — runs inside drop websites, br
   - Supports interactive smooth damped orbit drag, auto-turntable toggle, camera angle presets (`Hero 3/4`, `Top Spec`, `Macro Rim`), and deterministic `?t=<seconds>` seek mode for frame-accurate video capture.
 - **URL parameters:** `accent`, `bg` (hex, URL-encoded `#` as `%23`), `brand`, `title`, `sub`, `t` (freeze time; the product turns 0.35 rad per unit, so a full turn is `t` 0 → 17.95), `cam=hero|top|macro` (starting preset), `hud=0` (hide all overlay text and controls for clean plates).
 - **In a film:** `<Stage3D src="3d/index.html" query="hud=0&cam=hero" />` from the [film kit](./film-kit.md) renders the page frame by frame, with no capture step.
-- **Clean-plate recipe (large or heavy scenes):** screenshot `index.html?accent=%23F2A93B&bg=%23101214&cam=hero&hud=0&t=<i * 17.95 / N>` for i = 0..N-1 in a headless browser, encode with `ffmpeg -framerate 30 -i f%04d.png -pix_fmt yuv420p turntable.mp4`, and composite in Remotion with `<OffthreadVideo>`. Worked example: `docs/gallery/capture-3d.mjs` + `remotion/src/showcase/Halden.tsx` in the skill repo.
+- **Clean-plate recipe (large or heavy scenes):** screenshot `index.html?accent=%23F2A93B&bg=%23101214&cam=hero&hud=0&t=<i * 17.95 / N>` for i = 0..N-1 in a headless browser, encode with `ffmpeg -framerate 30 -i f%04d.png -pix_fmt yuv420p turntable.mp4`, and composite in Remotion with `<OffthreadVideo>`.
 - **Performance & Mobile Ergonomics:**
   - Cap `renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))`.
   - Use `ACESFilmicToneMapping` (`toneMappingExposure: 1.05`) for cinematic highlight roll-off.

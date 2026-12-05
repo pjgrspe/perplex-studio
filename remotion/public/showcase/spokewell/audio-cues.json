@@ -1,0 +1,144 @@
+{
+  "energy": "commercial",
+  "bpm": 120,
+  "fps": 30,
+  "durationSec": 16,
+  "rootHz": 220,
+  "seed": 714,
+  "sections": [
+    {
+      "atBeat": 0,
+      "layers": [
+        "keys",
+        "lead",
+        "bass",
+        "texture"
+      ]
+    },
+    {
+      "atBeat": 5,
+      "layers": [
+        "keys",
+        "bass",
+        "drums"
+      ]
+    },
+    {
+      "atBeat": 10,
+      "layers": "all"
+    },
+    {
+      "atBeat": 16,
+      "layers": [
+        "keys",
+        "bass",
+        "texture"
+      ],
+      "phrase": false
+    },
+    {
+      "atBeat": 18,
+      "layers": [
+        "keys",
+        "bass",
+        "drums"
+      ],
+      "phrase": false
+    },
+    {
+      "atBeat": 23,
+      "layers": []
+    },
+    {
+      "atBeat": 24,
+      "layers": "all"
+    }
+  ],
+  "end": {
+    "atBeat": 28
+  },
+  "cues": [
+    {
+      "atBeat": 1,
+      "type": "mech-click",
+      "gain": 0.4
+    },
+    {
+      "atBeat": 2,
+      "type": "mech-click",
+      "gain": 0.45
+    },
+    {
+      "atBeat": 5,
+      "type": "riser",
+      "gain": 0.16,
+      "duration": 0.8
+    },
+    {
+      "atBeat": 5,
+      "type": "soft-thud",
+      "gain": 0.5
+    },
+    {
+      "atBeat": 10,
+      "type": "soft-thud",
+      "gain": 0.45
+    },
+    {
+      "atBeat": 12,
+      "type": "mech-click",
+      "gain": 0.4
+    },
+    {
+      "atBeat": 13,
+      "type": "mech-click",
+      "gain": 0.4
+    },
+    {
+      "atBeat": 18,
+      "type": "mech-click",
+      "gain": 0.6
+    },
+    {
+      "atBeat": 20,
+      "type": "card-slide",
+      "gain": 0.35
+    },
+    {
+      "atBeat": 20.5,
+      "type": "card-slide",
+      "gain": 0.35
+    },
+    {
+      "atBeat": 21,
+      "type": "card-slide",
+      "gain": 0.35
+    },
+    {
+      "atBeat": 22.5,
+      "type": "soft-thud",
+      "gain": 0.4
+    },
+    {
+      "atBeat": 24,
+      "type": "riser",
+      "gain": 0.2,
+      "duration": 0.6
+    },
+    {
+      "atBeat": 24,
+      "type": "sub-impact",
+      "gain": 0.4
+    },
+    {
+      "atBeat": 26,
+      "type": "soft-thud",
+      "gain": 0.45
+    },
+    {
+      "atBeat": 27,
+      "type": "bell-chime",
+      "gain": 0.3
+    }
+  ]
+}

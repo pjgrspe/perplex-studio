@@ -748,7 +748,7 @@ function playMotif(motif, bars, step, swing, voice) {
 function finale(ctx, draw) {
   if (ctx.endAt === null || ctx.endAt === undefined) return;
   ctx.flags.bypass = true;
-  draw(Math.floor(ctx.endAt * SAMPLE_RATE), Math.max(0.3, ctx.durationSec - ctx.endAt - 1));
+  draw(Math.floor(ctx.endAt * SAMPLE_RATE), Math.max(0.3, ctx.durationSec - ctx.endAt));
   ctx.flags.bypass = false;
 }
 
@@ -776,7 +776,7 @@ function scoreEditorial(L, ctx) {
   finale(ctx, (at, ring) => {
     chords[0].forEach((s, n) => feltPiano(L.keys, at + Math.floor(n * 0.06 * SAMPLE_RATE), semitone(rootHz, s), ring, keysV * 0.6, -0.3 + n * 0.15));
     sawPad(L.keys, at, chords[0].slice(0, 3).map((s) => semitone(rootHz, s)), ring, keysV * 0.35, { attack: 0.3, release: 1, bright: 0.025 });
-    subBass(L.bass, at, semitone(rootHz / 2, 0), Math.min(ring, 1.8), grooveV * 0.55);
+    subBass(L.bass, at, semitone(rootHz / 2, 0), ring, grooveV * 0.55);
     kick(L.drums, at, grooveV * 0.55, { soft: true });
     feltPiano(L.lead, at, semitone(rootHz, motif[motif.length - 1].semis), ring, leadV * 0.9, 0.25);
   });
@@ -812,7 +812,7 @@ function scoreCommercial(L, ctx) {
   playMotif(motif, bars, step, 0, (at, semis, dur, n) => mallet(L.lead, at, semitone(rootHz, semis), leadV * 0.9, n.st % 2 ? 0.35 : -0.35));
   finale(ctx, (at, ring) => {
     sawPad(L.keys, at, chords[0].map((s) => semitone(rootHz * 2, s)), ring, keysV * 0.5, { attack: 0.02, release: 1, bright: 0.09 });
-    subBass(L.bass, at, semitone(rootHz / 2, 0), Math.min(ring, 1.4), grooveV * 0.75);
+    subBass(L.bass, at, semitone(rootHz / 2, 0), ring, grooveV * 0.75);
     kick(L.drums, at, grooveV * 0.85);
     mallet(L.lead, at, semitone(rootHz, motif[motif.length - 1].semis), leadV * 0.9, 0);
   });
@@ -851,11 +851,11 @@ function scoreKinetic(L, ctx) {
   const motif = composeMotif(rand, SCALES.phrygian, chordAt);
   playMotif(motif, bars, step, 0, (at, semis, dur) => sawPad(L.lead, at, [semitone(rootHz, semis)], dur * 0.9, leadV * 0.85, { attack: 0.003, release: 0.12, bright: 0.22 }));
   finale(ctx, (at, ring) => {
-    sawPad(L.keys, at, [0, 7, 12].map((s) => semitone(rootHz, s)), Math.min(ring, 1.6), keysV * 0.9, { attack: 0.004, release: 0.9, bright: 0.2 });
-    reese(L.bass, at, semitone(rootHz / 2, 0), Math.min(ring, 1.2), grooveV * 0.62, 0.07);
+    sawPad(L.keys, at, [0, 7, 12].map((s) => semitone(rootHz, s)), ring, keysV * 0.9, { attack: 0.004, release: 0.9, bright: 0.2 });
+    reese(L.bass, at, semitone(rootHz / 2, 0), ring, grooveV * 0.62, 0.07);
     kick(L.drums, at, grooveV * 0.95);
     noiseHit(L.drums, at, grooveV * 0.5, rand, { len: 1.4, decay: 3.2, hp: 0.9, pan: 0 });
-    sawPad(L.lead, at, [semitone(rootHz, motif[motif.length - 1].semis)], Math.min(ring, 1.2), leadV * 0.85, { attack: 0.003, release: 0.8, bright: 0.22 });
+    sawPad(L.lead, at, [semitone(rootHz, motif[motif.length - 1].semis)], ring, leadV * 0.85, { attack: 0.003, release: 0.8, bright: 0.22 });
   });
   noiseBed(L.texture, ctx.texV * 0.06, rand, 0.1);
   applySidechain(L.bass, bpm, 0.75, 0.5);
@@ -893,8 +893,8 @@ function scoreTactile(L, ctx) {
   const motif = composeMotif(rand, SCALES.major, (c) => chords[c % 4]);
   playMotif(motif, bars, step, swing, (at, semis, dur, n) => kalimba(L.lead, at, semitone(rootHz, semis), leadV * 0.8, n.st % 2 ? 0.3 : -0.25));
   finale(ctx, (at, ring) => {
-    rhodes(L.keys, at, rootHz, [0, 4, 7, 11], Math.min(ring, 2.6), keysV * 0.95);
-    fmBass(L.bass, at, semitone(rootHz / 2, 0), Math.min(ring, 1.4), grooveV * 0.85, 0.6, 0.12);
+    rhodes(L.keys, at, rootHz, [0, 4, 7, 11], ring, keysV * 0.95);
+    fmBass(L.bass, at, semitone(rootHz / 2, 0), ring, grooveV * 0.85, 0.6, 0.12);
     kick(L.drums, at, grooveV * 0.8, { soft: true });
     kalimba(L.lead, at, semitone(rootHz, motif[motif.length - 1].semis), leadV * 0.8, 0);
   });
@@ -933,10 +933,10 @@ function scoreHardware(L, ctx) {
   playMotif(motif, bars, step, 0, (at, semis, dur) => fmBass(L.lead, at, semitone(rootHz, semis), dur, leadV * 0.6, 1.2, 0.35));
   finale(ctx, (at, ring) => {
     sawPad(L.keys, at, pads[0].map((s) => semitone(rootHz, s)), ring, keysV * 0.55, { attack: 0.05, release: 1, bright: 0.035 });
-    fmBass(L.bass, at, semitone(rootHz / 2, 0), Math.min(ring, 1.2), grooveV * 0.6, 3, 0.25);
+    fmBass(L.bass, at, semitone(rootHz / 2, 0), ring, grooveV * 0.6, 3, 0.25);
     kick(L.drums, at, grooveV * 0.95, { tight: true });
     metalPerc(L.drums, at, 880, grooveV * 0.3, 0);
-    fmBass(L.lead, at, semitone(rootHz, motif[motif.length - 1].semis), Math.min(ring, 1.6), leadV * 0.6, 1.2, 0.35);
+    fmBass(L.lead, at, semitone(rootHz, motif[motif.length - 1].semis), ring, leadV * 0.6, 1.2, 0.35);
   });
   noiseBed(L.texture, ctx.texV * 0.05, rand, 0.05);
   applySidechain(L.keys, bpm, 0.45);
@@ -980,8 +980,8 @@ function scoreHipHop(L, ctx) {
     }
   }
   finale(ctx, (at, ring) => {
-    rhodes(L.keys, at, rootHz, prog[0].notes, Math.min(ring, 2.6), keysV * 1.1);
-    subBass(L.bass, at, semitone(bassRoot, 0), Math.min(ring, 1.6), grooveV * 0.9);
+    rhodes(L.keys, at, rootHz, prog[0].notes, ring, keysV * 1.1);
+    subBass(L.bass, at, semitone(bassRoot, 0), ring, grooveV * 0.9);
     kick(L.drums, at, grooveV * 0.9);
     synthTrapClap(L.drums.L, L.drums.R, at, grooveV * 0.6, rand);
     kalimba(L.lead, at, semitone(rootHz * 2, prog[0].notes[2]), leadV * 0.7, 0);
@@ -1039,10 +1039,10 @@ function scoreSynthpop(L, ctx) {
   }
   finale(ctx, (at, ring) => {
     sawPad(L.keys, at, chords[2].map((s) => semitone(rootHz, s)), ring, keysV * 0.6, { attack: 0.02, release: 1, bright: 0.07 });
-    subBass(L.bass, at, semitone(rootHz / 2, 0), Math.min(ring, 1.4), grooveV * 0.55);
+    subBass(L.bass, at, semitone(rootHz / 2, 0), ring, grooveV * 0.55);
     kick(L.drums, at, grooveV * 0.85);
     noiseHit(L.drums, at, grooveV * 0.7, rand, { len: 0.22, decay: 9, hp: 0.35, tone: 0.5, toneHz: 200 });
-    sawPad(L.lead, at, [semitone(rootHz, 12)], Math.min(ring, 1), leadV * 0.8, { attack: 0.002, release: 0.6, bright: 0.18 });
+    sawPad(L.lead, at, [semitone(rootHz, 12)], ring, leadV * 0.8, { attack: 0.002, release: 0.6, bright: 0.18 });
   });
   noiseBed(L.texture, texV * 0.03, rand, 0.12);
   applyDelay(L.lead, (60 / bpm) * 0.75, 0.38, 0.35);
@@ -1282,11 +1282,18 @@ export function renderCueSheetToPcm(spec) {
   const rms = Math.sqrt(sumSq / (2 * totalSamples));
   const RMS_TARGET = 0.19;
   const masterGain = rms > 1e-5 ? Math.min(RMS_TARGET / rms, 1.7 / peak, 8) : 1;
+  const ringFrom = spec.end ? Math.floor((timeOf(spec.end, beatSec) + 0.12) * SAMPLE_RATE) : Infinity;
   const tailFade = Math.min(Math.floor(SAMPLE_RATE * 0.25), totalSamples);
 
   for (let i = 0; i < totalSamples; i++) {
     let l = softClip(left[i] * masterGain);
     let r = softClip(right[i] * masterGain);
+    if (i > ringFrom) {
+      // the closing chord dies away to the last sample instead of stopping when its notes are released
+      const g = (1 - (i - ringFrom) / (totalSamples - ringFrom)) ** 1.7;
+      l *= g;
+      r *= g;
+    }
     if (i >= totalSamples - tailFade) {
       const f = (totalSamples - i) / tailFade;
       l *= f;

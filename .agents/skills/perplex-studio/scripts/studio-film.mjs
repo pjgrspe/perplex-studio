@@ -7,7 +7,8 @@
  *   studio-film.mjs list                                every composition, yours first
  *   studio-film.mjs check <Id> [--frames 0,40 | --every 12]   one numbered sheet of frames to review
  *   studio-film.mjs still <Id> [--frame 0] [--out file.png]
- *   studio-film.mjs render <Id> [--out film.mp4] [--voice]    --voice also makes a narrated copy
+ *   studio-film.mjs render <Id> [--out film.mp4] [--voice] [--concurrency 2]    --voice also makes a narrated copy
+ *   studio-film.mjs key <name>                          find the musical key least like your other films
  *
  * Scores: any public/**\/audio-cues.json is turned into soundtrack.wav beside it when it changes.
  */
@@ -16,6 +17,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { renderCueSheetToPcm } from "./studio-sfx.mjs";
 
 const here = path.dirname(fs.realpathSync(fileURLToPath(import.meta.url)));
 const KIT = path.join(here, "../templates/film");
@@ -143,11 +145,11 @@ async function check(s, id, opts, out) {
   console.log(`PASS: ${shots.length} frames -> ${out}`);
 }
 
-async function render(s, dir, id, out, voice) {
+async function render(s, dir, id, out, voice, concurrency) {
   const { composition, serveUrl } = await s.find(id);
   let shown = -1;
   await s.t.renderMedia({
-    composition, serveUrl, codec: "h264", crf: 18, outputLocation: out, inputProps: {}, puppeteerInstance: s.browser,
+    composition, serveUrl, codec: "h264", crf: 18, pixelFormat: "yuv420p", colorSpace: "bt709", concurrency, timeoutInMilliseconds: 180000, outputLocation: out, inputProps: {}, puppeteerInstance: s.browser,
     onProgress: ({ progress }) => {
       const p = Math.floor(progress * 4) * 25;
       if (p !== shown) console.log(`render ${(shown = p)}%`);
@@ -168,6 +170,58 @@ async function render(s, dir, id, out, voice) {
   console.log(`PASS: ${narrated}`);
 }
 
+/** How much of each of the 12 notes a score uses. */
+function notes(spec) {
+  const { left: full } = renderCueSheetToPcm(spec);
+  const step = 4;
+  const left = Float32Array.from({ length: Math.floor(full.length / step) }, (_, i) => (full[i * step] + full[i * step + 1] + full[i * step + 2] + full[i * step + 3]) / step);
+  const N = 4096;
+  const rate = 44100 / step;
+  const c = new Float64Array(12);
+  const bins = new Float64Array(12); // some notes cover more of the spectrum than others
+  for (let at = 0; at + N < left.length; at += N * 2) {
+    for (let k = 23; k < 370; k++) {
+      let re = 0;
+      let im = 0;
+      for (let n = 0; n < N; n += 2) {
+        const w = 0.5 - 0.5 * Math.cos((2 * Math.PI * n) / N);
+        re += left[at + n] * w * Math.cos((2 * Math.PI * k * n) / N);
+        im -= left[at + n] * w * Math.sin((2 * Math.PI * k * n) / N);
+      }
+      const note = ((Math.round(12 * Math.log2((k * rate) / N / 440)) % 12) + 12) % 12;
+      c[note] += Math.hypot(re, im);
+      bins[note]++;
+    }
+  }
+  return c.map((v, i) => v / (bins[i] || 1));
+}
+export function likeness(a, b) {
+  const ma = a.reduce((x, y) => x + y, 0) / 12;
+  const mb = b.reduce((x, y) => x + y, 0) / 12;
+  let ab = 0;
+  let aa = 0;
+  let bb = 0;
+  a.forEach((v, i) => ((ab += (v - ma) * (b[i] - mb)), (aa += (v - ma) ** 2), (bb += (b[i] - mb) ** 2)));
+  return ab / Math.sqrt(aa * bb || 1);
+}
+
+function key(dir, name) {
+  const sheets = fs.readdirSync(path.join(dir, "public"), { recursive: true }).map((f) => path.join(dir, "public", String(f))).filter((f) => path.basename(f) === "audio-cues.json");
+  const mine = sheets.find((f) => path.basename(path.dirname(f)) === name);
+  if (!mine) throw new UsageError(`no public/**/${name}/audio-cues.json`);
+  const read = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
+  const others = sheets.filter((f) => f !== mine).map((f) => [path.basename(path.dirname(f)), notes(read(f))]);
+  if (!others.length) return console.log("PASS: no other films to compare with");
+  const spec = read(mine);
+  const rows = [130.81, 138.59, 146.83, 155.56, 164.81, 174.61, 185, 196, 207.65, 220, 233.08, 246.94].map((rootHz) => {
+    const n = notes({ ...spec, rootHz });
+    const [like, film] = others.map(([f, o]) => [likeness(n, o), f]).sort((a, b) => b[0] - a[0])[0];
+    return { rootHz, like, film };
+  });
+  for (const r of rows.sort((a, b) => a.like - b.like)) console.log(`  rootHz ${String(r.rootHz).padEnd(7)} closest film: ${r.film} ${r.like.toFixed(2)}`);
+  console.log(`Use rootHz ${rows[0].rootHz}. Lower means more different: above about 0.6 the two will sound related. A different "energy" also helps.`);
+}
+
 export async function runCli(argv = process.argv.slice(2)) {
   const opt = (name) => {
     const i = argv.indexOf(`--${name}`);
@@ -178,8 +232,9 @@ export async function runCli(argv = process.argv.slice(2)) {
   let s;
   try {
     if (cmd === "start") return start(dir);
-    if (!["list", "check", "still", "render"].includes(cmd)) throw new UsageError("commands: start, list, check, still, render");
-    if (cmd !== "list" && (!id || id.startsWith("--"))) throw new UsageError(`${cmd} needs a composition id (see: list)`);
+    if (!["list", "check", "still", "render", "key"].includes(cmd)) throw new UsageError("commands: start, list, check, still, render, key");
+    if (cmd !== "list" && (!id || id.startsWith("--"))) throw new UsageError(`${cmd} needs a ${cmd === "key" ? "film folder name" : "composition id (see: list)"}`);
+    if (cmd === "key") return key(dir, id);
     s = await open(dir);
     const file = (name) => {
       const f = path.resolve(opt("out") ?? path.join(dir, "out", name));
@@ -197,7 +252,7 @@ export async function runCli(argv = process.argv.slice(2)) {
       const out = file(`${id}.png`);
       await s.t.renderStill({ composition, serveUrl, frame: pickFrames(composition.durationInFrames, { frames: opt("frame") ?? "0" })[0], output: out, inputProps: {}, puppeteerInstance: s.browser });
       console.log(`PASS: ${out}`);
-    } else await render(s, dir, id, file(`${id}.mp4`), argv.includes("--voice"));
+    } else await render(s, dir, id, file(`${id}.mp4`), argv.includes("--voice"), opt("concurrency") ? Number(opt("concurrency")) : null);
   } catch (e) {
     console.error(`FAIL: ${e.message}`);
     process.exitCode = e instanceof UsageError ? 2 : 1;

@@ -128,7 +128,7 @@ export function runCli(argv = process.argv.slice(2)) {
   console.log(`  [OK] Procedural Audio:  ${report.core.proceduralAudio.engine}`);
   console.log(`  [OK] 3D WebGL Stage:    ${report.core.threeJs3D.engine}`);
   console.log(`  [OK] Visual Critic QA:  ${report.core.visualCritic.engine}`);
-  console.log(`  [${report.core.remotion.available ? "OK" : "--"}] Remotion:          ${report.core.remotion.available ? "Installed" : "Not installed (install inside remotion/)"}`);
+  console.log(`  [${report.core.remotion.available ? "OK" : "--"}] Remotion:          ${report.core.remotion.available ? "Installed" : "Not installed (run studio-film.mjs start)"}`);
   console.log(`  [${report.core.ffmpeg.available ? "OK" : "--"}] FFmpeg:            ${report.core.ffmpeg.version || "Not found on PATH"}`);
   console.log(`  [${report.core.ffprobe.available ? "OK" : "--"}] FFprobe:           ${report.core.ffprobe.version || "Not found on PATH"}`);
   console.log("");

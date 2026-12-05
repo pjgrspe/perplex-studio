@@ -132,6 +132,7 @@ install_skill_to_dir() {
     "templates/film/src/showcase/Tessel.tsx" \
     "templates/film/src/showcase/Pelloway.tsx" \
     "templates/film/src/showcase/Sandlark.tsx" \
+    "templates/film/src/showcase/Spokewell.tsx" \
     "templates/film/src/showcase/Oro.tsx" \
     "templates/film/src/showcase/Ferro.tsx" \
     "templates/film/src/showcase/Veyra.tsx" \
@@ -141,6 +142,12 @@ install_skill_to_dir() {
     "templates/film/public/showcase/sandlark/audio-cues.json" \
     "templates/film/public/showcase/sandlark/bricolage-800.woff2" \
     "templates/film/public/showcase/sandlark/voiceover.json" \
+    "templates/film/public/showcase/spokewell/audio-cues.json" \
+    "templates/film/public/showcase/spokewell/bike.js" \
+    "templates/film/public/showcase/spokewell/film.js" \
+    "templates/film/public/showcase/spokewell/set.html" \
+    "templates/film/public/showcase/spokewell/street.js" \
+    "templates/film/public/showcase/spokewell/tilt-warp.woff2" \
     "templates/film/public/showcase/ferro/audio-cues.json" \
     "templates/film/public/showcase/veyra/drop.jpg" \
     "templates/film/public/showcase/veyra/low.jpg" \
