@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PERPLEX Studios — Deterministic Campaign & Anti-Slop Copy Linter
+ * PERPLEX Studio — Deterministic Campaign & Anti-Slop Copy Linter
  *
  * Enforces brand & copy quality mechanically before any Remotion render runs:
  *  - Valid brand.tokens.json palette & rules (campaign-local or project brand)

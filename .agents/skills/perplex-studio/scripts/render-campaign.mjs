@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PERPLEX Studios — Code-First Post, Carousel, 9:16 Reel & 16:9 Video Renderer
+ * PERPLEX Studio — Code-First Post, Carousel, 9:16 Reel & 16:9 Video Renderer
  *
  * Works identically whether invoked from `.agents/skills/perplex-studio/scripts/`
  * (including `npx skills add` standalone installs) or `content-studio/scripts/`.

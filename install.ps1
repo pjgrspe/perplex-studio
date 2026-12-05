@@ -1,4 +1,4 @@
-# PERPLEX Studios Cross-Agent Installer (PowerShell 5.1+ and 7+)
+# PERPLEX Studio Cross-Agent Installer (PowerShell 5.1+ and 7+)
 # Works BOTH via `irm https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.ps1 | iex`
 # AND locally via `.\install.ps1 [-Scope Project|Global] [-TargetDir PATH] [-WithRemotion] [-ForceRemotion]`
 # Re-running is upgrade-safe: skill files are refreshed, content-studio/brand/ is never touched, and existing
@@ -205,7 +205,7 @@ function Install-SkillToDir {
     }
 }
 
-Write-Host "Installing PERPLEX Studios (/perplex-studio) - Scope: $Scope..." -ForegroundColor Cyan
+Write-Host "Installing PERPLEX Studio (/perplex-studio) - Scope: $Scope..." -ForegroundColor Cyan
 
 if ($Scope -eq "Project") {
     if (-not (Test-Path -LiteralPath $TargetDir -PathType Container)) {

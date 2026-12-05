@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PERPLEX Studios Cross-Agent Installer (macOS / Linux)
+# PERPLEX Studio Cross-Agent Installer (macOS / Linux)
 # Usage:
 #   curl -fsSL https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.sh | bash
 #   curl -fsSL https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.sh | bash -s -- --with-remotion
@@ -163,7 +163,7 @@ install_skill_to_dir() {
   done
 }
 
-echo "Installing PERPLEX Studios (/perplex-studio) — scope: $SCOPE..."
+echo "Installing PERPLEX Studio (/perplex-studio) — scope: $SCOPE..."
 
 if [[ "$SCOPE" == "project" ]]; then
   install_skill_to_dir "$TARGET_DIR/.agents/skills/$SKILL_NAME"

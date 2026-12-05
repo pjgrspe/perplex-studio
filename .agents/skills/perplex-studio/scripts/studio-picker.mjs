@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PERPLEX Studios — Interactive Visual Art-Direction Picker (Zero Dependencies)
+ * PERPLEX Studio — Interactive Visual Art-Direction Picker (Zero Dependencies)
  *
  * Launches a local browser UI so users can SEE tailored visual directions side-by-side,
  * customize palette/typography/photo-grade/format live, review smart contrast & niche
@@ -504,7 +504,7 @@ export function buildBrandArtifacts(selection) {
     "",
     absorbedFrom.length
       ? `> Absorbed from existing repository (${absorbedFrom.slice(0, 6).join(", ")}) — zero rebranding.`
-      : `> Locked via PERPLEX Studios Interactive Art-Direction Picker`,
+      : `> Locked via PERPLEX Studio Interactive Art-Direction Picker`,
     "",
     "## Core Offer & Identity",
     `- **Brand Name:** ${brandName} (${handle})`,
@@ -560,7 +560,7 @@ export function renderPickerHtml(proposals, { nonce = "", lockToken = "" } = {})
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>PERPLEX Studios — Art-Direction Picker</title>
+<title>PERPLEX Studio — Art-Direction Picker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -1356,7 +1356,7 @@ html, body {
 <header class="topbar">
   <div class="brand-pill">
     <span class="brand-dot"></span>
-    <span>PERPLEX STUDIOS // ART-DIRECTION PICKER</span>
+    <span>PERPLEX STUDIO // ART-DIRECTION PICKER</span>
   </div>
   <div class="top-hint">Pick a visual direction, tweak live, add instructions, then lock it in.</div>
 </header>

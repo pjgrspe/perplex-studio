@@ -1,179 +1,128 @@
-# PERPLEX Studio v2 (`pjgrspe/perplex-studio`)
+<a href="https://perplextheworld.com"><img src="https://perplextheworld.com/gallery/media/circle-share.jpg" alt="PERPLEX Studio: world-class design, for everyone" width="100%" /></a>
 
-> **Lock your taste and Creative Energy Dial once. Ship across social posts, TikToks/Reels, broadcast launch trailers with beat-synced SFX, 3D PBR stages, AI cinema shot sheets, drop sites, and funnels.**
+# PERPLEX Studio
 
-A brand-agnostic, cross-agent **Creative OS** for **Claude Code**, **Antigravity / Gemini**, **Codex**, **Cursor**, and **OpenCode** — **100% self-contained out of the box** (zero mandatory paid keys) with **optional pluggable adapters** when Hyperframes, Blender CLI, or AI cinema engines (Gemini Omni / Veo / Higgsfield / Kling) are installed.
+**PERPLEX THE WORLD.** World-class design, for everyone.
 
-### Gallery — five fictional brands, every pixel rendered by code
+Your own design studio, inside your AI agent. Ask for a launch film, a Reel, an explainer with a narrator, a poster, an ad set, App Store screens or a website, and get it back finished: the idea, the brand, the motion, the music and the checks. Free and open source.
 
-<table>
-  <tr>
-    <td align="center" colspan="2"><img src="https://perplextheworld.com/gallery/media/halden-film.webp" alt="Halden Audio H-1 launch film" width="570" /><br/><sub><strong>Halden Audio</strong> — 16:9 launch film: Three.js product renders + beat-cut type + synthesized soundtrack</sub></td>
-    <td align="center"><img src="https://perplextheworld.com/gallery/media/halden-poster-dark.webp" alt="Halden H-1 poster" width="230" /><br/><sub><strong>Hardware</strong> dial — poster</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="https://perplextheworld.com/gallery/media/oro-poster.webp" alt="Oro Bakehouse riso poster" width="270" /><br/><sub><strong>Oro Bakehouse</strong> — two-ink riso, SVG halftones</sub></td>
-    <td align="center"><img src="https://perplextheworld.com/gallery/media/oro-menu.webp" alt="Oro Bakehouse menu card" width="270" /><br/><sub><strong>Tactile</strong> dial — menu carousel</sub></td>
-    <td align="center"><img src="https://perplextheworld.com/gallery/media/volt-reel.webp" alt="Volt Run Club reel frame" width="230" /><br/><sub><strong>Volt Run Club</strong> — 9:16 reel locked to 128 BPM</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="https://perplextheworld.com/gallery/media/ninth-room-01.webp" alt="Ninth Room poster Arcs" width="270" /><br/><sub><strong>Ninth Room</strong> — seeded generative print</sub></td>
-    <td align="center"><img src="https://perplextheworld.com/gallery/media/ninth-room-02.webp" alt="Ninth Room poster Field" width="270" /><br/><sub><strong>Editorial</strong> dial — exhibition series</sub></td>
-    <td align="center"><img src="https://perplextheworld.com/gallery/media/ninth-room-03.webp" alt="Ninth Room poster Stack" width="230" /><br/><sub>Seed 3 — <em>Stack</em></sub></td>
-  </tr>
-  <tr>
-    <td align="center" colspan="2"><img src="https://perplextheworld.com/gallery/media/ledgerly-trailer.webp" alt="Ledgerly product trailer" width="570" /><br/><sub><strong>Ledgerly</strong> — bookkeeping trailer art-directed as a columnar ledger; the UI is live React, not a screen capture</sub></td>
-    <td align="center"><img src="https://perplextheworld.com/gallery/media/ledgerly-ad.webp" alt="Ledgerly 4:5 ad" width="230" /><br/><sub><strong>Commercial</strong> dial — 4:5 ad</sub></td>
-  </tr>
-</table>
+Works with Claude Code, Codex, Gemini, Cursor and OpenCode. **[See it at perplextheworld.com](https://perplextheworld.com)**
 
-**[Open the full gallery with video and sound →](https://perplextheworld.com/gallery/)** · all brands are fictional · rebuild everything with `node docs/gallery/build.mjs`
-
-### Built-in Templates — One Shared Brand File
-
-<table>
-  <tr>
-    <td align="center"><img src="https://perplextheworld.com/preview/showcase-riso.png" alt="Japanese Risograph Pop-Up Poster" width="280" /><br/><sub><strong>Risograph Print Poster</strong> — Pop-Up Cafe</sub></td>
-    <td align="center"><img src="https://perplextheworld.com/preview/showcase-brutalist.png" alt="Brutalist Hardware Launch Poster" width="280" /><br/><sub><strong>Brutalist Editorial</strong> — Hardware Drop</sub></td>
-    <td align="center"><img src="https://perplextheworld.com/preview/showcase-swiss.png" alt="Swiss Zine Exhibition Poster" width="280" /><br/><sub><strong>Swiss Typographic Zine</strong> — Event Poster</sub></td>
-  </tr>
-</table>
-
-### Any Surface — Motion, 3D, Cinema, Web & Funnels
-
-<table>
-  <tr>
-    <td align="center"><img src="https://perplextheworld.com/preview/showcase-picker.png" alt="Interactive Visual Art-Direction Picker" width="425" /><br/><sub><strong>Interactive Art-Direction Picker</strong> — Live browser studio UI + 5 Energy Dials (<code>studio-picker.mjs</code>)</sub></td>
-    <td align="center"><img src="https://perplextheworld.com/preview/showcase-video-16x9.png" alt="16:9 Broadcast Launch Trailer Frame" width="425" /><br/><sub><strong>16:9 Broadcast Launch Trailer</strong> — Physics motion + beat-synced WAV SFX + Frame-0 poster baking</sub></td>
-  </tr>
-</table>
-
-*Every visual above was configured via `brand.tokens.json` and rendered directly from code — zero Canva, zero locked house style.*
-
----
-
-## Quick Install
-
-### 1. Via Agent Skills CLI (`skills.sh` — works across Claude Code, Gemini, Codex, Cursor, OpenCode)
 ```bash
 npx skills add pjgrspe/perplex-studio
 ```
 
-### 2. One-Line Installers (Clean White-Label Workspace — Zero Pre-Baked Branding)
+Then type `/perplex-studio` and say what you need, the way you'd text a designer.
 
-**macOS / Linux:**
+---
+
+## Made from one message
+
+> I run Spokewell, a bike repair van in Leeds. I come to your door and fix your bike while you get on with your day. A full service is £45, and you book online at the link in bio. Make me a Reel for Instagram, about 15 seconds, vertical, with music. I have no brand yet and no photos. Make it look like a proper studio did it. You decide everything, I'm busy.
+
+<table>
+  <tr>
+    <td width="34%"><a href="https://perplextheworld.com/gallery/media/spokewell-reel.mp4"><img src="https://perplextheworld.com/gallery/media/spokewell-reel.webp" alt="Spokewell Reel: a bike repair van in a 3D Leeds street" /></a></td>
+    <td>A fresh agent with only this skill made that Reel: a whole street built in 3D, one continuous shot, every word painted on a wall, a van or a sign, and its own score. No photos, no follow-up questions. <a href="https://perplextheworld.com/gallery/media/spokewell-reel.mp4">Watch it with sound.</a></td>
+  </tr>
+</table>
+
+## The work
+
+Every brand below is fictional, and every frame was made by the studio. Click any picture to watch.
+
+| | |
+| :--- | :--- |
+| **Launch films**<br/>Tessel, project planning<br/><a href="https://perplextheworld.com/gallery/media/tessel-launch.mp4"><img src="https://perplextheworld.com/gallery/media/tessel-launch.webp" width="420" alt="Tessel launch film" /></a> | **Explainers with a narrator**<br/>Pelloway, credit cards. Every number is a real loan calculation<br/><a href="https://perplextheworld.com/gallery/media/pelloway-explainer-voice.mp4"><img src="https://perplextheworld.com/gallery/media/pelloway-explainer.webp" width="420" alt="Pelloway explainer" /></a> |
+| **Websites**<br/>Orrolo, a lamp you light by lifting. <a href="https://perplextheworld.com/gallery/orrolo/">Try the live page</a><br/><a href="https://perplextheworld.com/gallery/orrolo/"><img src="https://perplextheworld.com/gallery/media/orrolo-desktop.webp" width="420" alt="Orrolo drop page" /></a> | **Product films**<br/>Halden, a synth rendered in 3D<br/><a href="https://perplextheworld.com/gallery/media/halden-film.mp4"><img src="https://perplextheworld.com/gallery/media/halden-film.webp" width="420" alt="Halden product film" /></a> |
+
+<table>
+  <tr>
+    <td align="center"><a href="https://perplextheworld.com/gallery/media/sandlark-reel-voice.mp4"><img src="https://perplextheworld.com/gallery/media/sandlark-reel.webp" width="190" alt="Sandlark Reel" /></a><br/><sub><b>Promos and Reels</b><br/>Sandlark, a ticket that folds into a kite</sub></td>
+    <td align="center"><a href="https://perplextheworld.com/gallery/media/linden-reel.mp4"><img src="https://perplextheworld.com/gallery/media/linden-reel.webp" width="190" alt="Linden Row Reel" /></a><br/><sub><b>3D</b><br/>8 Linden Row, a house lit by a real sun</sub></td>
+    <td align="center"><a href="https://perplextheworld.com/gallery/media/ferro-preview.mp4"><img src="https://perplextheworld.com/gallery/media/ferro-preview.webp" width="160" alt="Ferro App Store preview" /></a><br/><sub><b>App Store</b><br/>Ferro, strength training</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://perplextheworld.com/gallery/media/oro-poster.mp4"><img src="https://perplextheworld.com/gallery/media/oro-poster.webp" width="220" alt="Oro poster" /></a><br/><sub><b>Posters and print</b><br/>Oro, a bakery</sub></td>
+    <td align="center"><a href="https://perplextheworld.com/gallery/media/veyra-01-hero.mp4"><img src="https://perplextheworld.com/gallery/media/veyra-01-hero.webp" width="220" alt="Veyra ad" /></a><br/><sub><b>Ads and carousels</b><br/>Veyra, skincare</sub></td>
+    <td align="center"><a href="https://perplextheworld.com/gallery/media/ninth-room-teaser.mp4"><img src="https://perplextheworld.com/gallery/media/ninth-room-01.webp" width="220" alt="Ninth Room poster" /></a><br/><sub><b>Art direction</b><br/>Ninth Room, a gallery</sub></td>
+  </tr>
+</table>
+
+**[See everything, with sound](https://perplextheworld.com/gallery/)**
+
+## How the studio thinks
+
+- **One idea, built for you.** A ticket that folds into a kite. A lamp you light by lifting. If an idea would suit another brand just as well, the studio throws it out.
+- **Every number is true.** Prices, dates, charts and sunlight are calculated, never guessed.
+- **Nothing moves without a reason.** One thing on screen causes the next, and the cuts land on the beat because the picture and the music share one clock.
+- **It writes down its mistakes.** Every one becomes a rule the studio checks before you see anything. Read them in [lessons.md](.agents/skills/perplex-studio/references/lessons.md).
+
+The full doctrine, including Virgil Abloh's style-agnostic branding principles and the 8 craft laws, is in [design-philosophy.md](.agents/skills/perplex-studio/references/design-philosophy.md).
+
+---
+
+## Getting started
+
+You need an AI coding agent and [Node.js](https://nodejs.org) 20 or newer.
+
+1. **Add the studio** in your project folder: `npx skills add pjgrspe/perplex-studio`
+2. **Ask for something.** Type `/perplex-studio`, then describe the business and what you need. Say "you decide" and it will choose the brand for you, or it opens a visual picker so you can choose.
+3. **Review and change.** The studio checks its own frames before showing you. Ask for any change in plain words.
+
+The first film sets up the film kit, which downloads a few hundred MB once. Voiceover is optional and is only installed if you say yes.
+
+<details>
+<summary>Other ways to install</summary>
+
+**macOS / Linux**
 ```bash
 curl -fsSL https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.sh | bash
 ```
-Include the Remotion code renderer & Broadcast Trailer starter templates:
-```bash
-curl -fsSL https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.sh | bash -s -- --with-remotion
-```
-Install globally (Antigravity/Gemini + Claude Code + Codex):
-```bash
-curl -fsSL https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.sh | bash -s -- --global
-```
 
-**Windows (PowerShell):**
+**Windows (PowerShell)**
 ```powershell
 irm https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.ps1 | iex
 ```
-Or clone locally to pass flags (`-WithRemotion`, `-ForceRemotion`, `-Scope Global`, `-TargetDir`):
-```powershell
-git clone https://github.com/pjgrspe/perplex-studio.git
-.\perplex-studio\install.ps1 -Scope Project -WithRemotion -TargetDir "C:\path\to\your-project"
-```
 
-**Re-installing is upgrade-safe.** Skill files and scripts are refreshed; `content-studio/brand/` is never touched; existing `remotion/` files (your customized templates) are preserved unless you pass `--force-remotion` / `-ForceRemotion`. Paths with spaces or `[brackets]` work, and running the installer from inside the clone is safe.
+Add `--global` (`-Scope Global`) to install for every project, or `--with-remotion` (`-WithRemotion`) to copy the film kit straight away. Re-running is safe: your brand files and edited templates are kept.
+</details>
 
----
+## What you can ask for
 
-## Design Philosophy & Creative Doctrine
+| Command | What it does |
+| :--- | :--- |
+| `/perplex-studio film <idea>` | A directed film, Reel, explainer, animated ad or poster, with its own score |
+| `/perplex-studio voice <campaign>` | Adds a narrator, timed to the beat, with the music ducked underneath (optional) |
+| `/perplex-studio web <project>` | A website or drop page, checked on phone and desktop |
+| `/perplex-studio 3d <project>` | A product or place in 3D, lit like a photo studio |
+| `/perplex-studio init` | Choose your brand in a visual picker |
+| `/perplex-studio absorb [repo]` | Read the brand from an existing website or codebase |
+| `/perplex-studio ship <topic>` | A full social campaign: brief, copy, posts, Reel and DM funnel |
+| `/perplex-studio engines` | Shows which optional tools are installed (Blender, Hyperframes, voice, AI video) |
 
-Full manifesto in [`.agents/skills/perplex-studio/references/design-philosophy.md`](.agents/skills/perplex-studio/references/design-philosophy.md):
+Run `/perplex-studio` on its own for the full list.
 
-- **Brand & Cultural Principles (Virgil Abloh — Style-Agnostic):** Every campaign applies the **3% Rule** (surgical twist on proven archetypes), **Tourist + Purist** dual appeal (2-second hook for strangers + hidden craft depth for insiders), **Context Shifting**, **Living Ecosystems**, **Open Process (`FREE-GAME`)**, **Ship Over Toxic Perfectionism**, and **Genre-Less Cross-Pollination** — without forcing streetwear visuals onto unrelated brands.
-- **8 Non-Negotiable Craft Laws:** One dominant focal point per frame; physical materiality over digital plastic; earned physics motion with zero muddy crossfades; `≥ 0.30s/word` reading time & `9:16` platform safe zones; real product reuse with secret/PII sanitization; unified beat-synced audio & subtle RMS reactivity; Frame-0 poster ownership; and human voice with zero AI clichés.
-- **5 Creative Energy Dials (`brand.tokens.json -> energyDial`):**
-  - `editorial` (A24 / Gallery Restraint)
-  - `commercial` (Apple / Linear Launch Films)
-  - `kinetic` (Nike / Studio Dumbar Fast Reels)
-  - `tactile` (Risograph / Artisan F&B Craft)
-  - `hardware` (Teenage Engineering / Braun Precision)
+## Good to know
 
----
+- **Free and yours to keep.** Apache 2.0. Use it for clients and commercial work.
+- **Films are made with [Remotion](https://remotion.dev).** It's free for individuals and companies of up to 3 people. Larger companies need their own [Remotion license](https://remotion.dev/license).
+- **Nothing is sent anywhere** unless you add an optional paid engine, such as ElevenLabs or an AI video model, with your own key.
 
-## Built-In Core + Optional Pluggable Engines
-
-Run `npm run engines` (`detect-engines.mjs`) to probe your environment cleanly (booleans only, never reads secret values):
-
-| Domain | Built-In Self-Contained Core (Zero Keys) | Optional Pluggable Adapter (Auto-Detected) |
-| :--- | :--- | :--- |
-| **Motion & Video** | Remotion (`4:5`, `9:16`, `16:9`, `BroadcastTrailer16x9`) | **Hyperframes CLI** (HTML/CSS/GSAP DOM reuse) |
-| **Audio & SFX** | `studio-sfx.mjs` (pure-Node stereo WAV + RMS JSON) | Licensed music; opt-in voiceover with `studio-voice.mjs` (Qwen, Kokoro or ElevenLabs) |
-| **3D & Spatial** | `templates/threejs-studio/` (WebGL PBR cyclorama, 85mm) | **Blender CLI (`bpy`)** headless Cycles/AgX rig |
-| **AI Cinema** | 4-layer camera shot sheet + Remotion 2.5D camera physics | **Gemini Omni 1.2 Flash**, Veo, Higgsfield, Kling |
-| **Quality Gate** | `validate-campaign.mjs` + `visual-critic.mjs` | `npx hyperframes check` when using Hyperframes |
-
----
-
-## Slash Commands (`/perplex-studio <cmd>`)
-
-| Command | Role | Output |
-| :--- | :--- | :--- |
-| `/perplex-studio absorb [repo-dir]` | 0. Existing Brand Absorber | Read-only scan (`absorb-brand.mjs`) extracts an existing repo's colors, fonts, logos & docs into `BRAND.md` + `brand.tokens.json` with **zero rebranding** |
-| `/perplex-studio init` | 0. Art-Direction Picker | Auto-absorbs existing repo branding if present, or launches `studio-picker.mjs` to lock palette, fonts, **Energy Dial**, surface -> `BRAND.md` + `brand.tokens.json` |
-| `/perplex-studio taste [folder]` | 0. Taste Synthesizer | Extracts visual DNA from moodboard references & opens the visual picker -> `taste-profile.json` |
-| `/perplex-studio scout <topic>` | 1. Strategist | 3% twist, Tourist + Purist angles, offer/pricing hooks -> `01_brief.json` |
-| `/perplex-studio plan <campaign>` | 2. Creative Director | Multi-surface visual, motion, audio & 3D storyboard -> `02_storyboard.json` |
-| `/perplex-studio write <campaign>` | 3. Copywriter | Human zero-slop copy + `caption.txt` + linter check -> `03_copy.json` |
-| `/perplex-studio assets <campaign>` | 4. Visual Director | Cohesive hero stills, procedural WAV audio (`studio-sfx.mjs`), or keyframes -> `04_assets/` |
-| `/perplex-studio voice <campaign>` | Optional voiceover | Asks first, then installs the voice you pick. Narration timed to the beat, music ducked under it |
-| `/perplex-studio render <campaign>` | 5A. Motion & Video Builder | Remotion (or Hyperframes) renders (`4:5`, `9:16`, `16:9`) + Frame-0 poster baking -> `05_out/` |
-| `/perplex-studio web <project>` | 5B. Web & Brand App Builder | Token-locked drop pages, websites, 3D showcases, or interactive mini-apps |
-| `/perplex-studio 3d <project>` | 5C. 3D & Spatial Studio | Three.js PBR cyclorama product stage (or optional Blender headless Cycles render) |
-| `/perplex-studio cinema <campaign>` | 5D. AI Cinema Director | 4-layer camera/lens/velocity shot sheet + locked first/last-frame anchors -> `cinema-shots.json` |
-| `/perplex-studio package <campaign>` | 6. Funnel Packager | DM autoresponder, lead magnet, offer copy & launch kit -> `06_funnel/` |
-| `/perplex-studio verify <campaign>` | Automated Critic | Runs `validate-campaign.mjs` + `visual-critic.mjs` (copy, WCAG contrast, read time, safe zones, video checks) |
-| `/perplex-studio engines` | Engine Probe | Runs `detect-engines.mjs` to inspect built-in + optional installed engines |
-| `/perplex-studio ship <topic>` | Full Pipeline | Runs end-to-end across chosen surfaces with checkpoints after Art Direction and Copy |
-
----
-
-## Deterministic Tooling (Zero Dependencies)
+<details>
+<summary>Working on this repo</summary>
 
 ```bash
-# Run the test suite + example campaign validation + visual critic audit
-npm run verify
-
-# Absorb an existing repo's brand. --lock refuses to save placeholder colors when none are
-# detected (exit 3); pass --allow-defaults to lock them anyway. Re-locks back up to .history/.
-node content-studio/scripts/absorb-brand.mjs . --lock --out content-studio/brand
-
-# Probe installed built-in & optional creative engines
-npm run engines
-
-# Synthesize a beat-synced stereo WAV soundtrack + per-frame RMS JSON
-node content-studio/scripts/studio-sfx.mjs --energy hardware --duration 15 --bpm 120 --out soundtrack.wav --energy-out audio-energy.json
-
-# Audit a campaign (WCAG contrast, reading time for every card AND reel beat, 9:16 safe zone, PNG integrity)
-node content-studio/scripts/visual-critic.mjs audit content-studio/campaigns/001-example-content-team
-
-# Bake strongest settled hero frame into Frame 0 of any MP4 (yuv420p guaranteed)
-node content-studio/scripts/visual-critic.mjs bake-poster --video launch.mp4 --timestamp 4.5 --poster poster.jpg
+npm run verify                    # tests, example campaign check and visual audit
+node tools/site.mjs pull          # get the site's videos and pictures (kept off main so installs stay small)
+node docs/gallery/build.mjs tessel   # rebuild gallery pieces; needs remotion/ installed and FFmpeg
+node tools/site.mjs publish       # put docs/ online at perplextheworld.com
+node tools/sync-film-kit.mjs      # copy remotion/ changes into the skill's film kit
 ```
 
----
-
-## Safe Upgrades & Token Discipline
-- **Progressive Disclosure:** `SKILL.md` stays a lean router; domain playbooks (`design-philosophy.md`, `motion-choreography.md`, `spatial-3d.md`, `ai-cinema.md`, `engine-adapters.md`) load strictly on demand.
-- **Upgrade-Safe White-Label Installers:** Re-running `install.ps1` or `install.sh` updates skills and scripts, leaves `content-studio/brand/` untouched, and preserves customized `remotion/` files unless forced.
-- **Example brand:** `content-studio/brand/` and `content-studio/campaigns/001-example-content-team/` hold a fictional demo brand ("Example Studio") used by `npm run verify`. Installers never copy it into your project.
-- **Exit codes (all scripts):** `0` ok, `1` checks failed, `2` bad arguments or missing path, `3` `absorb --lock` found no brand colors.
-
----
+The showcase source is in `remotion/src/showcase`. The seven example pieces that ship with the skill live in `.agents/skills/perplex-studio/templates/film`.
+</details>
 
 ## License
-Licensed under the **Apache License, Version 2.0** — see [LICENSE](./LICENSE) and [NOTICE](./NOTICE).
 
-Free for personal, agency, and commercial projects built with `/perplex-studio`. The **PERPLEX Studios** name/marks and any separate commercial **PERPLEX Pro Packs** are not covered by the open-source license grant (see Apache-2.0 Section 6).
+[Apache License 2.0](./LICENSE). See [NOTICE](./NOTICE): the PERPLEX Studio name, the PERPLEX THE WORLD tagline and the logo are not covered by the license.
