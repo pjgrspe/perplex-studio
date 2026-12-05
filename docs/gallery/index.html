@@ -78,6 +78,11 @@ section { padding: clamp(84px, 10vw, 180px) var(--pad); }
 .credit { margin-top: 22px; color: var(--dim); font-size: 15px; max-width: 32em; }
 .credit b { color: var(--paper); font-weight: 650; }
 .brief .btn { margin-top: 26px; min-height: 52px; padding: 0 26px; font-size: 17px; background: var(--paper); color: var(--black); }
+.prompt { flex: var(--r) 1 0; min-width: 0; margin: 0; align-self: flex-start; display: flex; flex-direction: column; }
+.prompt > div, .prompt > p { background: #141414; border: 1px solid rgb(245 244 239 / 0.14); }
+.prompt .cmd-line { border-radius: 18px 18px 0 0; border-bottom: 0; padding: 22px 26px 0; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: clamp(15px, 1.05vw, 18px); color: var(--lime, #d4ff3a); }
+.prompt p { margin: 0; border-radius: 0 0 18px 18px; border-top: 0; padding: 16px 28px 28px; font-size: clamp(18px, 1.45vw, 25px); line-height: 1.5; color: var(--paper); }
+.prompt .cap { margin-top: 10px; }
 .brief blockquote { margin-top: 20px; padding: 22px 26px; border-radius: 26px 26px 6px 26px; background: #dff2e8; color: var(--black); font-size: clamp(17px, 1.25vw, 20px); line-height: 1.45; max-width: 32em; }
 .brief .said { font-size: 15px; color: var(--dim); margin-top: 10px; }
 
@@ -148,6 +153,7 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   .case .brief > .job { margin-top: 26px; }
   .say { padding-top: 32px; gap: 44px; }
   .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .row .prompt { grid-column: 1 / -1; order: 2; }
   .piece[data-wide] { grid-column: 1 / -1; }
   .piece .tap { font-size: 13px; padding: 6px 11px; left: 8px; top: 8px; }
   .kinds { gap: 8px 18px; font-size: 16px; }
@@ -235,18 +241,18 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   </article>
 
   <!-- REELS -->
-  <article class="case" id="spokewell" style="--sum:.75">
+  <article class="case" id="spokewell" style="--sum:1.5">
     <div class="brief">
       <div class="kick">Instagram Reel</div>
       <h3>Spokewell</h3>
       <p class="biz">A bike repair van in Leeds that comes to your door.</p>
-      <p class="job"><b>The job:</b> a 15 second Reel with music, from a business with no brand and no photos. This is the whole brief the agent got:</p>
-      <blockquote>I run Spokewell, a bike repair van in Leeds. I come to your door and fix your bike while you get on with your day. A full service is £45, and you book online at the link in bio. Make me a Reel for Instagram, about 15 seconds, vertical, with music. I have no brand yet and no photos. Make it look like a proper studio did it. You decide everything, I'm busy.</blockquote>
-      <p class="said">Made from that message in about 40 minutes. We touched up the music afterwards.</p>
+      <p class="job"><b>The job:</b> a 15 second Reel with music, from a business with no brand and no photos. The whole brief the agent got is on the right.</p>
+      <p class="said">Made from that one prompt in about 40 minutes. We touched up the music afterwards.</p>
       <ul><li>Instagram Reel <span>9:16, 16 s</span></li></ul>
       <p class="credit"><b>Made by an AI agent with PERPLEX Studio.</b> Rendered on PERPLEX Render, our own engine. Real recorded drums under the score.</p>
     </div>
     <div class="media"><div class="row">
+      <figure class="prompt" style="--r:.9"><div class="cmd-line">&gt; /perplex-studio film</div><p>I run Spokewell, a bike repair van in Leeds. I come to your door and fix your bike while you get on with your day. A full service is £45, and you book online at the link in bio. Make me a Reel for Instagram, about 15 seconds, vertical, with music. I have no brand yet and no photos. Make it look like a proper studio did it. You decide everything, I'm busy.</p><figcaption class="cap"><b>The prompt</b>, typed to the agent</figcaption></figure>
       <button class="piece" type="button" style="--r:.5625" data-wide data-v="spokewell-reel" aria-label="Play the Spokewell Reel with sound"><span class="tap">Tap for sound</span><span class="cap"><b>Reel</b>, 9:16</span></button>
     </div></div>
   </article>
