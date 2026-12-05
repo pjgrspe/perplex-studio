@@ -248,6 +248,8 @@ export const HaldenFilm: React.FC<{ muted?: boolean }> = ({ muted = false }) => 
   const ground = t >= b(16) ? H.bone : H.graphite;
   return (
     <AbsoluteFill style={{ background: ground, overflow: "hidden" }}>
+      {/* while the machined scene grows in (scaled below 1), its photo plate stays full-bleed behind it, so no edge shows */}
+      {t >= b(16) && t < b(17) ? <Img src={asset("top.jpg")} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} /> : null}
       <AbsoluteFill style={style}>{scene}</AbsoluteFill>
       <Grain opacity={0.07} />
       {muted ? null : <Audio src={staticFile("showcase/halden/soundtrack.wav")} />}

@@ -525,9 +525,12 @@ export const HaloReel: React.FC<{ muted?: boolean }> = ({ muted = false }) => {
 
         {/* ───── PITCH: grows out of the ring, then dead still */}
         {inPitch ? (
-          <AbsoluteFill style={{ transform: `scale(${pitchIn.scale})`, filter: pitchIn.blur > 0.1 ? `blur(${pitchIn.blur}px)` : undefined, opacity: pitchIn.opacity }}>
+          <AbsoluteFill>
+            {/* the sky stays full-bleed and steady; only the ring grows in (a scaled sky showed its edges as a box) */}
             <Sky />
-            <Halo size={1500} x={540} y={960} glow={0.8} id="pitch" />
+            <AbsoluteFill style={{ transform: `scale(${pitchIn.scale})`, filter: pitchIn.blur > 0.1 ? `blur(${pitchIn.blur}px)` : undefined, opacity: 0.55 + 0.45 * pitchIn.opacity }}>
+              <Halo size={1500} x={540} y={960} glow={0.8} id="pitch" />
+            </AbsoluteFill>
             {pitchLine("Turn the dial.", b(4.4), pitchL[0])}
             {pitchLine("It's already playing.", b(5.2), pitchL[1])}
             {pitchLine("The app is optional.", b(6.4), pitchL[2], H.amber)}

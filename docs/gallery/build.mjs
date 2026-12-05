@@ -72,6 +72,17 @@ const sfx = path.join(root, ".agents/skills/perplex-studio/scripts/studio-sfx.mj
 for (const brand of ["halden", "volt", "ledgerly", "launch", "halo", "tessel", "ferro", "ninth", "brask", "linden", "pelloway", "sandlark", "spokewell"]) {
   const dir = path.join(remotionDir, "public/showcase", brand);
   execFileSync(process.execPath, [sfx, "--cue-sheet", path.join(dir, "audio-cues.json"), "--out", path.join(dir, "soundtrack.wav")], { stdio: "inherit" });
+  // layer.mjs: real recorded parts (studio-beat) under the piece's own score, never instead of it
+  const layer = path.join(dir, "layer.mjs");
+  if (fs.existsSync(layer)) {
+    const synth = path.join(dir, "soundtrack-synth.wav");
+    const parts = path.join(dir, "soundtrack-layer.wav");
+    fs.renameSync(path.join(dir, "soundtrack.wav"), synth);
+    execFileSync(process.execPath, [path.join(path.dirname(sfx), "studio-beat.mjs"), "render", layer, "--out", parts], { stdio: "inherit" });
+    execFileSync("ffmpeg", ["-v", "error", "-y", "-i", synth, "-i", parts, "-filter_complex", "[1]volume=0.5[d];[0][d]amix=inputs=2:normalize=0,acompressor=threshold=0.25:ratio=2.5:attack=8:release=120:makeup=1.3,alimiter=limit=0.89", "-ar", "44100", "-c:a", "pcm_s16le", path.join(dir, "soundtrack.wav")]);
+    fs.rmSync(synth); fs.rmSync(parts);
+    console.log(`layer  ${brand}: real parts mixed under the score`);
+  }
 }
 
 // 3D sets load the same three.js the skill ships.
@@ -98,11 +109,14 @@ for (const piece of selected) {
 
   if (piece.video && !process.env.STILLS_ONLY) {
     const raw = path.join(tmp, `${piece.name}.mp4`);
-    await renderer.render({ entry, comp: piece.id, out: raw, crf: 18, workers: Number(process.env.CONCURRENCY) || piece.concurrency || undefined });
+    const mixWav = path.join(tmp, `${piece.name}-mix.wav`);
+    await renderer.render({ entry, comp: piece.id, out: raw, crf: 18, workers: Number(process.env.CONCURRENCY) || piece.concurrency || undefined, mixOut: mixWav });
+    // audio from the uncompressed mix: re-encoding the raw file's AAC stacked a second encoder delay (about 44 ms late)
+    const audioIn = fs.existsSync(mixWav) ? ["-i", mixWav, "-map", "0:v", "-map", "1:a"] : [];
     // Web delivery: cap the long edge at 1280, CRF 26, AAC 128k, moov atom up front for instant playback.
     const long = piece.long ?? 1280; // saturated red on blue needs full size: video halves colour resolution
     const scale = composition.width >= composition.height ? `scale=${long}:-2` : `scale=-2:${long}`;
-    ff(["-i", raw, "-vf", `${scale}:in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p`, "-c:v", "libx264", "-preset", "slow", "-crf", "26", "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", path.join(media, `${piece.name}.mp4`)]);
+    ff(["-i", raw, ...audioIn, "-vf", `${scale}:in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p`, "-c:v", "libx264", "-preset", "slow", "-crf", "26", "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", path.join(media, `${piece.name}.mp4`)]);
     console.log(`video  ${piece.name}.mp4`);
     if (piece.voice) {
       // Same picture with the narrated mix. The spoken clips are committed, so no voice model is needed here.

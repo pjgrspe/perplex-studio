@@ -241,17 +241,17 @@ export class Renderer {
    * Render a composition to an MP4 with its soundtrack. Returns { out, meta, seconds, audio }.
    * range: [first, last] frames (inclusive). onProgress(done, total).
    */
-  async render({ entry, comp, props, out, workers = defaultWorkers(), range, onProgress, crf }) {
+  async render({ entry, comp, props, out, workers = defaultWorkers(), range, onProgress, crf, mixOut }) {
     requireFfmpeg();
     const { url, script, meta } = await this.select(entry, comp, props);
     const [a, b] = range ?? [0, meta.durationInFrames - 1];
     if (!(a >= 0 && b < meta.durationInFrames && a <= b)) throw new Error(`--range must be inside 0-${meta.durationInFrames - 1}`);
     const frames = Array.from({ length: b - a + 1 }, (_, i) => a + i);
-    return this.encode({ url, script, meta, frames, out, workers, onProgress, crf });
+    return this.encode({ url, script, meta, frames, out, workers, onProgress, crf, mixOut });
   }
 
   /** Capture `frames` of a ready page into `out` (MP4), then mix and mux the audio. */
-  async encode({ url, script, meta, frames, out, workers, onProgress, crf, clock, audioFile }) {
+  async encode({ url, script, meta, frames, out, workers, onProgress, crf, clock, audioFile, mixOut }) {
     const t0 = Date.now();
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "perplex-film-"));
     const video = path.join(tmp, "video.mp4");
@@ -276,6 +276,7 @@ export class Renderer {
         wav = path.join(tmp, "mix.wav");
         report.push(...mixAudio({ entries, publicDir: this.publicDir, fps: meta.fps, fromFrame: frames[0], frames: frames.length, out: wav }).report);
       }
+      if (wav && mixOut) fs.copyFileSync(wav, mixOut); // the uncompressed mix, for a later re-encode that shouldn't stack AAC delays
       if (wav) await ffmpeg(["-v", "error", "-y", "-i", video, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-shortest", "-movflags", "+faststart", path.resolve(out)]);
       else fs.copyFileSync(video, path.resolve(out));
       return { out: path.resolve(out), meta, frames: frames.length, captureSeconds: captured, seconds: (Date.now() - t0) / 1000, audio: report };
