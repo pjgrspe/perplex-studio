@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orrolo: the lamp you lift</title>
+<meta name="description" content="A table lamp you brighten by lifting its glass globe. Drop 03: 300 lamps in three colours, $240.">
+<meta name="theme-color" content="#1c1b20">
+<link rel="preload" href="jost-500.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: Jost; font-weight: 400; src: url(jost-400.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Jost; font-weight: 500; src: url(jost-500.woff2) format("woff2"); font-display: swap; }
+:root { --cream: #fff3df; --soft: #d9c8b4; --ink: #1c1512; --glow: #ffd9a0; --lift: 0; --pad: clamp(20px, 4.4vw, 72px); }
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+body { font: 400 18px/1.5 Jost, "Century Gothic", sans-serif; color: var(--cream); background: #1d1a1c; -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-underline-offset: 4px; }
+:focus-visible { outline: 2px solid var(--glow); outline-offset: 4px; }
+h1, h2 { font-weight: 500; letter-spacing: -0.035em; line-height: 0.95; text-wrap: balance; }
+
+.hero { position: relative; min-height: 100svh; overflow: hidden; display: flex; flex-direction: column; background: #231f22; isolation: isolate; }
+.hero canvas, .hero img.poster { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; }
+.hero img.poster { object-fit: cover; object-position: 45% 50%; }
+header { display: flex; align-items: center; gap: 34px; padding: 26px var(--pad); }
+.logo { font-weight: 500; font-size: 30px; letter-spacing: -0.04em; text-decoration: none; margin-right: auto; }
+header a:not(.logo) { text-decoration: none; }
+header a:not(.logo):hover { text-decoration: underline; }
+.bag { background: none; border: 0; padding: 12px 0; }
+.bag:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.pitch { margin: auto 0; padding: 20px var(--pad) 64px; max-width: 780px; }
+h1 { font-size: clamp(68px, 10.2vw, 172px); margin-left: -0.05em; }
+.pitch > p { font-size: clamp(19px, 1.5vw, 24px); max-width: 25em; margin-top: 26px; text-wrap: pretty; }
+.buy { margin-top: 34px; }
+fieldset { border: 0; padding: 0; }
+.swatches { display: flex; gap: 10px; }
+.swatches label { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 18px 0 10px; border-radius: 24px; border: 1.5px solid rgb(255 243 223 / 0.34); cursor: pointer; }
+.swatches label:has(:checked) { background: var(--cream); color: var(--ink); border-color: var(--cream); }
+.swatches label:has(:focus-visible) { outline: 2px solid var(--glow); outline-offset: 4px; }
+.swatches i { width: 28px; height: 28px; border-radius: 50%; background: var(--c); }
+.swatches input { position: absolute; opacity: 0; pointer-events: none; }
+.row { display: flex; align-items: center; gap: 22px; margin-top: 20px; flex-wrap: wrap; }
+.add { height: 62px; padding: 0 36px; border: 0; border-radius: 31px; color: #fff; font-weight: 500; font-size: 20px; background: #c8421c; transition: background 0.15s; }
+.add:hover { background: #b03713; }
+.drop { color: var(--cream); font-size: 17px; line-height: 1.35; }
+
+/* the globe itself is the control */
+.globe { position: absolute; border: 0; background: none; border-radius: 50%; touch-action: none; cursor: grab; padding: 0; }
+.globe:active { cursor: grabbing; }
+.hint { position: absolute; transform: translate(-50%, 0); white-space: nowrap; font-size: 17px; pointer-events: none; transition: opacity 0.4s; }
+.hint svg { display: block; margin: 0 auto 6px; }
+.used .hint { opacity: 0; }
+
+section { padding: clamp(80px, 10vw, 160px) var(--pad); max-width: 1640px; margin: 0 auto; }
+h2 { font-size: clamp(46px, 6.2vw, 104px); margin-left: -0.04em; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 1.6vw, 28px); margin-top: clamp(36px, 4.5vw, 72px); }
+.three img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; display: block; border-radius: 8px; }
+.three h3 { font-weight: 500; font-size: 26px; letter-spacing: -0.02em; margin-top: 18px; line-height: 1.2; }
+.three p { color: var(--soft); margin-top: 4px; }
+
+.made { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 6vw, 110px); align-items: start; }
+dl { border-top: 1px solid #5a4b42; }
+dl div { display: grid; grid-template-columns: 9em 1fr; gap: 16px; padding: 17px 0; border-bottom: 1px solid #5a4b42; }
+dt { color: var(--soft); }
+.made svg { width: 100%; height: auto; margin-top: 48px; max-width: 520px; display: block; }
+
+.last { display: flex; align-items: end; justify-content: space-between; gap: 40px; flex-wrap: wrap; }
+form.tell { display: flex; gap: 10px; margin-top: 12px; }
+form.tell input { height: 56px; width: min(320px, 56vw); padding: 0 22px; border-radius: 28px; border: 1.5px solid #8b7768; background: none; }
+form.tell input::placeholder { color: var(--soft); }
+form.tell button, .checkout { height: 56px; padding: 0 28px; border-radius: 28px; border: 0; background: var(--cream); color: var(--ink); font-weight: 500; }
+footer { padding: 30px var(--pad) 46px; color: var(--soft); font-size: 16px; }
+
+dialog { margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(460px, 100vw); max-width: none; border: 0; padding: 28px; background: #fff3df; color: var(--ink); }
+dialog::backdrop { background: rgb(12 9 8 / 0.6); }
+dialog[open] { display: flex; flex-direction: column; animation: in 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes in { from { transform: translateX(60px); opacity: 0; } }
+dialog :focus-visible { outline-color: #b03713; }
+.top { display: flex; justify-content: space-between; align-items: center; }
+.top h2 { font-size: 34px; margin: 0; }
+.x { border: 0; background: none; padding: 12px 0 12px 20px; text-decoration: underline; text-underline-offset: 4px; }
+.items { list-style: none; padding: 0; margin-top: 20px; flex: 1; overflow: auto; }
+.items li { display: grid; grid-template-columns: 92px 1fr auto; gap: 16px; padding: 18px 0; border-top: 1px solid #dcc9ae; align-items: start; }
+.items img { width: 92px; height: 108px; object-fit: cover; object-position: 50% 62%; border-radius: 6px; }
+.qty { display: inline-flex; align-items: center; margin-top: 10px; border: 1.5px solid #b9a383; border-radius: 20px; }
+.qty button { width: 40px; height: 38px; border: 0; background: none; font-size: 20px; }
+.qty span { min-width: 20px; text-align: center; }
+.sum { display: flex; justify-content: space-between; font-size: 22px; font-weight: 500; padding: 20px 0; border-top: 1px solid #dcc9ae; }
+.checkout { width: 100%; background: #b03713; color: #fff; height: 62px; border-radius: 31px; font-size: 20px; }
+.note { min-height: 1.5em; margin-top: 12px; text-align: center; font-size: 16px; }
+
+@media (max-width: 1180px) { .drop { width: 100%; } .pitch { max-width: 62vw; } }
+@media (max-aspect-ratio: 4/5), (max-width: 700px) {
+  /* keeps the small text readable when the lamp is fully up */
+  .hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(rgb(28 20 18 / 0.5), rgb(28 20 18 / 0.42) 40%, transparent 47%, transparent 76%, rgb(28 18 14 / 0.82) 96%); }
+  header { padding-top: 18px; gap: 20px; }
+  header a:not(.logo) { display: none; }
+  .hero { min-height: max(100svh, 780px); }
+  .hero img.poster { object-position: 50% 80%; }
+  .pitch { display: contents; }
+  .pitch h1 { font-size: min(21vw, 132px); margin: 10px var(--pad) 0; }
+  .pitch > p { margin: 14px var(--pad) 0; max-width: 21em; }
+  .buy { margin: auto 0 0; padding: 0 var(--pad) max(22px, env(safe-area-inset-bottom)); }
+  .swatches { gap: 8px; }
+  .swatches label { flex: 1; justify-content: center; padding: 0 10px 0 6px; font-size: 16px; gap: 7px; }
+  .swatches i { width: 24px; height: 24px; }
+  .row { margin-top: 12px; gap: 12px; }
+  .add { width: 100%; }
+  .drop { width: 100%; text-align: center; font-size: 16px; }
+  .three { grid-template-columns: 1fr; gap: 44px; }
+  .made { grid-template-columns: 1fr; }
+  dl div { grid-template-columns: 6.5em 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } dialog[open] { animation: none; } }
+</style>
+</head>
+<body>
+<div class="hero" id="lamp">
+  <picture><source media="(max-aspect-ratio: 4/5), (max-width: 700px)" srcset="plates/persimmon-tall-00.webp"><img class="poster" src="plates/persimmon-wide-00.webp" alt=""></picture>
+  <canvas aria-hidden="true"></canvas>
+  <header>
+    <a class="logo" href="#lamp">Orrolo</a>
+    <a href="#light">The light</a>
+    <a href="#made">Details</a>
+    <button class="bag" type="button">Bag (<span id="count">0</span>)</button>
+  </header>
+  <div class="pitch">
+    <h1>Lift for light.</h1>
+    <p>A table lamp you brighten with your hand. Rest the globe in its cup for a glow, or raise it to fill the room.</p>
+    <form class="buy">
+      <fieldset>
+        <legend class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Colour</legend>
+        <div class="swatches">
+          <label><input type="radio" name="colour" value="persimmon" checked><i style="--c:#d4511f"></i>Persimmon</label>
+          <label><input type="radio" name="colour" value="bottle"><i style="--c:#14513f"></i>Bottle</label>
+          <label><input type="radio" name="colour" value="chalk"><i style="--c:#d8cdb8"></i>Chalk</label>
+        </div>
+      </fieldset>
+      <div class="row">
+        <button class="add">Add to bag, $240</button>
+        <div class="drop">Drop 03. 300 lamps, each numbered.</div>
+      </div>
+    </form>
+  </div>
+  <button class="globe" type="button" role="slider" aria-label="Lift the globe" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-orientation="vertical"></button>
+  <div class="hint" aria-hidden="true"><svg width="18" height="34" viewBox="0 0 18 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 32V2M2 9l7-7 7 7"/></svg>Lift me</div>
+</div>
+
+<section id="light">
+  <h2>One bulb, as much light as you lift.</h2>
+  <div class="three">
+    <div><img src="plates/detail-rest.webp" alt="The globe resting low in its cup, glowing at the rim" loading="lazy" width="900" height="1125"><h3>At rest</h3><p>A glow for the hallway or a film.</p></div>
+    <div><img src="plates/detail-half.webp" alt="The globe raised halfway out of the cup" loading="lazy" width="900" height="1125"><h3>Halfway</h3><p>Dinner, with faces softly lit.</p></div>
+    <div><img src="plates/detail-full.webp" alt="The globe raised above the cup on its brass stem, lighting the wall and table" loading="lazy" width="900" height="1125"><h3>All the way up</h3><p>Enough to read by.</p></div>
+  </div>
+</section>
+
+<section id="made" class="made">
+  <div>
+    <h2>Made to be handled.</h2>
+    <svg viewBox="0 0 520 430" fill="none" stroke="#d9c8b4" stroke-width="2" role="img" aria-label="The cup is 24 cm wide and 20 cm tall. With the globe raised the lamp is 41 cm tall">
+      <g font-family="Jost, sans-serif" font-size="19" fill="#fff3df" stroke="none"><text x="160" y="420" text-anchor="middle">24 cm</text><text x="352" y="312">20 cm</text><text x="440" y="212">41 cm</text></g>
+      <path d="M60 218v68a100 100 0 0 0 200 0v-68z"/><path d="M120 378h80v8h-80z"/><circle cx="160" cy="132" r="84"/><path d="M157 216v2M163 216v2"/>
+      <path d="M60 398h200M60 392v12M260 392v12M338 218v168M332 218h12M332 386h12M426 48v338M420 48h12M420 386h12" stroke="#8b7768"/>
+    </svg>
+  </div>
+  <dl>
+    <div><dt>Globe</dt><dd>Mouth-blown opal glass. Stays cool enough to hold.</dd></div>
+    <div><dt>Cup</dt><dd>Enamelled steel, white inside to bounce the light.</dd></div>
+    <div><dt>Stem</dt><dd>Solid brass. Stops wherever you let go.</dd></div>
+    <div><dt>Light</dt><dd>Warm white LED, 2700 K. You can replace it yourself.</dd></div>
+    <div><dt>Cord</dt><dd>2 metres, with an on/off switch.</dd></div>
+    <div><dt>Delivery</dt><dd>Free. Ships 3 May 2027.</dd></div>
+    <div><dt>Returns</dt><dd>30 days, and we pay the postage.</dd></div>
+  </dl>
+</section>
+
+<section class="last">
+  <h2>Missed your colour?</h2>
+  <div>
+    <label for="email">Hear about Drop 04 first</label>
+    <form class="tell"><input id="email" type="email" required placeholder="you@example.com" autocomplete="email"><button>Tell me</button></form>
+    <p class="note" style="text-align:left" role="status"></p>
+  </div>
+</section>
+<footer>Orrolo is a fictional brand made with PERPLEX Studio. Nothing here is for sale, and no details are sent or stored.</footer>
+
+<dialog aria-labelledby="bag-title">
+  <div class="top"><h2 id="bag-title">Your bag</h2><button class="x" type="button">Close</button></div>
+  <ul class="items"></ul>
+  <div class="sum"><span>Total</span><span id="total"></span></div>
+  <button class="checkout" type="button">Checkout</button>
+  <p class="note" role="status"></p>
+</dialog>
+
+<script>
+const FRAMES = 32, PRICE = 240;
+const $ = (s, el = document) => el.querySelector(s);
+const hero = $(".hero"), cv = $("canvas"), ctx = cv.getContext("2d"), globe = $(".globe"), hint = $(".hint");
+const tall = matchMedia("(max-aspect-ratio: 4/5), (max-width: 700px)");
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const names = { persimmon: "Persimmon", bottle: "Bottle", chalk: "Chalk" };
+
+/* The plates were rendered with this camera, so the same maths puts the handle on the glass. */
+const VIEW = {
+  wide: { w: 1760, h: 990, shift: [-0.36, 0.02], fov: 0.56, focus: [0.45, 0.5] },
+  tall: { w: 820, h: 1640, shift: [0, 0.075], fov: 1.12, focus: [0.5, 0.8] },
+};
+const EYE = [1.35, 5.4], AIM = 1.06;
+function project(y, v) {
+  const a = Math.atan2(AIM - EYE[0], EYE[1]), dy = y - EYE[0], z = EYE[1] * Math.cos(a) + dy * Math.sin(a), up = dy * Math.cos(a) - EYE[1] * Math.sin(a);
+  return [v.w / 2 - v.shift[0] * v.h, v.h / 2 - (up / z / v.fov - v.shift[1]) * v.h, v.h / z / v.fov];
+}
+
+const cache = new Map();
+let colour = "persimmon", lift = 0, goal = 0, box, last = "";
+const view = () => (tall.matches ? "tall" : "wide");
+const url = (c, v, i) => `plates/${c}-${v}-${String(i).padStart(2, "0")}.webp`;
+function load(c, v) {
+  const k = `${c}-${v}`;
+  if (cache.has(k)) return cache.get(k);
+  const set = [];
+  cache.set(k, set);
+  // coarse steps first, so the lamp can move before every plate has arrived
+  const order = [0, 31, 16, 8, 24, 4, 12, 20, 28, ...Array.from({ length: FRAMES }, (_, i) => i)];
+  for (const i of new Set(order)) {
+    const im = new Image();
+    im.onload = () => { set[i] = im; last = ""; wake(); };
+    im.src = url(c, v, i);
+  }
+  return set;
+}
+const near = (set, i, d) => { for (let k = i; k >= 0 && k < FRAMES; k += d) if (set[k]) return k; return -1; };
+
+function draw() {
+  const v = VIEW[view()], set = load(colour, view()), W = hero.clientWidth, H = hero.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  const key = [W, H, colour, lift.toFixed(4)].join();
+  if (key === last) return;
+  last = key;
+  if (cv.width !== Math.round(W * dpr)) cv.width = Math.round(W * dpr);
+  if (cv.height !== Math.round(H * dpr)) cv.height = Math.round(H * dpr);
+  const s = Math.max(W / v.w, H / v.h), x = (W - v.w * s) * v.focus[0], y = (H - v.h * s) * v.focus[1];
+  const f = lift * (FRAMES - 1), a = near(set, Math.floor(f), -1), b = near(set, Math.ceil(f), 1);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (a >= 0 || b >= 0) {
+    ctx.globalAlpha = 1;
+    ctx.drawImage(set[a >= 0 ? a : b], x, y, v.w * s, v.h * s);
+    if (a >= 0 && b > a) { ctx.globalAlpha = (f - a) / (b - a); ctx.drawImage(set[b], x, y, v.w * s, v.h * s); }
+  }
+  // handle on the visible part of the globe
+  const [gx, gy, unit] = project(0.5 + 0.77 * lift, v), r = 0.42 * unit * s;
+  box = { unit: unit * s };
+  Object.assign(globe.style, { left: `${x + gx * s - r}px`, top: `${y + gy * s - r}px`, width: `${2 * r}px`, height: `${2 * r}px` });
+  Object.assign(hint.style, { left: `${x + gx * s}px`, top: `${y + gy * s - r - 84}px` });
+  globe.setAttribute("aria-valuenow", Math.round(lift * 100));
+  globe.setAttribute("aria-valuetext", lift < 0.08 ? "At rest" : lift > 0.95 ? "All the way up" : `${Math.round(lift * 100)}% lifted`);
+}
+
+let ticking = false;
+function wake() { if (!ticking) { ticking = true; requestAnimationFrame(tick); } }
+function tick() {
+  const d = goal - lift;
+  lift = calm || Math.abs(d) < 0.0008 ? goal : lift + d * 0.16;
+  draw();
+  ticking = lift !== goal;
+  if (ticking) requestAnimationFrame(tick);
+}
+const set = (v) => { goal = Math.min(1, Math.max(0, v)); wake(); };
+// come to rest on a real picture, never between two
+const settle = () => set(Math.round(goal * (FRAMES - 1)) / (FRAMES - 1));
+const used = () => hero.classList.add("used");
+
+let drag = null;
+globe.addEventListener("pointerdown", (e) => { globe.setPointerCapture(e.pointerId); drag = { y: e.clientY, from: goal }; used(); });
+globe.addEventListener("pointermove", (e) => { if (drag) set(drag.from + (drag.y - e.clientY) / (0.77 * box.unit)); });
+for (const n of ["pointerup", "pointercancel"]) globe.addEventListener(n, () => { drag = null; settle(); });
+globe.addEventListener("keydown", (e) => {
+  const step = { ArrowUp: 0.06, ArrowRight: 0.06, ArrowDown: -0.06, ArrowLeft: -0.06, PageUp: 0.25, PageDown: -0.25, Home: -1, End: 1 }[e.key];
+  if (step) { e.preventDefault(); used(); set(goal + step); settle(); }
+});
+for (const r of document.querySelectorAll("[name=colour]")) r.addEventListener("change", () => { colour = r.value; last = ""; wake(); });
+addEventListener("resize", () => { last = ""; wake(); });
+tall.addEventListener("change", () => { last = ""; wake(); });
+const q = new URLSearchParams(location.search);
+if (q.has("lift")) { lift = goal = Number(q.get("lift")); used(); }
+wake();
+// Warm up the lamp once, so the idea is clear before anyone touches it.
+if (!q.has("lift") && !calm) setTimeout(() => { if (!hero.classList.contains("used")) set(0.34); settle(); }, 900);
+
+/* bag */
+const bag = new Map(), dlg = $("dialog");
+function paint() {
+  const n = [...bag.values()].reduce((a, b) => a + b, 0);
+  $("#count").textContent = n;
+  $("#total").textContent = `$${(n * PRICE).toLocaleString("en-US")}`;
+  $(".checkout").disabled = !n;
+  $(".items").innerHTML = n ? [...bag].map(([c, k]) => `<li><img src="${url(c, "tall", 22)}" alt=""><div>Orrolo lamp<br>${names[c]}<br><span class="qty"><button type="button" data-c="${c}" data-d="-1" aria-label="One fewer ${names[c]}">−</button><span>${k}</span><button type="button" data-c="${c}" data-d="1" aria-label="One more ${names[c]}">+</button></span></div><span>$${(k * PRICE).toLocaleString("en-US")}</span></li>`).join("") : "<li style='display:block'>Nothing in here yet.</li>";
+}
+const change = (c, d) => { const k = (bag.get(c) ?? 0) + d; if (k > 0) bag.set(c, Math.min(k, 9)); else bag.delete(c); paint(); };
+$(".buy").addEventListener("submit", (e) => { e.preventDefault(); change(colour, 1); $(".note", dlg).textContent = ""; dlg.showModal(); });
+$(".bag").addEventListener("click", () => { $(".note", dlg).textContent = ""; dlg.showModal(); });
+$(".x").addEventListener("click", () => dlg.close());
+dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+$(".items").addEventListener("click", (e) => {
+  const t = e.target.closest("[data-c]");
+  if (!t) return;
+  change(t.dataset.c, Number(t.dataset.d));
+  ($(`[data-c="${t.dataset.c}"][data-d="${t.dataset.d}"]`) ?? $(".x")).focus();
+});
+$(".checkout").addEventListener("click", () => ($(".note", dlg).textContent = "This is a demo shop, so checkout stops here."));
+$(".tell").addEventListener("submit", (e) => { e.preventDefault(); e.target.reset(); $(".last .note").textContent = "Thanks. In a real shop, you'd be on the list."; });
+paint();
+</script>
+</body>
+</html>
