@@ -36,7 +36,29 @@ It probes local binaries and configured env availability (booleans only — neve
   4. **Higgsfield Cinema Studio / Kling / Veo:** Export `04_assets/cinema_pack/` containing locked keyframes + copy-paste Director Panel JSON/prompts; assemble returned MP4 clips inside Remotion/FFmpeg with our unified beat-synced audio mix.
 - **Zero-Install Fallback:** Remotion 2.5D camera physics (damped Ken Burns, optical blur, film grain, light sweeps) or Three.js camera rigs.
 
-## 4. Optional Voiceover Adapters (Kokoro / ElevenLabs / Gemini TTS)
-- **Rule:** Voiceover is strictly opt-in (only when requested or genuinely serving a tutorial/explainer).
-- **Script Rules:** Narration complements visuals rather than reading every on-screen word verbatim; duck music bed `-10dB` to `-14dB` beneath voice.
-- **Zero-Install Fallback:** Kinetic typography + beat-synced procedural SFX (`studio-sfx.mjs`) — crisp, silent-autoplay-friendly, and native to IG/TikTok feeds.
+## 4. Optional Voiceover (`studio-voice.mjs`)
+Voiceover is off until the user says yes. Nothing is installed with the skill.
+
+**When to ask.** The user asks for a voice, or the piece is an explainer or tutorial. Run `studio-voice.mjs status` first. If the brand already has a saved choice (including `none`), use it and do not ask again. Otherwise ask once, with the download sizes:
+
+| Option | Download | What it is |
+|---|---|---|
+| Qwen (recommended) | about 5 GB | Expressive. Slower than real time on a laptop CPU: a 30-second film takes a few minutes |
+| Kokoro | about 350 MB | Fast, clean, even read. No control over emotion |
+| ElevenLabs | none | Paid. Needs the user's `ELEVENLABS_API_KEY` and a voice ID |
+| No voiceover | none | Music and on-screen text |
+
+**Then:**
+1. `studio-voice.mjs setup qwen --yes` (only after the user agreed to the download).
+2. `studio-voice.mjs lock qwen --voice june` saves the choice to the brand, so every film keeps the same narrator. House voices: `june` (warm woman), `wes` (dry man). For a voice of the brand's own: `design <name> "<age, accent, tone, pace, attitude>" --yes` (another 4 GB the first time). If they said no: `lock none`.
+3. Write `voiceover.json` next to the cue sheet, then `studio-voice.mjs make voiceover.json --music soundtrack.wav --out soundtrack-voice.wav`. Lines land on beats, the music ducks under them, and `voice/timing.json` has the caption times.
+
+**Writing the lines.**
+- Say what the picture cannot. Do not read the headline aloud.
+- Write for the ear: short sentences, contractions, numbers spelled as spoken ("a hundred and forty-two dollars").
+- Start a line just after its picture lands. Leave gaps: about half the film has no speech.
+- The film must still work muted, so every key fact is also on screen.
+- Delivery comes from the voice and the writing. To change one read, reword it or give that line another `"seed"`.
+- Play the result to the user before calling it done. Timing is checked by the script; the performance is not.
+
+**Consent.** Only use a recording of a real person as a voice with that person's permission. Never imitate a public figure.

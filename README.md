@@ -110,7 +110,7 @@ Run `npm run engines` (`detect-engines.mjs`) to probe your environment cleanly (
 | Domain | Built-In Self-Contained Core (Zero Keys) | Optional Pluggable Adapter (Auto-Detected) |
 | :--- | :--- | :--- |
 | **Motion & Video** | Remotion (`4:5`, `9:16`, `16:9`, `BroadcastTrailer16x9`) | **Hyperframes CLI** (HTML/CSS/GSAP DOM reuse) |
-| **Audio & SFX** | `studio-sfx.mjs` (pure-Node stereo WAV + RMS JSON) | Licensed music / Kokoro / ElevenLabs voiceover |
+| **Audio & SFX** | `studio-sfx.mjs` (pure-Node stereo WAV + RMS JSON) | Licensed music; opt-in voiceover with `studio-voice.mjs` (Qwen, Kokoro or ElevenLabs) |
 | **3D & Spatial** | `templates/threejs-studio/` (WebGL PBR cyclorama, 85mm) | **Blender CLI (`bpy`)** headless Cycles/AgX rig |
 | **AI Cinema** | 4-layer camera shot sheet + Remotion 2.5D camera physics | **Gemini Omni 1.2 Flash**, Veo, Higgsfield, Kling |
 | **Quality Gate** | `validate-campaign.mjs` + `visual-critic.mjs` | `npx hyperframes check` when using Hyperframes |
@@ -128,6 +128,7 @@ Run `npm run engines` (`detect-engines.mjs`) to probe your environment cleanly (
 | `/perplex-studio plan <campaign>` | 2. Creative Director | Multi-surface visual, motion, audio & 3D storyboard -> `02_storyboard.json` |
 | `/perplex-studio write <campaign>` | 3. Copywriter | Human zero-slop copy + `caption.txt` + linter check -> `03_copy.json` |
 | `/perplex-studio assets <campaign>` | 4. Visual Director | Cohesive hero stills, procedural WAV audio (`studio-sfx.mjs`), or keyframes -> `04_assets/` |
+| `/perplex-studio voice <campaign>` | Optional voiceover | Asks first, then installs the voice you pick. Narration timed to the beat, music ducked under it |
 | `/perplex-studio render <campaign>` | 5A. Motion & Video Builder | Remotion (or Hyperframes) renders (`4:5`, `9:16`, `16:9`) + Frame-0 poster baking -> `05_out/` |
 | `/perplex-studio web <project>` | 5B. Web & Brand App Builder | Token-locked drop pages, websites, 3D showcases, or interactive mini-apps |
 | `/perplex-studio 3d <project>` | 5C. 3D & Spatial Studio | Three.js PBR cyclorama product stage (or optional Blender headless Cycles render) |

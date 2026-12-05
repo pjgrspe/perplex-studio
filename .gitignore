@@ -7,3 +7,4 @@ Thumbs.db
 *.log
 # Generated from audio-cues.json by docs/gallery/build.mjs
 remotion/public/showcase/*/soundtrack.wav
+remotion/public/showcase/*/soundtrack-voice.wav

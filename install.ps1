@@ -39,6 +39,8 @@ $SkillFiles = @(
     "scripts/render-campaign.mjs",
     "scripts/detect-engines.mjs",
     "scripts/studio-sfx.mjs",
+    "scripts/studio-voice.mjs",
+    "scripts/studio_voice.py",
     "scripts/visual-critic.mjs",
     "references/design-philosophy.md",
     "references/motion-choreography.md",
@@ -58,6 +60,9 @@ $SkillFiles = @(
     "references/role-editor.md",
     "references/role-web-app.md",
     "references/role-funnel.md",
+    "templates/voices/voices.json",
+    "templates/voices/june.wav",
+    "templates/voices/wes.wav",
     "templates/threejs-studio/index.html",
     "templates/threejs-studio/glass-bottle.html",
     "templates/threejs-studio/vendor/three.js",
@@ -160,6 +165,7 @@ if ($Scope -eq "Project") {
     Install-StudioFile -RepoRelativePath "content-studio/scripts/studio-picker.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\studio-picker.mjs") -AllowOverwrite $true
     Install-StudioFile -RepoRelativePath "content-studio/scripts/detect-engines.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\detect-engines.mjs") -AllowOverwrite $true
     Install-StudioFile -RepoRelativePath "content-studio/scripts/studio-sfx.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\studio-sfx.mjs") -AllowOverwrite $true
+    Install-StudioFile -RepoRelativePath "content-studio/scripts/studio-voice.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\studio-voice.mjs") -AllowOverwrite $true
     Install-StudioFile -RepoRelativePath "content-studio/scripts/visual-critic.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\visual-critic.mjs") -AllowOverwrite $true
 
     # Leave content-studio/brand/ clean (zero pre-baked branding) so /perplex-studio absorb or /perplex-studio init locks YOUR brand

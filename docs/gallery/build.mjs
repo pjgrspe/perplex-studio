@@ -30,7 +30,7 @@ const PIECES = [
   { name: "linden-reel", id: "LindenReel", still: 150, video: true, strip: [20, 70, 150, 215, 260, 330, 380, 440, 480, 580] },
   { name: "linden-cover", id: "LindenCover", still: 0 },
   { name: "linden-plan", id: "LindenPlan", still: 0 },
-  { name: "pelloway-explainer", id: "PellowayExplainer", still: 680, video: true, strip: [10, 70, 120, 180, 250, 300, 380, 490, 580, 680, 735, 860] },
+  { name: "pelloway-explainer", id: "PellowayExplainer", still: 680, video: true, voice: "pelloway", strip: [10, 70, 120, 180, 250, 300, 380, 490, 580, 680, 735, 860] },
   { name: "pelloway-ad", id: "PellowayAd", still: 0 },
   { name: "brask-reel", id: "BraskReel", still: 120, video: true, strip: [10, 70, 100, 125, 160, 230, 262, 300, 345, 420, 500] },
   { name: "brask-poster", id: "BraskPoster", still: 0 },
@@ -96,6 +96,14 @@ for (const piece of selected) {
     const scale = composition.width >= composition.height ? "scale=1280:-2" : "scale=-2:1280";
     ff(["-i", raw, "-vf", scale, "-c:v", "libx264", "-preset", "slow", "-crf", "26", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", path.join(media, `${piece.name}.mp4`)]);
     console.log(`video  ${piece.name}.mp4`);
+    if (piece.voice) {
+      // Same picture with the narrated mix. The spoken clips are committed, so no voice model is needed here.
+      const dir = path.join(remotionDir, "public/showcase", piece.voice);
+      const mixed = path.join(tmp, `${piece.name}-voice.wav`);
+      execFileSync(process.execPath, [path.join(path.dirname(sfx), "studio-voice.mjs"), "make", path.join(dir, "voiceover.json"), "--music", path.join(dir, "soundtrack.wav"), "--out", mixed], { stdio: "inherit" });
+      ff(["-i", path.join(media, `${piece.name}.mp4`), "-i", mixed, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", path.join(media, `${piece.name}-voice.mp4`)]);
+      console.log(`voice  ${piece.name}-voice.mp4`);
+    }
     if (piece.strip) {
       // Contact strip: one frame per scene, side by side.
       const sel = piece.strip.map((n) => `eq(n\,${n})`).join("+");

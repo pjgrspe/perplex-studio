@@ -74,6 +74,8 @@ install_skill_to_dir() {
     "scripts/render-campaign.mjs" \
     "scripts/detect-engines.mjs" \
     "scripts/studio-sfx.mjs" \
+    "scripts/studio-voice.mjs" \
+    "scripts/studio_voice.py" \
     "scripts/visual-critic.mjs" \
     "references/design-philosophy.md" \
     "references/motion-choreography.md" \
@@ -93,6 +95,9 @@ install_skill_to_dir() {
     "references/role-editor.md" \
     "references/role-web-app.md" \
     "references/role-funnel.md" \
+    "templates/voices/voices.json" \
+    "templates/voices/june.wav" \
+    "templates/voices/wes.wav" \
     "templates/threejs-studio/index.html" \
     "templates/threejs-studio/glass-bottle.html" \
     "templates/threejs-studio/vendor/three.js" \
@@ -115,6 +120,7 @@ if [[ "$SCOPE" == "project" ]]; then
   install_file "content-studio/scripts/studio-picker.mjs" "$TARGET_DIR/content-studio/scripts/studio-picker.mjs" "true"
   install_file "content-studio/scripts/detect-engines.mjs" "$TARGET_DIR/content-studio/scripts/detect-engines.mjs" "true"
   install_file "content-studio/scripts/studio-sfx.mjs" "$TARGET_DIR/content-studio/scripts/studio-sfx.mjs" "true"
+  install_file "content-studio/scripts/studio-voice.mjs" "$TARGET_DIR/content-studio/scripts/studio-voice.mjs" "true"
   install_file "content-studio/scripts/visual-critic.mjs" "$TARGET_DIR/content-studio/scripts/visual-critic.mjs" "true"
 
   # Leave content-studio/brand/ clean (zero pre-baked branding) so /perplex-studio absorb or /perplex-studio init locks YOUR brand

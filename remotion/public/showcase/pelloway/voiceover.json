@@ -1,0 +1,47 @@
+{
+  "engine": "qwen",
+  "voice": "june",
+  "bpm": 112.5,
+  "lines": [
+    {
+      "atBeat": 0.5,
+      "text": "Say you only pay the minimum."
+    },
+    {
+      "atBeat": 5.9,
+      "text": "Most of that is interest."
+    },
+    {
+      "atBeat": 9.4,
+      "text": "Five years in, you're not even halfway."
+    },
+    {
+      "atBeat": 17.3,
+      "text": "Sixteen years to pay it off."
+    },
+    {
+      "atBeat": 22.2,
+      "text": "And the interest costs more than what you borrowed."
+    },
+    {
+      "atBeat": 28,
+      "text": "Here's why. The minimum keeps getting smaller."
+    },
+    {
+      "atBeat": 34.2,
+      "text": "So pick a number, and hold it there."
+    },
+    {
+      "atBeat": 39.6,
+      "text": "That's the same as your first payment."
+    },
+    {
+      "atBeat": 47.6,
+      "text": "Pelloway holds it for you."
+    },
+    {
+      "atBeat": 51.6,
+      "text": "See your payoff date. It's free."
+    }
+  ]
+}

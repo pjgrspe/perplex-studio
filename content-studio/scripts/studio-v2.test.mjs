@@ -20,8 +20,11 @@ import {
   checkVerticalSafeZone,
   contrastRatio,
 } from "./visual-critic.mjs";
+import { checkTiming, duckGain, mix, prepareClip, resample, validateVoiceover } from "./studio-voice.mjs";
 import { buildBrandArtifacts } from "./studio-picker.mjs";
 import { analyzeRepoBrand, buildAbsorbedProposals, lockAbsorbedBrand } from "./absorb-brand.mjs";
+
+const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
 
 // FFmpeg is optional at runtime; tests that need it skip (not fail) on machines without it.
 const HAS_FFMPEG = spawnSync("ffmpeg", ["-version"]).status === 0 && spawnSync("ffprobe", ["-version"]).status === 0;
@@ -321,4 +324,33 @@ test("skill package contains zero pipe-to-shell commands or raw.githubuserconten
       );
     }
   }
+});
+
+test("studio-voice installs nothing without consent and remembers a no", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "voice-"));
+  const env = { ...process.env, PERPLEX_VOICE_HOME: path.join(dir, "home") };
+  const run = (...args) => spawnSync(process.execPath, [path.join(scriptsDir, "studio-voice.mjs"), ...args, "--brand", path.join(dir, "brand")], { encoding: "utf8", env });
+  assert.equal(run("setup", "qwen").status, 2);
+  assert.equal(fs.existsSync(env.PERPLEX_VOICE_HOME), false);
+  assert.equal(run("lock", "none").status, 0);
+  assert.equal(JSON.parse(run("status", "--json").stdout).brand.engine, "none");
+  assert.equal(run("lock", "qwen", "--voice", "nobody").status, 2);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test("studio-voice places lines on beats, flags collisions and ducks music only around speech", () => {
+  const lines = validateVoiceover({ bpm: 120, lines: [{ atBeat: 4, text: "one" }, { atSec: 3, text: "two" }] });
+  assert.deepEqual(lines.map((l) => l.start), [2, 3]);
+  assert.throws(() => validateVoiceover({ lines: [{ atBeat: 1, text: "no bpm" }] }), /bpm/);
+  const clips = [{ id: "line 1", text: "a", start: 2, end: 3.2 }, { id: "line 2", text: "b", start: 3, end: 4 }];
+  assert.match(checkTiming(clips)[0], /line 1 runs 0.20s into line 2/);
+  assert.equal(duckGain(0.5, clips), 1);
+  assert.ok(duckGain(2.5, clips) < 0.4);
+  const tone = Float32Array.from({ length: 24000 }, (_, i) => (i > 6000 && i < 18000 ? 0.2 * Math.sin(i / 10) : 0));
+  const wav = decodePcm16WavBuffer(encodeStereoWav(tone, tone, 24000));
+  const clip = prepareClip(resample(wav.left, wav.sampleRate, 44100), 44100);
+  assert.ok(Math.abs(clip.length / 44100 - 0.5) < 0.12, "silence is trimmed");
+  const [l] = mix([new Float32Array(88200), new Float32Array(88200)], [{ start: 1, end: 1.5, audio: clip }]);
+  assert.equal(l[44000], 0);
+  assert.ok(Math.max(...l.slice(50000, 60000)) > 0.1);
 });

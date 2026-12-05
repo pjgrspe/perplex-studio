@@ -1,0 +1,12 @@
+{
+  "june": {
+    "file": "june.wav",
+    "about": "Warm, low American woman. Calm and slightly wry.",
+    "refText": "You owe five thousand dollars, and you pay the minimum. A hundred and forty-two dollars goes out. Only fifty comes off your balance."
+  },
+  "wes": {
+    "file": "wes.wav",
+    "about": "Relaxed American baritone. Dry, unhurried documentary narrator.",
+    "refText": "You owe five thousand dollars, and you pay the minimum. A hundred and forty-two dollars goes out. Only fifty comes off your balance."
+  }
+}
