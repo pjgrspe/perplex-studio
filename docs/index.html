@@ -17,6 +17,7 @@
 :root { --black: #0b0b0b; --paper: #f5f4ef; --grey: #66645d; --pad: clamp(20px, 5vw, 96px); }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html, body { overflow-x: clip; }
 body { font: 400 18px/1.5 Archivo, "Helvetica Neue", Arial, sans-serif; color: var(--black); background: var(--paper); -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-underline-offset: 4px; }
 button, input { font: inherit; }
@@ -29,10 +30,11 @@ h3 { font-weight: 700; font-size: clamp(24px, 2.1vw, 34px); letter-spacing: -0.0
 
 /* opening: the circle never moves, the world does */
 .open { position: relative; height: 100svh; min-height: 600px; overflow: hidden; background: var(--black); color: var(--ink, #fff3df); display: flex; flex-direction: column; isolation: isolate; }
-.open video, .open canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
-.open canvas { display: block; }
-.open .grab { position: absolute; border-radius: 50%; cursor: grab; touch-action: pan-y; z-index: 1; }
-.open .grab:active { cursor: grabbing; }
+.worlds { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.worlds > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.open { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.open:active { cursor: grabbing; }
+.open a, .open button { cursor: pointer; }
 header { display: flex; align-items: center; gap: 30px; padding: 26px var(--pad); font-weight: 600; }
 header a { text-decoration: none; }
 header a:hover { text-decoration: underline; }
@@ -48,7 +50,9 @@ h1 i { font-style: normal; display: inline-block; }
 .dial { position: absolute; transform: translate(-50%, 0); display: flex; flex-direction: column; align-items: center; gap: 12px; z-index: 2; }
 .what { display: flex; align-items: center; gap: 10px; padding: 11px 18px; border-radius: 30px; background: rgb(10 10 10 / 0.42); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgb(255 255 255 / 0.22); color: #fff; font-weight: 650; font-size: 16px; white-space: nowrap; text-decoration: none; }
 .what b { font-weight: 800; }
-.used .what svg { display: none; }
+.what .n { opacity: 0.6; font-variant-numeric: tabular-nums; margin-left: 2px; }
+.what .go { padding: 3px 10px; border-radius: 12px; background: rgb(255 255 255 / 0.9); color: #0b0b0b; font-size: 0.86em; margin-left: 4px; }
+.on .what svg { display: none; }
 .what[href]:hover { background: rgb(10 10 10 / 0.6); }
 .what .l { animation: nudge 1.6s ease-in-out infinite; }
 .what .r { animation: nudge 1.6s ease-in-out infinite reverse; }
@@ -130,9 +134,7 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
 </head>
 <body>
 <div class="open">
-  <video muted playsinline preload="auto" aria-hidden="true"></video>
-  <canvas aria-hidden="true"></canvas>
-  <div class="grab" aria-hidden="true"></div>
+  <div class="worlds" aria-hidden="true"><canvas></canvas></div>
   <header>
     <a class="logo" href="#" aria-label="PERPLEX Studio"></a>
     <a class="more" href="#how">How it works</a>
@@ -147,7 +149,7 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
     <button class="btn phone send" type="button">Send it to my computer</button>
   </div>
   <div class="dial">
-    <a class="what" href="#work"><svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="l" d="M7 2 2 7l5 5M2 7h7"/><path class="r" d="m19 2 5 5-5 5M24 7h-7"/></svg><span>Drag to explore our worlds</span></a>
+    <a class="what" href="#work"><svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="l" d="M7 2 2 7l5 5M2 7h7"/><path class="r" d="m19 2 5 5-5 5M24 7h-7"/></svg><span>Swipe to see what the studio made</span></a>
     <div class="dots" role="group" aria-label="Worlds"></div>
   </div>
 </div>
@@ -227,165 +229,142 @@ const $ = (s, e = document) => e.querySelector(s);
 const M = "gallery/media/";
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* Opening. One position on one loop: Earth first, then seven worlds we made, then our mark, and round again.
-   It moves by itself until someone takes hold of it. The film is laid out one world a second. */
-const EARTH = 3.2, FILM = 393 / 30, LOOP = EARTH + FILM, TURN = 1.15, WS = 1.5, REST = 1.1; // WS: seconds of film per world; REST: where a world sits once its ripple is done // TURN: radians of spin per second of film
+/* Opening. Earth, then seven pieces we made, then our mark. One swipe moves one world; each new world
+   grows out of the circle. Pictures are stills from the opening film, so what you see always matches its name. */
 const WORLDS = [
-  ["#2a150c", "#f4dcc0", "Orrolo · website for a lamp shop", "gallery/orrolo/", "#fff3df", "#33201a"],
-  ["#ffffff", "#0b0b0b", "Volt · Reel for a running club", "volt-reel"],
-  ["#fbf3e6", "#1c3a2b", "Linden Row · 3D listing for a house", "linden-reel"],
-  ["#121212", "#eeebe4", "Ninth Room · art direction for a gallery", "ninth-room-teaser"],
-  ["#12352a", "#dff5e9", "Spokewell · Reel for a bike repair van", "spokewell-reel"],
-  ["#1f4f9f", "#f3ebdc", "Oro · poster for a bakery", "oro-poster"],
-  ["#fff0e0", "#2a1030", "Halo · launch film for a radio", "halo-reel"],
-  ["#f5f4ef", "#0b0b0b", "", ""],
+  ["#2a150c", "#f4dcc0", "Orrolo", "website for a lamp shop", "gallery/orrolo/", "#fff3df", "#33201a"],
+  ["#ffffff", "#0b0b0b", "Volt", "Reel for a running club", "volt-reel"],
+  ["#fbf3e6", "#1c3a2b", "Linden Row", "3D listing for a house", "linden-reel"],
+  ["#121212", "#eeebe4", "Ninth Room", "art direction for a gallery", "ninth-room-teaser"],
+  ["#12352a", "#dff5e9", "Spokewell", "Reel for a bike repair van", "spokewell-reel"],
+  ["#1f4f9f", "#f3ebdc", "Oro", "poster for a bakery", "oro-poster"],
+  ["#fff0e0", "#2a1030", "Halo", "launch film for a radio", "halo-reel"],
+  ["#f5f4ef", "#0b0b0b", "PERPLEX Studio", "our mark", ""],
 ];
 const SPACE = ["#f5f4ef", "#0b0b0b"];
-const open = $(".open"), film = $(".open video"), sky = $(".open canvas"), grab = $(".grab"), dial = $(".dial"), what = $(".what"), label = $(".what span");
+const N = WORLDS.length + 1; // with Earth first
+const RIP = 0.8; // seconds for a world to grow out of the circle
+const HOLD = (k) => (k === 0 ? 4.2 : 2.8); // seconds each one stays when nobody is touching
+const open = $(".open"), stage = $(".worlds"), sky = $(".worlds canvas"), dial = $(".dial"), what = $(".what"), label = $(".what span");
 const tall = matchMedia("(max-aspect-ratio: 4/5), (max-width: 760px)");
-let globe = null, goal = calm ? 1.2 : 0, pos = goal, lon = 0.35, speed = 0, held = null, idle = 0, shown = "", playing = false, seeking = false, want = -1, visible = true;
+let globe = null, lon = 0.35, spin = 0, at = 0, layer = sky, anim = null, idle = 0, paused = 0, visible = true, bend = 0;
+import("./globe.js").then((m) => { globe = m.makeGlobe(sky); }).catch(() => {}).finally(() => { if (!globe) { sky.remove(); show(1, 0); } });
 
-import("./globe.js").then((m) => { globe = m.makeGlobe(sky); }).catch(() => {}).finally(() => { if (!globe) { sky.remove(); if (pos < EARTH) pos = EARTH; } });
-
-/* where the circle sits, from the same numbers the film was made with */
+/* where the circle sits, from the numbers the film was made with */
 function spot() {
   const W = open.clientWidth, H = open.clientHeight, t = tall.matches, vw = t ? 1080 : 1920, vh = t ? 1920 : 1080;
   const k = Math.max(W / vw, H / vh), ox = (W - vw * k) / 2, oy = (H - vh * k) / 2;
   return t ? { x: ox + 540 * k, y: oy + 672 * k, r: 356.4 * k } : { x: ox + 1276.8 * k, y: oy + 507.6 * k, r: 313.2 * k };
 }
-const dots = ["Earth", ...WORLDS.slice(0, 7).map((w) => w[2].split(" · ")[0]), "Our mark"].map((n, k) => {
-  const b = Object.assign(document.createElement("button"), { type: "button", title: n });
-  b.setAttribute("aria-label", n);
-  b.addEventListener("click", () => { touched = true; open.classList.add("used"); shown = ""; speed = 0; idle = 0; goal = k === 0 ? 0.9 : EARTH + (k - 1) * WS + REST; });
-  return b;
-});
-$(".dots").append(...dots);
-function dress(i) {
-  const w = i < 0 ? SPACE : WORLDS[i], pale = tall.matches && w[4], key = `${i}${pale}`;
-  if (key === shown) return;
-  shown = key;
-  open.style.setProperty("--ink", pale ? w[4] : w[0]);
-  open.style.setProperty("--on", pale ? w[5] : w[1]);
-  if (!open.classList.contains("used")) return;
-  const name = i < 0 ? "Earth · where every brand begins" : i === 7 ? "PERPLEX Studio · our mark" : w[2];
-  label.innerHTML = name.replace(/^([^·]+)·/, "<b>$1</b>·");
-  const link = i >= 0 && i < 7 ? w[3] : "";
+const ease = (p) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2);
+const still = (k) => `${M}worlds/${tall.matches ? "tall" : "wide"}-${k}.webp`;
+for (let k = 1; k < N; k++) new Image().src = still(k); // fetched ahead, so every change is instant
+
+function dress(k) {
+  const w = k === 0 ? SPACE : WORLDS[k - 1], pale = tall.matches && w[5];
+  open.style.setProperty("--ink", pale ? w[5] : w[0]);
+  open.style.setProperty("--on", pale ? w[6] : w[1]);
+  const link = k > 0 && w[4];
+  if (k === 0) label.textContent = "Swipe to see what the studio made";
+  else label.innerHTML = `<b>${w[2]}</b> · ${w[3]}${link ? ' <span class="go">Watch</span>' : ""} <span class="n">${k}/${N - 1}</span>`;
+  open.classList.toggle("on", k > 0);
   what.toggleAttribute("href", Boolean(link));
   if (link) what.href = link.endsWith("/") ? link : "#work";
   what.dataset.play = link && !link.endsWith("/") ? link : "";
-  dots.forEach((b, k) => b.setAttribute("aria-current", String(k === i + 1)));
+  dots.forEach((b, i) => b.setAttribute("aria-current", String(i === k)));
 }
-
-/* headline: every letter is a slice of the same globe, so it stretches and squeezes as it turns */
-const letters = [...document.querySelectorAll("h1 > span")].flatMap((line, row) => {
-  const parts = [...line.textContent].map((c) => Object.assign(document.createElement("i"), { textContent: c === " " ? "\u00a0" : c }));
-  line.replaceChildren(...parts);
-  return parts.map((el, i) => ({ el, at: i + row * 1.5, w: 0 }));
+const dots = ["Earth", ...WORLDS.map((w) => w[2])].map((n, k) => {
+  const b = Object.assign(document.createElement("button"), { type: "button", title: n });
+  b.setAttribute("aria-label", n);
+  b.addEventListener("click", () => { paused = 7; show(k, k > at ? 1 : -1); });
+  return b;
 });
-let bend = 0;
-function type() {
-  for (const l of letters) {
-    const w = Math.round(100 + Math.max(-36, Math.min(18, 40 * bend * Math.sin(lon * 2.2 - l.at * 0.62))));
-    if (w !== l.w) l.el.style.fontStretch = `${(l.w = w)}%`;
-  }
+$(".dots").append(...dots);
+
+/* the next world grows out of the circle over the one before it */
+function show(k, dir) {
+  k = ((k % N) + N) % N;
+  if (k === at && !anim) return;
+  const next = k === 0 ? sky : Object.assign(document.createElement("img"), { src: still(k), alt: "", decoding: "async", draggable: false });
+  if (next !== sky) stage.append(next);
+  else stage.append(sky);
+  if (anim) { anim.old !== sky && anim.old.remove(); anim.layer.style.clipPath = ""; }
+  anim = { t: 0, layer: next, old: layer, dir: dir || 1, swapped: false };
+  layer = next;
+  at = k;
+  next.style.clipPath = "circle(0px at 50% 50%)";
 }
 
-film.addEventListener("seeked", () => { seeking = false; });
-function scrub(t) {
-  if (seeking || film.readyState < 1 || Math.abs(film.currentTime - t) < 0.015) return;
-  seeking = true;
-  film.currentTime = t;
-}
-function stop() { if (playing) { film.pause(); playing = false; } }
-
-let touched = false;
-const gear = () => (pos < EARTH ? 2.6 : 1.4); // one good spin is enough to leave Earth
-const RIP = 22 / 30; // the film's ripple between worlds
-const MAXV = 3.2 * WS; // three worlds a second, at most, however hard it is flung
-const AUTO = 1.5; // the film plays faster when nobody is holding it
-const sweep = (el, p, c) => { el.style.clipPath = p >= 1 ? "" : `circle(${(Math.hypot(Math.max(c.x, open.clientWidth - c.x), Math.max(c.y, open.clientHeight - c.y)) * p).toFixed(1)}px at ${c.x}px ${c.y}px)`; };
-const ease = (p) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2);
-const settle = (g) => EARTH + Math.max(0, Math.round((g - EARTH - REST) / WS)) * WS + REST;
 let before = performance.now();
 function frame(t) {
   const dt = Math.min(0.05, (t - before) / 1000);
   before = t;
   if (visible) {
-    const free = !held && Math.abs(speed) < 0.05;
-    idle = free ? idle + dt : 0;
-    if (!held && !free) {
-      goal += Math.max(-MAXV, Math.min(MAXV, (speed / TURN) * gear())) * dt;
-      lon -= speed * dt * 0.55;
-      speed *= Math.exp(-dt * 2.2);
-      // settle on a whole world, never halfway through a ripple
-      if (Math.abs(speed) < 0.6 && goal > EARTH) { speed = 0; goal = settle(goal); }
-    }
-    const auto = free && !calm && (idle > 1.6 || !touched) && Math.abs(goal - pos) < 0.02;
-    if (auto && pos < EARTH) goal += dt;
-    if (pos < EARTH || !auto) lon -= dt * (0.22 + (auto ? 1.6 * Math.max(0, pos - EARTH + 0.8) ** 2 : 0));
-    pos += (goal - pos) * (1 - Math.exp(-dt * (held ? 14 : 9)));
-    if (Math.abs(goal - pos) < 0.002) pos = goal;
-    // one loop, wrapped together so the smoothing never jumps
-    const wrap = goal >= LOOP ? -LOOP : goal < 0 ? LOOP : 0;
-    goal += wrap;
-    pos += wrap;
-    if (pos >= EARTH) {
-      const at = Math.min(FILM - 0.03, pos - EARTH);
-      if (auto && film.readyState > 2) {
-        if (!playing) { if (Math.abs(film.currentTime - at) > 0.08) film.currentTime = at; film.playbackRate = AUTO; playing = true; film.play().catch(() => { playing = false; }); }
-        else if (!film.seeking) goal = pos = film.ended || film.currentTime >= FILM - 0.04 ? 0 : EARTH + film.currentTime;
-      } else if (auto) { if (film.error) goal = pos = 0; } else { stop(); scrub(at); }
-    } else {
-      // on Earth the film waits on its last frame, our mark, so Earth can grow out of it
-      stop();
-      scrub(FILM - 0.03);
-    }
     const c = spot();
-    const earth = Boolean(globe) && (pos < EARTH + RIP);
-    const rise = globe ? ease(Math.min(1, pos / RIP)) : 1;
-    const land = ease(Math.max(0, Math.min(1, (pos - EARTH) / RIP)));
-    sky.style.visibility = earth ? "visible" : "hidden";
-    film.style.visibility = pos < RIP || pos >= EARTH ? "visible" : "hidden";
-    sweep(sky, pos < EARTH ? rise : 1, c);
-    sweep(film, pos >= EARTH ? land : 1, c);
-    // whichever world is arriving is drawn on top, growing out of the circle
-    film.style.zIndex = pos < EARTH ? -2 : -1;
-    sky.style.zIndex = pos < EARTH ? -1 : -2;
-    if (earth) globe.draw({ ...c, lon, lat: 0.28, time: t / 1000 });
-    // the type changes as the ripple passes behind it
-    const k = pos - EARTH - RIP * 0.45;
-    dress(k < 0 ? (pos < RIP * 0.45 && globe ? 7 : -1) : Math.min(7, Math.floor(k / WS)));
-    bend += (Math.min(1, Math.abs(held ? held.v : speed) / 5) - bend) * Math.min(1, dt * 7);
-    type();
-    Object.assign(dial.style, { left: `${c.x}px`, top: `${tall.matches ? c.y + c.r * 0.38 : Math.min(open.clientHeight - 64, c.y + c.r + 22)}px` });
-    Object.assign(grab.style, { left: `${c.x - c.r * 1.15}px`, top: `${c.y - c.r * 1.15}px`, width: `${c.r * 2.3}px`, height: `${c.r * 2.3}px` });
+    if (anim) {
+      anim.t += dt / RIP;
+      const p = ease(Math.min(1, anim.t));
+      const far = Math.hypot(Math.max(c.x, open.clientWidth - c.x), Math.max(c.y, open.clientHeight - c.y));
+      anim.layer.style.clipPath = `circle(${(far * p).toFixed(1)}px at ${c.x.toFixed(1)}px ${c.y.toFixed(1)}px)`;
+      if (!anim.swapped && p > 0.42) { anim.swapped = true; dress(at); } // as the edge passes behind the type
+      bend = Math.sin(Math.PI * Math.min(1, anim.t)) * 0.75 * anim.dir;
+      if (anim.t >= 1) { anim.layer.style.clipPath = ""; if (anim.old !== sky) anim.old.remove(); anim = null; }
+    } else bend *= Math.exp(-dt * 8);
+    lon += spin * dt - (held ? 0 : 0.2 * dt); // west to east, like the real one
+    spin *= Math.exp(-dt * 2.5);
+    if (globe && (at === 0 || anim?.old === sky)) globe.draw({ ...c, lon, lat: 0.28, time: t / 1000 });
+    paused = Math.max(0, paused - dt);
+    if (!held && !anim && !paused && !document.hidden) { idle += dt; if (idle > HOLD(at)) { idle = 0; show(at + 1, 1); } } else idle = 0;
+    type(t);
+    Object.assign(dial.style, { left: `${c.x}px`, top: `${tall.matches ? c.y + c.r * 0.42 : Math.min(open.clientHeight - 64, c.y + c.r + 22)}px` });
   }
   requestAnimationFrame(frame);
 }
 
-grab.addEventListener("pointerdown", (e) => { grab.setPointerCapture(e.pointerId); held = { x: e.clientX, t: e.timeStamp, v: 0 }; speed = 0; goal = pos; touched = true; open.classList.add("used"); shown = ""; });
-grab.addEventListener("pointermove", (e) => {
+/* headline: every letter is a slice of the same globe, so it stretches and squeezes as a world arrives */
+const letters = [...document.querySelectorAll("h1 > span")].flatMap((line, row) => {
+  const parts = [...line.textContent].map((c) => Object.assign(document.createElement("i"), { textContent: c === " " ? "\u00a0" : c }));
+  line.replaceChildren(...parts);
+  return parts.map((el, i) => ({ el, at: i + row * 1.5, w: 0 }));
+});
+function type(t) {
+  for (const l of letters) {
+    const w = Math.round(100 + Math.max(-30, Math.min(16, 34 * bend * Math.sin(t / 260 - l.at * 0.62))));
+    if (w !== l.w) l.el.style.fontStretch = `${(l.w = w)}%`;
+  }
+}
+
+/* swipe left for the next world, right for the one before; on Earth the globe turns with your finger */
+let held = null;
+open.addEventListener("pointerdown", (e) => {
+  if (e.target.closest("a, button") || e.button > 0) return;
+  held = { x: e.clientX, y: e.clientY, t: e.timeStamp, moved: 0, last: e.clientX, v: 0 };
+});
+open.addEventListener("pointermove", (e) => {
   if (!held) return;
-  const a = (e.clientX - held.x) / spot().r, d = Math.max(1, e.timeStamp - held.t) / 1000;
-  // never more than one world ahead of what is on screen
-  goal = Math.max(pos - WS, Math.min(pos + WS, goal + (a / TURN) * gear()));
-  lon -= a;
-  held.v += (a / d - held.v) * 0.35;
-  held.x = e.clientX;
+  const dx = e.clientX - held.last, d = Math.max(1, e.timeStamp - held.t);
+  held.moved += dx;
+  if (at === 0) { lon -= dx / spot().r; held.v = (-dx / spot().r) / (d / 1000); }
+  held.last = e.clientX;
   held.t = e.timeStamp;
 });
-for (const n of ["pointerup", "pointercancel"]) grab.addEventListener(n, (e) => { if (held) { speed = e.timeStamp - held.t > 90 ? 0 : Math.max(-6, Math.min(6, held.v));
-  if (!speed && goal > EARTH) goal = settle(goal); held = null; } });
+const letGo = (e) => {
+  if (!held) return;
+  const dx = held.moved, dy = Math.abs((e.clientY ?? held.y) - held.y);
+  if (at === 0) spin = Math.max(-6, Math.min(6, held.v || 0));
+  if (Math.abs(dx) > 44 && Math.abs(dx) > dy) { paused = 7; show(at + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); }
+  held = null;
+};
+open.addEventListener("pointerup", letGo);
+open.addEventListener("pointercancel", () => (held = null));
 addEventListener("keydown", (e) => {
   if (scrollY > innerHeight / 2 || !["ArrowLeft", "ArrowRight"].includes(e.key) || e.target.closest("input")) return;
-  touched = true;
-  open.classList.add("used");
-  speed += e.key === "ArrowRight" ? 3 : -3;
+  paused = 7;
+  show(at + (e.key === "ArrowRight" ? 1 : -1), e.key === "ArrowRight" ? 1 : -1);
 });
-new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!visible) stop(); }).observe(open);
-function pick() { playing = false; seeking = false; film.src = `${M}${tall.matches ? "circle-tall" : "circle-wide"}.mp4`; film.load(); }
-tall.addEventListener("change", pick);
-pick();
+new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(open);
+tall.addEventListener("change", () => { for (const im of stage.querySelectorAll("img")) im.src = still(at); });
+dress(0);
 requestAnimationFrame(frame);
 
 /* work: films play while they are on screen, and open with sound */
