@@ -3,6 +3,7 @@ import { Composition } from "remotion";
 import { withFonts } from "../studio/fonts";
 import { CIRCLE_FRAMES, LOOP_FRAMES, OneCircle, OneWorld } from "./OneCircle";
 import { WORLD_REEL_FRAMES, WorldReel } from "./WorldReel";
+import { PERPLEX_REEL_FRAMES, PerplexReel } from "./PerplexReel";
 import { ExamplesRoot } from "./ExamplesRoot";
 import { HALDEN_FRAMES, HaldenFilm, HaldenPoster } from "./Halden";
 import { HALO_FRAMES, HaloAd, HaloReel } from "./HaloRadio";
@@ -39,11 +40,13 @@ const HaloReelF = withFonts(HaloReel);
 const OneCircleF = withFonts(OneCircle);
 const OneWorldF = withFonts(OneWorld);
 const WorldReelF = withFonts(WorldReel);
+const PerplexReelF = withFonts(PerplexReel);
 
 export const ShowcaseRoot: React.FC = () => (
   <>
     <ExamplesRoot />
     <Composition id="OneCircleWide" component={OneCircleF} width={1920} height={1080} fps={30} durationInFrames={CIRCLE_FRAMES} />
+    <Composition id="PerplexReel" component={PerplexReelF} width={1080} height={1920} fps={30} durationInFrames={PERPLEX_REEL_FRAMES} />
     <Composition id="WorldReel" component={WorldReelF} width={1080} height={1920} fps={30} durationInFrames={WORLD_REEL_FRAMES} />
     <Composition id="OneWorldWide" component={OneWorldF} width={1920} height={1080} fps={30} durationInFrames={LOOP_FRAMES} defaultProps={{ k: 0 }} />
     <Composition id="OneWorldTall" component={OneWorldF} width={1080} height={1920} fps={30} durationInFrames={LOOP_FRAMES} defaultProps={{ k: 0 }} />

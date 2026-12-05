@@ -20,6 +20,7 @@ const HEAVY = [
   "docs/earth-day.webp",
   "docs/earth-data.webp",
   "remotion/public/showcase/circle",
+  "remotion/public/showcase/perplex-reel/media",
   "docs/preview",
   "docs/gallery/media",
   "docs/gallery/orrolo/plates",

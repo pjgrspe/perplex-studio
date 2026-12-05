@@ -69,3 +69,23 @@ Format: **Mistake** → **Rule** → *Check*.
 - **Mistake:** the Spokewell loop started its 3D time at 0. The motion-blur shutter clamps sample times at 0, so frame 0 rendered with no blur and would blink once every loop. The first attempt also wrapped film time, which made the pedals jump each wrap.
 - **Rule:** a seamless loop drives every moving part from one phase (0..1) whose motion has whole turns per loop, and starts its clock a full loop in, never at 0.
 - **Check:** compare the first, middle and last frames of the clip: blur, pedal angle and lighting must continue across the wrap.
+
+### The Reel's drops landed in the middle of a bar, so the flow felt wrong
+- **Mistake:** the launch Reel's timeline was laid out in beats with no bars. The drop came at beat 6 (halfway through bar 2), and the break, the pull and the final hit were all off the bar line too. The music had to turn mid-phrase to follow the cuts, and the CEO heard it as "the flow isn't good" without being able to say why.
+- **Rule:** lay out picture and score on bars (4 beats) first. Every seam goes on a bar line; every section lasts 2, 4 or 8 bars. Set up each drop the trap way: thin out across the bar before it, cut everything for the last half beat (the gap), then land kick, 808 and impact together on beat 1. Change the arrangement every 4 or 8 bars (add bells, rolls, a counter-melody), not on every cut.
+- **Check:** every seam beat minus the first drop is divisible by 4, and every section length is 8, 16 or 32 beats.
+
+### A sample tuned the wrong way played two octaves too high
+- **Mistake:** in the score the music box's `root` was written as +3 when the sample is F#6, 21 semitones *above* A4. It played near A7 and read as a shrill tone. The soul chop and bells were also pushed an octave up, which made the voice sound sped up.
+- **Rule:** measure each tonal sample's pitch (`pitch.mjs`) and set `root` = A4 minus that pitch, in semitones (negative for anything above A4). Keep melodic samples within about 7 semitones of their recorded pitch, and keep a voice chop within its natural range.
+- **Check:** list each tonal track's highest played note; nothing goes above E6 unless the part is meant to sparkle, and no voice is shifted more than +5 semitones.
+
+### The launch Reel said "just text it", but the product is a skill for AI agents
+- **Mistake:** the Reel showed phone-style text bubbles and the line "Text it like you'd text a designer." PERPLEX Studio runs inside an AI coding agent, so the film promised an experience the product doesn't give. The CEO called it misleading.
+- **Rule:** the film shows how the product is really used, in its real interface or a faithful generic version of it. A metaphor may simplify, but it must not change who does the work or where it happens.
+- **Check:** someone who installs the product after watching does the same steps they saw on screen.
+
+### A full-screen still sat on screen with nothing to say what it was
+- **Mistake:** the lamp tile held full screen for about 1.6 s before the wall pulled back. With no label and no motion, a cold viewer couldn't tell what they were looking at, and the shot only made sense if you already knew the gallery.
+- **Rule:** write for a viewer with zero context. Every shot answers "what is this?" through motion, a label, a line of voiceover or the shot before it. A held still needs a reason and a caption. By the end the viewer must know what the product is, who it's for, what it costs and where to get it.
+- **Check:** watch muted as a stranger. At every 2-second mark, say in one sentence what is on screen and why. If you can't, add a label or cut the shot.

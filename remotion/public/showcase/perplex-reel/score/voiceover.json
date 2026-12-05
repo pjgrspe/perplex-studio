@@ -1,0 +1,12 @@
+{
+  "bpm": 150,
+  "lines": [
+    { "atBeat": 0.5, "text": "Give your AI agent a design studio." },
+    { "atBeat": 9.5, "text": "Ask for anything. It makes the real thing." },
+    { "atBeat": 56.5, "text": "Films. Reels. Posters. Apps." },
+    { "atBeat": 76.5, "text": "Every piece here was made by an agent." },
+    { "atBeat": 86, "text": "Perplex the world." },
+    { "atBeat": 89.5, "text": "World-class design, for everyone." },
+    { "atBeat": 95, "text": "Free. Link in bio." }
+  ]
+}

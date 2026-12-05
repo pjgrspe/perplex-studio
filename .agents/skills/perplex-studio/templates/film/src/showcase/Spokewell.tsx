@@ -23,9 +23,9 @@ import { Stage3D } from "../studio/Stage3D";
  */
 export const SPOKEWELL_FRAMES = 32 * 15;
 
-export const SpokewellReel: React.FC = () => (
+export const SpokewellReel: React.FC<{ muted?: boolean }> = ({ muted = false }) => (
   <AbsoluteFill style={{ background: "#964634" }}>
     <Stage3D src="showcase/spokewell/set.html" at={(sec) => sec * 30} />
-    <Audio src={staticFile("showcase/spokewell/soundtrack.wav")} />
+    {muted ? null : <Audio src={staticFile("showcase/spokewell/soundtrack.wav")} />}
   </AbsoluteFill>
 );
