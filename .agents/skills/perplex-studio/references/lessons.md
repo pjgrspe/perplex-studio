@@ -59,3 +59,8 @@ Format: **Mistake** → **Rule** → *Check*.
 35. **On a phone, the buttons covered the product** (the desktop picture was reused and cropped). → Frame the picture again for the tall screen, with the controls' area left empty. → *Check: on a 390 px screen the whole product is visible with every control on top.*
 36. **We only learned how the skill feels to use by watching a new agent use it.** It found a render that timed out, two conflicting safe areas and a setup step that needed a person. → Before each release, give a fresh agent one short brief, the installed skill and nothing else, and fix what it reports. → *Check: the agent finishes without leaving the skill's own commands.*
 37. **Gallery videos loaded fine in a desktop test but would fail on iPhones**: the host sent whole files, and Safari needs to ask for parts. → Test video hosting with a range request before sharing a link. → *Check: `curl -H "Range: bytes=0-99" <video>` answers 206.*
+
+### Long command blocks pushed a phone page wider than the screen
+- **Mistake:** the install command on the site sat in a flex row with `white-space: nowrap`. Flex and grid children default to `min-width: auto`, so on phones the command forced its whole section wider than the screen and the text ran off the right edge.
+- **Rule:** any flex or grid child that holds unbreakable text (code, URLs, handles) gets `min-width: 0`, and on phones the code is allowed to wrap.
+- **Check:** at 360, 390 and 430 px wide, no element's right edge goes past the viewport (`getBoundingClientRect().right > innerWidth`).
