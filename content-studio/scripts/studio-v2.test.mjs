@@ -21,7 +21,7 @@ import {
   contrastRatio,
 } from "./visual-critic.mjs";
 import { checkTiming, duckGain, mix, prepareClip, resample, validateVoiceover } from "./studio-voice.mjs";
-import { copyMissing, pickFrames, staleScores } from "./studio-film.mjs";
+import { copyMissing, findFilmDir, pickFrames, staleScores } from "./studio-film.mjs";
 import { kitStatus, lintArrangement, parseNote, readManifest, renderArrangement, SR } from "./studio-beat.mjs";
 import { aiTells } from "./validate-campaign.mjs";
 import { buildBrandArtifacts } from "./studio-picker.mjs";
@@ -444,4 +444,15 @@ test("studio-beat downloads nothing without consent", () => {
   assert.equal(kitStatus().installed, false);
   if (prev === undefined) delete process.env.PERPLEX_KIT_HOME; else process.env.PERPLEX_KIT_HOME = prev;
   fs.rmSync(home, { recursive: true, force: true });
+});
+
+test("studio-film finds the film project from the root, from inside remotion/ or from below it", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "filmdir-"));
+  fs.mkdirSync(path.join(root, "remotion", "src", "films"), { recursive: true });
+  const want = path.join(root, "remotion");
+  assert.equal(findFilmDir(root), want);
+  assert.equal(findFilmDir(want), want);
+  assert.equal(findFilmDir(path.join(want, "src", "films")), want);
+  assert.equal(findFilmDir(root, true), want);
+  fs.rmSync(root, { recursive: true, force: true });
 });

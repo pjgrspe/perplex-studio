@@ -22,6 +22,40 @@ node "$SKILL/scripts/studio-picker.mjs" --out content-studio/brand
 ```
 Pass `--proposals <proposals.json>` to load 3–4 custom visual directions tailored to the user's exact product. Clicking **LOCK ART DIRECTION & SAVE** writes `brand.tokens.json`, `BRAND.md`, and `art-direction-selection.json` directly to `--out`.
 
+### Show the real thing: previews and sound (preferred)
+Generic cards don't help anyone choose. For each direction, write a preview page and point to it from the proposals file. The picker then shows only those previews: one big live preview per direction, its name, one line, a play button for its music, an optional "Anything to change?" note and a **Lock this look** button.
+
+- **`preview`**: an HTML page that shows the deliverable's key frame for THIS business, in that direction's palette and type: the real subject, the real headline, the real price. For a Reel, that is its opening frame. Animate it subtly if that is cheap (CSS keyframes or a few lines of script).
+- **`previewAspect`**: `9:16` (default, 1080x1920), `4:5` (1080x1350), `1:1` (1080x1080) or `16:9` (1920x1080). Lay the page out at that size; the picker scales it to fit.
+- **`sound`** (optional): a short `.wav` loop of the music for that direction. If the kit is installed (`node "$SKILL/scripts/studio-beat.mjs" status`), write a tiny 8-bar arrangement per direction in its genre and render it: `node "$SKILL/scripts/studio-beat.mjs" render dusk-beat.mjs --out dusk.wav`.
+- **`idea`**: one short sentence, under 15 words. **`music`**: one line naming the genre and instruments.
+
+Rules the picker enforces: `preview` and `sound` are paths relative to the proposals file's folder and must stay inside it; previews are `.html` up to 2 MB, sounds are `.wav` up to 8 MB. A file that breaks a rule is skipped with a warning. Previews run sandboxed with no network: put everything inline (CSS, SVG, script, data: images) and use system fonts or data: fonts. Put `brandName`, `product` and `price` at the top level; the page does not ask for them.
+
+```json
+{
+  "brandName": "Wrenwater",
+  "product": "Electric water taxi across Bristol harbour",
+  "price": "£3 a ride",
+  "format": "reel-9x16",
+  "directions": [
+    {
+      "id": "harbour-dusk",
+      "name": "Harbour Dusk",
+      "recommended": true,
+      "idea": "The evening route at golden hour, lit windows past the cranes.",
+      "music": "Felt piano, cello and a soft choir, 76 BPM",
+      "preview": "dusk.html",
+      "previewAspect": "9:16",
+      "sound": "dusk.wav",
+      "palette": { "paper": "#F4E9D6", "ink": "#0D1826", "accent": "#F2A65A" },
+      "customTypography": { "display": "Georgia, serif", "sans": "Segoe UI, Arial, sans-serif" }
+    }
+  ]
+}
+```
+Run it with `node "$SKILL/scripts/studio-picker.mjs" --proposals p/proposals.json --out content-studio/brand`. The lock writes the same three files; `art-direction-selection.json` and `BRAND.md` also record the chosen direction's `idea` and `music`. Proposals without any `preview` open the classic picker.
+
 ## 1. `BRAND.md` (Human-Readable Voice, Philosophy & Art Direction)
 Include these sections:
 - **Core Offer & Identity:** Brand name, handle, product/price, chosen visual direction, **Creative Energy Dial** (`editorial | commercial | kinetic | tactile | hardware`), target surface, DM keyword.

@@ -24,7 +24,7 @@ description: >-
 | Command | Role | Load | Run / Output |
 |---|---|---|---|
 | `absorb [repo]` | 0 Brand Absorber | [brand-file-schema](./references/brand-file-schema.md) | `absorb-brand.mjs <repo> --lock --out content-studio/brand` (or `--open-picker`) |
-| `init` | 0 Art-Direction Picker | [brand-file-schema](./references/brand-file-schema.md), [design-philosophy](./references/design-philosophy.md) | Existing code? `absorb` first. Else write 3–4 directions → `studio-picker.mjs --proposals p.json` |
+| `init` | 0 Art-Direction Picker | [brand-file-schema](./references/brand-file-schema.md), [design-philosophy](./references/design-philosophy.md) | Existing code? `absorb` first. Else write 3–4 directions, each with a `preview` page of the real deliverable (and a `sound` loop if the kit is in) → `studio-picker.mjs --proposals p/proposals.json` |
 | `taste [folder]` | 0 Taste Synthesizer | [role-taste](./references/role-taste.md) | `studio-picker.mjs` → `taste-profile.json`, `BRAND.md`, `brand.tokens.json` |
 | `scout <topic>` | 1 Strategist | [role-strategist](./references/role-strategist.md) | `01_brief.json` |
 | `plan <campaign>` | 2 Creative Director | [role-creative](./references/role-creative.md), [campaign-schema](./references/campaign-schema.md), [lessons](./references/lessons.md) | `02_storyboard.json` |

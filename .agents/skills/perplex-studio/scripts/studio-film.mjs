@@ -227,12 +227,25 @@ function key(dir, name) {
   console.log(`Use rootHz ${rows[0].rootHz}. Lower means more different: above about 0.6 the two will sound related. A different "energy" also helps.`);
 }
 
+/**
+ * The film project folder. Works from the project root, from inside remotion/ or from any folder below it,
+ * so running a command from the wrong folder never reads as "no composition".
+ */
+export function findFilmDir(cwd, starting = false) {
+  if (starting) return path.join(cwd, "remotion");
+  for (let d = cwd; ; d = path.dirname(d)) {
+    if (path.basename(d) === "remotion" && fs.existsSync(path.join(d, "src"))) return d;
+    if (fs.existsSync(path.join(d, "remotion", "src"))) return path.join(d, "remotion");
+    if (path.dirname(d) === d) return path.join(cwd, "remotion");
+  }
+}
+
 export async function runCli(argv = process.argv.slice(2)) {
   const opt = (name) => {
     const i = argv.indexOf(`--${name}`);
     return i < 0 ? undefined : argv[i + 1];
   };
-  const dir = path.resolve(opt("dir") ?? "remotion");
+  const dir = path.resolve(opt("dir") ?? findFilmDir(process.cwd(), argv[0] === "start"));
   const [cmd, id] = argv;
   let s;
   try {

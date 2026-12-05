@@ -83,8 +83,14 @@ export function normalizeProposals(raw) {
       }
       const customTypography = sanitizeTypography(d.customTypography);
       const logo = sanitizeLogo(d.logo);
+      const shortText = (v, max) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
       return {
         ...d,
+        preview: shortText(d.preview, 300),
+        previewAspect: PREVIEW_ASPECTS[d.previewAspect] ? d.previewAspect : "9:16",
+        sound: shortText(d.sound, 300),
+        idea: shortText(d.idea, 240),
+        music: shortText(d.music, 200),
         id: String(d.id || `direction-${idx + 1}`),
         name: String(d.name || `Direction ${idx + 1}`),
         energyDial: VALID_ENERGY_DIALS.includes(d.energyDial) ? d.energyDial : undefined,
@@ -96,6 +102,69 @@ export function normalizeProposals(raw) {
       };
     });
   return { ...src, directions };
+}
+
+/** Logical canvas size of a direction preview, by aspect. The picker scales it down to fit the card. */
+export const PREVIEW_ASPECTS = {
+  "9:16": [1080, 1920],
+  "1:1": [1080, 1080],
+  "4:5": [1080, 1350],
+  "16:9": [1920, 1080],
+};
+const MEDIA_RULES = {
+  preview: { ext: ".html", maxBytes: 2 * 1024 * 1024 },
+  sound: { ext: ".wav", maxBytes: 8 * 1024 * 1024 },
+};
+
+/**
+ * Resolve an agent-written preview or sound path. It must be relative to (or inside) baseDir after symlinks
+ * are followed, carry the right extension and stay under the size cap. Returns { path } or { error }.
+ */
+export function resolveMediaPath(baseDir, rel, kind) {
+  const rule = MEDIA_RULES[kind];
+  if (!rule) return { error: `unknown media kind ${kind}` };
+  if (typeof rel !== "string" || !rel.trim()) return { error: "no path" };
+  if (!baseDir) return { error: "no proposals folder to resolve against" };
+  if (path.extname(rel).toLowerCase() !== rule.ext) return { error: `${kind} must be a ${rule.ext} file` };
+  let root;
+  let real;
+  try {
+    root = fs.realpathSync(path.resolve(baseDir));
+    real = fs.realpathSync(path.resolve(root, rel));
+  } catch {
+    return { error: `${kind} file not found: ${rel}` };
+  }
+  const inside = path.relative(root, real);
+  if (!inside || inside.startsWith("..") || path.isAbsolute(inside)) {
+    return { error: `${kind} must live inside the proposals folder: ${rel}` };
+  }
+  const stat = fs.statSync(real);
+  if (!stat.isFile()) return { error: `${kind} is not a file: ${rel}` };
+  if (stat.size > rule.maxBytes) return { error: `${kind} is larger than ${rule.maxBytes / 1024 / 1024} MB: ${rel}` };
+  return { path: real };
+}
+
+/**
+ * Check every direction's preview and sound. Invalid ones are dropped from the proposals (so the page never
+ * points at them) and reported as warnings. Returns { proposals, media: [{ preview?, sound? }], warnings }.
+ */
+export function resolveDirectionMedia(proposals, baseDir) {
+  const normalized = normalizeProposals(proposals);
+  const warnings = [];
+  const media = normalized.directions.map((d) => {
+    const entry = {};
+    for (const kind of ["preview", "sound"]) {
+      if (!d[kind]) continue;
+      const r = resolveMediaPath(baseDir, d[kind], kind);
+      if (r.path) entry[kind] = r.path;
+      else {
+        warnings.push(`${d.id}: ${r.error}`);
+        d[kind] = undefined;
+      }
+    }
+    return entry;
+  });
+  return { proposals: normalized, media, warnings };
 }
 
 export const DEFAULT_PROPOSALS = {
@@ -510,6 +579,8 @@ export function buildBrandArtifacts(selection) {
     `- **Brand Name:** ${brandName} (${handle})`,
     `- **Product / Offer:** ${product || "TBD"}${price ? ` (${price})` : ""}`,
     `- **Chosen Direction:** ${selection.directionName || selection.directionId || "Custom"} (\`${tokens.stylePack}\`)`,
+    ...(selection.idea ? [`- **Idea:** ${String(selection.idea).trim()}`] : []),
+    ...(selection.music ? [`- **Music:** ${String(selection.music).trim()}`] : []),
     `- **Creative Energy Dial:** \`${energyKey}\` — ${energyInfo.label} (${energyInfo.bpm} BPM)`,
     `- **Motion & Audio Character:** ${energyInfo.motionSummary}`,
     `- **Target Format:** \`${format}\``,
@@ -549,8 +620,475 @@ export function buildBrandArtifacts(selection) {
   return { tokens, brandMarkdown, selectionRecord };
 }
 
+function escapeHtmlText(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/**
+ * Preview mode: used when at least one direction ships a `preview` page. Each card shows the agent's own mock
+ * of the real deliverable in a sandboxed iframe (no allow-same-origin, so it can never read the lock token),
+ * plus the direction name, one line and its music. Everything else comes from the proposals file.
+ */
+function renderPreviewPickerHtml(normalized, { nonce = "", lockToken = "" } = {}) {
+  const safeDataJson = JSON.stringify(normalized)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026");
+  const brandName = String(normalized.brandName || "").trim();
+  const title = brandName ? `Pick a look for ${brandName}` : "Pick a look";
+  const hasSound = normalized.directions.some((d) => d.sound);
+  const subtitle =
+    String(normalized.pickerNote || "").trim() ||
+    `Each one is a first look at your piece in that style.${hasSound ? " Press play to hear its music." : ""}`;
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>${escapeHtmlText(title)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --ink: #0B0B0B;
+  --paper: #F5F4EF;
+  --lime: #D4FF3A;
+  --dim: rgba(245,244,239,0.56);
+  --faint: rgba(245,244,239,0.14);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--ink); color: var(--paper); }
+body {
+  font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: 120px;
+}
+button, input { font: inherit; color: inherit; }
+.wrap { max-width: 1480px; margin: 0 auto; padding: 0 40px; }
+header.wrap { padding-top: 32px; padding-bottom: 36px; text-align: center; }
+.mark { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: var(--dim); margin: 0 0 18px; }
+.mark i { display: inline-block; width: 7px; height: 7px; background: var(--lime); margin-right: 8px; vertical-align: 1px; }
+h1 { font-size: clamp(30px, 3vw, 42px); line-height: 1.04; letter-spacing: -0.025em; font-weight: 600; margin: 0; }
+.sub { margin: 12px auto 0; color: var(--dim); font-size: 16px; line-height: 1.45; max-width: 560px; }
+.mark { position: absolute; left: 40px; top: 30px; margin: 0; }
+header.wrap { position: relative; padding-top: 64px; }
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 48px 40px;
+}
+.card {
+  /* as wide as the row allows, but short enough that the frame and its name fit on one screen */
+  --w: clamp(240px, min(calc((min(100vw, 1480px) - 80px - (var(--n) - 1) * 40px) / var(--n)), calc((100vh - 390px) * var(--ratio))), var(--max));
+  width: var(--w);
+  cursor: pointer;
+  outline: none;
+}
+.frame {
+  position: relative;
+  width: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #151515;
+  box-shadow: 0 0 0 1px var(--faint);
+  transition: box-shadow 220ms ease, transform 220ms ease;
+}
+.frame iframe {
+  position: absolute; top: 0; left: 0;
+  border: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  background: transparent;
+}
+.card:hover .frame { box-shadow: 0 0 0 1px rgba(245,244,239,0.4); }
+.card[aria-checked="true"] .frame { box-shadow: 0 0 0 2px var(--lime), 0 0 0 7px rgba(212,255,58,0.14); }
+.card:focus-visible .frame { box-shadow: 0 0 0 2px var(--paper), 0 0 0 6px rgba(245,244,239,0.2); }
+.tick {
+  flex: none; margin-top: 1px; margin-right: -4px;
+  width: 22px; height: 22px; border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px rgba(245,244,239,0.3);
+  color: var(--ink);
+  display: grid; place-items: center;
+  transition: background 160ms ease, box-shadow 160ms ease;
+}
+.tick svg { opacity: 0; transform: scale(0.5); transition: opacity 160ms ease, transform 220ms cubic-bezier(.2,.9,.3,1.3); }
+.card[aria-checked="true"] .tick { background: var(--lime); box-shadow: none; }
+.card[aria-checked="true"] .tick svg { opacity: 1; transform: scale(1); }
+
+.meta { display: flex; align-items: flex-start; gap: 14px; padding: 18px 2px 0; }
+.meta-text { flex: 1; min-width: 0; }
+.name { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+.idea { margin: 6px 0 0; color: var(--dim); font-size: 14.5px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.play {
+  flex: none;
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid rgba(245,244,239,0.28);
+  background: transparent;
+  display: grid; place-items: center;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+.play:hover { border-color: var(--paper); }
+.play[aria-pressed="true"] { background: var(--lime); border-color: var(--lime); color: var(--ink); }
+.play:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+.more {
+  margin: 10px 0 0; padding: 0; border: 0; background: none;
+  color: var(--dim); font-size: 12.5px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+  text-decoration-color: rgba(245,244,239,0.25);
+}
+.more:hover { color: var(--paper); }
+.details { margin-top: 10px; font-size: 13px; color: var(--dim); line-height: 1.6; }
+.swatches { display: flex; gap: 6px; margin-bottom: 6px; }
+.swatches span { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(245,244,239,0.2); }
+.bar {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  background: rgba(11,11,11,0.9);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--faint);
+  z-index: 10;
+}
+.bar .wrap { max-width: 1040px; display: flex; align-items: center; gap: 16px; padding-top: 16px; padding-bottom: 16px; }
+.bar input {
+  flex: 1; min-width: 0;
+  height: 48px; padding: 0 16px;
+  background: rgba(245,244,239,0.06);
+  border: 1px solid var(--faint);
+  border-radius: 12px;
+  font-size: 15px;
+}
+.bar input.brand { flex: 0 1 220px; }
+.bar input::placeholder { color: rgba(245,244,239,0.42); }
+.bar input:focus { outline: none; border-color: rgba(245,244,239,0.5); }
+.bar input[aria-invalid="true"] { border-color: #ff6b5a; }
+.chosen { color: var(--dim); font-size: 14px; white-space: nowrap; }
+.chosen b { color: var(--paper); font-weight: 600; }
+.lock {
+  height: 48px; padding: 0 26px;
+  border: 0; border-radius: 12px;
+  background: var(--lime); color: var(--ink);
+  font-weight: 600; font-size: 15px;
+  cursor: pointer; white-space: nowrap;
+  transition: transform 120ms ease, filter 120ms ease;
+}
+.lock:hover { filter: brightness(1.06); }
+.lock:active { transform: scale(0.98); }
+.lock:disabled { opacity: 0.6; cursor: default; }
+.lock:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+.done { flex: 1; font-size: 15px; }
+.done b { color: var(--lime); font-weight: 600; }
+.err { color: #ff8a7a; font-size: 13.5px; }
+@media (max-width: 720px) {
+  .wrap { padding: 0 20px; }
+  header.wrap { padding-top: 24px; padding-bottom: 28px; text-align: left; }
+  .mark { position: static; margin-bottom: 14px; }
+  .sub { margin-left: 0; }
+  .card { width: min(100%, 380px); }
+  .grid { gap: 40px; }
+  .chosen { order: -1; flex: 1 1 100%; font-size: 13px; }
+  .chosen::before { content: "Chosen: "; }
+  .bar .wrap { flex-wrap: wrap; gap: 10px; padding-top: 12px; padding-bottom: 12px; }
+  .bar input, .bar input.brand { flex: 1 1 100%; height: 44px; }
+  .lock { flex: 1 1 100%; height: 48px; }
+  body { padding-bottom: 190px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <p class="mark"><i></i>PERPLEX Studio</p>
+  <h1>${escapeHtmlText(title)}</h1>
+  <p class="sub">${escapeHtmlText(subtitle)}</p>
+</header>
+<main class="wrap">
+  <div class="grid" id="grid" role="radiogroup" aria-label="Looks"></div>
+</main>
+<div class="bar">
+  <div class="wrap" id="bar-inner">
+    ${brandName ? "" : `<input class="brand" id="in-brand" type="text" placeholder="Brand name" aria-label="Brand name" autocomplete="off" />`}
+    <input id="in-notes" type="text" placeholder="Anything to change? (optional)" aria-label="Anything to change?" autocomplete="off" maxlength="600" />
+    <span class="chosen" id="chosen"></span>
+    <button class="lock" id="lock-btn" type="button">Lock this look</button>
+  </div>
+</div>
+<script${nonce ? ` nonce="${nonce}"` : ""}>
+const PROPOSALS = ${safeDataJson};
+const LOCK_TOKEN = ${JSON.stringify(String(lockToken))};
+const ASPECTS = ${JSON.stringify(PREVIEW_ASPECTS)};
+const TYPO_LABELS = ${JSON.stringify(Object.fromEntries(Object.entries(TYPOGRAPHY_PRESETS).map(([k, v]) => [k, v.label]))).replace(/</g, "\\u003c")};
+const directions = PROPOSALS.directions || [];
+let selected = Math.max(0, directions.findIndex((d) => d.recommended));
+let playing = -1;
+const audio = new Audio();
+audio.loop = true;
+audio.preload = "none";
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+function icon(kind) {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("width", "14");
+  svg.setAttribute("height", "14");
+  svg.setAttribute("viewBox", "0 0 14 14");
+  svg.setAttribute("aria-hidden", "true");
+  const p = document.createElementNS(SVG_NS, "path");
+  p.setAttribute("fill", "currentColor");
+  p.setAttribute("d", kind === "pause" ? "M3 2h3v10H3zM8 2h3v10H8z" : kind === "tick" ? "M5.6 10.2 2.4 7l1-1 2.2 2.2 5-5 1 1z" : "M4 2.2v9.6L11.6 7z");
+  svg.appendChild(p);
+  return svg;
+}
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+function typeLine(d) {
+  const t = d.customTypography;
+  if (t) return [t.display, t.sans].filter(Boolean).map((s) => s.split(",")[0].replace(/["']/g, "").trim()).join(" and ");
+  return TYPO_LABELS[d.typographyPreset] || "";
+}
+
+const grid = document.getElementById("grid");
+const maxByAspect = { "9:16": 360, "4:5": 400, "1:1": 420, "16:9": 620 };
+grid.style.setProperty("--n", String(Math.min(directions.length, 4)));
+const cards = [];
+const frames = [];
+
+directions.forEach((d, i) => {
+  const [W, H] = ASPECTS[d.previewAspect] || ASPECTS["9:16"];
+  const card = el("div", "card");
+  card.setAttribute("role", "radio");
+  card.setAttribute("tabindex", "-1");
+  card.setAttribute("aria-label", d.name);
+  card.style.setProperty("--max", maxByAspect[d.previewAspect] + "px");
+  card.style.setProperty("--ratio", String(W / H));
+
+  const frame = el("div", "frame");
+  frame.style.aspectRatio = W + " / " + H;
+  if (d.preview) {
+    const f = document.createElement("iframe");
+    f.setAttribute("sandbox", "allow-scripts");
+    f.setAttribute("src", "/preview/" + i);
+    f.setAttribute("title", d.name + " preview");
+    f.setAttribute("tabindex", "-1");
+    f.setAttribute("referrerpolicy", "no-referrer");
+    f.setAttribute("scrolling", "no");
+    f.width = W;
+    f.height = H;
+    frame.appendChild(f);
+    frames.push({ frame, f, W });
+  } else {
+    const pal = d.palette || {};
+    frame.style.background = pal.paper || "#151515";
+    const label = el("div", null, d.name);
+    label.style.cssText = "position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font-size:22px;font-weight:600;color:" + (pal.ink || "#F5F4EF");
+    frame.appendChild(label);
+  }
+  card.appendChild(frame);
+
+  const meta = el("div", "meta");
+  const tick = el("span", "tick");
+  tick.appendChild(icon("tick"));
+  meta.appendChild(tick);
+  const text = el("div", "meta-text");
+  text.appendChild(el("p", "name", d.name));
+  if (d.idea) {
+    const idea = el("p", "idea", d.idea);
+    idea.title = d.idea;
+    text.appendChild(idea);
+  }
+
+  const pal = d.palette || {};
+  const type = typeLine(d);
+  if (d.music || type || pal.paper) {
+    const more = el("button", "more", "Details");
+    more.type = "button";
+    more.setAttribute("aria-expanded", "false");
+    const details = el("div", "details");
+    details.hidden = true;
+    const sw = el("div", "swatches");
+    for (const k of ["paper", "ink", "accent"]) {
+      if (!pal[k]) continue;
+      const s = el("span");
+      s.style.background = pal[k];
+      s.title = pal[k];
+      sw.appendChild(s);
+    }
+    details.appendChild(sw);
+    if (type) details.appendChild(el("div", null, "Type: " + type));
+    if (d.music) details.appendChild(el("div", null, "Music: " + d.music));
+    more.addEventListener("click", (e) => {
+      e.stopPropagation();
+      details.hidden = !details.hidden;
+      more.setAttribute("aria-expanded", String(!details.hidden));
+      more.textContent = details.hidden ? "Details" : "Hide details";
+    });
+    text.appendChild(more);
+    text.appendChild(details);
+  }
+  meta.appendChild(text);
+
+  if (d.sound) {
+    const play = el("button", "play");
+    play.type = "button";
+    play.setAttribute("aria-pressed", "false");
+    play.setAttribute("aria-label", "Play the music for " + d.name);
+    play.title = d.music || "Play the music";
+    play.appendChild(icon("play"));
+    play.addEventListener("click", (e) => {
+      e.stopPropagation();
+      togglePlay(i);
+    });
+    meta.appendChild(play);
+  }
+  card.appendChild(meta);
+
+  card.addEventListener("click", () => select(i));
+  card.addEventListener("keydown", (e) => {
+    if (e.target !== card) return;
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(i); }
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); select((i + 1) % directions.length, true); }
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); select((i - 1 + directions.length) % directions.length, true); }
+  });
+  grid.appendChild(card);
+  cards.push(card);
+});
+
+function fit() {
+  for (const { frame, f, W } of frames) f.style.transform = "scale(" + frame.clientWidth / W + ")";
+}
+if ("ResizeObserver" in window) {
+  const ro = new ResizeObserver(fit);
+  frames.forEach(({ frame }) => ro.observe(frame));
+}
+window.addEventListener("resize", fit);
+
+function select(i, focus) {
+  selected = i;
+  cards.forEach((c, j) => {
+    c.setAttribute("aria-checked", String(j === i));
+    c.setAttribute("tabindex", j === i ? "0" : "-1");
+  });
+  const chosen = document.getElementById("chosen");
+  chosen.textContent = "";
+  chosen.appendChild(el("b", null, directions[i].name));
+  if (focus) cards[i].focus();
+}
+
+function setPlaying(i) {
+  playing = i;
+  cards.forEach((c, j) => {
+    const b = c.querySelector(".play");
+    if (!b) return;
+    const on = j === i;
+    b.setAttribute("aria-pressed", String(on));
+    b.replaceChildren(icon(on ? "pause" : "play"));
+    b.setAttribute("aria-label", (on ? "Pause" : "Play") + " the music for " + directions[j].name);
+  });
+}
+function togglePlay(i) {
+  if (playing === i) {
+    audio.pause();
+    setPlaying(-1);
+    return;
+  }
+  audio.pause();
+  audio.src = "/sound/" + i;
+  audio.currentTime = 0;
+  setPlaying(i);
+  audio.play().catch(() => setPlaying(-1));
+}
+audio.addEventListener("error", () => setPlaying(-1));
+
+select(selected);
+fit();
+
+const brandInput = document.getElementById("in-brand");
+if (brandInput) brandInput.addEventListener("input", () => brandInput.removeAttribute("aria-invalid"));
+
+document.getElementById("lock-btn").addEventListener("click", async () => {
+  const btn = document.getElementById("lock-btn");
+  const d = directions[selected];
+  const brandName = String(PROPOSALS.brandName || (brandInput && brandInput.value) || "").trim();
+  if (!brandName) {
+    brandInput.setAttribute("aria-invalid", "true");
+    brandInput.focus();
+    return;
+  }
+  const payload = {
+    directionId: d.id,
+    directionName: d.name,
+    idea: d.idea || "",
+    music: d.music || "",
+    stylePack: d.stylePack,
+    brandName,
+    handle: PROPOSALS.handle || "",
+    product: PROPOSALS.product || "",
+    price: PROPOSALS.price || "",
+    dmKeyword: PROPOSALS.dmKeyword || "INFO",
+    palette: { ...d.palette },
+    typographyPreset: d.typographyPreset || "heritage-editorial",
+    customTypography: d.customTypography ? { ...d.customTypography } : null,
+    logo: d.logo ? { ...d.logo } : null,
+    absorbedFrom: Array.isArray(d.absorbedFrom) ? [...d.absorbedFrom] : [],
+    photoGrade: d.photoGrade || "full-color",
+    energyDial: d.energyDial || "commercial",
+    format: d.format || PROPOSALS.format || "custom",
+    quoteAccent: Boolean(d.quoteAccent),
+    showPriceSeal: Boolean(d.showPriceSeal),
+    visualAnchorPrefix: d.visualAnchorPrefix || "",
+    customInstructions: document.getElementById("in-notes").value.trim(),
+    antiReferences: "",
+  };
+  btn.disabled = true;
+  btn.textContent = "Saving";
+  try {
+    const res = await fetch("/api/lock", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Studio-Token": LOCK_TOKEN },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Save failed");
+    audio.pause();
+    setPlaying(-1);
+    const bar = document.getElementById("bar-inner");
+    const done = el("p", "done");
+    done.appendChild(el("b", null, "Locked. "));
+    done.appendChild(document.createTextNode(d.name + " is saved. You can close this tab; the studio takes it from here."));
+    bar.replaceChildren(done);
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = "Lock this look";
+    const bar = document.getElementById("bar-inner");
+    let msg = bar.querySelector(".err");
+    if (!msg) { msg = el("span", "err"); bar.insertBefore(msg, btn); }
+    msg.textContent = "Could not save: " + err.message;
+  }
+});
+</script>
+</body>
+</html>`;
+}
+
 export function renderPickerHtml(proposals, { nonce = "", lockToken = "" } = {}) {
-  const safeDataJson = JSON.stringify(normalizeProposals(proposals))
+  const normalizedProposals = normalizeProposals(proposals);
+  // Agent-made previews of the real deliverable replace the generic poster cards and the campaign form.
+  if (normalizedProposals.directions.some((d) => d.preview)) {
+    return renderPreviewPickerHtml(normalizedProposals, { nonce, lockToken });
+  }
+  const safeDataJson = JSON.stringify(normalizedProposals)
     .replace(/</g, "\\u003c")
     .replace(/>/g, "\\u003e")
     .replace(/&/g, "\\u0026");
@@ -1999,6 +2537,92 @@ renderLivePreview();
 </html>`;
 }
 
+/**
+ * Previews are untrusted agent output. They get their own CSP (no network at all, inline style and script only)
+ * and the CSP sandbox, so even opened directly they run in an opaque origin and cannot reach /api/lock.
+ */
+export const PREVIEW_CSP = [
+  "default-src 'none'",
+  "style-src 'unsafe-inline'",
+  "img-src data: blob:",
+  "font-src data:",
+  "script-src 'unsafe-inline'",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "frame-ancestors 'self'",
+  "sandbox allow-scripts",
+].join("; ");
+
+function sendNotFound(res) {
+  res.writeHead(404, { "Content-Type": "text/plain" });
+  res.end("Not found");
+}
+
+function servePreview(req, res, file) {
+  let body;
+  try {
+    body = fs.readFileSync(file);
+  } catch {
+    sendNotFound(res);
+    return;
+  }
+  res.writeHead(200, {
+    "Content-Type": "text/html; charset=utf-8",
+    "Content-Length": body.length,
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": PREVIEW_CSP,
+  });
+  res.end(req.method === "HEAD" ? undefined : body);
+}
+
+/** Serve a wav with byte-range support so <audio> can seek and loop. */
+function serveSound(req, res, file) {
+  let size;
+  try {
+    size = fs.statSync(file).size;
+  } catch {
+    sendNotFound(res);
+    return;
+  }
+  const base = {
+    "Content-Type": "audio/wav",
+    "Accept-Ranges": "bytes",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+  };
+  let start = 0;
+  let end = size - 1;
+  const range = String(req.headers.range || "").trim();
+  const partial = Boolean(range);
+  if (partial) {
+    const m = /^bytes=(\d*)-(\d*)$/.exec(range);
+    let ok = Boolean(m && (m[1] || m[2]));
+    if (ok && m[1]) {
+      start = Number(m[1]);
+      end = m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+    } else if (ok) {
+      start = Math.max(0, size - Number(m[2]));
+    }
+    if (!ok || start > end || start >= size) {
+      res.writeHead(416, { ...base, "Content-Range": `bytes */${size}` });
+      res.end();
+      return;
+    }
+  }
+  res.writeHead(partial ? 206 : 200, {
+    ...base,
+    "Content-Length": end - start + 1,
+    ...(partial ? { "Content-Range": `bytes ${start}-${end}/${size}` } : {}),
+  });
+  if (req.method === "HEAD") {
+    res.end();
+    return;
+  }
+  fs.createReadStream(file, { start, end }).on("error", () => res.destroy()).pipe(res);
+}
+
 function safeTokenEqual(a, b) {
   const ab = Buffer.from(String(a || ""));
   const bb = Buffer.from(String(b || ""));
@@ -2013,8 +2637,9 @@ function safeTokenEqual(a, b) {
  *    a matching Origin when one is sent, and a per-session token embedded in the served page
  *  - strict CSP with a per-response script nonce, so injected markup cannot run script
  */
-export function startPickerServer({ outDir, proposals = DEFAULT_PROPOSALS, port = 4173, onLocked }) {
-  const normalized = normalizeProposals(proposals);
+export function startPickerServer({ outDir, proposals = DEFAULT_PROPOSALS, proposalsDir = null, port = 4173, onLocked }) {
+  // Previews and sounds resolve against the proposals file's folder; without one they are dropped.
+  const { proposals: normalized, media, warnings: mediaWarnings } = resolveDirectionMedia(proposals, proposalsDir);
   const lockToken = crypto.randomBytes(24).toString("hex");
   let boundPort = port;
 
@@ -2054,12 +2679,28 @@ export function startPickerServer({ outDir, proposals = DEFAULT_PROPOSALS, port 
           "font-src https://fonts.gstatic.com",
           "img-src data:",
           "connect-src 'self'",
+          "frame-src 'self'",
+          "media-src 'self'",
           "base-uri 'none'",
           "form-action 'none'",
           "frame-ancestors 'none'",
         ].join("; "),
       });
       res.end(renderPickerHtml(normalized, { nonce, lockToken }));
+      return;
+    }
+
+    const mediaMatch = /^\/(preview|sound)\/(\d{1,3})$/.exec(urlPath);
+    if ((req.method === "GET" || req.method === "HEAD") && mediaMatch) {
+      const [, kind, idxStr] = mediaMatch;
+      const file = media[Number(idxStr)]?.[kind];
+      if (!file) {
+        res.writeHead(404, { "Content-Type": "text/plain" });
+        res.end("Not found");
+        return;
+      }
+      if (kind === "preview") servePreview(req, res, file);
+      else serveSound(req, res, file);
       return;
     }
 
@@ -2134,7 +2775,7 @@ export function startPickerServer({ outDir, proposals = DEFAULT_PROPOSALS, port 
     server.listen(port, "127.0.0.1", () => {
       const addr = server.address();
       boundPort = typeof addr === "object" && addr ? addr.port : port;
-      resolve({ server, port: boundPort, url: `http://127.0.0.1:${boundPort}`, lockToken });
+      resolve({ server, port: boundPort, url: `http://127.0.0.1:${boundPort}`, lockToken, mediaWarnings, previewCount: media.filter((m) => m.preview).length });
     });
   });
 }
@@ -2198,6 +2839,7 @@ export async function runCli(args = process.argv.slice(2)) {
   const noOpen = args.includes("--no-open");
 
   let proposals = DEFAULT_PROPOSALS;
+  let proposalsDir = null;
   if (proposalsArg) {
     const proposalsPath = path.resolve(process.cwd(), proposalsArg);
     if (!fs.existsSync(proposalsPath)) {
@@ -2206,6 +2848,7 @@ export async function runCli(args = process.argv.slice(2)) {
       return;
     }
     proposals = readJsonFile(proposalsPath);
+    proposalsDir = path.dirname(proposalsPath);
   }
 
   let running;
@@ -2224,6 +2867,7 @@ export async function runCli(args = process.argv.slice(2)) {
     running = await startPickerServer({
       outDir,
       proposals,
+      proposalsDir,
       port: portArg,
       onLocked: handleLocked,
     });
@@ -2232,6 +2876,7 @@ export async function runCli(args = process.argv.slice(2)) {
       running = await startPickerServer({
         outDir,
         proposals,
+        proposalsDir,
         port: 0,
         onLocked: handleLocked,
       });
@@ -2240,9 +2885,15 @@ export async function runCli(args = process.argv.slice(2)) {
     }
   }
 
+  for (const w of running.mediaWarnings || []) console.log(`(preview skipped) ${w}`);
   console.log(`\nStudio Art-Direction Picker running at: ${running.url}`);
   console.log(`Saving locked selection into: ${outDir}`);
-  console.log(`Waiting for you to click "LOCK ART DIRECTION & SAVE" in the browser...`);
+  const previewMode = (running.previewCount || 0) > 0;
+  console.log(
+    previewMode
+      ? `Showing ${running.previewCount} previews. Waiting for you to click "Lock this look" in the browser...`
+      : `Waiting for you to click "LOCK ART DIRECTION & SAVE" in the browser...`
+  );
 
   if (!noOpen && !openBrowser(running.url)) {
     console.log(`(No display detected: open ${running.url} in a browser on this machine.)`);

@@ -99,3 +99,8 @@ Format: **Mistake** → **Rule** → *Check*.
 - **Mistake:** in the first Five Lines run (Wrenwater), every scene framed the same warehouse from the same distance; only the time of day and the painted words changed. The end card then held still for 5 seconds. It looked lovely in stills and like one slow shot in motion. The agent also never offered the real-sample score, because the film guide only described the synth.
 - **Rule:** each seam changes the shot size, the angle or the subject. The end card keeps moving. The film kit's first questions include the music kit when it isn't installed, and a `score.mjs` beside the film renders through `studio-beat` automatically.
 - **Check:** on the contact sheet, no two scenes share the same framing; nothing on screen is frozen for more than 2 seconds.
+
+### The picker showed generic templates, so the user couldn't choose
+- **Mistake:** in the second Five Lines run the agent wrote four good directions for a water taxi Reel, but the picker drew its built-in poster archetypes ("Gallery Sequence · Atmospheric Hold", a circuit board, filler words) beside an old campaign form (DM keyword, streetwear accent). The CEO: "it's hard for me to choose since it's not even related to the goal."
+- **Rule:** a direction is chosen by seeing and hearing the real deliverable. Each direction carries a preview the agent made for this business (the key frame with the real subject, headline and price, in that palette and type) and, when the sample kit is installed, a short loop of its music. The picker shows only what matters for the choice.
+- **Check:** cover the direction names. Can someone still tell what is being sold and how each option would look and sound? If not, the previews are generic.
