@@ -201,7 +201,7 @@ type Colorway = keyof typeof COLORWAYS;
  * Halo speaker, drawn at a 520px-wide reference size. `on` lights the ring (0..1), `knob` turns
  * the dial (degrees, read as knurl travel), `mhz` drives the little display.
  */
-const Speaker: React.FC<{ on: number; knob: number; mhz: number; colorway?: Colorway; width?: number; id: string }> = ({
+export const Speaker: React.FC<{ on: number; knob: number; mhz: number; colorway?: Colorway; width?: number; id: string }> = ({
   on,
   knob,
   mhz,

@@ -12,7 +12,7 @@ import { CIRCLE_FRAMES, OneCircle, RIPPLE, WORLD_FRAMES } from "./OneCircle";
  *
  *   0      Earth turning. "Every world you're about to see was made by one studio."
  *   6      first world grows out of the Earth; a label names each one as it lands
- *   27     our mark; 28.7 it settles: "World-class design, for everyone."  30 end button.
+ *   24     our mark; 25.7 it settles: "World-class design, for everyone."  27 end button.
  */
 const EARTH = 90;
 export const WORLD_REEL_FRAMES = EARTH + CIRCLE_FRAMES;
@@ -24,7 +24,6 @@ const LABELS: [string, string, string][] = [
   ["A 3D listing", "for a house.", "#fbf3e6"],
   ["Art direction", "for a gallery.", "#121212"],
   ["A Reel", "for a bike repair van.", "#12352a"],
-  ["A poster", "for a bakery.", "#1f4f9f"],
   ["A launch film", "for a radio.", "#fff0e0"],
 ];
 
@@ -60,7 +59,7 @@ export const WorldReel: React.FC<{ muted?: boolean }> = ({ muted = false }) => {
   const grow = u < RIPPLE ? Math.max(0, u / RIPPLE) : 1;
   const p = grow < 0.5 ? 4 * grow ** 3 : 1 - (-2 * grow + 2) ** 3 / 2;
   const far = Math.hypot(540, 1920 - C.y) + 4;
-  const mark = EARTH + 7 * WORLD_FRAMES;
+  const mark = EARTH + 6 * WORLD_FRAMES;
   const settled = mark + 30;
   return (
     <AbsoluteFill style={{ background: "#000" }}>
@@ -71,12 +70,12 @@ export const WorldReel: React.FC<{ muted?: boolean }> = ({ muted = false }) => {
           <OneCircle />
         </AbsoluteFill>
       </Sequence>
-      <div style={{ position: "absolute", left: 90, top: 250, fontFamily: FAMILY, fontWeight: 800, fontSize: 30, letterSpacing: "0.18em", color: world >= 0 && world < 7 ? LABELS[world][2] : "#f5f4ef", opacity: 1 }}>
+      <div style={{ position: "absolute", left: 90, top: 250, fontFamily: FAMILY, fontWeight: 800, fontSize: 30, letterSpacing: "0.18em", color: world >= 0 && world < 6 ? LABELS[world][2] : "#f5f4ef", opacity: 1 }}>
         PERPLEX THE WORLD
       </div>
       <Words t={t} from={-30} to={EARTH + 4} lines={["Every world", "you're about", "to see was", "made by", "one studio."]} color="#f5f4ef" size={96} />
       {LABELS.map(([a, b2, color], i) => (
-        <Words key={i} t={t} from={land(i)} to={EARTH + (i + 1) * WORLD_FRAMES + Math.round(RIPPLE * 0.5)} lines={[a, b2]} color={color} size={78} />
+        <Words key={i} t={t} from={land(i)} to={EARTH + (i + 1) * WORLD_FRAMES + Math.round(RIPPLE * 0.5)} lines={[a, b2]} color={color} size={78} top={i === 5 ? 1330 : 1210} />
       ))}
       {t >= settled ? (
         <div style={{ position: "absolute", left: 0, right: 0, top: 1060, textAlign: "center", color: "#f5f4ef" }}>

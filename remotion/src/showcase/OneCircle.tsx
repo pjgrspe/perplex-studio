@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Img, staticFile, useVideoConfig } from "remotion";
 import { hash01, EASE, ramp, useTime } from "../studio/motion";
 import { Stage3D } from "../studio/Stage3D";
-import { Halo, Sky } from "./HaloRadio";
+import { Sky, Speaker } from "./HaloRadio";
 import { Field } from "./NinthRoom";
 import { Croissant } from "./Oro";
 import { FONT } from "./shared";
@@ -10,13 +10,13 @@ import { FONT } from "./shared";
 /**
  * The opening of the PERPLEX Studio site.
  * Idea: one circle never moves. Every second the whole world around it changes, and each world is a
- * piece the studio made: a lamp, a run club, a house, a gallery, a bike van, a bakery, a radio.
+ * piece the studio made: a lamp, a run club, a house, a gallery, a bike van, a radio.
  * At the end it is the circle in the studio's own mark.
  * Grid: 120 BPM, one beat = 15 frames, one world = 3 beats.
  */
 const B = 15;
 const n = (beats: number) => Math.round(beats * B);
-export const WORLDS = ["orrolo", "volt", "linden", "ninth", "spokewell", "oro", "halo"] as const;
+export const WORLDS = ["orrolo", "volt", "linden", "ninth", "spokewell", "halo"] as const;
 export const WORLD_FRAMES = n(3);
 export const CIRCLE_FRAMES = WORLDS.length * WORLD_FRAMES + n(5.2);
 
@@ -72,14 +72,23 @@ const Volt: World = ({ u, c }) => {
   );
 };
 
-/** The house from the air: a small planet, turning. */
-const Linden: World = ({ u, c }) => (
-  <AbsoluteFill style={{ background: "#1C3A2B" }}>
-    <div style={{ position: "absolute", left: c.x - c.r, top: c.y - c.r, width: 2 * c.r, height: 2 * c.r, borderRadius: "50%", overflow: "hidden", boxShadow: `${c.r * 0.1}px ${c.r * 0.16}px ${c.r * 0.36}px rgba(0,0,0,0.5)` }}>
-      <Img src={staticFile(`showcase/circle/house-${String(Math.min(31, Math.max(0, Math.round(u * 0.47)))).padStart(2, "0")}.jpg`)} style={{ width: "100%", height: "100%" }} />
-    </div>
-  </AbsoluteFill>
-);
+/** The house at sunset: the circle is the low sun behind its roof. */
+const Linden: World = ({ u, c }) => {
+  const w = c.r * 3.7;
+  const h = (w * 1000) / 1600;
+  const top = c.y + 0.12 * c.r - 0.2 * h; // the ridge sits just below the middle of the sun
+  const lawn = top + 0.775 * h;
+  const drift = 0.04 * c.r * (u / WORLD_FRAMES); // the sun sinks a touch
+  return (
+    <AbsoluteFill style={{ background: "linear-gradient(#24264a 0%, #7d4a6b 38%, #e58a5a 62%, #f6b36d 74%)" }}>
+      <div style={{ position: "absolute", left: c.x - c.r * 2.2, top: c.y - c.r * 2.2 + drift, width: c.r * 4.4, height: c.r * 4.4, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,214,150,0.55) 22%, rgba(255,170,100,0.18) 40%, transparent 62%)" }} />
+      <div style={{ position: "absolute", left: c.x - c.r, top: c.y - c.r + drift, width: 2 * c.r, height: 2 * c.r, borderRadius: "50%", background: "radial-gradient(circle at 50% 45%, #fff6dc 0%, #ffd79a 55%, #ffb36a 100%)" }} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: lawn - 2, bottom: 0, background: "linear-gradient(#56532f, #3b3a22)" }} />
+      <Img src={staticFile("showcase/circle/house-dusk.webp")} style={{ position: "absolute", left: c.x - w / 2, top, width: w, height: h, WebkitMaskImage: "linear-gradient(90deg, transparent 4%, #000 17%, #000 83%, transparent 96%)", maskImage: "linear-gradient(90deg, transparent 4%, #000 17%, #000 83%, transparent 96%)" }} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: lawn - 0.01 * h, height: h * 0.25, background: "linear-gradient(#56532f, #3b3a22 70%)" }} />
+    </AbsoluteFill>
+  );
+};
 
 const Ninth: World = ({ u, c }) => {
   // the drawing's own centre sits at 62%, 40% with a radius of 9% of its width
@@ -128,12 +137,18 @@ const Oro: World = ({ u, c }) => {
   );
 };
 
-const HaloRadio: World = ({ u, c }) => (
-  <AbsoluteFill>
-    <Sky />
-    <Halo id="oc-halo" size={c.r * 2.02} x={c.x} y={c.y} glow={1.1 + 0.4 * ramp(u, 0, 10)} fill={0.22} />
-  </AbsoluteFill>
-);
+const HaloRadio: World = ({ u, c }) => {
+  // the speaker's light ring has an outer radius of 188 at width 520, centred 260 across and 306 down
+  const k = c.r / 188;
+  return (
+    <AbsoluteFill>
+      <Sky />
+      <div style={{ position: "absolute", left: c.x - 260 * k, top: c.y - 306 * k }}>
+        <Speaker on={1} knob={u * 4} mhz={101.7} width={520 * k} id="oc-speaker" />
+      </div>
+    </AbsoluteFill>
+  );
+};
 
 /** The studio's mark, drawn outward from its circle. */
 const Mark: World = ({ u, c }) => {
@@ -164,7 +179,7 @@ const Mark: World = ({ u, c }) => {
   );
 };
 
-const SCENES: World[] = [Orrolo, Volt, Linden, Ninth, Spokewell, Oro, HaloRadio];
+const SCENES: World[] = [Orrolo, Volt, Linden, Ninth, Spokewell, HaloRadio];
 
 /** Frames for each new world to spread out from the circle, like a ripple. */
 export const RIPPLE = 22;

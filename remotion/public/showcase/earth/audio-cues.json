@@ -2,7 +2,7 @@
   "energy": "hardware",
   "bpm": 120,
   "fps": 30,
-  "durationSec": 16.1,
+  "durationSec": 14.6,
   "rootHz": 164.81,
   "seed": 77,
   "sections": [
@@ -18,7 +18,7 @@
       "layers": "all"
     },
     {
-      "atBeat": 27,
+      "atBeat": 24,
       "layers": [
         "keys",
         "bass"
@@ -26,7 +26,7 @@
     }
   ],
   "end": {
-    "atBeat": 30
+    "atBeat": 27
   },
   "cues": [
     {
@@ -67,16 +67,11 @@
     },
     {
       "atBeat": 24,
-      "type": "card-slide",
-      "gain": 0.24
-    },
-    {
-      "atBeat": 27,
       "type": "soft-thud",
       "gain": 0.38
     },
     {
-      "atBeat": 30,
+      "atBeat": 27,
       "type": "bell-chime",
       "gain": 0.22
     }

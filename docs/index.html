@@ -238,16 +238,15 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const WORLDS = [
   ["#2a150c", "#f4dcc0", "Orrolo", "website for a lamp shop", "gallery/orrolo/", "#fff3df", "#33201a"],
   ["#ffffff", "#0b0b0b", "Volt", "Reel for a running club", "volt-reel"],
-  ["#fbf3e6", "#1c3a2b", "Linden Row", "3D listing for a house", "linden-reel"],
+  ["#fff6e8", "#2a1a2e", "Linden Row", "3D listing for a house", "linden-reel"],
   ["#121212", "#eeebe4", "Ninth Room", "art direction for a gallery", "ninth-room-teaser"],
   ["#12352a", "#dff5e9", "Spokewell", "Reel for a bike repair van", "spokewell-reel"],
-  ["#1f4f9f", "#f3ebdc", "Oro", "poster for a bakery", "oro-poster"],
   ["#fff0e0", "#2a1030", "Halo", "launch film for a radio", "halo-reel"],
   ["#f5f4ef", "#0b0b0b", "PERPLEX Studio", "our mark", ""],
 ];
 const SPACE = ["#f5f4ef", "#0b0b0b"];
 // the plain colour each world fades into on phones, picked from the bottom of its picture
-const GROUND = ["#000000", "#2b1b14", "#0a0a0a", "#1c3a2b", "#eeebe4", "#86d8b1", "#f3ebdc", "#3b1236", "#0b0b0b"];
+const GROUND = ["#000000", "#2b1b14", "#0a0a0a", "#3b3a22", "#eeebe4", "#86d8b1", "#3b1236", "#0b0b0b"];
 const N = WORLDS.length + 1; // with Earth first
 const RIP = 0.8; // seconds for a world to grow out of the circle
 const HOLD = (k) => (k === 0 ? 4.2 : 2.8); // seconds each one stays when nobody is touching
@@ -264,7 +263,7 @@ function fit(c) {
   const r = Math.min(c.r, open.clientWidth * 0.37, (bottom - top) / 2);
   const k = r / c.r, x = open.clientWidth / 2, y = (top + bottom) / 2;
   stage.style.transform = `translate(${(x - c.x * k).toFixed(1)}px, ${(y - c.y * k).toFixed(1)}px) scale(${k.toFixed(4)})`;
-  const m = `radial-gradient(circle at ${c.x.toFixed(0)}px ${c.y.toFixed(0)}px, #000 ${(c.r * 1.12).toFixed(0)}px, transparent ${(c.r * 1.75).toFixed(0)}px)`;
+  const m = `radial-gradient(circle at ${c.x.toFixed(0)}px ${c.y.toFixed(0)}px, #000 ${(c.r * 1.06).toFixed(0)}px, transparent ${(c.r * 1.42).toFixed(0)}px)`;
   stage.style.maskImage = stage.style.webkitMaskImage = m;
   return { x, y, r };
 }
