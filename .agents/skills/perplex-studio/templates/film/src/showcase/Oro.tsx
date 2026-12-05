@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
+import { AbsoluteFill, interpolate, useCurrentFrame } from "@perplex/frames";
 import { FONT, Grain, prng, progress } from "./shared";
 
 /**

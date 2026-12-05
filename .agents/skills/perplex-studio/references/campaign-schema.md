@@ -1,6 +1,6 @@
 # Campaign File Schemas (`01_brief.json`, `02_storyboard.json`, `03_copy.json`)
 
-What the scripts actually read and enforce. `validate-campaign.mjs` = **V**, `visual-critic.mjs` = **C**, `render-campaign.mjs` = **R**. Unlisted fields are passed through to the Remotion templates untouched.
+What the scripts actually read and enforce. `validate-campaign.mjs` = **V**, `visual-critic.mjs` = **C**, `render-campaign.mjs` = **R**. Unlisted fields are passed through to the film templates untouched.
 
 ## `01_brief.json` (Role 1)
 | Field | Type | Rule |

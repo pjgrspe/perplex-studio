@@ -6,7 +6,9 @@
     "jsx": "react-jsx",
     "strict": true,
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": { "@perplex/frames": ["./types/perplex-frames"] }
   },
-  "include": ["src"]
+  "include": ["src", "types"]
 }

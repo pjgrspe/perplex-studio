@@ -2,11 +2,13 @@
 
 Use this for any film, Reel, explainer, animated ad, poster or carousel that should look directed rather than filled in. It is the way the studio's own showcase was made.
 
+Films are React components rendered by **PERPLEX Render**, the studio's own engine (in `$SKILL/scripts/engine`). They import their tools from `@perplex/frames` (`Composition`, `Sequence`, `AbsoluteFill`, `Img`, `Audio`, `OffthreadVideo`, `useCurrentFrame`, `interpolate`, `spring` and the rest).
+
 ## Set up (once per project)
 ```bash
 node "$SKILL/scripts/studio-film.mjs" start    # adds remotion/ with the kit; never overwrites existing files
 ```
-Tell the user first: it downloads a few hundred MB, plus about 110 MB for the renderer's own Chrome on the first render. No FFmpeg or other software is needed.
+It installs React, esbuild and TypeScript (about 40 MB). Rendering also needs FFmpeg and a Chrome, Chromium or Edge already on the machine. If `start` reports that no browser was found, tell the user the size it prints (about 130 MB) and ask; on a yes, run `studio-film.mjs start --yes` to download Google's Chrome for Testing headless shell into `~/.perplex-studio/chrome`. If it reports FFmpeg missing, give the user the install command it prints.
 
 ## Brand first: ask before you design
 If `content-studio/brand/brand.tokens.json` exists, use it and skip to the next section.
@@ -52,12 +54,14 @@ They are in `remotion/src/showcase/`. `studio-film.mjs list` shows their names a
 
 ## Check before showing anyone
 ```bash
+node "$SKILL/scripts/studio-film.mjs" preview <Id>                # a scrubber page (slider, play, frame number); edits reload it
 node "$SKILL/scripts/studio-film.mjs" check <Id>                  # about 40 frames across the film, numbered
 node "$SKILL/scripts/studio-film.mjs" check <Id> --frames 84,85,86,87   # every frame of one transition
 node "$SKILL/scripts/studio-film.mjs" still <Id> --frame 240      # full size
 node "$SKILL/scripts/studio-film.mjs" render <Id>                 # heavy 3D: add --concurrency 2
-node "$SKILL/scripts/visual-critic.mjs" inspect-video --video remotion/out/<Id>.mp4   # needs FFmpeg; skip it if absent
+node "$SKILL/scripts/visual-critic.mjs" inspect-video --video remotion/out/<Id>.mp4
 ```
 Open the sheet and look at it. Then look at one full-size frame per scene, and at every frame of each fast move. Go through [lessons](./lessons.md). Expect two or three rounds: the first version always has text touching something, a label over the picture, or a claim the picture does not support.
 
-Remotion is free for individuals and companies of up to 3 people. Larger companies need their own license: https://remotion.dev/license
+## Licences
+PERPLEX Render is PERPLEX's own engine, so there is no renderer licence to buy or to mention, whatever the size of the user's company. Fonts, music samples, footage and pictures keep their own licences: use open-licence fonts and the kit's CC0 samples, and credit what asks for credit.

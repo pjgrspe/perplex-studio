@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, Freeze, Img, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Freeze, Img, interpolate, Sequence, staticFile, useCurrentFrame } from "@perplex/frames";
 import { HaldenFilm, HaldenPoster } from "./Halden";
 import { LedgerlyAd, LedgerlyTrailer } from "./Ledgerly";
 import { NinthRoomPoster } from "./NinthRoom";

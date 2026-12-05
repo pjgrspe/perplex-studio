@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { AbsoluteFill, Audio, continueRender, delayRender, interpolateColors, staticFile } from "remotion";
+import { AbsoluteFill, Audio, continueRender, delayRender, interpolateColors, staticFile } from "@perplex/frames";
 import { FONT, prng } from "./shared";
 import { blurIn, EASE, inkUp, ramp, useTime, waterfall } from "../studio/motion";
 

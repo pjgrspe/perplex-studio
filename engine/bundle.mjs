@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * PERPLEX Render bundle step: compiles a film entry (e.g. remotion/src/showcase/index.ts) with esbuild,
- * aliasing the module name "remotion" to our runtime (engine/runtime/index.tsx), so the films compile
- * unchanged. Output: <out>/index.html + <out>/bundle.js, served by render.mjs at /__perplex/ next to
- * the public folder (staticFile("x") resolves to /x).
+ * PERPLEX Render bundle step: compiles a film entry (e.g. remotion/src/showcase/index.ts) with esbuild.
+ * Films import "@perplex/frames", which resolves to our runtime (engine/runtime/index.tsx). The older
+ * module name "remotion" resolves to the same runtime, so projects made before the switch still compile.
+ * Output: <out>/index.html + <out>/bundle.js, served by render.mjs at /__perplex/<id>/ next to the
+ * public folder (staticFile("x") resolves to /x).
  *
  *   node engine/bundle.mjs remotion/src/showcase/index.ts [outDir]
  *
@@ -18,6 +19,21 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const RUNTIME = path.join(HERE, "runtime");
 
+/** The module names a film may import our runtime by. */
+export const FRAMES_SPECIFIER = "@perplex/frames";
+export const LEGACY_SPECIFIERS = ["remotion"];
+
+/** esbuild aliases: our runtime under both names, and one copy of React (the project's) for film and runtime alike. */
+export function aliases(nm) {
+  const runtime = path.join(RUNTIME, "index.tsx");
+  return {
+    [FRAMES_SPECIFIER]: runtime,
+    ...Object.fromEntries(LEGACY_SPECIFIERS.map((s) => [s, runtime])),
+    react: path.join(nm, "react"),
+    "react-dom": path.join(nm, "react-dom"),
+  };
+}
+
 /** Find the node_modules that holds esbuild + react: next to the entry, walking up, then remotion/. */
 function findModules(entry, given) {
   if (given) return path.resolve(given);
@@ -26,9 +42,10 @@ function findModules(entry, given) {
     if (fs.existsSync(path.join(nm, "esbuild")) && fs.existsSync(path.join(nm, "react-dom"))) return nm;
     if (path.dirname(d) === d) break;
   }
-  const fallback = path.join(HERE, "..", "remotion", "node_modules");
-  if (fs.existsSync(fallback)) return fallback;
-  throw new Error("cannot find node_modules with esbuild, react and react-dom; pass --modules <dir>");
+  for (const fallback of [path.join(HERE, "..", "remotion", "node_modules"), path.join(HERE, "node_modules")]) {
+    if (fs.existsSync(path.join(fallback, "esbuild")) && fs.existsSync(path.join(fallback, "react-dom"))) return fallback;
+  }
+  throw new Error("cannot find node_modules with esbuild, react and react-dom next to the film; run studio-film.mjs start (or npm install in the film folder)");
 }
 
 export async function bundle({ entry, outDir, modules, minify = true } = {}) {
@@ -54,7 +71,7 @@ export async function bundle({ entry, outDir, modules, minify = true } = {}) {
     sourcemap: false,
     logLevel: "warning",
     nodePaths: [nm],
-    alias: { remotion: path.join(RUNTIME, "index.tsx") },
+    alias: aliases(nm),
     define: { "process.env.NODE_ENV": '"production"' },
     loader: { ".png": "file", ".jpg": "file", ".svg": "file", ".woff2": "file", ".json": "json" },
   });
@@ -63,8 +80,9 @@ export async function bundle({ entry, outDir, modules, minify = true } = {}) {
   if (leaked.length) throw new Error(`bundle pulled in third-party renderer code: ${leaked.slice(0, 3).join(", ")}`);
   fs.writeFileSync(
     path.join(out, "index.html"),
-    `<!doctype html>\n<html><head><meta charset="utf-8"><title>PERPLEX Render</title></head>\n<body style="margin:0"><script src="/__perplex/bundle.js"></script></body></html>\n`,
+    `<!doctype html>\n<html><head><meta charset="utf-8"><title>PERPLEX Render</title></head>\n<body style="margin:0"><script src="bundle.js"></script></body></html>\n`,
   );
+  fs.rmSync(boot, { force: true });
   return { dir: out, ms: Date.now() - t0 };
 }
 

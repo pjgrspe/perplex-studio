@@ -1,5 +1,5 @@
 import React from "react";
-import { Composition } from "remotion";
+import { Composition } from "@perplex/frames";
 import { withFonts } from "../studio/fonts";
 import { FERRO_FRAMES, FerroPreview, FerroShot } from "./Ferro";
 import { OroMenu, OroOrder, OroPoster } from "./Oro";

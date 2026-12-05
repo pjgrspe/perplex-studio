@@ -2,7 +2,7 @@
 /**
  * PERPLEX Studio — Deterministic Campaign & Anti-Slop Copy Linter
  *
- * Enforces brand & copy quality mechanically before any Remotion render runs:
+ * Enforces brand & copy quality mechanically before any film render runs:
  *  - Valid brand.tokens.json palette & rules (campaign-local or project brand)
  *  - Valid 01_brief.json, 02_storyboard.json (1+ slides), 03_copy.json, caption.txt
  *  - Zero em-dashes / en-dashes (— / –)

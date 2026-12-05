@@ -5,7 +5,7 @@ description: >-
   motion video, 3D product visuals, AI cinema direction, websites, and funnels.
   Locks the user's own art direction and Creative Energy Dial via an interactive
   visual picker, enforces Virgil Abloh-inspired branding principles plus 8 craft
-  laws and automated visual QA, and runs 100% self-contained (Remotion,
+  laws and automated visual QA, and runs 100% self-contained (PERPLEX Render,
   procedural beat-synced SFX, Three.js PBR 3D, static/React web) with optional
   adapters for Hyperframes, Blender CLI, and AI video engines (Gemini Omni,
   Veo, Higgsfield, Kling). Use for /perplex-studio commands or when creating promos,
@@ -18,7 +18,7 @@ description: >-
 > Lock your taste and Energy Dial once. Ship across posts, Reels, launch trailers, 3D stages, AI cinema, drop sites, and funnels.
 
 ## Script Paths (Read First)
-`$SKILL` = the directory containing this `SKILL.md` (project install: `.claude/skills/perplex-studio` or `.agents/skills/perplex-studio`; global: `~/.claude/skills/perplex-studio`, `~/.codex/skills/perplex-studio`, `~/.gemini/config/skills/perplex-studio`). Every command below is `node "$SKILL/scripts/<script>.mjs" ...`, run from the **user's project root** (outputs default to `./content-studio/`). Scripts need only Node 20+; FFmpeg is optional. Never `cd` into `$SKILL`.
+`$SKILL` = the directory containing this `SKILL.md` (project install: `.claude/skills/perplex-studio` or `.agents/skills/perplex-studio`; global: `~/.claude/skills/perplex-studio`, `~/.codex/skills/perplex-studio`, `~/.gemini/config/skills/perplex-studio`). Every command below is `node "$SKILL/scripts/<script>.mjs" ...`, run from the **user's project root** (outputs default to `./content-studio/`). Scripts need only Node 20+. Films (`studio-film.mjs`, `render-campaign.mjs`) also need FFmpeg and a Chrome, Chromium or Edge; PERPLEX Render, the studio's own engine, does the rest. Never `cd` into `$SKILL`.
 
 ## Commands (`/perplex-studio <cmd>`) — load only the reference listed
 | Command | Role | Load | Run / Output |
@@ -31,7 +31,7 @@ description: >-
 | `write <campaign>` | 3 Copywriter | [role-copywriter](./references/role-copywriter.md), [campaign-schema](./references/campaign-schema.md) | `03_copy.json`, `caption.txt` → `validate-campaign.mjs` |
 | `assets <campaign>` | 4 Visual Director | [role-visuals](./references/role-visuals.md), [layout-craft](./references/layout-craft.md), [motion-choreography](./references/motion-choreography.md) (audio) | `04_assets/` (+ `studio-sfx.mjs --out 04_assets/soundtrack.wav`) |
 | `render <campaign>` | 5A Motion & Video | [role-editor](./references/role-editor.md), [motion-choreography](./references/motion-choreography.md), [motion-craft](./references/motion-craft.md), [layout-craft](./references/layout-craft.md) | `render-campaign.mjs` → `05_out/`; then `visual-critic.mjs audit` + `bake-poster` |
-| `film <idea>` | 5A Directed film, Reel, poster or ad | [film-kit](./references/film-kit.md), [motion-craft](./references/motion-craft.md), [layout-craft](./references/layout-craft.md), [lessons](./references/lessons.md) | `studio-film.mjs start`, then `check` and `render` |
+| `film <idea>` | 5A Directed film, Reel, poster or ad | [film-kit](./references/film-kit.md), [motion-craft](./references/motion-craft.md), [layout-craft](./references/layout-craft.md), [lessons](./references/lessons.md) | `studio-film.mjs start`, then `preview`, `check` and `render` (PERPLEX Render, our own engine) |
 | `3d <target>` | 5C 3D & Spatial | [spatial-3d](./references/spatial-3d.md) | `templates/threejs-studio` (or Blender if `engines` finds it) |
 | `cinema <campaign>` | 5D AI Cinema | [ai-cinema](./references/ai-cinema.md) | `cinema-shots.json` |
 | `web <target>` | 5B Web & Brand Apps | [role-web-app](./references/role-web-app.md) | Token-locked site/app, checked on mobile + desktop |

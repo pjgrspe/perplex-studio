@@ -270,7 +270,11 @@ export const OffthreadVideo: React.FC<VideoProps> = ({ src, startFrom, trimBefor
   const trim = trimBefore ?? startFrom ?? 0;
   const time = Math.max(0, (trim + frame * playbackRate) / fps);
   const url = `/__perplex/frame?src=${encodeURIComponent(src)}&t=${time.toFixed(6)}`;
-  return <Img src={url} delayRenderTimeoutInMilliseconds={delayRenderTimeoutInMilliseconds ?? 120000} {...rest} />;
+  // a clip that cannot be decoded stops the render (an empty tile is never what the film meant)
+  const failed = useCallback(() => {
+    (window as unknown as { __renderError?: string }).__renderError = `video frame could not be decoded: ${src} at ${time.toFixed(3)}s (is the file in the public folder?)`;
+  }, [src, time]);
+  return <Img src={url} delayRenderTimeoutInMilliseconds={delayRenderTimeoutInMilliseconds ?? 120000} {...rest} onError={failed} />;
 };
 
 /** In this renderer a Video is drawn the same way as an OffthreadVideo (frame-exact, silent). */
@@ -288,10 +292,13 @@ export type CompositionProps<P = Record<string, unknown>> = {
   durationInFrames: number;
   defaultProps?: P;
   schema?: unknown;
-  calculateMetadata?: unknown;
+  /** Called with the final props before rendering; may change size, fps, length or the props themselves. */
+  calculateMetadata?: (o: { props: P; defaultProps: P; compositionId: string; abortSignal: AbortSignal }) => CalculatedMetadata<P> | Promise<CalculatedMetadata<P>>;
 };
 
-export type Registered = CompositionProps & { component: React.ComponentType<Record<string, unknown>> };
+export type CalculatedMetadata<P> = { width?: number; height?: number; fps?: number; durationInFrames?: number; props?: P };
+
+export type Registered = Omit<CompositionProps, "calculateMetadata"> & { calculateMetadata?: unknown; component: React.ComponentType<Record<string, unknown>> };
 export const CollectContext = createContext<((c: Registered) => void) | null>(null);
 
 /** Declares a composition. Renders nothing; the host collects it and mounts one by id. */

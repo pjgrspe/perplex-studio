@@ -7,7 +7,7 @@ import {
   staticFile,
   useCurrentFrame,
   useVideoConfig,
-} from "remotion";
+} from "@perplex/frames";
 import { FilmGrain } from "./EditorialChrome";
 import type { SingleSlideProps } from "./types";
 
@@ -648,7 +648,7 @@ export const ShowcaseStyleSlide: React.FC<SingleSlideProps> = ({
                 marginBottom: 12,
               }}
             >
-              <span>00:14 / 00:30 · 30FPS REMOTION</span>
+              <span>00:14 / 00:30 · 30FPS PERPLEX RENDER</span>
               <span style={{ color: "#FFFFFF" }}>{slide.priceBadge ?? "NOW SHIPPING"}</span>
             </div>
             <div

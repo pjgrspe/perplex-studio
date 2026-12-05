@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { AbsoluteFill, Audio, continueRender, delayRender, Sequence, staticFile } from "remotion";
+import { AbsoluteFill, Audio, continueRender, delayRender, Sequence, staticFile } from "@perplex/frames";
 import { blurIn, EASE, inkUp, ramp, useTime, waterfall } from "../studio/motion";
 import { Stage3D } from "../studio/Stage3D";
 import { CIRCLE_FRAMES, OneCircle, RIPPLE, WORLD_FRAMES } from "./OneCircle";

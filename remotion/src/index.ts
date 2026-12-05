@@ -1,4 +1,4 @@
-import { registerRoot } from "remotion";
-import { RemotionRoot } from "./Root";
+import { registerRoot } from "@perplex/frames";
+import { FilmsRoot } from "./Root";
 
-registerRoot(RemotionRoot);
+registerRoot(FilmsRoot);

@@ -1,5 +1,5 @@
 import React, { createContext, useContext } from "react";
-import { Easing, interpolate, useCurrentFrame } from "remotion";
+import { Easing, interpolate, useCurrentFrame } from "@perplex/frames";
 
 /**
  * Studio motion kit. Primitives for motion that reads as directed rather than generated.
@@ -107,7 +107,7 @@ export const EASE = {
 
 /**
  * Spring config from a damping ratio. 1.0 never overshoots; 0.7-0.85 reads premium;
- * 0.4-0.6 playful; below 0.3 cartoon. Remotion's default spring is 0.5: do not use it raw.
+ * 0.4-0.6 playful; below 0.3 cartoon. The default spring() with no config is 0.5: do not use it raw.
  * Only position and size may overshoot; opacity and colour never spring.
  */
 export function springOf(zeta: number, stiffness = 100, mass = 1) {

@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 /**
- * PERPLEX Studio: the film kit. Sets up a Remotion workspace with the motion tools, fonts and finished
- * example pieces, then checks and renders films in it.
+ * PERPLEX Studio: the film kit, rendered by PERPLEX Render (our own engine, in scripts/engine). Sets up a
+ * film workspace with the motion tools, fonts and finished example pieces, then previews, checks and
+ * renders films in it.
  *
- *   studio-film.mjs start [--dir remotion]              copy the kit and install it (never overwrites your files)
+ *   studio-film.mjs start [--dir remotion] [--yes]      copy the kit and install it (never overwrites your files);
+ *                                                       --yes also downloads a headless Chrome if none is installed
  *   studio-film.mjs list                                every composition, yours first
+ *   studio-film.mjs preview <Id> [--port 3210]          a scrubber page for one film; edits reload it
  *   studio-film.mjs check <Id> [--frames 0,40 | --every 12]   one numbered sheet of frames to review
  *   studio-film.mjs still <Id> [--frame 0] [--out file.png]
  *   studio-film.mjs render <Id> [--out film.mp4] [--voice] [--concurrency 2]    --voice also makes a narrated copy
@@ -12,17 +15,19 @@
  *
  * Scores: any public/**\/audio-cues.json (synth, studio-sfx) or score.mjs (real samples, studio-beat) is turned into
  * soundtrack.wav beside it when it changes. A score.mjs wins when a folder has both.
+ * Needs: Node 20+, FFmpeg, and Chrome, Chromium or Edge (or the headless shell `start --yes` downloads).
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
-import { createRequire } from "node:module";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { renderCueSheetToPcm } from "./studio-sfx.mjs";
 
 const here = path.dirname(fs.realpathSync(fileURLToPath(import.meta.url)));
 const KIT = path.join(here, "../templates/film");
 const STAGES = path.join(here, "../templates/threejs-studio");
+const ENGINE = path.join(here, "engine");
+const engine = (name) => import(pathToFileURL(path.join(ENGINE, name)).href);
 
 class UsageError extends Error {}
 
@@ -65,7 +70,29 @@ function scores(dir) {
   }
 }
 
-function start(dir) {
+/** True when the film folder has what PERPLEX Render bundles with. */
+export function kitInstalled(dir) {
+  return ["esbuild", "react", "react-dom"].every((m) => fs.existsSync(path.join(dir, "node_modules", m, "package.json")));
+}
+
+/** What is still missing to render, as lines for the user; [] when ready. Downloads nothing. */
+async function readiness() {
+  const { findChrome, shellDownloadInfo } = await engine("chrome.mjs");
+  const { hasFfmpeg, ffmpegHint } = await engine("ffmpeg.mjs");
+  const missing = [];
+  if (!findChrome()) {
+    let size = "about 130 MB";
+    try {
+      const info = await shellDownloadInfo();
+      if (info.bytes) size = `${Math.round(info.bytes / 1e6)} MB`;
+    } catch {}
+    missing.push(`no Chrome, Chromium or Edge on this machine. Ask the user, then: studio-film.mjs start --yes (downloads Google's Chrome for Testing headless shell, ${size}, into ~/.perplex-studio/chrome)`);
+  }
+  if (!hasFfmpeg()) missing.push(`FFmpeg is not installed; films are encoded with it. Install it: ${ffmpegHint()}`);
+  return missing;
+}
+
+async function start(dir, yes) {
   const added = copyMissing(KIT, dir);
   for (const f of copyMissing(STAGES, path.join(dir, "public/3d"))) {
     // in the workspace the fonts sit next to the 3D pages
@@ -75,49 +102,46 @@ function start(dir) {
   const ignore = path.join(dir, ".gitignore");
   if (!fs.existsSync(ignore)) fs.writeFileSync(ignore, "node_modules/\nout/\npublic/**/soundtrack*.wav\n");
   console.log(`${added.length} files added to ${dir}`);
-  if (!fs.existsSync(path.join(dir, "node_modules/@remotion/cli"))) {
-    console.log("Installing Remotion (a few hundred MB)...");
+  if (!kitInstalled(dir)) {
+    console.log("Installing React, esbuild and TypeScript (about 40 MB)...");
     const win = process.platform === "win32";
     const r = spawnSync(win ? "cmd.exe" : "npm", [...(win ? ["/d", "/c", "npm"] : []), "install", "--no-audit", "--no-fund"], { cwd: dir, stdio: "inherit" });
     if (r.status !== 0) throw new Error("npm install failed");
   }
   scores(dir);
-  console.log("Remotion is free for individuals and companies of up to 3 people; larger companies need a license: https://remotion.dev/license");
+  const { findChrome, downloadChrome } = await engine("chrome.mjs");
+  if (yes && !findChrome()) await downloadChrome();
+  const missing = await readiness();
+  if (missing.length) throw new UsageError(`film kit copied, but it cannot render yet:\n  - ${missing.join("\n  - ")}`);
+  console.log("PERPLEX Render is PERPLEX's own engine: no licence to buy. Fonts and samples keep their own licences.");
   console.log("PASS: film kit ready. Next: studio-film.mjs list");
 }
 
-function tools(dir) {
-  const require = createRequire(path.join(dir, "package.json"));
-  try {
-    return { ...require("@remotion/bundler"), ...require("@remotion/renderer") };
-  } catch {
-    throw new UsageError(`no film kit in ${dir}. Run: studio-film.mjs start`);
-  }
-}
-
-/** Your own films first, then the bundled examples. */
+/** Your own films first, then the bundled examples. One renderer for the whole command. */
 async function open(dir) {
-  const t = tools(dir);
+  if (!kitInstalled(dir)) throw new UsageError(`no film kit in ${dir}. Run: studio-film.mjs start`);
   scores(dir);
-  await t.ensureBrowser(); // downloads the renderer's own Chrome the first time
-  const browser = await t.openBrowser("chrome", { chromiumOptions: { gl: "angle" } });
-  const bundles = [];
-  const load = async (entry) => {
-    const serveUrl = await t.bundle({ entryPoint: path.join(dir, entry), publicDir: path.join(dir, "public") });
-    const list = await t.getCompositions(serveUrl, { puppeteerInstance: browser, inputProps: {} });
-    bundles.push({ entry, serveUrl, list });
-    return bundles[bundles.length - 1];
-  };
+  const { Renderer } = await engine("render.mjs");
+  const r = new Renderer({ publicDir: path.join(dir, "public"), modules: path.join(dir, "node_modules") });
+  const { requireChrome, NO_CHROME } = await engine("chrome.mjs");
+  try {
+    r.chrome = requireChrome();
+  } catch {
+    throw new UsageError(NO_CHROME);
+  }
   const entries = ["src/index.ts", "src/showcase/examples.ts"].filter((e) => fs.existsSync(path.join(dir, e)));
+  const list = (entry) => r.list(path.join(dir, entry));
   const find = async (id) => {
+    const seen = [];
     for (const e of entries) {
-      const b = await load(e);
-      const composition = b.list.find((c) => c.id === id);
-      if (composition) return { composition, serveUrl: b.serveUrl };
+      const comps = await list(e);
+      const composition = comps.find((c) => c.id === id);
+      if (composition) return { composition, entry: path.join(dir, e) };
+      seen.push(...comps.map((c) => c.id));
     }
-    throw new UsageError(`no composition "${id}". Available: ${bundles.flatMap((b) => b.list.map((c) => c.id)).join(", ")}`);
+    throw new UsageError(`no composition "${id}". Available: ${seen.join(", ")}`);
   };
-  return { t, browser, entries, load, find, close: () => browser.close({ silent: true }) };
+  return { r, entries, list, find, close: () => r.close() };
 }
 
 export function pickFrames(total, { frames, every }) {
@@ -131,32 +155,28 @@ export function pickFrames(total, { frames, every }) {
   return Array.from({ length: Math.ceil(total / step) }, (_, i) => Math.round(i * step));
 }
 
-async function check(s, id, opts, out) {
-  const { composition, serveUrl } = await s.find(id);
+async function check(s, dir, id, opts, out) {
+  const { composition, entry } = await s.find(id);
   const frames = pickFrames(composition.durationInFrames, opts);
   const w = composition.width >= composition.height ? 380 : 220;
   const scale = w / composition.width;
-  const shots = [];
-  for (const frame of frames) {
-    const { buffer } = await s.t.renderStill({ composition, serveUrl, frame, scale: Math.max(scale, 0.1), imageFormat: "jpeg", jpegQuality: 82, puppeteerInstance: s.browser, inputProps: {}, output: null });
-    shots.push({ frame, src: `data:image/jpeg;base64,${buffer.toString("base64")}` });
-  }
+  const { shots: raw } = await s.r.stills({ entry, comp: id, frames, scale: Math.max(scale, 0.1), format: "jpeg", quality: 82, workers: Math.min(4, frames.length) });
+  const shots = raw.map((x) => ({ frame: x.frame, src: `data:image/jpeg;base64,${x.buffer.toString("base64")}` }));
   const h = Math.round(composition.height * scale);
   const cols = Math.min(shots.length, composition.width >= composition.height ? 5 : 8);
-  const b = await s.load("src/studio/contact-sheet.tsx");
-  const inputProps = { shots, cols, w, h };
-  const sheet = await s.t.selectComposition({ serveUrl: b.serveUrl, id: "Sheet", inputProps, puppeteerInstance: s.browser });
-  await s.t.renderStill({ composition: sheet, serveUrl: b.serveUrl, output: out, inputProps, puppeteerInstance: s.browser });
+  const { shots: sheet } = await s.r.stills({ entry: path.join(dir, "src/studio/contact-sheet.tsx"), comp: "Sheet", frames: [0], props: { shots, cols, w, h }, workers: 1 });
+  fs.writeFileSync(out, sheet[0].buffer);
   console.log(`PASS: ${shots.length} frames -> ${out}`);
 }
 
 async function render(s, dir, id, out, voice, concurrency) {
-  const { composition, serveUrl } = await s.find(id);
+  const { entry } = await s.find(id);
+  const { defaultWorkers } = await engine("render.mjs");
   let shown = -1;
-  await s.t.renderMedia({
-    composition, serveUrl, codec: "h264", crf: 18, pixelFormat: "yuv420p", colorSpace: "bt709", concurrency, timeoutInMilliseconds: 180000, outputLocation: out, inputProps: {}, puppeteerInstance: s.browser,
-    onProgress: ({ progress }) => {
-      const p = Math.floor(progress * 4) * 25;
+  await s.r.render({
+    entry, comp: id, out, workers: concurrency || defaultWorkers(),
+    onProgress: (done, total) => {
+      const p = Math.floor((done / total) * 4) * 25;
       if (p !== shown) console.log(`render ${(shown = p)}%`);
     },
   });
@@ -171,8 +191,18 @@ async function render(s, dir, id, out, voice, concurrency) {
   const v = spawnSync(process.execPath, [path.join(here, "studio-voice.mjs"), "make", path.join(folder, "voiceover.json"), "--music", path.join(folder, "soundtrack.wav"), "--out", mix, ...brand], { stdio: "inherit" });
   if (v.status !== 0) throw new Error("the voiceover did not pass its checks");
   const narrated = out.replace(/(\.\w+)$/, "-voice$1");
-  execFileSync(process.execPath, [path.join(dir, "node_modules/@remotion/cli/remotion-cli.js"), "ffmpeg", "-v", "error", "-y", "-i", out, "-i", mix, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", narrated], { cwd: dir, stdio: "inherit" });
+  const { requireFfmpeg } = await engine("ffmpeg.mjs");
+  execFileSync(requireFfmpeg(), ["-v", "error", "-y", "-i", out, "-i", mix, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", narrated], { cwd: dir, stdio: "inherit" });
   console.log(`PASS: ${narrated}`);
+}
+
+async function preview(s, dir, id, port) {
+  const { entry } = await s.find(id);
+  await s.close();
+  const { startPreview } = await engine("preview.mjs");
+  const p = await startPreview({ entry, comp: id, publicDir: path.join(dir, "public"), modules: path.join(dir, "node_modules"), port, watchDir: path.join(dir, "src") });
+  console.log(`PASS: preview of ${id} at ${p.url}  (open it in a browser; edits reload it; Ctrl+C to stop)`);
+  await new Promise(() => {}); // runs until stopped
 }
 
 /** How much of each of the 12 notes a score uses. */
@@ -249,8 +279,8 @@ export async function runCli(argv = process.argv.slice(2)) {
   const [cmd, id] = argv;
   let s;
   try {
-    if (cmd === "start") return start(dir);
-    if (!["list", "check", "still", "render", "key"].includes(cmd)) throw new UsageError("commands: start, list, check, still, render, key");
+    if (cmd === "start") return await start(dir, argv.includes("--yes"));
+    if (!["list", "preview", "check", "still", "render", "key"].includes(cmd)) throw new UsageError("commands: start, list, preview, check, still, render, key");
     if (cmd !== "list" && (!id || id.startsWith("--"))) throw new UsageError(`${cmd} needs a ${cmd === "key" ? "film folder name" : "composition id (see: list)"}`);
     if (cmd === "key") return key(dir, id);
     s = await open(dir);
@@ -262,13 +292,15 @@ export async function runCli(argv = process.argv.slice(2)) {
     if (cmd === "list") {
       for (const e of s.entries) {
         console.log(e.includes("examples") ? "\nExamples (read the source in src/showcase):" : "Yours:");
-        for (const c of (await s.load(e)).list) console.log(`  ${c.id.padEnd(22)} ${c.width}x${c.height}  ${c.durationInFrames === 1 ? "still" : `${(c.durationInFrames / c.fps).toFixed(1)}s`}`);
+        for (const c of await s.list(e)) console.log(`  ${c.id.padEnd(22)} ${c.width}x${c.height}  ${c.durationInFrames === 1 ? "still" : `${(c.durationInFrames / c.fps).toFixed(1)}s`}`);
       }
-    } else if (cmd === "check") await check(s, id, { frames: opt("frames"), every: opt("every") }, file(`${id}-check.png`));
+    } else if (cmd === "preview") await preview(s, dir, id, opt("port") ? Number(opt("port")) : 0);
+    else if (cmd === "check") await check(s, dir, id, { frames: opt("frames"), every: opt("every") }, file(`${id}-check.png`));
     else if (cmd === "still") {
-      const { composition, serveUrl } = await s.find(id);
+      const { composition, entry } = await s.find(id);
       const out = file(`${id}.png`);
-      await s.t.renderStill({ composition, serveUrl, frame: pickFrames(composition.durationInFrames, { frames: opt("frame") ?? "0" })[0], output: out, inputProps: {}, puppeteerInstance: s.browser });
+      const { shots } = await s.r.stills({ entry, comp: id, frames: [pickFrames(composition.durationInFrames, { frames: opt("frame") ?? "0" })[0]], workers: 1 });
+      fs.writeFileSync(out, shots[0].buffer);
       console.log(`PASS: ${out}`);
     } else await render(s, dir, id, file(`${id}.mp4`), argv.includes("--voice"), opt("concurrency") ? Number(opt("concurrency")) : null);
   } catch (e) {
@@ -280,4 +312,8 @@ export async function runCli(argv = process.argv.slice(2)) {
 }
 
 const isMain = Boolean(process.argv[1]) && fs.existsSync(process.argv[1]) && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
-if (isMain) await runCli();
+if (isMain) {
+  await runCli();
+  // Chrome pipes and timers can outlive the work by a moment; the exit code is already set
+  setTimeout(() => process.exit(process.exitCode ?? 0), 100);
+}

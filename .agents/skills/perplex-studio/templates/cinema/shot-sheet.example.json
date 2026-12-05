@@ -28,7 +28,7 @@
         "microAction": "A sharp overhead softbox reflection glides evenly across the brushed aluminum bezel while faint micro-dust catches the rear rim light.",
         "continuityLocks": "Lighting temperature stays locked, zero focal-length breathing, no sudden cuts, cyclorama background scales naturally with subtle parallax."
       },
-      "targetAdapters": ["gemini-omni-1.2-flash", "higgsfield-cinema", "kling", "remotion-fallback"]
+      "targetAdapters": ["gemini-omni-1.2-flash", "higgsfield-cinema", "kling", "perplex-render-fallback"]
     },
     {
       "shotId": "shot-02-seamless-loop",
@@ -50,7 +50,7 @@
         "microAction": "A soft studio strip-light highlight sweeps smoothly from left to right across the beveled aluminum edge and recessed orange dial.",
         "continuityLocks": "Product geometry, typography engravings, and frame alignment remain 100% locked; zero morphing."
       },
-      "targetAdapters": ["gemini-omni-1.2-flash", "higgsfield-cinema", "remotion-fallback"]
+      "targetAdapters": ["gemini-omni-1.2-flash", "higgsfield-cinema", "perplex-render-fallback"]
     }
   ]
 }

@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, Img, interpolateColors, OffthreadVideo, staticFile } from "remotion";
+import { AbsoluteFill, Audio, Img, interpolateColors, OffthreadVideo, staticFile } from "@perplex/frames";
 import { FONT } from "./shared";
 import { blurIn, EASE, inkUp, ramp, useTime, waterfall } from "../studio/motion";
 import HOURS from "./linden-hours.json";

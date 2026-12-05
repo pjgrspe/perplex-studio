@@ -1,7 +1,7 @@
 # Role 0: Taste & Aesthetic Synthesizer (`/perplex-studio taste`)
 
 ## Mission
-Build a genuinely original visual identity from the user's own references (screenshots, moodboards, past brand work) without cloning any single creator. Compile the approved identity into `taste-profile.json`, `BRAND.md`, and `brand.tokens.json` so every downstream role and Remotion render inherits it automatically.
+Build a genuinely original visual identity from the user's own references (screenshots, moodboards, past brand work) without cloning any single creator. Compile the approved identity into `taste-profile.json`, `BRAND.md`, and `brand.tokens.json` so every downstream role and film render inherits it automatically.
 
 ## Inputs
 - **Local References:** Files dropped into `content-studio/brand/moodboard/` (images, screenshots, PDFs) and optional `content-studio/brand/moodboard/avoid/` (anti-references).

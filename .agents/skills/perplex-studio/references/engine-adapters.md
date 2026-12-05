@@ -1,6 +1,6 @@
 # Optional Pluggable Engine Adapters (`detect-engines.mjs`)
 
-`perplex-studio` is **100% self-contained by default** (Remotion + procedural Node WAV audio `studio-sfx.mjs` + Three.js/WebGL PBR 3D + static/React web + `visual-critic.mjs`).
+`perplex-studio` is **100% self-contained by default** (PERPLEX Render, our own film engine, + procedural Node WAV audio `studio-sfx.mjs` + Three.js/WebGL PBR 3D + static/React web + `visual-critic.mjs`).
 
 Before routing to an optional external engine, always run:
 ```bash
@@ -11,13 +11,13 @@ It probes local binaries and configured env availability (booleans only — neve
 ---
 
 ## 1. Hyperframes CLI Adapter (`engines.hyperframes.available`)
-- **Best for:** HTML/CSS/GSAP launch videos where reusing a project's live DOM/CSS/fonts directly beats rebuilding in React/Remotion.
+- **Best for:** HTML/CSS/GSAP launch videos where reusing a project's live DOM/CSS/fonts directly beats rebuilding in React for PERPLEX Render.
 - **Handoff Contract:**
   1. Keep `brand.tokens.json` + `energyDial` as the single source of truth for palette, typography, and pacing.
   2. Export procedural audio stems from `studio-sfx.mjs` into `<output>/composition/assets/audio/` using relative paths.
   3. Run `npx hyperframes check` as the pre-render browser gate (fix all WCAG contrast & overflow errors; confirm text-check coverage `> 0`).
   4. Render with `npx hyperframes render --quality delivery` and run `visual-critic.mjs bake-poster` to lock Frame 0.
-- **Zero-Install Fallback:** Remotion (`BroadcastTrailer16x9` / `StudioCompositions`) + `studio-sfx.mjs` + `visual-critic.mjs`.
+- **Zero-Install Fallback:** PERPLEX Render (`BroadcastTrailer16x9` / `StudioCompositions`) + `studio-sfx.mjs` + `visual-critic.mjs`.
 
 ## 2. Blender Headless CLI / MCP Adapter (`engines.blender.available`)
 - **Best for:** Photorealistic Cycles/Eevee path-traced product shots, glass caustics, metallic hardware hero renders, and 3D turntables.
@@ -33,8 +33,8 @@ It probes local binaries and configured env availability (booleans only — neve
   1. Always author `<campaign>/cinema-shots.json` first (`templates/cinema/shot-sheet.example.json`) using the 4-layer Director Prompt Grammar (`ai-cinema.md`).
   2. Lock `startFrame` (and optional `endFrame`) using cohesive brand-matched stills first.
   3. **Gemini Omni 1.2 Flash:** Run via installed `gemini-omni-flash-api` skill scripts with `--first-frame`, `--last-frame`, `--image`, and `--strip-audio`.
-  4. **Higgsfield Cinema Studio / Kling / Veo:** Export `04_assets/cinema_pack/` containing locked keyframes + copy-paste Director Panel JSON/prompts; assemble returned MP4 clips inside Remotion/FFmpeg with our unified beat-synced audio mix.
-- **Zero-Install Fallback:** Remotion 2.5D camera physics (damped Ken Burns, optical blur, film grain, light sweeps) or Three.js camera rigs.
+  4. **Higgsfield Cinema Studio / Kling / Veo:** Export `04_assets/cinema_pack/` containing locked keyframes + copy-paste Director Panel JSON/prompts; assemble returned MP4 clips inside PERPLEX Render/FFmpeg with our unified beat-synced audio mix.
+- **Zero-Install Fallback:** PERPLEX Render 2.5D camera physics (damped Ken Burns, optical blur, film grain, light sweeps) or Three.js camera rigs.
 
 ## 4. Optional Voiceover (`studio-voice.mjs`)
 Voiceover is off until the user says yes. Nothing is installed with the skill.

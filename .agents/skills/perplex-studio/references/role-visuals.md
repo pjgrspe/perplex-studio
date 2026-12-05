@@ -13,14 +13,14 @@ Produce cohesive, on-brand hero visuals (or stage the user's own real photograph
    - *Streetwear / Monochrome Fashion:* Consistent protagonist/hands, concrete studio backdrop, harsh 35mm direct flash, silver-gelatin B&W grain.
    - *Skincare / Product Retail:* Consistent sunlit stone/linen studio, soft directional shadows, clean pastel or neutral palette.
 2. **Literal Subject-to-Slide Match:** Every image must immediately communicate that slide's exact topic in 0.5 seconds (steaming bamboo tubes for preparation, hands spooning toppings for ingredients, full tray for bundle/price, etc.).
-3. **User's Real Photos Always Welcome:** Remind the user they can drop real camera photos directly into `04_assets/` (`cover.jpg`, `step_01.jpg`, etc.) at any time — Remotion renders real and generated photography identically.
+3. **User's Real Photos Always Welcome:** Remind the user they can drop real camera photos directly into `04_assets/` (`cover.jpg`, `step_01.jpg`, etc.) at any time; PERPLEX Render renders real and generated photography identically.
 4. **Zero Baked-In Text & Zero Watermarks:** Never generate text, prices, or logos inside images. All typography, price seals, and brand marks are rendered crisply in code by Role 5.
 
 ## Prompt Architecture (5 Layers — No Lazy Buzzwords)
 1. **Shared Campaign Anchor:** Exact recurring setting, surface, and props across all slides.
 2. **Slide-Specific Subject:** Concrete physical object/action matching that slide's message.
 3. **Color & Film Lock:** Exact palette and color temperature from `brand.tokens.json` (rich full color vs. muted warm film vs. pure B&W — never default to B&W unless the brand asks for it!).
-4. **Composition & Negative Space:** Explicit breathing room where Remotion places headlines, price badges, or captions.
+4. **Composition & Negative Space:** Explicit breathing room where the film places headlines, price badges, or captions.
 5. **Lighting & Texture:** Specific directional/natural/flash lighting, tactile surface detail, zero borders, zero text.
 
 ## Verification Rule

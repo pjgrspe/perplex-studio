@@ -104,3 +104,8 @@ Format: **Mistake** → **Rule** → *Check*.
 - **Mistake:** in the second Five Lines run the agent wrote four good directions for a water taxi Reel, but the picker drew its built-in poster archetypes ("Gallery Sequence · Atmospheric Hold", a circuit board, filler words) beside an old campaign form (DM keyword, streetwear accent). The CEO: "it's hard for me to choose since it's not even related to the goal."
 - **Rule:** a direction is chosen by seeing and hearing the real deliverable. Each direction carries a preview the agent made for this business (the key frame with the real subject, headline and price, in that palette and type) and, when the sample kit is installed, a short loop of its music. The picker shows only what matters for the choice.
 - **Check:** cover the direction names. Can someone still tell what is being sold and how each option would look and sound? If not, the previews are generic.
+
+### A missing video clip rendered as an empty tile
+- **Mistake:** while moving the films onto PERPLEX Render, the engine guessed the wrong public folder, so every `<OffthreadVideo>` frame request failed. The film still rendered: the clips were simply blank, and only the timing (20 seconds a frame) gave it away.
+- **Rule:** a clip or picture the film asks for and cannot get is an error, not an empty box. PERPLEX Render now stops the render when an `<OffthreadVideo>` frame cannot be decoded, and names the file.
+- **Check:** after a render, look at one frame from every scene that plays a clip; `studio-film.mjs check` should show the footage, never a dark tile.

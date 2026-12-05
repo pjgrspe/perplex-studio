@@ -9,7 +9,7 @@ import {
   staticFile,
   useCurrentFrame,
   useVideoConfig,
-} from "remotion";
+} from "@perplex/frames";
 import { StudioFontStyles } from "./fonts";
 import type { BrandTokens } from "./types";
 

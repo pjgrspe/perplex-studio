@@ -1,4 +1,4 @@
-import { Composition } from "remotion";
+import { Composition } from "@perplex/frames";
 import {
   BroadcastTrailer16x9,
   DEFAULT_BROADCAST_TRAILER_PROPS,
@@ -18,7 +18,7 @@ const cardMetadata = ({ props }: { props: SingleSlideProps }) => ({
   fps: typeof props.fps === "number" && props.fps > 0 ? props.fps : 30,
 });
 
-export const RemotionRoot = () => {
+export const FilmsRoot = () => {
   const defaultSlideProps: SingleSlideProps = {
     brand: DEFAULT_BRAND_TOKENS,
     navTabs: ["Strategy", "Brand", "Copy", "Visuals", "Code"],

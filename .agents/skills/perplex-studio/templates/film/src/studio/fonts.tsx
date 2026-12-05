@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { continueRender, delayRender, staticFile } from "remotion";
+import { continueRender, delayRender, staticFile } from "@perplex/frames";
 
 const FONT_DEFINITIONS = [
   { family: "Instrument Serif", weight: 400, style: "normal", file: "fonts/InstrumentSerif-400.woff2" },

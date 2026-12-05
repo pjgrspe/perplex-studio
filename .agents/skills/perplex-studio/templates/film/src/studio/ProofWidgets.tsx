@@ -1,5 +1,5 @@
 import React from "react";
-import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { interpolate, spring, useCurrentFrame, useVideoConfig } from "@perplex/frames";
 import { WovenZipTag } from "./EditorialChrome";
 import type { BrandTokens, SlideData } from "./types";
 
@@ -674,7 +674,7 @@ export const ProofWidget: React.FC<{
 
     return (
       <ArchitecturalSpecCard
-        title={slide.widgetTitle ?? "Remotion · Code-rendered output"}
+        title={slide.widgetTitle ?? "PERPLEX Render · Code-rendered output"}
         specTag="30 FPS // JSON"
         brand={brand}
         glass={glass}

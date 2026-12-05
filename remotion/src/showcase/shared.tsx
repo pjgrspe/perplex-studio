@@ -1,5 +1,5 @@
 import React from "react";
-import { Easing, interpolate, useCurrentFrame } from "remotion";
+import { Easing, interpolate, useCurrentFrame } from "@perplex/frames";
 
 /** Deterministic PRNG (mulberry32) so generative art renders identically every time. */
 export function prng(seed: number) {

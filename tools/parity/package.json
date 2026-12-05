@@ -1,0 +1,13 @@
+{
+  "name": "perplex-render-parity",
+  "private": true,
+  "description": "Black-box reference renderer for PERPLEX Render parity checks only. Never shipped, never imported by films or the engine.",
+  "type": "module",
+  "devDependencies": {
+    "@remotion/bundler": "4.0.484",
+    "@remotion/renderer": "4.0.484",
+    "remotion": "4.0.484",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  }
+}

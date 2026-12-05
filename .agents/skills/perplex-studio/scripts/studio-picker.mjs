@@ -301,7 +301,7 @@ export const DEFAULT_PROPOSALS = {
   ],
 };
 
-// display = headline face, editorial = accent-word face (this is how the Remotion templates use them).
+// display = headline face, editorial = accent-word face (this is how the film templates use them).
 // Each preset differs in what actually renders, using only the fonts bundled in remotion/public/fonts.
 export const TYPOGRAPHY_PRESETS = {
   "heritage-editorial": {
@@ -2239,7 +2239,7 @@ function buildPosterHtml(dir, pal, opts) {
   const archetype = opts.archetype || "commercial";
   const pol = getCardPolarity(archetype, pal, opts.stylePack || dir.stylePack);
   const dialInfo = DIAL_META[archetype] || DIAL_META.commercial;
-  // Mirror the Remotion renderer: headlines use typography.display, the accent word uses typography.editorial.
+  // Mirror the film templates: headlines use typography.display, the accent word uses typography.editorial.
   const preset = TYPO_PRESETS[opts.typographyPreset] || TYPO_PRESETS["heritage-editorial"];
   const headFont = opts.customTypography?.display || preset.display;
   const accentFont = opts.customTypography?.editorial || preset.editorial;

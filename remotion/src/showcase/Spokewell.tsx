@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, staticFile } from "remotion";
+import { AbsoluteFill, Audio, staticFile } from "@perplex/frames";
 import { Stage3D } from "../studio/Stage3D";
 
 /**

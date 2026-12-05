@@ -36,9 +36,9 @@ export function findRemotionDir(campaignDir, cwd = process.cwd()) {
     path.resolve(campaignDir, "..", "..", "..", "promo-video"),
   ];
 
-  const withCli = candidates.find((dir) =>
-    fs.existsSync(path.join(dir, "node_modules", "@remotion", "cli", "remotion-cli.js"))
-  );
+  // PERPLEX Render bundles films with the project's own esbuild, react and react-dom
+  const ready = (dir) => ["esbuild", "react", "react-dom"].every((m) => fs.existsSync(path.join(dir, "node_modules", m, "package.json")));
+  const withCli = candidates.find((dir) => fs.existsSync(path.join(dir, "package.json")) && ready(dir));
   if (withCli) return { remotionDir: withCli, installed: true };
 
   const withPkg = candidates.find((dir) => fs.existsSync(path.join(dir, "package.json")));
@@ -85,7 +85,7 @@ export function stillFrameFor(durationInFrames, preferred) {
 
 /**
  * Brand logos are written as repo-relative paths (absorb: "public/logo.svg") or paths next to
- * brand.tokens.json, but Remotion's staticFile() only serves files inside <remotion>/public and
+ * brand.tokens.json, but staticFile() only serves files inside <remotion>/public and
  * rejects a "public/" prefix. Copy each local logo into the staged campaign assets and rewrite the
  * token; drop (with a warning) any logo that cannot be found so the render falls back to the wordmark.
  */
@@ -177,7 +177,7 @@ export function runCli(args = process.argv.slice(2)) {
   }
   console.log(`[ok] Campaign validated: ${path.basename(campaignDir)}`);
 
-  // 2. Load campaign data (before touching Remotion, so argument errors surface immediately)
+  // 2. Load campaign data (before rendering anything, so argument errors surface immediately)
   const rawBrand = readJsonFile(brandTokensPath);
   const storyboard = readJsonFile(path.join(campaignDir, "02_storyboard.json"));
   const copy = readJsonFile(path.join(campaignDir, "03_copy.json"));
@@ -189,22 +189,22 @@ export function runCli(args = process.argv.slice(2)) {
     process.exit(2);
   }
 
-  // 3. Locate Remotion project with clear local setup instructions if missing
+  // 3. Locate the film project (remotion/) with clear local setup instructions if missing
   const { remotionDir, installed } = findRemotionDir(campaignDir, process.cwd());
   if (!remotionDir) {
-    console.error("\nRemotion project directory not found in this workspace.");
-    console.error("Set up a local Remotion workspace first, then re-run render-campaign.mjs:");
-    console.error("  1. Set up the workspace: node \"<skill>/scripts/studio-film.mjs\" start");
-    console.error("  2. Install dependencies inside it: `cd remotion && npm install`");
+    console.error("\nFilm project directory (remotion/) not found in this workspace.");
+    console.error("Set it up first, then re-run render-campaign.mjs:");
+    console.error("  node \"<skill>/scripts/studio-film.mjs\" start");
     process.exit(1);
   }
   if (!installed) {
-    console.error(`\nRemotion dependencies are not installed in: ${remotionDir}`);
-    console.error(`Run:  cd "${remotionDir}" && npm install`);
+    console.error(`\nThe film project's dependencies are not installed in: ${remotionDir}`);
+    console.error(`Run:  node "<skill>/scripts/studio-film.mjs" start   (or: cd "${remotionDir}" && npm install)`);
     process.exit(1);
   }
 
-  const remotionCliJs = path.join(remotionDir, "node_modules", "@remotion", "cli", "remotion-cli.js");
+  // PERPLEX Render, our own engine, ships next to this script
+  const engineJs = path.join(path.dirname(fs.realpathSync(fileURLToPath(import.meta.url))), "engine", "render.mjs");
 
   // 4. Stage 04_assets/* into <remotionDir>/public/studio-assets/<campaignId>/
   const srcAssetsDir = path.join(campaignDir, "04_assets");
@@ -257,16 +257,22 @@ export function runCli(args = process.argv.slice(2)) {
 
   const tempPropsDir = fs.mkdtempSync(path.join(os.tmpdir(), "studio-props-"));
 
-  function runRemotion(cliArgs, label) {
+  /** ["still"|"render", entry, compId, out, "--frame=N", "--props=file"] on PERPLEX Render. */
+  function runRender(cliArgs, label) {
     console.log(`\n--> ${label}`);
-    const result = spawnSync(process.execPath, [remotionCliJs, ...cliArgs], {
-      cwd: remotionDir,
-      stdio: "inherit",
-      shell: false,
-    });
+    const [kind, entry, comp, out, ...flags] = cliArgs;
+    const flag = (name) => flags.find((f) => f.startsWith(`--${name}=`))?.slice(name.length + 3);
+    const args = [engineJs, "--entry", path.join(remotionDir, entry), "--comp", comp, "--public", path.join(remotionDir, "public"), "--out", out];
+    if (flag("props")) args.push("--props-file", flag("props"));
+    if (kind === "still") args.push("--only", flag("frame") ?? "0", "--workers", "1");
+    const result = spawnSync(process.execPath, args, { cwd: remotionDir, stdio: kind === "still" ? ["ignore", "ignore", "inherit"] : "inherit", shell: false });
     if (result.status !== 0) {
-      console.error(`Remotion failed during: ${label}`);
+      console.error(`PERPLEX Render failed during: ${label}`);
       process.exit(result.status ?? 1);
+    }
+    if (kind === "still") {
+      // the engine names stills <out>-<frame>.png
+      fs.renameSync(path.join(path.dirname(out), `${path.basename(out, path.extname(out))}-${flag("frame") ?? "0"}.png`), out);
     }
   }
 
@@ -293,7 +299,7 @@ export function runCli(args = process.argv.slice(2)) {
       const num = String(slide.index).padStart(2, "0");
       if (!cardsOnly && !reelOnly) {
         const tmpPng = path.join(tempPropsDir, `scene-${num}.png`);
-        runRemotion(
+        runRender(
           ["still", "src/index.ts", "PerplexLaunch16x9", tmpPng, `--frame=${stillFrameFor(durationInFrames, WIDE_STILL_FRAME)}`, `--props=${propsFile}`, "--log=error"],
           `16:9 Still Scene ${num} (${slide.id})`
         );
@@ -301,7 +307,7 @@ export function runCli(args = process.argv.slice(2)) {
       }
       if (!slidesOnly) {
         const tmpMp4 = path.join(tempPropsDir, `scene-${num}.mp4`);
-        runRemotion(["render", "src/index.ts", "PerplexLaunch16x9", tmpMp4, `--props=${propsFile}`, "--log=error"], `16:9 Video Scene ${num} (${slide.id})`);
+        runRender(["render", "src/index.ts", "PerplexLaunch16x9", tmpMp4, `--props=${propsFile}`, "--log=error"], `16:9 Video Scene ${num} (${slide.id})`);
         const finalMp4 = path.join(videoOutDir, `scene-${num}.mp4`);
         commitRenderedFile(tmpMp4, finalMp4);
         sceneFiles.push(finalMp4);
@@ -340,7 +346,7 @@ export function runCli(args = process.argv.slice(2)) {
       const { propsFile, durationInFrames } = writeSlideProps(`slide-${slide.index}.json`, slide);
       const num = String(slide.index).padStart(2, "0");
       const tmpPng = path.join(tempPropsDir, `slide-${num}.png`);
-      runRemotion(
+      runRender(
         ["still", "src/index.ts", compId, tmpPng, `--frame=${stillFrameFor(durationInFrames, CARD_STILL_FRAME)}`, `--props=${propsFile}`, "--log=error"],
         `PNG Slide ${num} (${slide.id})`
       );
@@ -355,7 +361,7 @@ export function runCli(args = process.argv.slice(2)) {
       const { propsFile } = writeSlideProps(`card-${slide.index}.json`, slide);
       const num = String(slide.index).padStart(2, "0");
       const tmpMp4 = path.join(tempPropsDir, `slide-${num}.mp4`);
-      runRemotion(["render", "src/index.ts", compId, tmpMp4, `--props=${propsFile}`, "--log=error"], `MP4 Animated Card ${num} (${slide.id})`);
+      runRender(["render", "src/index.ts", compId, tmpMp4, `--props=${propsFile}`, "--log=error"], `MP4 Animated Card ${num} (${slide.id})`);
       commitRenderedFile(tmpMp4, path.join(cardsOutDir, `slide-${num}.mp4`));
     }
   }
@@ -378,7 +384,7 @@ export function runCli(args = process.argv.slice(2)) {
       })
     );
     const tmpReel = path.join(tempPropsDir, "reel-9x16.mp4");
-    runRemotion(["render", "src/index.ts", "PerplexReel9x16", tmpReel, `--props=${reelPropsFile}`, "--log=error"], "9:16 Vertical Reel");
+    runRender(["render", "src/index.ts", "PerplexReel9x16", tmpReel, `--props=${reelPropsFile}`, "--log=error"], "9:16 Vertical Reel");
     commitRenderedFile(tmpReel, path.join(outRoot, "reel-9x16.mp4"));
   }
 

@@ -19,11 +19,11 @@ Load this playbook when creating Reels/TikToks (`9:16`), launch trailers (`16:9`
 
 ---
 
-## 2. Physics Curves by Energy Dial (Remotion & CSS/GSAP)
+## 2. Physics Curves by Energy Dial (PERPLEX Render & CSS/GSAP)
 
 Never use raw `linear` interpolation for UI/typography entrances. Always clamp extrapolation (`extrapolateLeft: "clamp", extrapolateRight: "clamp"`):
 
-| Energy Dial | Remotion `spring()` Config | CSS / GSAP Ease | Signature Move |
+| Energy Dial | `spring()` Config (`@perplex/frames`) | CSS / GSAP Ease | Signature Move |
 |---|---|---|---|
 | `editorial` | `{ mass: 1.2, stiffness: 120, damping: 24 }` | `cubic-bezier(0.22, 1, 0.36, 1)` | Slow masked text rise (`18px -> 0`) + 1.03x Ken Burns drift |
 | `commercial` | `{ mass: 0.8, stiffness: 220, damping: 26 }` | `cubic-bezier(0.16, 1, 0.3, 1)` | Crisp clipped-line reveal + clean directional wipe |

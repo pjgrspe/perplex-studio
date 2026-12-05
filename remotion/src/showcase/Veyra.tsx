@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Img, OffthreadVideo, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Img, OffthreadVideo, staticFile, useCurrentFrame } from "@perplex/frames";
 import { FONT, Grain } from "./shared";
 import { blurIn, type FontSpec, GAP, inkUp, layoutStack, type StackPlaced } from "../studio/motion";
 

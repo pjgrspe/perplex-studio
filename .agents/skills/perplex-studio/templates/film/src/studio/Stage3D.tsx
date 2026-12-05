@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef } from "react";
-import { continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "@perplex/frames";
 
 /**
  * A three.js page as a shot. The page sets document.body.dataset.ready = "1" when it can be drawn, then either

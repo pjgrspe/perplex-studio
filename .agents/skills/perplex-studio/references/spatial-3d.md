@@ -34,7 +34,7 @@ Works out-of-the-box with zero binary installs — runs inside drop websites, br
   - Supports interactive smooth damped orbit drag, auto-turntable toggle, camera angle presets (`Hero 3/4`, `Top Spec`, `Macro Rim`), and deterministic `?t=<seconds>` seek mode for frame-accurate video capture.
 - **URL parameters:** `accent`, `bg` (hex, URL-encoded `#` as `%23`), `brand`, `title`, `sub`, `t` (freeze time; the product turns 0.35 rad per unit, so a full turn is `t` 0 → 17.95), `cam=hero|top|macro` (starting preset), `hud=0` (hide all overlay text and controls for clean plates).
 - **In a film:** `<Stage3D src="3d/index.html" query="hud=0&cam=hero" />` from the [film kit](./film-kit.md) renders the page frame by frame, with no capture step.
-- **Clean-plate recipe (large or heavy scenes):** screenshot `index.html?accent=%23F2A93B&bg=%23101214&cam=hero&hud=0&t=<i * 17.95 / N>` for i = 0..N-1 in a headless browser, encode with `ffmpeg -framerate 30 -i f%04d.png -pix_fmt yuv420p turntable.mp4`, and composite in Remotion with `<OffthreadVideo>`.
+- **Clean-plate recipe (large or heavy scenes):** screenshot `index.html?accent=%23F2A93B&bg=%23101214&cam=hero&hud=0&t=<i * 17.95 / N>` for i = 0..N-1 in a headless browser, encode with `ffmpeg -framerate 30 -i f%04d.png -pix_fmt yuv420p turntable.mp4`, and composite in a PERPLEX Render film with `<OffthreadVideo>`.
 - **Performance & Mobile Ergonomics:**
   - Cap `renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))`.
   - Use `ACESFilmicToneMapping` (`toneMappingExposure: 1.05`) for cinematic highlight roll-off.
@@ -55,5 +55,5 @@ First run `detect-engines.mjs` to check `engines.blender.available`. If installe
        --samples 64 --width 1024 --height 1024 --out 04_assets/hero_3d_preview.png
      ```
   2. **Visual Critique:** Open `hero_3d_preview.png` directly with `read_file`, check exposure, rim-light separation, shadow grounding, camera framing, and material roughness.
-  3. **Adjust & Final Production Pass (`256+ samples`, `2160px` or `1920×1080`, Denoise ON):** Re-run headless with final resolution and save into `04_assets/` for Remotion compositing or web hero integration.
+  3. **Adjust & Final Production Pass (`256+ samples`, `2160px` or `1920×1080`, Denoise ON):** Re-run headless with final resolution and save into `04_assets/` for film compositing or web hero integration.
 - **Fallback When Blender Is Not Installed:** Never block the user — build and verify the interactive Three.js PBR studio stage instead, and optionally export crisp high-res PNG frames from headless browser capture.

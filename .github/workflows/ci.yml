@@ -54,14 +54,14 @@ jobs:
           if (-not (Test-Path -LiteralPath (Join-Path $target ".agents\skills\perplex-studio\SKILL.md"))) { throw "skill not installed" }
           if ((Get-ChildItem -LiteralPath (Join-Path $target "content-studio\brand") -Force | Measure-Object).Count -ne 0) { throw "brand dir not empty" }
 
-  remotion-typecheck:
+  film-typecheck:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - name: Typecheck Remotion templates
+      - name: Typecheck film templates (PERPLEX Render)
         working-directory: remotion
         run: |
           npm install --no-audit --no-fund

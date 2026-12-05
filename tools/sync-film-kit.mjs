@@ -1,12 +1,14 @@
 #!/usr/bin/env node
-// The skill ships a copy of part of remotion/ as templates/film, so `npx skills add` users get it too.
-// Edit remotion/, then run this. `npm test` fails if the copy is out of date.
+// The skill ships a copy of part of remotion/ as templates/film, and a copy of engine/ (PERPLEX Render) as
+// scripts/engine, so `npx skills add` users get both. Edit remotion/ or engine/, then run this.
+// `npm test` fails if either copy is out of date.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const KIT = ".agents/skills/perplex-studio/templates/film";
+const ENGINE = ".agents/skills/perplex-studio/scripts/engine";
 const EXAMPLES = ["Tessel", "Pelloway", "Sandlark", "Spokewell", "Oro", "Ferro", "Veyra"];
 const walk = (d) => fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
 
@@ -14,6 +16,7 @@ export function kitFiles() {
   return [
     "remotion/package.json",
     "remotion/tsconfig.json",
+    ...walk("remotion/types"),
     ...walk("remotion/public/fonts"),
     "remotion/src/index.ts",
     "remotion/src/Root.tsx",
@@ -24,35 +27,56 @@ export function kitFiles() {
   ].map((f) => f.slice("remotion/".length));
 }
 
+/** PERPLEX Render as the skill runs it: everything in engine/ but its tests. */
+export function engineFiles() {
+  return walk("engine")
+    .filter((f) => !/\.test\.mjs$/.test(f) && !f.split("/").includes("node_modules"))
+    .map((f) => f.slice("engine/".length))
+    .sort();
+}
+
 const read = (f) => {
   const b = fs.readFileSync(f);
-  return /\.(tsx?|json)$/.test(f) ? Buffer.from(b.toString("utf8").replace(/\r\n/g, "\n")) : b;
+  return /\.(tsx?|json|mjs|js|html|css)$/.test(f) ? Buffer.from(b.toString("utf8").replace(/\r\n/g, "\n")) : b;
 };
 
-/** Kit paths that are missing, different or no longer wanted. */
+function driftOf(want, from, to) {
+  const have = fs.existsSync(path.join(root, to)) ? walk(to).map((f) => f.slice(to.length + 1)) : [];
+  return [
+    ...want.filter((f) => !have.includes(f) || !read(path.join(root, from, f)).equals(read(path.join(root, to, f)))).map((f) => `${to}/${f}`),
+    ...have.filter((f) => !want.includes(f)).map((f) => `${to}/${f}`),
+  ];
+}
+
+/** Kit and engine paths that are missing, different or no longer wanted. */
 export function drift() {
-  const want = kitFiles();
-  const have = fs.existsSync(path.join(root, KIT)) ? walk(KIT).map((f) => f.slice(KIT.length + 1)) : [];
-  return [...want.filter((f) => !have.includes(f) || !read(path.join(root, "remotion", f)).equals(read(path.join(root, KIT, f)))), ...have.filter((f) => !want.includes(f))];
+  return [...driftOf(kitFiles(), "remotion", KIT), ...driftOf(engineFiles(), "engine", ENGINE)];
+}
+
+/** Every file the installers must name for the film kit and the engine (skill-relative). */
+export function installerFiles() {
+  return { engine: engineFiles().map((f) => `scripts/engine/${f}`), kit: kitFiles().map((f) => `templates/film/${f}`) };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  fs.rmSync(path.join(root, KIT), { recursive: true, force: true });
-  for (const f of kitFiles()) {
-    const to = path.join(root, KIT, f);
-    fs.mkdirSync(path.dirname(to), { recursive: true });
-    fs.writeFileSync(to, read(path.join(root, "remotion", f)));
+  for (const [files, from, to] of [[kitFiles(), "remotion", KIT], [engineFiles(), "engine", ENGINE]]) {
+    fs.rmSync(path.join(root, to), { recursive: true, force: true });
+    for (const f of files) {
+      const dest = path.join(root, to, f);
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.writeFileSync(dest, read(path.join(root, from, f)));
+    }
   }
   // the installers name every file
-  const list = kitFiles().map((f) => `templates/film/${f}`);
+  const { engine, kit } = installerFiles();
   for (const [file, end] of [["install.sh", " \\"], ["install.ps1", ","]]) {
     const p = path.join(root, file);
     const src = fs.readFileSync(p, "utf8");
     const eol = src.includes("\r\n") ? "\r\n" : "\n";
-    const lines = src.split(/\r?\n/).filter((l) => !l.includes('"templates/film/'));
-    const at = lines.findIndex((l) => l.includes('"templates/threejs-studio/index.html"'));
-    lines.splice(at, 0, ...list.map((f) => `    "${f}"${end}`));
+    const lines = src.split(/\r?\n/).filter((l) => !l.includes('"templates/film/') && !l.includes('"scripts/engine/'));
+    lines.splice(lines.findIndex((l) => l.includes('"templates/threejs-studio/index.html"')), 0, ...kit.map((f) => `    "${f}"${end}`));
+    lines.splice(lines.findIndex((l) => l.includes('"scripts/studio-film.mjs"')) + 1, 0, ...engine.map((f) => `    "${f}"${end}`));
     fs.writeFileSync(p, lines.join(eol));
   }
-  console.log(`${list.length} files in ${KIT}`);
+  console.log(`${kit.length} files in ${KIT}, ${engine.length} in ${ENGINE}`);
 }

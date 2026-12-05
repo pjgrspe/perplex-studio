@@ -7,7 +7,7 @@ import {
   staticFile,
   useCurrentFrame,
   useVideoConfig,
-} from "remotion";
+} from "@perplex/frames";
 import { FilmGrain } from "./EditorialChrome";
 import type { SingleSlideProps } from "./types";
 

@@ -13,7 +13,7 @@ Design a cohesive, **niche-authentic** slide-by-slide visual system locked to th
    - **Fashion / Editorial Brand Story:** Strong photographic pacing, sculptural display hierarchy, intentional negative space, cohesive lookbook framing.
    - **SaaS / Builder Showcase:** Clear role/step hero titles (`84-92px`) + crisp plain-English takeaway (`30-34px`), real artifact proof, zero wall-of-text jargon.
 2. **One Cohesive Visual World:** Every slide in a campaign MUST belong to the exact same visual shoot and color universe. Never mix clashing art styles or slap fake SVG clip-art stickers on top of real photography.
-3. **Bespoke-in-Code First:** Built-in style packs below are **starting archetypes**, NOT hard cages. When a user's brand calls for a custom layout (e.g., vintage Filipino Christmas poster, skincare bottle grid, minimalist café menu), spec the exact custom template name and visual composition in `02_storyboard.json` so Role 5 (Code Editor) authors it directly in Remotion.
+3. **Bespoke-in-Code First:** Built-in style packs below are **starting archetypes**, NOT hard cages. When a user's brand calls for a custom layout (e.g., vintage Filipino Christmas poster, skincare bottle grid, minimalist café menu), spec the exact custom template name and visual composition in `02_storyboard.json` so Role 5 (Code Editor) authors it directly as a PERPLEX Render film.
 4. **Header & Contrast Hygiene:** Match header text/logo polarity (`headerDark`) to the brightness behind the top edge of every slide's photo, and avoid duplicate logos on centered-monogram CTA slides.
 
 ## Built-In Starter Style Packs (Extend or Author Custom Templates Anytime)

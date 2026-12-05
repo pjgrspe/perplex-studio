@@ -2,7 +2,7 @@
 /**
  * PERPLEX Studio v2 — Environment & Optional Engine Detector (Zero Dependencies)
  *
- * Probes built-in and optional creative engines (Node, FFmpeg/FFprobe, Remotion,
+ * Probes built-in and optional creative engines (Node, FFmpeg/FFprobe, PERPLEX Render film kit,
  * Hyperframes, Blender CLI, Python, and boolean API availability without ever
  * reading or printing secret values).
  *
@@ -67,9 +67,9 @@ export function detectEngines(cwd = process.cwd()) {
     findLocalBinary(cwd, "node_modules/.bin/hyperframes.cmd");
   const python = probePython();
 
-  const remotionPkgPath = path.resolve(cwd, "remotion", "package.json");
-  const remotionModulesPath = path.resolve(cwd, "remotion", "node_modules", "@remotion");
-  const remotionInstalled = fs.existsSync(remotionPkgPath) && fs.existsSync(remotionModulesPath);
+  // the film kit lives in remotion/ (folder name kept for older projects); PERPLEX Render needs esbuild + React there
+  const filmPkgPath = path.resolve(cwd, "remotion", "package.json");
+  const filmInstalled = fs.existsSync(filmPkgPath) && ["esbuild", "react", "react-dom"].every((m) => fs.existsSync(path.resolve(cwd, "remotion", "node_modules", m, "package.json")));
 
   const geminiConfigured = Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim().length > 0);
   const elevenLabsConfigured = Boolean(process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_API_KEY.trim().length > 0);
@@ -81,10 +81,11 @@ export function detectEngines(cwd = process.cwd()) {
       proceduralAudio: { available: true, engine: "studio-sfx.mjs (pure Node WAV)" },
       threeJs3D: { available: true, engine: "templates/threejs-studio (WebGL PBR)" },
       visualCritic: { available: true, engine: "visual-critic.mjs" },
-      remotion: {
-        available: remotionInstalled,
-        projectPresent: fs.existsSync(remotionPkgPath),
-        path: fs.existsSync(remotionPkgPath) ? path.resolve(cwd, "remotion") : null,
+      filmKit: {
+        engine: "PERPLEX Render (scripts/engine)",
+        available: filmInstalled,
+        projectPresent: fs.existsSync(filmPkgPath),
+        path: fs.existsSync(filmPkgPath) ? path.resolve(cwd, "remotion") : null,
       },
       ffmpeg,
       ffprobe,
@@ -128,14 +129,14 @@ export function runCli(argv = process.argv.slice(2)) {
   console.log(`  [OK] Procedural Audio:  ${report.core.proceduralAudio.engine}`);
   console.log(`  [OK] 3D WebGL Stage:    ${report.core.threeJs3D.engine}`);
   console.log(`  [OK] Visual Critic QA:  ${report.core.visualCritic.engine}`);
-  console.log(`  [${report.core.remotion.available ? "OK" : "--"}] Remotion:          ${report.core.remotion.available ? "Installed" : "Not installed (run studio-film.mjs start)"}`);
+  console.log(`  [${report.core.filmKit.available ? "OK" : "--"}] Film kit:          ${report.core.filmKit.available ? "PERPLEX Render ready" : "Not installed (run studio-film.mjs start)"}`);
   console.log(`  [${report.core.ffmpeg.available ? "OK" : "--"}] FFmpeg:            ${report.core.ffmpeg.version || "Not found on PATH"}`);
   console.log(`  [${report.core.ffprobe.available ? "OK" : "--"}] FFprobe:           ${report.core.ffprobe.version || "Not found on PATH"}`);
   console.log("");
   console.log("Optional Pluggable Adapters:");
-  console.log(`  [${report.optionalAdapters.hyperframes.available ? "OK" : "--"}] Hyperframes CLI:   ${report.optionalAdapters.hyperframes.version || "Not installed (uses Remotion fallback)"}`);
+  console.log(`  [${report.optionalAdapters.hyperframes.available ? "OK" : "--"}] Hyperframes CLI:   ${report.optionalAdapters.hyperframes.version || "Not installed (uses PERPLEX Render fallback)"}`);
   console.log(`  [${report.optionalAdapters.blender.available ? "OK" : "--"}] Blender CLI:       ${report.optionalAdapters.blender.version || "Not installed (uses Three.js PBR fallback)"}`);
-  console.log(`  [${report.optionalAdapters.geminiApi.configured ? "OK" : "--"}] Gemini API Key:    ${report.optionalAdapters.geminiApi.configured ? "Configured" : "Not set (uses Remotion/3D fallback)"}`);
+  console.log(`  [${report.optionalAdapters.geminiApi.configured ? "OK" : "--"}] Gemini API Key:    ${report.optionalAdapters.geminiApi.configured ? "Configured" : "Not set (uses PERPLEX Render/3D fallback)"}`);
   console.log(`  [${report.optionalAdapters.elevenLabsApi.configured ? "OK" : "--"}] ElevenLabs Key:    ${report.optionalAdapters.elevenLabsApi.configured ? "Configured" : "Not set (optional voiceover)"}`);
 }
 

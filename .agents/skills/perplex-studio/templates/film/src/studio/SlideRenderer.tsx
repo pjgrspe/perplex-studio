@@ -7,7 +7,7 @@ import {
   staticFile,
   useCurrentFrame,
   useVideoConfig,
-} from "remotion";
+} from "@perplex/frames";
 import {
   BodyText,
   FilmGrain,

@@ -1,5 +1,5 @@
 import React from "react";
-import { Composition, registerRoot } from "remotion";
+import { Composition, registerRoot } from "@perplex/frames";
 
 /** Review sheet for studio-film.mjs check: many frames of one film in a single image, numbered. */
 type Props = { shots: { frame: number; src: string }[]; cols: number; w: number; h: number };

@@ -1,11 +1,11 @@
 import React from "react";
-import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame } from "@perplex/frames";
 import { StudioFontStyles } from "./fonts";
 import { SlideRenderer } from "./SlideRenderer";
 import type { BrandTokens, ReelCampaignProps, SingleSlideProps, SlideData } from "./types";
 
 export const DEFAULT_BRAND_TOKENS: BrandTokens = {
-  // Neutral preview defaults for Remotion Studio only; real renders always pass the user's brand.tokens.json.
+  // Neutral preview defaults for previews only; real renders always pass the user's brand.tokens.json.
   brandName: "Example Studio",
   wordmark: "EXAMPLE STUDIO",
   manifesto: "MAKE THE REAL THING",
@@ -50,7 +50,7 @@ export const DEFAULT_SLIDE: SlideData = {
   template: "cover-hook",
   theme: "dark",
   eyebrow: "CLAUDE CODE · GEMINI · CODEX",
-  pills: ["Strategy", "Brand File", "Remotion"],
+  pills: ["Strategy", "Brand File", "PERPLEX Render"],
   headline: "How to build a content team in code",
   accentWord: "code",
   body: "One brand file. Five agent roles. Zero generic AI slop.",

@@ -65,7 +65,7 @@ Include these sections:
 - **Custom Art-Direction Notes & Anti-References:** Specific instructions and banned aesthetics never to use.
 
 ## 2. `brand.tokens.json` (Machine-Readable Tokens)
-Enforced by `validate-campaign.mjs` + `visual-critic.mjs` and read dynamically by Remotion, Three.js, Blender, and web templates (100% white-label — zero hardcoded brand leaks):
+Enforced by `validate-campaign.mjs` + `visual-critic.mjs` and read dynamically by PERPLEX Render films, Three.js, Blender, and web templates (100% white-label, zero hardcoded brand leaks):
 ```json
 {
   "brandName": "Your Brand",

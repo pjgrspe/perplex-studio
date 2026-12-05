@@ -2,7 +2,7 @@
 
 Load this with [motion-choreography](./motion-choreography.md) for every film, Reel or animated card. Choreography sets the arc, timing budgets and audio. This file sets the *motion language*: how things enter, leave, hand off and land. Primitives live in `remotion/src/studio/motion.tsx` (missing? run `studio-film.mjs start`). Use them instead of hand-rolling `interpolate` for every move. Spacing, fit and type-inside-shapes rules live in [layout-craft](./layout-craft.md).
 
-Distilled from measured launch-film breakdowns (HyperFrames motion doctrine, video-shotcraft shot cards, Remotion's agent skills, Emil Kowalski's choreography rules, Apple's "Don't Blink"). Numbers are at 30fps.
+Distilled from measured launch-film breakdowns (HyperFrames motion doctrine, video-shotcraft shot cards, published motion guides for agents, Emil Kowalski's choreography rules, Apple's "Don't Blink"). Numbers are at 30fps.
 
 ---
 
@@ -76,7 +76,7 @@ One wrapper owns all camera transforms: `camera(t, keys)` + `<Cam>`. The shape i
 | Long holds that should stay alive | `extended`: 87% of the distance in the first 20% of the time, then creeps to the last frame. Use for 2.5s+ moves; start the next move at ~60%. |
 | Linear | Only rotation, progress bars and karaoke sweeps |
 
-Springs come from a damping ratio via `springOf(zeta, stiffness)`. 1.0 never overshoots; 0.7–0.85 reads premium; 0.5–0.6 is a stamp or toy. Remotion's raw default spring is ζ 0.5 and is a generic tell. Only position and size may overshoot, never opacity or colour. No more than two tweens per scene share one ease and duration. Make the slowest scene about 3x slower than the fastest.
+Springs come from a damping ratio via `springOf(zeta, stiffness)`. 1.0 never overshoots; 0.7–0.85 reads premium; 0.5–0.6 is a stamp or toy. The raw default `spring()` (no config) is ζ 0.5 and is a generic tell. Only position and size may overshoot, never opacity or colour. No more than two tweens per scene share one ease and duration. Make the slowest scene about 3x slower than the fastest.
 
 ## 6. Finish
 
@@ -101,7 +101,7 @@ Springs come from a damping ratio via `springOf(zeta, stiffness)`. 1.0 never ove
 - Crossfades between worlds; exits that finish before the cut; entries that start from rest
 - Idle breathing, float or glow pulses on landed titles or UI; slow creep after landing
 - Scale-punch on every beat; the same flash on every snare
-- Bounce on UI, opacity or colour; Remotion's default spring
+- Bounce on UI, opacity or colour; the default `spring()` with no config
 - Full off-screen push-slides; seams that ping-pong direction with no cause; Z-sign flips
 - 20px blur on text; `Math.random()` anywhere in a render
 

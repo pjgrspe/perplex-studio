@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, Easing, staticFile } from "remotion";
+import { AbsoluteFill, Audio, Easing, staticFile } from "@perplex/frames";
 import { FONT } from "./shared";
 import {
   blurIn,

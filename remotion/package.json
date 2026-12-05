@@ -1,17 +1,16 @@
 {
-  "name": "perplex-studio-remotion",
+  "name": "perplex-studio-films",
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "description": "Films for PERPLEX Render. Render and preview with the skill: node <skill>/scripts/studio-film.mjs list | preview <Id> | render <Id>",
   "scripts": {
-    "studio": "remotion studio src/index.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@remotion/cli": "4.0.484",
+    "esbuild": "0.28.1",
     "react": "19.1.0",
-    "react-dom": "19.1.0",
-    "remotion": "4.0.484"
+    "react-dom": "19.1.0"
   },
   "devDependencies": {
     "@types/react": "^19.1.2",

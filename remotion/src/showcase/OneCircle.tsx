@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Img, staticFile, useVideoConfig } from "remotion";
+import { AbsoluteFill, Img, staticFile, useVideoConfig } from "@perplex/frames";
 import { hash01, EASE, ramp, useTime } from "../studio/motion";
 import { Stage3D } from "../studio/Stage3D";
 import { Sky, Speaker } from "./HaloRadio";

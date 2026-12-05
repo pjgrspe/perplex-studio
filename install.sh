@@ -75,6 +75,18 @@ install_skill_to_dir() {
     "scripts/detect-engines.mjs" \
     "scripts/studio-sfx.mjs" \
     "scripts/studio-film.mjs" \
+    "scripts/engine/browser.mjs" \
+    "scripts/engine/bundle.mjs" \
+    "scripts/engine/chrome.mjs" \
+    "scripts/engine/ffmpeg.mjs" \
+    "scripts/engine/frames.mjs" \
+    "scripts/engine/mix.mjs" \
+    "scripts/engine/preview.mjs" \
+    "scripts/engine/render.mjs" \
+    "scripts/engine/runtime/host.tsx" \
+    "scripts/engine/runtime/index.tsx" \
+    "scripts/engine/runtime/math.mjs" \
+    "scripts/engine/server.mjs" \
     "scripts/studio-voice.mjs" \
     "scripts/studio-beat.mjs" \
     "scripts/studio_voice.py" \
@@ -105,6 +117,9 @@ install_skill_to_dir() {
     "templates/voices/wes.wav" \
     "templates/film/package.json" \
     "templates/film/tsconfig.json" \
+    "templates/film/types/perplex-frames/index.d.ts" \
+    "templates/film/types/perplex-frames/math.d.ts" \
+    "templates/film/types/perplex-frames/package.json" \
     "templates/film/public/fonts/IBMPlexMono-400.woff2" \
     "templates/film/public/fonts/IBMPlexMono-500.woff2" \
     "templates/film/public/fonts/IBMPlexMono-600.woff2" \
@@ -191,6 +206,9 @@ if [[ "$SCOPE" == "project" ]]; then
     for rel in \
       "remotion/package.json" \
       "remotion/tsconfig.json" \
+      "remotion/types/perplex-frames/index.d.ts" \
+      "remotion/types/perplex-frames/math.d.ts" \
+      "remotion/types/perplex-frames/package.json" \
       "remotion/public/fonts/InstrumentSerif-400.woff2" \
       "remotion/public/fonts/InstrumentSerif-400i.woff2" \
       "remotion/public/fonts/InterTight-600.woff2" \
@@ -224,12 +242,12 @@ if [[ "$SCOPE" == "project" ]]; then
   echo "  Existing repo? Run '/perplex-studio absorb' (or 'node .agents/skills/perplex-studio/scripts/absorb-brand.mjs . --open-picker') to preserve your brand."
   echo "  New brand?     Run '/perplex-studio init' (or 'node .agents/skills/perplex-studio/scripts/studio-picker.mjs') to lock a fresh direction."
   if [[ "$WITH_REMOTION" == "true" ]]; then
-    echo "  Remotion: run 'cd remotion && npm install' to enable PNG/MP4/Reel/16:9 rendering."
+    echo "  Film kit: run 'node .agents/skills/perplex-studio/scripts/studio-film.mjs start' to enable PNG/MP4/Reel/16:9 rendering with PERPLEX Render."
     if [[ "$FORCE_REMOTION" != "true" ]]; then
       echo "  Existing remotion/ files were preserved. Pass --force-remotion to overwrite them with the latest starter."
     fi
   else
-    echo "  Tip: pass --with-remotion to also install Remotion starter templates."
+    echo "  Tip: pass --with-remotion to also install the film starter templates (the remotion/ folder; rendered by PERPLEX Render)."
   fi
 else
   install_skill_to_dir "$HOME/.gemini/config/skills/$SKILL_NAME"

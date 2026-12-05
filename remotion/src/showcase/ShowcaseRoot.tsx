@@ -1,5 +1,5 @@
 import React from "react";
-import { Composition } from "remotion";
+import { Composition } from "@perplex/frames";
 import { withFonts } from "../studio/fonts";
 import { CIRCLE_FRAMES, LOOP_FRAMES, OneCircle, OneWorld } from "./OneCircle";
 import { WORLD_REEL_FRAMES, WorldReel } from "./WorldReel";

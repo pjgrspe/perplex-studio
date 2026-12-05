@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { AbsoluteFill, Audio, continueRender, delayRender, OffthreadVideo, Sequence, staticFile } from "remotion";
+import { AbsoluteFill, Audio, continueRender, delayRender, OffthreadVideo, Sequence, staticFile } from "@perplex/frames";
 import { blurIn, crashZoom, EASE, inkUp, rackFocus, ramp, shake, SpeedBlur, useTime, waterfall } from "../studio/motion";
 import { Stage3D } from "../studio/Stage3D";
 import { FerroPreview } from "./Ferro";

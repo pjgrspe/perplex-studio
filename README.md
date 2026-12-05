@@ -106,7 +106,7 @@ Run `/perplex-studio` on its own for the full list.
 ## Good to know
 
 - **Free and yours to keep.** Apache 2.0. Use it for clients and commercial work.
-- **Films are made with [Remotion](https://remotion.dev).** It's free for individuals and companies of up to 3 people. Larger companies need their own [Remotion license](https://remotion.dev/license).
+- **Films are rendered by PERPLEX Render, our own engine.** No renderer licence to buy, whatever the size of your company. It needs FFmpeg and a Chrome, Chromium or Edge (or it downloads a headless Chrome when you say yes). Fonts and music samples keep their own open licences.
 - **Nothing is sent anywhere** unless you add an optional paid engine, such as ElevenLabs or an AI video model, with your own key.
 
 <details>

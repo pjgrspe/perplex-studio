@@ -40,6 +40,18 @@ $SkillFiles = @(
     "scripts/detect-engines.mjs",
     "scripts/studio-sfx.mjs",
     "scripts/studio-film.mjs",
+    "scripts/engine/browser.mjs",
+    "scripts/engine/bundle.mjs",
+    "scripts/engine/chrome.mjs",
+    "scripts/engine/ffmpeg.mjs",
+    "scripts/engine/frames.mjs",
+    "scripts/engine/mix.mjs",
+    "scripts/engine/preview.mjs",
+    "scripts/engine/render.mjs",
+    "scripts/engine/runtime/host.tsx",
+    "scripts/engine/runtime/index.tsx",
+    "scripts/engine/runtime/math.mjs",
+    "scripts/engine/server.mjs",
     "scripts/studio-voice.mjs",
     "scripts/studio-beat.mjs",
     "scripts/studio_voice.py",
@@ -70,6 +82,9 @@ $SkillFiles = @(
     "templates/voices/wes.wav",
     "templates/film/package.json",
     "templates/film/tsconfig.json",
+    "templates/film/types/perplex-frames/index.d.ts",
+    "templates/film/types/perplex-frames/math.d.ts",
+    "templates/film/types/perplex-frames/package.json",
     "templates/film/public/fonts/IBMPlexMono-400.woff2",
     "templates/film/public/fonts/IBMPlexMono-500.woff2",
     "templates/film/public/fonts/IBMPlexMono-600.woff2",
@@ -132,6 +147,9 @@ $SkillFiles = @(
 $RemotionFiles = @(
     "remotion/package.json",
     "remotion/tsconfig.json",
+    "remotion/types/perplex-frames/index.d.ts",
+    "remotion/types/perplex-frames/math.d.ts",
+    "remotion/types/perplex-frames/package.json",
     "remotion/public/fonts/InstrumentSerif-400.woff2",
     "remotion/public/fonts/InstrumentSerif-400i.woff2",
     "remotion/public/fonts/InterTight-600.woff2",
@@ -248,12 +266,12 @@ if ($Scope -eq "Project") {
     Write-Host "  Existing repo? Run '/perplex-studio absorb' (or 'node .agents/skills/perplex-studio/scripts/absorb-brand.mjs . --open-picker') to preserve your brand."
     Write-Host "  New brand?     Run '/perplex-studio init' (or 'node .agents/skills/perplex-studio/scripts/studio-picker.mjs') to lock a fresh direction."
     if ($WithRemotion) {
-        Write-Host "  Remotion: run 'cd remotion && npm install' to enable PNG/MP4/Reel/16:9 rendering."
+        Write-Host "  Film kit: run 'node .agents/skills/perplex-studio/scripts/studio-film.mjs start' to enable PNG/MP4/Reel/16:9 rendering with PERPLEX Render."
         if (-not $ForceRemotion) {
             Write-Host "  Existing remotion/ files were preserved. Pass -ForceRemotion to overwrite them with the latest starter."
         }
     } else {
-        Write-Host "  Tip: pass -WithRemotion (or set PERPLEX_WITH_REMOTION=1) to also install Remotion starter templates."
+        Write-Host "  Tip: pass -WithRemotion (or set PERPLEX_WITH_REMOTION=1) to also install the film starter templates (the remotion/ folder; rendered by PERPLEX Render)."
     }
 } else {
     $agySkillDir = Join-Path $HOME ".gemini\config\skills\$SkillName"
