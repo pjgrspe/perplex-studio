@@ -122,6 +122,10 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   .now { bottom: 20px; font-size: 16px; }
   .what { font-size: 15px; padding: 9px 15px; }
   .dial { gap: 8px; }
+  .dots, .what .long { display: none; }
+  /* each world fades into its own colour above the headline, so the type always sits on a clean ground */
+  .worlds { transform-origin: 0 0; }
+  .open { background: var(--bg, #000); transition: background-color 0.45s; }
   .phone { display: inline-flex; }
   .desk { display: none; }
   .how, .think { grid-template-columns: minmax(0, 1fr); }
@@ -242,6 +246,8 @@ const WORLDS = [
   ["#f5f4ef", "#0b0b0b", "PERPLEX Studio", "our mark", ""],
 ];
 const SPACE = ["#f5f4ef", "#0b0b0b"];
+// the plain colour each world fades into on phones, picked from the bottom of its picture
+const GROUND = ["#000000", "#2b1b14", "#0a0a0a", "#1c3a2b", "#eeebe4", "#86d8b1", "#f3ebdc", "#3b1236", "#0b0b0b"];
 const N = WORLDS.length + 1; // with Earth first
 const RIP = 0.8; // seconds for a world to grow out of the circle
 const HOLD = (k) => (k === 0 ? 4.2 : 2.8); // seconds each one stays when nobody is touching
@@ -249,6 +255,19 @@ const open = $(".open"), stage = $(".worlds"), sky = $(".worlds canvas"), dial =
 const tall = matchMedia("(max-aspect-ratio: 4/5), (max-width: 760px)");
 let globe = null, lon = 0.35, spin = 0, at = 0, layer = sky, anim = null, idle = 0, paused = 0, visible = true, bend = 0;
 import("./globe.js").then((m) => { globe = m.makeGlobe(sky); }).catch(() => {}).finally(() => { if (!globe) { sky.remove(); show(1, 0); } });
+
+/* On phones the pictures shrink so the circle fits between the logo and the headline,
+   and everything around it fades into the world's own colour. Returns where it ends up on screen. */
+function fit(c) {
+  if (!tall.matches) { stage.style.transform = stage.style.maskImage = stage.style.webkitMaskImage = ""; return c; }
+  const top = $("header").offsetHeight + 4, bottom = $(".say").offsetTop - 18;
+  const r = Math.min(c.r, open.clientWidth * 0.37, (bottom - top) / 2);
+  const k = r / c.r, x = open.clientWidth / 2, y = (top + bottom) / 2;
+  stage.style.transform = `translate(${(x - c.x * k).toFixed(1)}px, ${(y - c.y * k).toFixed(1)}px) scale(${k.toFixed(4)})`;
+  const m = `radial-gradient(circle at ${c.x.toFixed(0)}px ${c.y.toFixed(0)}px, #000 ${(c.r * 1.12).toFixed(0)}px, transparent ${(c.r * 1.75).toFixed(0)}px)`;
+  stage.style.maskImage = stage.style.webkitMaskImage = m;
+  return { x, y, r };
+}
 
 /* where the circle sits, from the numbers the film was made with */
 function spot() {
@@ -264,9 +283,10 @@ function dress(k) {
   const w = k === 0 ? SPACE : WORLDS[k - 1], pale = tall.matches && w[5];
   open.style.setProperty("--ink", pale ? w[5] : w[0]);
   open.style.setProperty("--on", pale ? w[6] : w[1]);
+  open.style.setProperty("--bg", GROUND[k]);
   const link = k > 0 && w[4];
   if (k === 0) label.textContent = "Swipe to see what the studio made";
-  else label.innerHTML = `<b>${w[2]}</b> · ${w[3]}${link ? ' <span class="go">Watch</span>' : ""} <span class="n">${k}/${N - 1}</span>`;
+  else label.innerHTML = `<b>${w[2]}</b><span class="long"> · ${w[3]}</span>${link ? ' <span class="go">Watch</span>' : ""} <span class="n">${k}/${N - 1}</span>`;
   open.classList.toggle("on", k > 0);
   what.toggleAttribute("href", Boolean(link));
   if (link) what.href = link.endsWith("/") ? link : "#work";
@@ -316,7 +336,8 @@ function frame(t) {
     paused = Math.max(0, paused - dt);
     if (!held && !anim && !paused && !document.hidden) { idle += dt; if (idle > HOLD(at)) { idle = 0; show(at + 1, 1); } } else idle = 0;
     type(t);
-    Object.assign(dial.style, { left: `${c.x}px`, top: `${tall.matches ? c.y + c.r * 0.42 : Math.min(open.clientHeight - 64, c.y + c.r + 22)}px` });
+    const v = fit(c);
+    Object.assign(dial.style, { left: `${v.x}px`, top: `${tall.matches ? v.y + v.r * 0.6 : Math.min(open.clientHeight - 64, v.y + v.r + 22)}px` });
   }
   requestAnimationFrame(frame);
 }

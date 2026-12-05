@@ -15,6 +15,8 @@ const git = (args, env = {}) => execFileSync("git", args, { cwd: root, encoding:
 
 /** Kept off main. Must match the "site media" block in .gitignore. */
 const HEAVY = [
+  "remotion/public/showcase/earth/earth-day.webp",
+  "remotion/public/showcase/earth/earth-data.webp",
   "docs/earth-day.webp",
   "docs/earth-data.webp",
   "remotion/public/showcase/circle",

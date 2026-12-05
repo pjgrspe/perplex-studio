@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- The site's Earth as a film shot: window.draw(seconds). Copy of docs/globe.js beside it. -->
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{width:100%;height:100%;display:block}</style>
+<canvas></canvas>
+<script type="module">
+import { makeGlobe } from "./globe.js";
+const c = document.querySelector("canvas"), q = new URLSearchParams(location.search);
+const g = makeGlobe(c);
+const [x, y, r] = (q.get("spot") || "0.5,0.35,0.33").split(",").map(Number);
+window.draw = (t) => {
+  const w = innerWidth, h = innerHeight;
+  g.draw({ x: w * x, y: h * y, r: w * r, lon: 0.35 - 0.22 * t, lat: 0.28, time: t, instant: true });
+  c.getContext("webgl2").readPixels(0, 0, 1, 1, 6408, 5121, new Uint8Array(4));
+};
+const wait = () => (g.loaded ? (window.draw(0), (document.body.dataset.ready = "1")) : requestAnimationFrame(wait));
+wait();
+</script>

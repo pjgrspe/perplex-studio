@@ -94,12 +94,12 @@ export function makeGlobe(canvas, base = "") {
   gl.uniform1i(u.data, 1);
   return {
     get loaded() { return got === 2; },
-    draw({ x, y, r, lon, lat, time }) {
+    draw({ x, y, r, lon, lat, time, instant = false }) {
       const dpr = Math.min(devicePixelRatio || 1, 2);
       const w = Math.round(canvas.clientWidth * dpr);
       const h = Math.round(canvas.clientHeight * dpr);
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
-      if (got === 2) shown += (1 - shown) * 0.06;
+      if (got === 2) shown = instant ? 1 : shown + (1 - shown) * 0.06;
       gl.uniform2f(u.res, w, h);
       gl.uniform2f(u.mid, x * dpr, y * dpr);
       gl.uniform1f(u.rad, r * dpr);
