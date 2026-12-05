@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #FFE6CC; }
+svg { position: absolute; left: 0; top: 0; }
+.sun { position: absolute; left: 760px; top: 150px; width: 200px; height: 200px; border-radius: 50%; background: #FFB347; animation: pulse 6s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.05); } }
+.water { position: absolute; left: 0; right: 0; top: 1180px; bottom: 0; background: #1C8A92; overflow: hidden; }
+.ripple { position: absolute; height: 8px; border-radius: 4px; background: #BFF1EE; animation: drift 7s linear infinite; }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(-160px); } }
+.boat { position: absolute; top: 1090px; animation: cross 12s ease-in-out infinite alternate; }
+.boat svg { position: static; animation: bob 2.4s ease-in-out infinite; }
+@keyframes cross { from { left: 60px; } to { left: 620px; } }
+@keyframes bob { 50% { transform: translateY(8px) rotate(-1.2deg); } }
+.head { position: absolute; left: 80px; right: 80px; top: 1300px; margin: 0; font-family: "Arial Black", "Segoe UI Black", Impact, sans-serif; font-size: 118px; line-height: .95; letter-spacing: -.03em; color: #FFF7EC; }
+.head span { color: #FFD23F; }
+.sub { position: absolute; left: 80px; top: 1660px; font-family: "Segoe UI", Arial, sans-serif; font-weight: 600; font-size: 40px; color: #E6FFFB; }
+.chip { position: absolute; left: 80px; top: 1750px; font-family: "Arial Black", "Segoe UI Black", sans-serif; font-size: 34px; background: #FF5A4E; color: #FFF7EC; padding: 18px 30px; border-radius: 999px; }
+.logo { position: absolute; left: 80px; top: 96px; font-family: "Arial Black", "Segoe UI Black", sans-serif; font-size: 44px; color: #1C5A60; letter-spacing: -.02em; }
+</style>
+<script>/* film copy: seeded Math.random so every render draws the same stars and ripples */(()=>{let s=7;Math.random=()=>{s=(s*16807)%2147483647;return (s-1)/2147483646;};})();</script>
+</head>
+<body>
+<div class="sun"></div>
+<div class="logo">wrenwater</div>
+<svg width="1080" height="1200" viewBox="0 0 1080 1200">
+  <!-- the hillside of painted terraces above the harbour -->
+  <path d="M0 520 C 260 430, 560 470, 1080 380 V1200 H0z" fill="#9BCB8C" />
+  <g id="houses"></g>
+  <path d="M0 1120 H1080 V1200 H0z" fill="#E7B98A" />
+  <path d="M0 1150 H1080" stroke="#C9935F" stroke-width="6" />
+</svg>
+<div class="water" id="water"></div>
+<div class="boat">
+  <svg width="360" height="120" viewBox="0 0 360 120">
+    <path d="M10 70h340l-34 38H48z" fill="#FF5A4E" />
+    <path d="M10 70h340l-6 9H16z" fill="#FFF7EC" />
+    <rect x="80" y="22" width="200" height="48" rx="14" fill="#FFF7EC" />
+    <rect x="96" y="32" width="40" height="26" rx="6" fill="#1C8A92" />
+    <rect x="146" y="32" width="40" height="26" rx="6" fill="#1C8A92" />
+    <rect x="196" y="32" width="40" height="26" rx="6" fill="#1C8A92" />
+    <rect x="74" y="14" width="212" height="10" rx="5" fill="#1C5A60" />
+  </svg>
+</div>
+<h1 class="head">Cross the harbour for <span>£3.</span></h1>
+<div class="sub">Every 20 minutes, 8am to 8pm.</div>
+<div class="chip">Wave us down at any stop</div>
+<script>
+const colors = ["#FF8FA3", "#FFD23F", "#7FC8F8", "#B8F2C9", "#FFB347", "#C3A6FF", "#FF6F61", "#9EE7E3", "#FFF1A8"];
+const g = document.getElementById("houses");
+const NS = "http://www.w3.org/2000/svg";
+const rows = [[560, 96, 130], [700, 104, 150], [850, 112, 170], [990, 120, 140]];
+let c = 0;
+rows.forEach(([y, w, h], r) => {
+  for (let x = -40 + r * 30; x < 1100; x += w + 6) {
+    const yy = y - (x / 1080) * 90 + (r === 0 ? 0 : 0);
+    const rect = document.createElementNS(NS, "rect");
+    rect.setAttribute("x", x); rect.setAttribute("y", yy); rect.setAttribute("width", w); rect.setAttribute("height", h);
+    rect.setAttribute("fill", colors[c++ % colors.length]);
+    g.appendChild(rect);
+    const roof = document.createElementNS(NS, "rect");
+    roof.setAttribute("x", x - 4); roof.setAttribute("y", yy - 10); roof.setAttribute("width", w + 8); roof.setAttribute("height", 12);
+    roof.setAttribute("fill", "#5B4B49");
+    g.appendChild(roof);
+    for (const [wx, wy] of [[18, 28], [w - 44, 28], [18, 78], [w - 44, 78]]) {
+      if (wy + 36 > h) continue;
+      const win = document.createElementNS(NS, "rect");
+      win.setAttribute("x", x + wx); win.setAttribute("y", yy + wy); win.setAttribute("width", 26); win.setAttribute("height", 34);
+      win.setAttribute("fill", "#FFF7EC"); win.setAttribute("opacity", ".9");
+      g.appendChild(win);
+    }
+  }
+});
+const w = document.getElementById("water");
+for (let i = 0; i < 40; i++) {
+  const r = document.createElement("i");
+  r.className = "ripple";
+  r.style.left = Math.random() * 1240 + "px";
+  r.style.top = 30 + Math.random() * 700 + "px";
+  r.style.width = 40 + Math.random() * 90 + "px";
+  r.style.opacity = String(0.35 + Math.random() * 0.5);
+  r.style.animationDelay = -Math.random() * 7 + "s";
+  w.appendChild(r);
+}
+</script>
+<script>/* film copy: PERPLEX Render asks for each frame; every CSS animation is seeked to that time */
+window.draw = (sec) => { document.getAnimations().forEach((a) => { a.pause(); a.currentTime = sec * 1000; }); if (window.__tick) window.__tick(sec); document.body.getBoundingClientRect(); };
+document.fonts.ready.then(() => { document.body.dataset.ready = "1"; });
+</script>
+</body>
+</html>

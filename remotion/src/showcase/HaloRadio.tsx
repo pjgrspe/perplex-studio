@@ -409,7 +409,8 @@ const Cascade: React.FC<{ t: number; at: number; items: { text: string; role: Ro
   );
 };
 
-export const HaloReel: React.FC<{ muted?: boolean }> = ({ muted = false }) => {
+/** clean: no TV texture (static, scanlines). For quoting a shot of this Reel inside another film, where the texture reads as a glitch. */
+export const HaloReel: React.FC<{ muted?: boolean; clean?: boolean }> = ({ muted = false, clean = false }) => {
   const t = useCurrentFrame();
 
   // ── HOOK: tight on the dial, pull back to the product. Station locks at b3.4.
@@ -674,8 +675,8 @@ export const HaloReel: React.FC<{ muted?: boolean }> = ({ muted = false }) => {
         <LeakOverlay e={leak.e} sweep={leak.sweep} w={1080} h={1920} colors={[H.magenta, "#ff5a1f", H.amber]} />
       </AbsoluteFill>
 
-      <Static opacity={Math.max(inHook ? staticAmt : 0.06, outro * 0.95)} id="reel-static" />
-      <Scanlines opacity={0.16} />
+      {clean ? null : <Static opacity={Math.max(inHook ? staticAmt : 0.06, outro * 0.95)} id="reel-static" />}
+      {clean ? null : <Scanlines opacity={0.16} />}
       <Grain opacity={0.13} />
       {muted ? null : <Audio src={staticFile("showcase/halo/soundtrack.wav")} />}
     </AbsoluteFill>

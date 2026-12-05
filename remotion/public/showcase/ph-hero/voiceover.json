@@ -1,0 +1,12 @@
+{
+  "bpm": 150,
+  "lines": [
+    { "atBeat": 0.5, "text": "Give your AI agent a design studio." },
+    { "atBeat": 9, "text": "It asks what only you know." },
+    { "atBeat": 25, "text": "Then it shows you the real thing." },
+    { "atBeat": 41, "text": "It builds it, scores it, and checks its own work." },
+    { "atBeat": 64.5, "text": "Five lines. Twenty-six minutes." },
+    { "atBeat": 80.5, "text": "Films. Reels. Posters. For any business." },
+    { "atBeat": 105, "text": "Free. For everyone." }
+  ]
+}

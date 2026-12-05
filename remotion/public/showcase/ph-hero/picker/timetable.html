@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #F2EFE6; color: #111; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.top { position: absolute; left: 80px; right: 80px; top: 96px; display: flex; justify-content: space-between; align-items: center; font-size: 34px; font-weight: 700; }
+.top .badge { font-size: 26px; font-weight: 700; background: #111; color: #F2EFE6; padding: 12px 20px; border-radius: 999px; }
+.rule { position: absolute; left: 80px; right: 80px; height: 6px; background: #111; }
+.price { position: absolute; left: 62px; top: 250px; font-size: 600px; font-weight: 800; line-height: .82; letter-spacing: -.06em; }
+.price sup { font-size: 0; }
+.line { position: absolute; left: 80px; top: 790px; font-size: 76px; font-weight: 700; line-height: 1.02; letter-spacing: -.02em; }
+.line span { background: #FFC700; padding: 0 10px; margin-left: -10px; }
+.route { position: absolute; left: 80px; right: 80px; top: 1060px; height: 150px; }
+.route .track { position: absolute; left: 0; right: 0; top: 40px; height: 8px; background: #111; }
+.route .stop { position: absolute; top: 28px; width: 32px; height: 32px; margin-left: -16px; border-radius: 50%; background: #F2EFE6; border: 8px solid #111; box-sizing: border-box; }
+.route .lbl { position: absolute; top: 84px; font-size: 22px; font-weight: 700; width: 200px; margin-left: -100px; text-align: center; }
+.route .boat { position: absolute; top: 14px; width: 84px; height: 60px; margin-left: -42px; animation: run 9s cubic-bezier(.6,0,.4,1) infinite; }
+@keyframes run { 0%, 8% { left: 0%; } 46%, 54% { left: 100%; } 92%, 100% { left: 0%; } }
+.board { position: absolute; left: 80px; right: 80px; top: 1290px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.board div { font-size: 46px; font-weight: 700; font-variant-numeric: tabular-nums; padding: 20px 0; text-align: center; border: 4px solid #111; transition: background .3s; }
+.board div.on { background: #FFC700; }
+.foot { position: absolute; left: 80px; right: 80px; bottom: 110px; display: flex; justify-content: space-between; font-size: 30px; font-weight: 700; }
+</style>
+<script>/* film copy: seeded Math.random so every render draws the same stars and ripples */(()=>{let s=7;Math.random=()=>{s=(s*16807)%2147483647;return (s-1)/2147483646;};})();</script>
+</head>
+<body>
+<div class="top"><span>Wrenwater</span><span class="badge">Every 20 min</span></div>
+<div class="rule" style="top: 180px"></div>
+<div class="price">£3</div>
+<div class="line">a ride across<br /><span>Bristol harbour.</span></div>
+<div class="route">
+  <div class="track"></div>
+  <div class="stop" style="left:0%"></div><div class="lbl" style="left:0%; margin-left:-16px; text-align:left">Temple Quay</div>
+  <div class="stop" style="left:33%"></div><div class="lbl" style="left:33%">Castle Park</div>
+  <div class="stop" style="left:66%"></div><div class="lbl" style="left:66%">Harbourside</div>
+  <div class="stop" style="left:100%"></div><div class="lbl" style="left:100%; margin-left:-184px; text-align:right">Hotwells</div>
+  <svg class="boat" viewBox="0 0 84 60"><path d="M4 34h76l-10 18H14z" fill="#111" /><rect x="22" y="12" width="40" height="22" rx="5" fill="#FFC700" stroke="#111" stroke-width="5" /></svg>
+</div>
+<div class="board" id="board"></div>
+<div class="rule" style="bottom: 190px"></div>
+<div class="foot"><span>8am to 8pm, seven days</span><span>Tap on, step aboard</span></div>
+<script>
+const b = document.getElementById("board");
+const times = [];
+for (let m = 8 * 60; m <= 11 * 60 + 40; m += 20) times.push(String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"));
+const cells = times.map((t) => { const d = document.createElement("div"); d.textContent = t; b.appendChild(d); return d; });
+let k = 0;
+cells[0].className = "on";
+window.__tick = (sec) => { cells[k].className = ""; k = Math.floor(sec / 0.9) % cells.length; cells[k].className = "on"; };
+</script>
+<script>/* film copy: PERPLEX Render asks for each frame; every CSS animation is seeked to that time */
+window.draw = (sec) => { document.getAnimations().forEach((a) => { a.pause(); a.currentTime = sec * 1000; }); if (window.__tick) window.__tick(sec); document.body.getBoundingClientRect(); };
+document.fonts.ready.then(() => { document.body.dataset.ready = "1"; });
+</script>
+</body>
+</html>

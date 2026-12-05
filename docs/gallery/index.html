@@ -1,358 +1,499 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PERPLEX Studio — Gallery</title>
-  <meta name="description" content="Five fictional brands, every pixel rendered by code: films on our own engine, Three.js product renders, riso posters, generative print and a synthesized soundtrack." />
-  <style>
-    @font-face { font-family: "Instrument Serif"; src: url("fonts/InstrumentSerif-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-    @font-face { font-family: "Instrument Serif"; src: url("fonts/InstrumentSerif-400i.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
-    @font-face { font-family: "Inter Tight"; src: url("fonts/InterTight-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-    @font-face { font-family: "Inter"; src: url("fonts/Inter-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-    @font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gallery: PERPLEX Studio</title>
+<meta name="description" content="Reels, launch films, posters, carousels, explainers and a website for fictional businesses, each made by an AI agent with PERPLEX Studio. Free.">
+<meta property="og:title" content="The PERPLEX Studio gallery">
+<meta property="og:description" content="Real jobs for made-up businesses, each made by an AI agent with PERPLEX Studio.">
+<meta property="og:image" content="https://perplextheworld.com/gallery/media/circle-share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" href="../icon.png">
+<link rel="preload" href="../archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Same system as the main site (docs/index.html): ink, paper, lime, Archivo. */
+@font-face { font-family: Archivo; src: url(../archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+:root { --black: #0b0b0b; --paper: #f5f4ef; --grey: #66645d; --dim: #a5a297; --pad: clamp(20px, 5vw, 96px); --h: clamp(340px, 64vh, 620px); }
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html, body { overflow-x: clip; }
+body { font: 400 18px/1.5 Archivo, "Helvetica Neue", Arial, sans-serif; color: var(--black); background: var(--paper); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-underline-offset: 4px; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+h1, h2 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.045em; line-height: 0.9; text-wrap: balance; }
+h2 { font-size: clamp(min(44px, 10.8vw), 7vw, 128px); }
+h3 { font-weight: 700; font-size: clamp(24px, 2.1vw, 34px); letter-spacing: -0.02em; line-height: 1.12; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 60px; padding: 0 32px; border-radius: 30px; border: 0; font-weight: 650; font-size: 19px; text-decoration: none; background: var(--black); color: var(--paper); }
+.kick { font-weight: 800; font-size: clamp(15px, 1.1vw, 19px); letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 1.1em; }
+[hidden] { display: none !important; }
 
-    :root {
-      --bg: #0d0d0c;
-      --panel: #161614;
-      --line: #2a2926;
-      --fg: #efece5;
-      --muted: #8d8a82;
-      --serif: "Instrument Serif", Georgia, serif;
-      --display: "Inter Tight", "Inter", system-ui, sans-serif;
-      --sans: "Inter", system-ui, sans-serif;
-      --mono: "IBM Plex Mono", ui-monospace, monospace;
-      --pad: clamp(20px, 4vw, 64px);
-    }
-    * { box-sizing: border-box; }
-    html { background: var(--bg); color: var(--fg); }
-    body { margin: 0; font-family: var(--sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
-    a { color: inherit; }
-    img, video { display: block; width: 100%; height: auto; }
+/* opening: same header as the main site, on ink */
+.top { background: var(--black); color: var(--paper); }
+header { display: flex; align-items: center; gap: 30px; padding: 26px var(--pad); font-weight: 600; }
+header a { text-decoration: none; }
+header a:hover { text-decoration: underline; }
+.logo { margin-right: 14px; display: block; width: 92px; height: 39px; background: currentColor; -webkit-mask: url(../logo.webp) center / contain no-repeat; mask: url(../logo.webp) center / contain no-repeat; }
+.say { padding: clamp(40px, 6vw, 110px) var(--pad) clamp(72px, 8vw, 140px); display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(40px, 5vw, 96px); align-items: center; }
+.say > * { min-width: 0; }
+h1 { font-size: min(4.6vw, 11vh); margin-left: -0.05em; text-transform: uppercase; font-stretch: 100%; letter-spacing: -0.035em; line-height: 0.88; }
+h1 > span { display: block; white-space: nowrap; }
+.say p { font-size: clamp(18px, 1.35vw, 24px); line-height: 1.38; font-weight: 550; max-width: 27em; margin: 1.3em 0 1.4em; }
+.top .btn { background: var(--paper); color: var(--black); }
+.honest { color: var(--dim); font-weight: 600; font-size: 16px; margin-top: 18px; }
 
-    .mono { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
-    .wrap { max-width: 1480px; margin: 0 auto; padding: 0 var(--pad); }
+section { padding: clamp(84px, 10vw, 180px) var(--pad); }
 
-    /* ---------- hero ---------- */
-    header.top { display: flex; justify-content: space-between; align-items: center; padding: 28px 0; border-bottom: 1px solid var(--line); }
-    header.top nav { display: flex; gap: 22px; flex-wrap: wrap; }
-    header.top nav a { text-decoration: none; color: var(--muted); }
-    header.top nav a:hover, header.top nav a:focus-visible { color: var(--fg); }
-    .hero { padding: clamp(56px, 10vw, 140px) 0 clamp(40px, 6vw, 80px); }
-    .hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(54px, 9.4vw, 152px); line-height: 0.92; letter-spacing: -0.02em; margin: 0; max-width: 12ch; }
-    .hero h1 em { color: #f2a93b; }
-    .hero p { max-width: 56ch; color: var(--muted); font-size: clamp(16px, 1.4vw, 19px); margin: 32px 0 0; }
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); margin-top: clamp(40px, 6vw, 72px); }
-    .stats div { padding: 22px 0 0; }
-    .stats div + div { padding-left: 22px; border-left: 1px solid var(--line); }
-    .stats b { display: block; font-family: var(--display); font-size: clamp(32px, 4vw, 56px); letter-spacing: -0.04em; line-height: 1; }
-    .stats span { color: var(--muted); }
+/* the work */
+.work { background: var(--black); color: var(--paper); padding-top: 0; }
+.feature .cap { font-size: 15px; }
+.feature .film { width: 100%; }
+.strip { display: block; width: 100%; height: auto; margin-top: clamp(12px, 1.4vw, 24px); border-radius: 10px; background: #1a1a1a; }
+.kinds { display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 17px; font-weight: 600; padding: 26px 0; border-top: 1px solid #2a2a28; border-bottom: 1px solid #2a2a28; margin-bottom: clamp(72px, 8vw, 140px); }
+.kinds span { color: var(--dim); margin-right: 4px; }
+.kinds a { text-decoration: none; }
+.kinds a:hover { text-decoration: underline; }
 
-    /* ---------- brand sections ---------- */
-    section.brand { padding: clamp(56px, 8vw, 110px) 0 0; }
-    .brand-head { display: grid; grid-template-columns: 80px 1fr auto; gap: 24px; align-items: end; padding-bottom: 22px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
-    .brand-head .idx { color: var(--muted); align-self: start; padding-top: 14px; }
-    .brand-head h2 { font-family: var(--display); font-weight: 700; font-size: clamp(34px, 4.6vw, 68px); letter-spacing: -0.045em; line-height: 0.95; margin: 0; }
-    .brand-head h2 em { font-family: var(--serif); font-weight: 400; font-style: italic; letter-spacing: -0.01em; color: var(--muted); }
-    .brand-head p { margin: 10px 0 0; color: var(--muted); max-width: 64ch; }
-    .meta { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
-    .chip { border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
-    .swatches { display: flex; gap: 6px; }
-    .swatches i { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12); }
+/* one business: the brief, then what was delivered */
+.case { display: grid; grid-template-columns: clamp(300px, 29vw, 460px) minmax(0, 1fr); align-items: start; gap: clamp(28px, 3vw, 56px) clamp(32px, 4.4vw, 80px); margin-bottom: clamp(96px, 11vw, 180px); scroll-margin-top: 24px; }
+.brief, .media { min-width: 0; }
+.media { max-width: calc(var(--h) * var(--sum)); display: grid; gap: clamp(20px, 2vw, 32px); }
+.case.wide { grid-template-columns: minmax(0, 1fr); }
+.case.wide .brief { display: grid; grid-template-columns: clamp(300px, 29vw, 460px) minmax(0, 1fr); column-gap: clamp(32px, 4.4vw, 80px); align-items: start; }
+.case.wide .brief > .head { grid-row: 1 / span 6; }
+.case.wide .brief > :not(.head) { grid-column: 2; }
+.case.wide .brief > .job { margin-top: 0; }
+.case.wide .media { max-width: none; }
+.brief .kick { color: #d4ff3a; margin-bottom: 0.9em; }
+.brief h3 { font-size: clamp(34px, 3.4vw, 56px); font-weight: 800; font-stretch: 112%; letter-spacing: -0.04em; line-height: 0.95; }
+.brief .biz { margin-top: 10px; font-weight: 600; font-size: clamp(18px, 1.35vw, 22px); }
+.brief .job { margin-top: 18px; color: var(--dim); max-width: 30em; }
+.brief .job b { color: var(--paper); font-weight: 650; }
+.brief ul { list-style: none; padding: 0; margin-top: 22px; display: grid; gap: 0; max-width: 30em; }
+.brief li { padding: 10px 0; border-top: 1px solid #2a2a28; font-weight: 600; font-size: 16px; display: flex; justify-content: space-between; gap: 16px; }
+.brief li span { color: var(--dim); font-weight: 500; text-align: right; }
+.credit { margin-top: 22px; color: var(--dim); font-size: 15px; max-width: 32em; }
+.credit b { color: var(--paper); font-weight: 650; }
+.brief .btn { margin-top: 26px; min-height: 52px; padding: 0 26px; font-size: 17px; background: var(--paper); color: var(--black); }
+.brief blockquote { margin-top: 20px; padding: 22px 26px; border-radius: 26px 26px 6px 26px; background: #dff2e8; color: var(--black); font-size: clamp(17px, 1.25vw, 20px); line-height: 1.45; max-width: 32em; }
+.brief .said { font-size: 15px; color: var(--dim); margin-top: 10px; }
 
-    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; }
-    figure { margin: 0; background: var(--panel); border-radius: 6px; overflow: hidden; position: relative; }
-    figure .media { position: relative; }
-    figcaption { display: flex; justify-content: space-between; gap: 16px; padding: 14px 16px 16px; border-top: 1px solid var(--line); }
-    figcaption .how { color: var(--muted); font-size: 14px; }
-    .s12 { grid-column: span 12; } .s8 { grid-column: span 8; } .s6 { grid-column: span 6; }
-    .s4 { grid-column: span 4; } .s3 { grid-column: span 3; }
-    .stack { display: grid; gap: 18px; align-content: start; }
+/* rows: every item in a row is the same height, like the main site */
+.row { display: flex; align-items: flex-start; gap: clamp(12px, 1.4vw, 24px); }
+.piece { flex: var(--r) 1 0; min-width: 0; border: 0; padding: 0; background: none; color: inherit; text-align: left; text-decoration: none; display: block; position: relative; }
+.piece video, .piece img { width: 100%; height: auto; aspect-ratio: var(--r); object-fit: cover; display: block; border-radius: 10px; background: #1a1a1a; }
+.piece .cap { display: block; margin-top: 10px; font-size: 15px; line-height: 1.3; color: var(--dim); }
+.piece .cap b { color: var(--paper); font-weight: 650; }
+.piece .tap { position: absolute; left: 12px; top: 12px; z-index: 1; display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 20px; background: rgb(10 10 10 / 0.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgb(255 255 255 / 0.22); color: #fff; font-weight: 650; font-size: 14px; white-space: nowrap; }
+button.piece:hover .cap b, a.piece:hover .cap b { text-decoration: underline; text-underline-offset: 4px; }
+button.piece:hover .tap, a.piece:hover .tap { background: rgb(10 10 10 / 0.72); }
 
-    .sound { position: absolute; right: 12px; bottom: 12px; border: 0; border-radius: 999px; padding: 8px 14px; background: rgba(13,13,12,0.72); color: var(--fg); backdrop-filter: blur(6px); cursor: pointer; }
-    .sound:hover, .sound:focus-visible { background: rgba(13,13,12,0.92); }
-    .sound[aria-pressed="true"] { background: #f2a93b; color: #0d0d0c; }
-    :focus-visible { outline: 2px solid #f2a93b; outline-offset: 3px; }
+/* more work: plain cards, main-site style */
+.more-work h2 { max-width: 9em; margin-bottom: clamp(44px, 5vw, 90px); }
+.more-work .row + .row { margin-top: clamp(28px, 3vw, 52px); }
+.more-work .piece b { display: block; margin-top: 12px; font-weight: 650; line-height: 1.25; font-size: 18px; }
+.more-work .piece .what { color: var(--dim); line-height: 1.3; display: block; }
+.more-work .piece small { display: block; color: #7d7b72; font-size: 14px; margin-top: 4px; }
 
-    .note { background: var(--panel); border-radius: 6px; padding: 28px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
-    .note h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 3vw, 44px); line-height: 1; margin: 0; }
-    .note ol { margin: 0; padding: 0; list-style: none; counter-reset: n; }
-    .note li { counter-increment: n; padding: 12px 0; border-top: 1px solid var(--line); color: var(--muted); }
-    .note li::before { content: counter(n, decimal-leading-zero); font-family: var(--mono); font-size: 12px; color: var(--fg); margin-right: 14px; }
-    .note code { font-family: var(--mono); font-size: 13px; color: var(--fg); }
+/* how it was made */
+.think { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(44px, 5vw, 90px) clamp(40px, 7vw, 130px); }
+.think h2 { grid-column: 1 / -1; max-width: 8em; }
+.think p { margin-top: 12px; color: var(--grey); max-width: 31em; font-size: clamp(18px, 1.3vw, 21px); }
 
-    footer { margin-top: clamp(80px, 10vw, 140px); padding: 40px 0 60px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; color: var(--muted); }
-    footer code { font-family: var(--mono); color: var(--fg); }
+/* get it */
+.last { background: #d4ff3a; }
+.last > p { font-size: clamp(19px, 1.5vw, 25px); max-width: 27em; margin: 1.4em 0; line-height: 1.4; }
+.last .need { font-size: 17px; max-width: 36em; margin: 0; color: #2f3510; }
+.cmd { margin-top: 20px; max-width: 760px; display: flex; align-items: center; background: var(--black); color: var(--paper); border-radius: 16px; padding: 10px 10px 10px 24px; gap: 16px; }
+.cmd code { font: 500 clamp(13px, 1.25vw, 19px)/1.3 ui-monospace, Consolas, Menlo, monospace; flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; padding: 12px 0; }
+.cmd button { border: 0; border-radius: 10px; min-height: 48px; padding: 0 22px; font-weight: 650; background: var(--paper); color: var(--black); }
+.last .send { margin-top: 20px; }
+.signup { margin-top: clamp(44px, 5vw, 72px); }
+.signup p { font-size: clamp(18px, 1.35vw, 22px); max-width: 27em; margin-bottom: 16px; line-height: 1.4; }
+form { display: flex; gap: 10px; flex-wrap: wrap; }
+form input { min-height: 60px; width: min(380px, 100%); padding: 0 26px; border-radius: 30px; border: 2px solid var(--black); background: none; color: inherit; }
+form input::placeholder { color: #4d5c12; }
+.status { min-height: 1.5em; font-weight: 600; margin-top: 12px; }
+footer { padding: 34px var(--pad) 50px; display: flex; gap: 28px; flex-wrap: wrap; color: var(--grey); font-size: 16px; }
+footer span { margin-right: auto; }
 
-    @media (max-width: 900px) {
-      .s8, .s6, .s4 { grid-column: span 12; }
-      .s3 { grid-column: span 6; }
-      .brand-head { grid-template-columns: 1fr; }
-      .meta { align-items: flex-start; flex-direction: row; }
-      .stats { grid-template-columns: repeat(2, 1fr); }
-      .stats div:nth-child(3) { padding-left: 0; border-left: 0; }
-      header.top nav { display: none; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      video[autoplay] { display: none; }
-      .poster-fallback { display: block !important; }
-    }
-    .poster-fallback { display: none; }
-  </style>
+dialog { border: 0; padding: 0; background: none; margin: auto; max-width: none; max-height: none; color: var(--paper); }
+dialog::backdrop { background: rgb(5 5 5 / 0.94); }
+dialog video { display: block; max-width: 94vw; max-height: 84vh; border-radius: 10px; }
+dialog button { background: none; border: 0; color: inherit; min-height: 52px; padding: 0 4px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+.phone { display: none; }
+@media (max-aspect-ratio: 4/5), (max-width: 760px) {
+  header { padding-top: 18px; gap: 20px; }
+  header .more { display: none; }
+  h1 { font-size: min(10.6vw, 7.4svh); }
+  .say p { margin: 0.8em 0 1em; }
+  .phone { display: inline-flex; }
+  .desk { display: none; }
+  .think { grid-template-columns: minmax(0, 1fr); }
+  .cmd { padding-left: 18px; gap: 12px; }
+  .cmd code { white-space: normal; overflow-wrap: anywhere; }
+  .say, .case, .case.wide .brief { grid-template-columns: minmax(0, 1fr); }
+  .case.wide .brief > * { grid-column: auto !important; grid-row: auto !important; }
+  .case.wide .brief > .job { margin-top: 18px; }
+  .media { max-width: none; }
+  /* phones: the work right after the name, then the rest of the brief */
+  .case { row-gap: 0; }
+  .brief, .case.wide .brief { display: contents; }
+  .media { order: 1; margin-top: 24px; }
+  .brief > :not(.kick, h3, .biz, .head) { order: 2; }
+  .case .brief > .job { margin-top: 26px; }
+  .say { padding-top: 32px; gap: 44px; }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .piece[data-wide] { grid-column: 1 / -1; }
+  .piece .tap { font-size: 13px; padding: 6px 11px; left: 8px; top: 8px; }
+  .kinds { gap: 8px 18px; font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="top">
-      <span class="mono">PERPLEX Studio — Gallery</span>
-      <nav class="mono" aria-label="Brands">
-        <a href="#launch">Launch film</a><a href="#halden">Halden</a><a href="#oro">Oro</a><a href="#volt">Volt</a><a href="#ninth">Ninth Room</a><a href="#ledgerly">Ledgerly</a><a href="#templates">Templates</a>
-      </nav>
-    </header>
+<div class="top">
+  <header>
+    <a class="logo" href="../" aria-label="PERPLEX Studio home"></a>
+    <a href="../">Home</a>
+    <a class="more" href="#work">Work</a>
+    <a class="more" href="#made">How it was made</a>
+    <a href="#start">Get the studio</a>
+    <a class="more" href="https://github.com/pjgrspe/perplex-studio">GitHub</a>
+  </header>
+  <div class="say">
+   <div>
+    <div class="kick">The gallery</div>
+    <h1 aria-label="Real work for made-up businesses."><span aria-hidden="true">Real work</span><span aria-hidden="true">for made-up</span><span aria-hidden="true">businesses.</span></h1>
+    <p>Reels, launch films, posters, carousels, an explainer and a website. Each one is a job a real business pays for, made by an AI agent with PERPLEX Studio.</p>
+    <a class="btn" href="#start">Get the studio</a>
+    <p class="honest">Every business here is fictional. No stock footage, and no picture from an image model.</p>
+   </div>
+    <!-- FEATURED: the top slot. Its film is set by FEATURED in the script at the bottom (one line).
+         To swap in the Product Hunt film, change FEATURED from "perplex-launch" to "perplex-ph".
+         It reads media/<name>.mp4, media/<name>.webp and media/<name>-strip.webp. -->
+    <div class="feature">
+      <button class="piece film" type="button" style="--r:1.778" data-v="" aria-label="Play our launch film with sound">
+        <span class="tap"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0l12 7-12 7z" fill="currentColor"/></svg>Watch with sound</span>
+        <span class="cap"><b>PERPLEX Studio, our launch film.</b> 16:9. Made by an AI agent with PERPLEX Studio, rendered on PERPLEX Render, our own engine.</span>
+      </button>
+      <img class="strip" alt="Frames from our launch film, left to right" loading="lazy" decoding="async">
+    </div>
+    </div>
+</div>
 
-    <section class="hero">
-      <h1>Every pixel here was rendered by <em>code.</em></h1>
-      <p>Five fictional brands, one skill. No stock photos, no AI images, no timeline editor: films rendered on PERPLEX Render, our own engine, Three.js product renders, two-ink riso posters, seeded generative print and soundtracks synthesized from a cue sheet. Each brand runs on a different setting of the Creative Energy Dial.</p>
-      <div class="stats">
-        <div><b>5</b><span class="mono">Brands</span></div>
-        <div><b>15</b><span class="mono">Pieces</span></div>
-        <div><b>7</b><span class="mono">Motion pieces</span></div>
-        <div><b>0</b><span class="mono">Stock assets</span></div>
-      </div>
-    </section>
+<section class="work" id="work">
+  <nav class="kinds" aria-label="Kinds of work">
+    <span>Jump to</span>
+    <a href="#tessel">Launch films</a>
+    <a href="#pelloway">Explainers</a>
+    <a href="#spokewell">Promos and Reels</a>
+    <a href="#linden">3D</a>
+    <a href="#oro">Posters and print</a>
+    <a href="#veyra">Ads and carousels</a>
+    <a href="#ferro">App Store</a>
+    <a href="#orrolo">Websites</a>
+    <a href="#halden">Product films</a>
+    <a href="#more">More work</a>
+  </nav>
 
-    <!-- 00 LAUNCH -->
-    <section class="brand" id="launch">
-      <div class="brand-head">
-        <span class="mono idx">00</span>
-        <div>
-          <h2>PERPLEX Studio <em>launch film</em></h2>
-          <p>The skill's own launch film. Every brand on screen below is the live gallery composition rendered inside it, not a video file. The score is the half-time trap engine, arranged with sections: a quiet cold open, a drop on the first cut, a breakdown under the checks.</p>
-        </div>
-        <div class="meta">
-          <span class="mono chip">Style: Hip-hop</span>
-          <span class="swatches" aria-label="Palette"><i style="background:#09090B"></i><i style="background:#F5F4F0"></i><i style="background:#C8102E"></i></span>
-        </div>
-      </div>
-      <div class="grid">
-        <figure class="s12">
-          <div class="media">
-            <video src="media/perplex-launch.mp4" poster="media/perplex-launch.webp" autoplay muted loop playsinline preload="metadata" aria-label="PERPLEX Studio launch film"></video>
-            <img class="poster-fallback" src="media/perplex-launch.webp" alt="PERPLEX Studio launch film end card" loading="lazy" />
-            <button class="sound mono" aria-pressed="false">Sound off</button>
-          </div>
-          <figcaption><span class="mono">Launch film, 16:9, 22s</span><span class="how">120 BPM: every cut lands on a beat, every block is one bar.</span></figcaption>
-        </figure>
-        <figure class="s12"><img src="media/perplex-launch-strip.webp" alt="Nine frames from the launch film" loading="lazy" /><figcaption><span class="mono">Contact sheet</span><span class="how">Cold open, the dial, Reels, 3D, films, posters, checks, the wall, end card</span></figcaption></figure>
-      </div>
-    </section>
+  <!-- LAUNCH FILM -->
+  <article class="case" id="tessel" style="--sum:2.58">
+    <div class="brief">
+      <div class="kick">Launch film</div>
+      <h3>Tessel</h3>
+      <p class="biz">A project planning app.</p>
+      <p class="job"><b>The job:</b> launch a new feature, Ripple. Drag one task and every task that depends on it, the launch date and the owners' notifications follow.</p>
+      <ul><li>Launch film <span>16:9, 20 s</span></li><li>Announcement card <span>4:5</span></li></ul>
+      <p class="credit"><b>Made by an AI agent with PERPLEX Studio.</b> Rendered on PERPLEX Render, our own engine. Real recorded drums under the score. For the changelog, X and LinkedIn.</p>
+    </div>
+    <div class="media"><div class="row">
+      <button class="piece" type="button" style="--r:1.778" data-wide data-v="tessel-launch" aria-label="Play the Tessel launch film with sound"><span class="tap">Tap for sound</span><span class="cap"><b>Launch film</b>, 16:9</span></button>
+      <figure class="piece" style="--r:.8"><img src="media/tessel-card.webp" width="1080" height="1350" alt="Tessel announcement card for Ripple" loading="lazy" decoding="async"><figcaption class="cap"><b>Card</b>, 4:5</figcaption></figure>
+    </div></div>
+  </article>
 
-    <!-- 01 HALDEN -->
-    <section class="brand" id="halden">
-      <div class="brand-head">
-        <span class="mono idx">01</span>
-        <div>
-          <h2>Halden Audio <em>— H-1 Field Synth</em></h2>
-          <p>A pocket synthesizer launch. The product only exists as a procedural Three.js model: the skill's 3D studio template renders it with PBR lighting, then frames are frozen with <code>?t=</code> and fed into PERPLEX Render.</p>
-        </div>
-        <div class="meta">
-          <span class="mono chip">Dial: Hardware</span>
-          <span class="swatches" aria-label="Palette"><i style="background:#101214"></i><i style="background:#F2A93B"></i><i style="background:#E7E3DA"></i><i style="background:#FF4F1A"></i></span>
-        </div>
-      </div>
-      <div class="grid">
-        <figure class="s12">
-          <div class="media">
-            <video src="media/halden-film.mp4" poster="media/halden-film.webp" autoplay muted loop playsinline preload="metadata" aria-label="Halden H-1 launch film"></video>
-            <img class="poster-fallback" src="media/halden-film.webp" alt="Halden H-1 launch film still" loading="lazy" />
-            <button class="sound mono" aria-pressed="false">Sound off</button>
-          </div>
-          <figcaption><span class="mono">Launch film — 16:9, 10s</span><span class="how">Cut on a 120 BPM grid; specs land one per beat. Soundtrack synthesized by studio-sfx.</span></figcaption>
-        </figure>
-        <figure class="s4"><img src="media/halden-poster-dark.webp" alt="Halden H-1 dark poster" loading="lazy" /><figcaption><span class="mono">Poster — dark</span><span class="how">4:5</span></figcaption></figure>
-        <figure class="s4"><img src="media/halden-poster-light.webp" alt="Halden H-1 light poster with top-down product view" loading="lazy" /><figcaption><span class="mono">Poster — light</span><span class="how">4:5</span></figcaption></figure>
-        <div class="s4 stack">
-          <figure>
-            <div class="media">
-              <video src="media/halden-turntable.mp4" poster="media/halden-turntable.webp" autoplay muted loop playsinline preload="metadata" aria-label="Raw Three.js turntable"></video>
-              <img class="poster-fallback" src="media/halden-turntable.webp" alt="Macro render of the synth" loading="lazy" />
-            </div>
-            <figcaption><span class="mono">Raw 3D turntable</span><span class="how">150 frozen frames</span></figcaption>
-          </figure>
-          <div class="note">
-            <h3>From a template to a launch.</h3>
-            <ol>
-              <li><code>threejs-studio/index.html?cam=hero&amp;hud=0&amp;t=…</code></li>
-              <li>Headless capture, one frame per <code>t</code></li>
-              <li>PERPLEX Render composites type, grain and audio</li>
-            </ol>
-          </div>
-        </div>
-      </div>
-    </section>
+  <!-- EXPLAINER -->
+  <article class="case" id="pelloway" style="--sum:2.58">
+    <div class="brief">
+      <div class="kick">Explainer with a narrator</div>
+      <h3>Pelloway</h3>
+      <p class="biz">An app that keeps your credit card payment steady.</p>
+      <p class="job"><b>The job:</b> show why paying only the minimum keeps you in debt for years. One chart carries the whole film, and every frame of it is a real loan calculation.</p>
+      <ul><li>Explainer film <span>16:9, 31 s</span></li><li>Chart ad <span>4:5</span></li></ul>
+      <p class="credit"><b>Made by an AI agent with PERPLEX Studio.</b> Rendered on PERPLEX Render, our own engine. The narrator is a generated voice. For the landing page and LinkedIn.</p>
+      <button class="btn" type="button" data-play="pelloway-explainer-voice">Hear the narrator</button>
+    </div>
+    <div class="media"><div class="row">
+      <button class="piece" type="button" style="--r:1.778" data-wide data-v="pelloway-explainer" data-full="pelloway-explainer-voice" aria-label="Play the Pelloway explainer with the narrator"><span class="tap">Tap for the narrator</span><span class="cap"><b>Explainer</b>, 16:9</span></button>
+      <figure class="piece" style="--r:.8"><img src="media/pelloway-ad.webp" width="1080" height="1350" alt="Pelloway 4:5 chart ad" loading="lazy" decoding="async"><figcaption class="cap"><b>Ad</b>, 4:5</figcaption></figure>
+    </div></div>
+  </article>
 
-    <!-- 02 ORO -->
-    <section class="brand" id="oro">
-      <div class="brand-head">
-        <span class="mono idx">02</span>
-        <div>
-          <h2>Oro Bakehouse <em>— the morning bake</em></h2>
-          <p>A neighborhood bakery's social kit printed in "risograph": two inks multiplied on warm stock, code-generated halftones, and a croissant drawn from seven SVG ellipses. The inks slide into registration as the poster loads.</p>
-        </div>
-        <div class="meta">
-          <span class="mono chip">Dial: Tactile</span>
-          <span class="swatches" aria-label="Palette"><i style="background:#F3EBDC"></i><i style="background:#1F5FBF"></i><i style="background:#FF6A2B"></i></span>
-        </div>
-      </div>
-      <div class="grid">
-        <figure class="s4">
-          <div class="media">
-            <video src="media/oro-poster.mp4" poster="media/oro-poster.webp" autoplay muted loop playsinline preload="metadata" aria-label="Oro riso poster animation"></video>
-            <img class="poster-fallback" src="media/oro-poster.webp" alt="Oro Bakehouse riso poster" loading="lazy" />
-          </div>
-          <figcaption><span class="mono">Riso poster</span><span class="how">Animated 4:5</span></figcaption>
-        </figure>
-        <figure class="s4"><img src="media/oro-menu.webp" alt="Oro Bakehouse menu card" loading="lazy" /><figcaption><span class="mono">Menu card</span><span class="how">Carousel slide 2</span></figcaption></figure>
-        <figure class="s4"><img src="media/oro-order.webp" alt="Oro Bakehouse how-to-order card" loading="lazy" /><figcaption><span class="mono">Order card</span><span class="how">Carousel slide 3</span></figcaption></figure>
-      </div>
-    </section>
+  <!-- REELS -->
+  <article class="case" id="spokewell" style="--sum:.75">
+    <div class="brief">
+      <div class="kick">Instagram Reel</div>
+      <h3>Spokewell</h3>
+      <p class="biz">A bike repair van in Leeds that comes to your door.</p>
+      <p class="job"><b>The job:</b> a 15 second Reel with music, from a business with no brand and no photos. This is the whole brief the agent got:</p>
+      <blockquote>I run Spokewell, a bike repair van in Leeds. I come to your door and fix your bike while you get on with your day. A full service is £45, and you book online at the link in bio. Make me a Reel for Instagram, about 15 seconds, vertical, with music. I have no brand yet and no photos. Make it look like a proper studio did it. You decide everything, I'm busy.</blockquote>
+      <p class="said">Made from that message in about 40 minutes. We touched up the music afterwards.</p>
+      <ul><li>Instagram Reel <span>9:16, 16 s</span></li></ul>
+      <p class="credit"><b>Made by an AI agent with PERPLEX Studio.</b> Rendered on PERPLEX Render, our own engine. Real recorded drums under the score.</p>
+    </div>
+    <div class="media"><div class="row">
+      <button class="piece" type="button" style="--r:.5625" data-wide data-v="spokewell-reel" aria-label="Play the Spokewell Reel with sound"><span class="tap">Tap for sound</span><span class="cap"><b>Reel</b>, 9:16</span></button>
+    </div></div>
+  </article>
 
-    <!-- 03 VOLT -->
-    <section class="brand" id="volt">
-      <div class="brand-head">
-        <span class="mono idx">03</span>
-        <div>
-          <h2>Volt Run Club <em>— Thursdays, 5:40am</em></h2>
-          <p>A vertical reel where the type is the footage. Every cut, punch-in and color flip sits on a 128 BPM beat, and the soundtrack is generated from the same beat numbers, so picture and sound cannot drift.</p>
-        </div>
-        <div class="meta">
-          <span class="mono chip">Dial: Kinetic</span>
-          <span class="swatches" aria-label="Palette"><i style="background:#0A0A0A"></i><i style="background:#D4FF3A"></i><i style="background:#F5F5F0"></i></span>
-        </div>
-      </div>
-      <div class="grid">
-        <figure class="s4">
-          <div class="media">
-            <video src="media/volt-reel.mp4" poster="media/volt-reel.webp" autoplay muted loop playsinline preload="metadata" aria-label="Volt Run Club 9:16 reel"></video>
-            <img class="poster-fallback" src="media/volt-reel.webp" alt="Volt Run Club reel frame" loading="lazy" />
-            <button class="sound mono" aria-pressed="false">Sound off</button>
-          </div>
-          <figcaption><span class="mono">Reel — 9:16, 8.4s</span><span class="how">18 beats</span></figcaption>
-        </figure>
-        <div class="s8 stack">
-        <figure><img src="media/volt-reel-strip.webp" alt="Seven frames from the Volt reel, one per scene" loading="lazy" /><figcaption><span class="mono">Beat map</span><span class="how">One frame per scene, left to right</span></figcaption></figure>
-        <div class="note">
-          <h3>One beat grid drives the whole reel.</h3>
-          <ol>
-            <li><code>BEAT = fps × 60 / 128</code> — 14.06 frames per beat</li>
-            <li>Scene changes on beats 0, 2, 4, 6, 9, 13, 15; every beat punches in 8%</li>
-            <li><code>audio-cues.json</code> uses <code>atBeat</code>: impacts, clicks and a riser on the same numbers</li>
-            <li><code>studio-sfx.mjs --cue-sheet</code> renders the WAV; the critic checks 9:16 safe zones</li>
-          </ol>
-        </div>
-        </div>
-      </div>
-    </section>
+  <article class="case" id="sandlark" style="--sum:1.5625">
+    <div class="brief">
+      <div class="kick">Event promo Reel</div>
+      <h3>Sandlark Kite Festival</h3>
+      <p class="biz">A beach kite festival. Saturday 17 April, $12 with a kite included.</p>
+      <p class="job"><b>The job:</b> sell tickets. The idea: the ticket is the kite. Fold the printed ticket twice along its lines and it flies.</p>
+      <ul><li>Event Reel <span>9:16, 17 s</span></li><li>Printed ticket <span>1:1</span></li></ul>
+      <p class="credit"><b>Made by an AI agent with PERPLEX Studio.</b> Rendered on PERPLEX Render, our own engine. The narrator is a generated voice.</p>
+      <button class="btn" type="button" data-play="sandlark-reel-voice">Hear the narrator</button>
+    </div>
+    <div class="media"><div class="row">
+      <button class="piece" type="button" style="--r:.5625" data-v="sandlark-reel" data-full="sandlark-reel-voice" aria-label="Play the Sandlark Reel with the narrator"><span class="tap">Tap for the narrator</span><span class="cap"><b>Reel</b>, 9:16</span></button>
+      <figure class="piece" style="--r:1"><img src="media/sandlark-ticket.webp" width="1080" height="1080" alt="Sandlark ticket printed with fold lines" loading="lazy" decoding="async"><figcaption class="cap"><b>Ticket</b>, folds into a kite</figcaption></figure>
+    </div></div>
+  </article>
 
-    <!-- 04 NINTH ROOM -->
-    <section class="brand" id="ninth">
-      <div class="brand-head">
-        <span class="mono idx">04</span>
-        <div>
-          <h2>Ninth Room <em>— Quiet Structures</em></h2>
-          <p>An exhibition series on one Swiss grid. Each artwork is generative and seeded (seeds 9, 42 and 3), so the same file always prints the same poster, and new seeds give you a new edition.</p>
-        </div>
-        <div class="meta">
-          <span class="mono chip">Dial: Editorial</span>
-          <span class="swatches" aria-label="Palette"><i style="background:#EEEBE4"></i><i style="background:#121212"></i><i style="background:#E8402A"></i></span>
-        </div>
-      </div>
-      <div class="grid">
-        <figure class="s4">
-          <div class="media">
-            <video src="media/ninth-room-01.mp4" poster="media/ninth-room-01.webp" autoplay muted loop playsinline preload="metadata" aria-label="Arcs poster building itself"></video>
-            <img class="poster-fallback" src="media/ninth-room-01.webp" alt="Ninth Room poster 01, Arcs" loading="lazy" />
-          </div>
-          <figcaption><span class="mono">01 Arcs</span><span class="how">Seed 9, animated</span></figcaption>
-        </figure>
-        <figure class="s4"><img src="media/ninth-room-02.webp" alt="Ninth Room poster 02, Field" loading="lazy" /><figcaption><span class="mono">02 Field</span><span class="how">Seed 42</span></figcaption></figure>
-        <figure class="s4"><img src="media/ninth-room-03.webp" alt="Ninth Room poster 03, Stack" loading="lazy" /><figcaption><span class="mono">03 Stack</span><span class="how">Seed 3</span></figcaption></figure>
-      </div>
-    </section>
+  <!-- 3D -->
+  <article class="case" id="linden" style="--sum:2.16">
+    <div class="brief">
+      <div class="kick">3D listing Reel</div>
+      <h3>8 Linden Row</h3>
+      <p class="biz">A house for sale, listed by the estate agent Alder Vane.</p>
+      <p class="job"><b>The job:</b> a listing that sells the light. The film is one day in the house: a 3D model lit by a real sun path, and the clock on screen reads that same sun.</p>
+      <ul><li>Listing Reel <span>9:16, 20 s</span></li><li>Carousel cover and floor plan <span>4:5</span></li></ul>
+      <p class="credit"><b>Made by an AI agent with PERPLEX Studio.</b> 3D rendered with Three.js, film rendered on PERPLEX Render, our own engine.</p>
+    </div>
+    <div class="media"><div class="row">
+      <button class="piece" type="button" style="--r:.5625" data-v="linden-reel" aria-label="Play the 8 Linden Row Reel with sound"><span class="tap">Tap for sound</span><span class="cap"><b>Reel</b>, 9:16</span></button>
+      <figure class="piece" style="--r:.8"><img src="media/linden-cover.webp" width="1080" height="1350" alt="8 Linden Row carousel cover" loading="lazy" decoding="async"><figcaption class="cap"><b>Cover</b>, 4:5</figcaption></figure>
+      <figure class="piece" style="--r:.8"><img src="media/linden-plan.webp" width="1080" height="1350" alt="8 Linden Row floor plan slide" loading="lazy" decoding="async"><figcaption class="cap"><b>Floor plan</b>, 4:5</figcaption></figure>
+    </div></div>
+  </article>
 
-    <!-- 05 LEDGERLY -->
-    <section class="brand" id="ledgerly">
-      <div class="brand-head">
-        <span class="mono idx">05</span>
-        <div>
-          <h2>Ledgerly <em>— close the month</em></h2>
-          <p>A bookkeeping app art-directed as the accountant's columnar pad instead of another white-card dashboard: ruled ledger paper, two inks, serif figures with double-ruled totals. The UI is React, so journal rows type themselves in, accounts get stamped and the month closes with a rubber stamp on the beat.</p>
-        </div>
-        <div class="meta">
-          <span class="mono chip">Dial: Commercial</span>
-          <span class="swatches" aria-label="Palette"><i style="background:#EEF2E4"></i><i style="background:#17261B"></i><i style="background:#C23B2E"></i><i style="background:#F2DC4B"></i></span>
-        </div>
-      </div>
-      <div class="grid">
-        <figure class="s8">
-          <div class="media">
-            <video src="media/ledgerly-trailer.mp4" poster="media/ledgerly-trailer.webp" autoplay muted loop playsinline preload="metadata" aria-label="Ledgerly product trailer"></video>
-            <img class="poster-fallback" src="media/ledgerly-trailer.webp" alt="Ledgerly dashboard" loading="lazy" />
-            <button class="sound mono" aria-pressed="false">Sound off</button>
-          </div>
-          <figcaption><span class="mono">Product trailer — 16:9, 10s</span><span class="how">Live UI, not a capture. The stamp lands on the sub-impact.</span></figcaption>
-        </figure>
-        <figure class="s4"><img src="media/ledgerly-ad.webp" alt="Ledgerly 4:5 ad" loading="lazy" /><figcaption><span class="mono">Paid social — 4:5</span><span class="how">Same components</span></figcaption></figure>
-        <figure class="s12"><img src="media/ledgerly-trailer-strip.webp" alt="Six frames from the Ledgerly trailer" loading="lazy" /><figcaption><span class="mono">Scene map</span><span class="how">Hook, ledger inks in, totals rule off, stamp, end card</span></figcaption></figure>
-      </div>
-    </section>
+  <!-- POSTERS -->
+  <article class="case" id="oro" style="--sum:2.4">
+    <div class="brief">
+      <div class="kick">Poster and carousel</div>
+      <h3>Oro Bakehouse</h3>
+      <p class="biz">A neighbourhood bakery. Croissants $4.50, open 7 AM, gone by 11.</p>
+      <p class="job"><b>The job:</b> a social kit that gets pre-orders, printed in two-ink risograph style. The poster's inks slide into place as it loads.</p>
+      <ul><li>Animated poster <span>4:5</span></li><li>Menu and order cards <span>4:5</span></li></ul>
+      <p class="credit"><b>Made by an AI agent with PERPLEX Studio.</b> Drawn in code, down to the halftone dots.</p>
+    </div>
+    <div class="media"><div class="row">
+      <figure class="piece" style="--r:.8" data-wide data-v="oro-poster"><figcaption class="cap"><b>Poster</b>, animated</figcaption></figure>
+      <figure class="piece" style="--r:.8"><img src="media/oro-menu.webp" width="1080" height="1350" alt="Oro Bakehouse menu card" loading="lazy" decoding="async"><figcaption class="cap"><b>Menu card</b></figcaption></figure>
+      <figure class="piece" style="--r:.8"><img src="media/oro-order.webp" width="1080" height="1350" alt="Oro Bakehouse how to order card" loading="lazy" decoding="async"><figcaption class="cap"><b>Order card</b></figcaption></figure>
+    </div></div>
+  </article>
 
-    <!-- BUILT-IN TEMPLATES -->
-    <section class="brand" id="templates">
-      <div class="brand-head">
-        <span class="mono idx">+</span>
-        <div>
-          <h2>Built-in templates <em>— ship with every install</em></h2>
-          <p>The gallery pieces above are bespoke. These are the starter templates and the art-direction picker that every install gets, driven entirely by <code>brand.tokens.json</code>.</p>
-        </div>
-        <div class="meta"><span class="mono chip">White-label</span></div>
-      </div>
-      <div class="grid">
-        <figure class="s4"><img src="../preview/showcase-riso.png" alt="Riso poster template" loading="lazy" /><figcaption><span class="mono">riso-poster</span></figcaption></figure>
-        <figure class="s4"><img src="../preview/showcase-brutalist.png" alt="Brutalist poster template" loading="lazy" /><figcaption><span class="mono">brutalist-poster</span></figcaption></figure>
-        <figure class="s4"><img src="../preview/showcase-swiss.png" alt="Swiss zine poster template" loading="lazy" /><figcaption><span class="mono">swiss-zine-poster</span></figcaption></figure>
-        <figure class="s6"><img src="../preview/showcase-video-16x9.png" alt="16:9 broadcast trailer template" loading="lazy" /><figcaption><span class="mono">BroadcastTrailer16x9</span></figcaption></figure>
-        <figure class="s6"><img src="../preview/showcase-picker.png" alt="Art-direction picker" loading="lazy" /><figcaption><span class="mono">Art-direction picker</span><span class="how">Locks the brand + energy dial</span></figcaption></figure>
-      </div>
-    </section>
+  <article class="case wide" id="ninth" style="--sum:2.96">
+    <div class="brief">
+      <div class="head"><div class="kick">Poster series and Story</div>
+      <h3>Ninth Room</h3>
+      <p class="biz">A contemporary art gallery. "Quiet Structures", new work by Mara Ilves, 12 Feb to 28 Mar, free entry.</p></div>
+      <p class="job"><b>The job:</b> art direction for the show: three posters on one grid for print and the feed, and a Story teaser that turns each poster into the next.</p>
+      <ul><li>Story teaser <span>9:16, 10 s</span></li><li>Three posters <span>4:5</span></li></ul>
+      <p class="credit"><b>Made by an AI agent with PERPLEX Studio.</b> Rendered on PERPLEX Render, our own engine.</p>
+    </div>
+    <div class="media"><div class="row">
+      <button class="piece" type="button" style="--r:.5625" data-v="ninth-room-teaser" aria-label="Play the Ninth Room teaser with sound"><span class="tap">Tap for sound</span><span class="cap"><b>Story</b>, 9:16</span></button>
+      <figure class="piece" style="--r:.8" data-v="ninth-room-01"><figcaption class="cap"><b>Poster 01</b></figcaption></figure>
+      <figure class="piece" style="--r:.8"><img src="media/ninth-room-02.webp" width="1080" height="1350" alt="Ninth Room poster 02" loading="lazy" decoding="async"><figcaption class="cap"><b>Poster 02</b></figcaption></figure>
+      <figure class="piece" style="--r:.8"><img src="media/ninth-room-03.webp" width="1080" height="1350" alt="Ninth Room poster 03" loading="lazy" decoding="async"><figcaption class="cap"><b>Poster 03</b></figcaption></figure>
+    </div></div>
+  </article>
 
-    <footer>
-      <span>All brands are fictional. Rebuild every asset: <code>node docs/gallery/build.mjs</code></span>
-      <span class="mono">PERPLEX Studio</span>
-    </footer>
+  <!-- ADS -->
+  <article class="case wide" id="veyra" style="--sum:4">
+    <div class="brief">
+      <div class="head"><div class="kick">Instagram carousel</div>
+      <h3>Veyra</h3>
+      <p class="biz">A skincare brand. Daily Barrier Serum, 30 ml, $38.</p></div>
+      <p class="job"><b>The job:</b> a five-slide carousel that sells one serum: the bottle, what's in it, how to use it, results, and where to buy. Slide one moves.</p>
+      <ul><li>Carousel, 5 slides <span>4:5, slide 1 is a 5 s video</span></li></ul>
+      <p class="credit"><b>Made by an AI agent with PERPLEX Studio.</b> The bottle is a 3D model rendered with Three.js.</p>
+    </div>
+    <div class="media"><div class="row">
+      <figure class="piece" style="--r:.8" data-wide data-v="veyra-01-hero"><figcaption class="cap"><b>1</b> The serum</figcaption></figure>
+      <figure class="piece" style="--r:.8"><img src="media/veyra-02-ingredients.webp" width="1080" height="1350" alt="Veyra slide 2, ingredients" loading="lazy" decoding="async"><figcaption class="cap"><b>2</b> Ingredients</figcaption></figure>
+      <figure class="piece" style="--r:.8"><img src="media/veyra-03-ritual.webp" width="1080" height="1350" alt="Veyra slide 3, how to use it" loading="lazy" decoding="async"><figcaption class="cap"><b>3</b> How to use</figcaption></figure>
+      <figure class="piece" style="--r:.8"><img src="media/veyra-04-results.webp" width="1080" height="1350" alt="Veyra slide 4, results" loading="lazy" decoding="async"><figcaption class="cap"><b>4</b> Results</figcaption></figure>
+      <figure class="piece" style="--r:.8"><img src="media/veyra-05-shop.webp" width="1080" height="1350" alt="Veyra slide 5, shop" loading="lazy" decoding="async"><figcaption class="cap"><b>5</b> Shop</figcaption></figure>
+    </div></div>
+  </article>
+
+  <!-- APP STORE -->
+  <article class="case" id="ferro" style="--sum:1.85">
+    <div class="brief">
+      <div class="kick">App Store preview</div>
+      <h3>Ferro</h3>
+      <p class="biz">A strength training app.</p>
+      <p class="job"><b>The job:</b> show the one thing the app does in under 20 seconds. Log how a set felt, and the next set's weight adjusts.</p>
+      <ul><li>App preview video <span>iPhone size, 20 s</span></li><li>Three App Store screenshots <span>cut from the same frames</span></li></ul>
+      <p class="credit"><b>Made by an AI agent with PERPLEX Studio.</b> Rendered on PERPLEX Render, our own engine. Real recorded drums under the score.</p>
+    </div>
+    <div class="media"><div class="row">
+      <button class="piece" type="button" style="--r:.4615" data-v="ferro-preview" aria-label="Play the Ferro App Store preview with sound"><span class="tap">Tap for sound</span><span class="cap"><b>Preview</b></span></button>
+      <figure class="piece" style="--r:.4614"><img src="media/ferro-shot-1.webp" width="1290" height="2796" alt="Ferro App Store screenshot 1" loading="lazy" decoding="async"><figcaption class="cap"><b>Shot 1</b></figcaption></figure>
+      <figure class="piece" style="--r:.4614"><img src="media/ferro-shot-2.webp" width="1290" height="2796" alt="Ferro App Store screenshot 2" loading="lazy" decoding="async"><figcaption class="cap"><b>Shot 2</b></figcaption></figure>
+      <figure class="piece" style="--r:.4614"><img src="media/ferro-shot-3.webp" width="1290" height="2796" alt="Ferro App Store screenshot 3" loading="lazy" decoding="async"><figcaption class="cap"><b>Shot 3</b></figcaption></figure>
+    </div></div>
+  </article>
+
+  <!-- WEBSITE -->
+  <article class="case" id="orrolo" style="--sum:2.06">
+    <div class="brief">
+      <div class="kick">Website</div>
+      <h3>Orrolo</h3>
+      <p class="biz">A table lamp you brighten by lifting its glass globe. 300 lamps, $240.</p>
+      <p class="job"><b>The job:</b> a drop page that sells the lamp. Scroll and the globe lifts and the light comes up, the way the real lamp works.</p>
+      <ul><li>Website <span>desktop and phone</span></li></ul>
+      <p class="credit"><b>Made by an AI agent with PERPLEX Studio.</b> A real page you can use, not a picture of one.</p>
+      <a class="btn" href="orrolo/">Try the live page</a>
+    </div>
+    <div class="media"><div class="row">
+      <a class="piece" href="orrolo/" style="--r:1.6" data-wide data-v="orrolo-shop" data-poster="orrolo-desktop" aria-label="Open the Orrolo website"><span class="tap">Open the page</span><span class="cap"><b>Desktop</b></span></a>
+      <figure class="piece" style="--r:.462"><img src="media/orrolo-mobile.webp" width="780" height="1688" alt="Orrolo website on a phone" loading="lazy" decoding="async"><figcaption class="cap"><b>Phone</b></figcaption></figure>
+    </div></div>
+  </article>
+
+  <!-- PRODUCT FILM -->
+  <article class="case wide" id="halden" style="--sum:3.378">
+    <div class="brief">
+      <div class="head"><div class="kick">Product film</div>
+      <h3>Halden Audio</h3>
+      <p class="biz">The H-1 Field Synth, a pocket synth and sampler. $449, on preorder.</p></div>
+      <p class="job"><b>The job:</b> launch a product that has no photos yet. The synth is a 3D model, lit like a studio shoot, and each spec lights the part of the device it talks about.</p>
+      <ul><li>Launch film <span>16:9, 15 s</span></li><li>Two preorder posters <span>4:5</span></li></ul>
+      <p class="credit"><b>Made by an AI agent with PERPLEX Studio.</b> 3D rendered with Three.js, film rendered on PERPLEX Render, our own engine.</p>
+    </div>
+    <div class="media">
+      <div class="row">
+        <button class="piece" type="button" style="--r:1.778" data-wide data-v="halden-film" aria-label="Play the Halden launch film with sound"><span class="tap">Tap for sound</span><span class="cap"><b>Film</b>, 16:9</span></button>
+        <figure class="piece" style="--r:.8"><img src="media/halden-poster-dark.webp" width="1080" height="1350" alt="Halden H-1 poster, dark" loading="lazy" decoding="async"><figcaption class="cap"><b>Poster</b>, dark</figcaption></figure>
+        <figure class="piece" style="--r:.8"><img src="media/halden-poster-light.webp" width="1080" height="1350" alt="Halden H-1 poster, light" loading="lazy" decoding="async"><figcaption class="cap"><b>Poster</b>, light</figcaption></figure>
+      </div>
+    </div>
+  </article>
+
+  <!-- MORE WORK -->
+  <div class="more-work" id="more">
+    <h2>More jobs, same studio.</h2>
+    <div class="row">
+      <button class="piece" type="button" style="--r:.5625" data-v="volt-reel" aria-label="Play the Volt Run Club Reel with sound"><span class="tap">Tap for sound</span><b>Volt Run Club</b><span class="what">Instagram Reel, 9:16. Recruiting for a free 10K run club, Thursdays at 5:40 AM.</span><small>Made by an AI agent with PERPLEX Studio. Real drums.</small></button>
+      <button class="piece" type="button" style="--r:.5625" data-v="halo-reel" aria-label="Play the Halo Reel with sound"><span class="tap">Tap for sound</span><b>Halo</b><span class="what">Launch Reel, 9:16, for a $149 smart radio with one dial.</span><small>Made by an AI agent with PERPLEX Studio. Real drums.</small></button>
+      <figure class="piece" style="--r:.8"><img src="media/halo-ad.webp" width="1080" height="1350" alt="Halo 4:5 feed ad" loading="lazy" decoding="async"><b>Halo</b><span class="what">The 4:5 feed ad that runs with it.</span><small>Made by an AI agent with PERPLEX Studio.</small></figure>
+      <button class="piece" type="button" style="--r:.5625" data-v="brask-reel" aria-label="Play the Brask Coffee Reel with sound"><span class="tap">Tap for sound</span><b>Brask Coffee</b><span class="what">Instagram Reel, 9:16. A coffee bar&#39;s winter menu: drinks, prices, hours.</span><small>Made by an AI agent with PERPLEX Studio.</small></button>
+    </div>
+    <div class="row">
+      <button class="piece" type="button" style="--r:1.778" data-wide data-v="ledgerly-trailer" aria-label="Play the Ledgerly trailer with sound"><span class="tap">Tap for sound</span><b>Ledgerly</b><span class="what">Product trailer, 16:9, for a bookkeeping app: 1,284 transactions to review, down to zero.</span><small>Made by an AI agent with PERPLEX Studio.</small></button>
+      <figure class="piece" style="--r:.8"><img src="media/ledgerly-ad.webp" width="1080" height="1350" alt="Ledgerly 4:5 ad" loading="lazy" decoding="async"><b>Ledgerly</b><span class="what">Paid social ad, 4:5.</span><small>Made by an AI agent with PERPLEX Studio.</small></figure>
+      <figure class="piece" style="--r:.8"><img src="media/brask-poster.webp" width="1080" height="1350" alt="Brask Coffee winter menu poster" loading="lazy" decoding="async"><b>Brask Coffee</b><span class="what">Menu poster, 4:5.</span><small>Made by an AI agent with PERPLEX Studio.</small></figure>
+    </div>
   </div>
+</section>
 
-  <script>
-    // One video plays sound at a time; everything else stays muted.
-    const buttons = [...document.querySelectorAll(".sound")];
-    buttons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const video = btn.parentElement.querySelector("video");
-        const turnOn = video.muted;
-        buttons.forEach((b) => {
-          const v = b.parentElement.querySelector("video");
-          v.muted = true;
-          b.setAttribute("aria-pressed", "false");
-          b.textContent = "Sound off";
-        });
-        if (turnOn) {
-          video.muted = false;
-          video.currentTime = 0;
-          video.play();
-          btn.setAttribute("aria-pressed", "true");
-          btn.textContent = "Sound on";
-        }
-      });
-    });
-  </script>
+<section class="think" id="made">
+  <h2>How it was made.</h2>
+  <div><h3>An AI agent did the work</h3><p>Every piece here was made by an AI agent with PERPLEX Studio installed. The agent found the idea, designed the brand, built each frame and checked its own work. The businesses are made up, so no real brand is borrowed.</p></div>
+  <div><h3>Our own engine</h3><p>The films are rendered on PERPLEX Render, our own engine. The 3D scenes are rendered with Three.js. Nothing here is stock footage, and no picture came from an image model.</p></div>
+  <div><h3>Music on the beat</h3><p>The studio scores each film on the same clock as the picture, so cuts land on the beat. Tessel, Spokewell, Ferro, Volt and Halo also have real recorded drums under their score.</p></div>
+  <div><h3>Voices, when they help</h3><p>Pelloway and Sandlark have a narrated version. The narrator is a generated voice. Tap either film to hear it.</p></div>
+</section>
+
+<section class="last" id="start">
+  <h2>Your studio is ready.</h2>
+  <p>It's free, and it's yours to keep. Paste this in a terminal, in the folder for your project.</p>
+  <p class="need">You need <a href="https://claude.com/claude-code">Claude Code</a> or another AI coding agent, and <a href="https://nodejs.org">Node.js</a>. Films also use <a href="https://ffmpeg.org">FFmpeg</a>; if you don't have it, your agent asks and installs it for you.</p>
+  <div class="cmd"><code>npx skills add pjgrspe/perplex-studio</code><button type="button" id="copy">Copy</button></div>
+  <button class="btn phone send" type="button">Send it to my computer</button>
+  <div class="signup packs" hidden>
+    <p>Ready-made packs for restaurants, launches and more are coming. Want to hear first?</p>
+    <form>
+      <label for="email" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Email</label>
+      <input id="email" name="email" type="email" required placeholder="you@example.com" autocomplete="email">
+      <button class="btn">Tell me first</button>
+    </form>
+  </div>
+  <p class="status" role="status"></p>
+</section>
+<footer><span>PERPLEX Studio. Every brand in the work is fictional.</span><a href="../">Home</a><a href="https://www.instagram.com/perplextheworld/">Instagram</a><a href="https://www.tiktok.com/@perplextheworld">TikTok</a><a href="https://www.facebook.com/perplextheworld">Facebook</a><a href="https://github.com/pjgrspe/perplex-studio">GitHub</a></footer>
+
+<dialog aria-label="Film"><button type="button">Close</button><video controls playsinline></video></dialog>
+
+<script>
+const FEATURED = "perplex-ph"; // the top slot: the Product Hunt film
+
+const $ = (s, e = document) => e.querySelector(s);
+const M = "media/";
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const feature = $(".feature .film");
+feature.dataset.v = FEATURED;
+$(".feature .strip").src = `${M}${FEATURED}-strip.webp`;
+
+/* films play muted while they are on screen, and pause when they leave; tap one to watch with sound */
+const dlg = $("dialog"), big = $("dialog video");
+function play(name) { big.src = `${M}${name}.mp4`; dlg.showModal(); big.play().catch(() => {}); }
+const see = new IntersectionObserver((es) => es.forEach((e) => {
+  const v = e.target;
+  if (!e.isIntersecting) return v.pause();
+  if (!v.src) v.src = `${M}${v.dataset.v}.mp4`;
+  if (!calm) v.play().catch(() => {});
+}), { rootMargin: "200px 0px" });
+for (const p of document.querySelectorAll("[data-v]")) {
+  const v = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, preload: "metadata", poster: `${M}${p.dataset.poster || p.dataset.v}.webp` });
+  v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.disablePictureInPicture = true;
+  v.dataset.v = p.dataset.v;
+  v.setAttribute("aria-hidden", "true");
+  p.prepend(v);
+  see.observe(v);
+  if (p.tagName === "BUTTON") p.addEventListener("click", () => play(p.dataset.full || p.dataset.v));
+}
+for (const b of document.querySelectorAll("[data-play]")) b.addEventListener("click", () => play(b.dataset.play));
+$("button", dlg).addEventListener("click", () => dlg.close());
+dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+dlg.addEventListener("close", () => { big.pause(); big.removeAttribute("src"); big.load(); });
+
+/* get it: same as the main site */
+async function copy(text, btn, done) {
+  const old = btn.textContent;
+  try { await navigator.clipboard.writeText(text); btn.textContent = done; } catch { btn.textContent = "Select and copy"; }
+  setTimeout(() => (btn.textContent = old), 2200);
+}
+$("#copy").addEventListener("click", (e) => copy($(".cmd code").textContent, e.currentTarget, "Copied"));
+for (const b of document.querySelectorAll(".send")) b.addEventListener("click", async (e) => {
+  const btn = e.currentTarget, url = `${location.origin}${location.pathname}#start`;
+  if (!navigator.share) return copy(url, btn, "Link copied");
+  try { await navigator.share({ title: "PERPLEX Studio", text: "Open this on my computer to set up the studio.", url }); } catch {}
+});
+
+/* the signup shows itself only when it can really save an email (same /signup endpoint as the main site) */
+fetch("/signup").then((r) => (r.ok ? r.json() : null)).then((s) => { if (s?.ready) for (const e of document.querySelectorAll(".packs")) e.hidden = false; }).catch(() => {});
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.target, btn = $("button", f), say = $(".status");
+  btn.disabled = true;
+  say.textContent = "";
+  const r = await fetch("/signup", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: f.email.value }) }).catch(() => null);
+  btn.disabled = false;
+  if (r?.ok) { f.reset(); say.textContent = "You're on the list."; } else say.textContent = "That didn't save. Please try again.";
+});
+</script>
 </body>
 </html>

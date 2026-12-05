@@ -21,6 +21,8 @@ const HEAVY = [
   "docs/earth-data.webp",
   "remotion/public/showcase/circle",
   "remotion/public/showcase/perplex-reel/media",
+  "remotion/public/showcase/ph-hero/media",
+  "remotion/public/showcase/ph-hero/voice",
   "docs/kit",
   "docs/preview",
   "docs/gallery/media",

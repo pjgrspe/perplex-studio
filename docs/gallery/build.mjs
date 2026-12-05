@@ -58,6 +58,10 @@ const PIECES = [
   { name: "ferro-shot-2", id: "FerroShot2", still: 0 },
   { name: "ferro-shot-3", id: "FerroShot3", still: 0 },
   { name: "perplex-launch", id: "PerplexLaunch", still: 620, video: true, strip: [30, 120, 210, 270, 330, 390, 460, 520, 620] },
+  // Product Hunt hero film (16:9, 48 s, 1440 frames, one beat = 12 frames), the gallery's featured piece.
+  // still = the settled end card (beat 112); strip = one frame per section: hook, asks, picker, build,
+  // critic, result, range x2, end card. Check them against the final cut.
+  { name: "perplex-ph", id: "PerplexPH", still: 1344, video: true, strip: [48, 168, 360, 600, 720, 840, 1032, 1176, 1344] },
 ];
 
 const filters = process.argv.slice(2);
@@ -83,6 +87,17 @@ for (const brand of ["halden", "volt", "ledgerly", "launch", "halo", "tessel", "
     fs.rmSync(synth); fs.rmSync(parts);
     console.log(`layer  ${brand}: real parts mixed under the score`);
   }
+}
+
+// The Product Hunt film: a real-sample score (studio-beat) with the boss2 narrator mixed in. The spoken clips are
+// cached in ph-hero/voice (kept on the site branch), so no voice model runs; the brand voice comes from PERPLEX HQ.
+{
+  const dir = path.join(remotionDir, "public/showcase/ph-hero");
+  const music = path.join(dir, "score.wav");
+  execFileSync(process.execPath, [path.join(path.dirname(sfx), "studio-beat.mjs"), "render", path.join(dir, "score.mjs"), "--out", music], { stdio: "inherit" });
+  const brand = process.env.PERPLEX_HQ_BRAND ?? path.resolve(root, "../PERPLEX HQ/content-studio/brand");
+  execFileSync(process.execPath, [path.join(path.dirname(sfx), "studio-voice.mjs"), "make", path.join(dir, "voiceover.json"), "--music", music, "--brand", brand, "--out", path.join(dir, "soundtrack.wav")], { stdio: "inherit" });
+  fs.rmSync(music);
 }
 
 // 3D sets load the same three.js the skill ships.

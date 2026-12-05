@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<style>
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #0D1826; }
+.sky { position: absolute; inset: 0; background: linear-gradient(180deg, #0B1522 0%, #16263A 38%, #2F3D55 52%, #8A5A4A 60%, #D88A4E 63.5%, #1A2738 64%); }
+.stars i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #F4E9D6; opacity: .5; animation: tw 4s ease-in-out infinite; }
+@keyframes tw { 50% { opacity: .15; } }
+svg { position: absolute; left: 0; top: 0; }
+.water { position: absolute; left: 0; right: 0; top: 1228px; bottom: 0; background: linear-gradient(180deg, #13202F 0%, #0B141F 70%); overflow: hidden; }
+.glint { position: absolute; height: 5px; border-radius: 3px; background: #F2A65A; filter: blur(1px); animation: sh 3.2s ease-in-out infinite; }
+@keyframes sh { 0%,100% { opacity: .85; transform: scaleX(1); } 50% { opacity: .35; transform: scaleX(.6); } }
+.boat { position: absolute; top: 1150px; left: 0; animation: cross 16s linear infinite; }
+.boat svg { position: static; animation: bob 3s ease-in-out infinite; }
+@keyframes cross { from { transform: translateX(-380px); } to { transform: translateX(1120px); } }
+@keyframes bob { 50% { transform: translateY(6px) rotate(.6deg); } }
+.wake { position: absolute; top: 1232px; left: 0; width: 360px; height: 4px; background: linear-gradient(90deg, transparent, rgba(245,230,210,.35)); animation: cross 16s linear infinite; margin-left: -300px; }
+.copy { position: absolute; left: 96px; right: 96px; font-family: Georgia, "Times New Roman", serif; color: #F4E9D6; }
+.kicker { top: 150px; font-family: "Segoe UI", Arial, sans-serif; font-size: 30px; letter-spacing: .22em; text-transform: uppercase; color: #F2A65A; }
+.head { top: 220px; font-size: 118px; line-height: 1.02; letter-spacing: -.015em; }
+.head em { font-style: italic; color: #F2A65A; }
+.foot { bottom: 150px; display: flex; align-items: flex-end; justify-content: space-between; }
+.foot .t { font-family: "Segoe UI", Arial, sans-serif; font-size: 34px; line-height: 1.45; color: rgba(244,233,214,.78); }
+.price { font-size: 150px; line-height: .8; color: #F2A65A; }
+.price small { display: block; font-family: "Segoe UI", Arial, sans-serif; font-size: 28px; letter-spacing: .14em; text-transform: uppercase; color: rgba(244,233,214,.7); margin-top: 18px; text-align: right; }
+</style>
+<script>/* film copy: seeded Math.random so every render draws the same stars and ripples */(()=>{let s=7;Math.random=()=>{s=(s*16807)%2147483647;return (s-1)/2147483646;};})();</script>
+</head>
+<body>
+<div class="sky"></div>
+<div class="stars" id="stars"></div>
+<svg width="1080" height="1240" viewBox="0 0 1080 1240">
+  <!-- harbourside skyline: warehouses and the dockside cranes -->
+  <g fill="#0A1320">
+    <rect x="0" y="1090" width="230" height="140" />
+    <rect x="40" y="1050" width="120" height="60" />
+    <rect x="250" y="1110" width="170" height="120" />
+    <path d="M440 1230V1080l60-30 60 30v150z" />
+    <rect x="600" y="1100" width="210" height="130" />
+    <rect x="830" y="1070" width="250" height="160" />
+    <!-- cranes -->
+    <path d="M700 1100V890h14v210z M640 900h230v14H640z M714 914l120 60-6 10-120-60z M860 914v70h8v-70z" />
+    <path d="M930 1070V930h12v140z M880 938h190v12H880z M942 950l90 46-5 9-90-46z" />
+    <path d="M150 1050V960h10v90z M110 966h140v10H110z" />
+  </g>
+  <g fill="#F2A65A">
+    <rect x="30" y="1120" width="16" height="22" opacity=".9" /><rect x="70" y="1120" width="16" height="22" opacity=".5" /><rect x="150" y="1160" width="16" height="22" opacity=".9" />
+    <rect x="280" y="1140" width="14" height="20" opacity=".8" /><rect x="350" y="1170" width="14" height="20" opacity=".6" />
+    <rect x="630" y="1130" width="14" height="20" opacity=".85" /><rect x="700" y="1170" width="14" height="20" opacity=".5" /><rect x="760" y="1130" width="14" height="20" opacity=".9" />
+    <rect x="870" y="1100" width="16" height="22" opacity=".7" /><rect x="960" y="1150" width="16" height="22" opacity=".95" /><rect x="1030" y="1100" width="16" height="22" opacity=".6" />
+  </g>
+</svg>
+<div class="water" id="water"></div>
+<div class="wake"></div>
+<div class="boat">
+  <svg width="300" height="96" viewBox="0 0 300 96">
+    <path d="M10 58h280l-26 30H40z" fill="#E9DCC6" />
+    <path d="M10 58h280l-4 6H14z" fill="#F2A65A" />
+    <rect x="70" y="18" width="170" height="40" rx="10" fill="#1B2A3C" />
+    <rect x="84" y="26" width="30" height="22" rx="4" fill="#F7C27A" />
+    <rect x="122" y="26" width="30" height="22" rx="4" fill="#F7C27A" />
+    <rect x="160" y="26" width="30" height="22" rx="4" fill="#F7C27A" />
+    <rect x="198" y="26" width="30" height="22" rx="4" fill="#F7C27A" opacity=".6" />
+    <rect x="66" y="12" width="178" height="8" rx="4" fill="#E9DCC6" />
+  </svg>
+</div>
+<p class="copy kicker">Wrenwater · Evening route</p>
+<h1 class="copy head" style="margin:0">The last boat home is the <em>best seat</em> in Bristol.</h1>
+<div class="copy foot">
+  <div class="t">Every 20 minutes<br />8am to 8pm, across the harbour</div>
+  <div class="price">£3<small>a ride</small></div>
+</div>
+<script>
+const s = document.getElementById("stars");
+for (let i = 0; i < 70; i++) {
+  const d = document.createElement("i");
+  d.style.left = Math.random() * 1080 + "px";
+  d.style.top = Math.random() * 900 + "px";
+  d.style.animationDelay = -Math.random() * 4 + "s";
+  s.appendChild(d);
+}
+const w = document.getElementById("water");
+const xs = [40, 160, 290, 640, 710, 770, 880, 970, 1040];
+xs.forEach((x, k) => {
+  for (let j = 0; j < 9; j++) {
+    const g = document.createElement("i");
+    g.className = "glint";
+    const width = 26 + Math.random() * 30 - j * 2;
+    g.style.left = x - width / 2 + (Math.random() * 14 - 7) + "px";
+    g.style.top = 20 + j * 34 + Math.random() * 10 + "px";
+    g.style.width = width + "px";
+    g.style.opacity = String(0.9 - j * 0.08);
+    g.style.animationDelay = -Math.random() * 3 + "s";
+    w.appendChild(g);
+  }
+});
+</script>
+<script>/* film copy: PERPLEX Render asks for each frame; every CSS animation is seeked to that time */
+window.draw = (sec) => { document.getAnimations().forEach((a) => { a.pause(); a.currentTime = sec * 1000; }); if (window.__tick) window.__tick(sec); document.body.getBoundingClientRect(); };
+document.fonts.ready.then(() => { document.body.dataset.ready = "1"; });
+</script>
+</body>
+</html>

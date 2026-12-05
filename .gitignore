@@ -35,3 +35,10 @@ remotion/public/showcase/earth/earth-day.webp
 remotion/public/showcase/earth/earth-data.webp
 remotion/public/showcase/perplex-reel/media/
 docs/kit/
+
+# PH hero film: run #2 footage and cached voice clips stay local (like perplex-reel/media)
+remotion/public/showcase/ph-hero/media/
+remotion/public/showcase/ph-hero/voice/
+
+# local render scratch (tools/check-all-films.mjs default)
+out/
