@@ -8,8 +8,19 @@ node "$SKILL/scripts/studio-film.mjs" start    # adds remotion/ with the kit; ne
 ```
 Tell the user first: it downloads a few hundred MB, plus about 110 MB for the renderer's own Chrome on the first render. No FFmpeg or other software is needed.
 
-## Brand first, quickly
-Use the project's `content-studio/brand/brand.tokens.json` if it exists. If there is none and the user wants to choose, run `init`. If they said "you decide", do not open the picker: choose a palette, type and voice that fit this business and nobody else, and write them at the top of the film file. Save them to `content-studio/brand/BRAND.md` so the next piece matches.
+## Brand first: ask before you design
+If `content-studio/brand/brand.tokens.json` exists, use it and skip to the next section.
+
+If it does not, **stop and ask before any setup or design**, in one short message. Ask only what changes the film and can't be read from the brief:
+1. **Existing brand?** "Do you already have a logo, colours, a website or an Instagram I should match?" If they have one, use it (`absorb` for a repo or site, or the files they send). Never invent a brand over a real one. Skip this question if the brief already says "no brand yet".
+2. **Direction:** "Want to pick the look? I'll open a page with 3 or 4 directions made for your business. Or I can decide." If they want to pick, write 3 or 4 directions that are genuinely different and specific to this business, then run `init` (`studio-picker.mjs --proposals p.json`) and wait for LOCK.
+3. **Anything missing that the film must say,** such as the offer, the call to action or the link. Ask only if the brief doesn't already give it.
+
+Then decide everything else yourself (idea, shots, type, music) and don't ask again until you show the result.
+
+**Skip the questions only when** the user said "you decide" or "no questions", or when nobody can answer (a headless run). In that case choose a palette, type and voice that fit this business and nobody else, and say in your reply that you chose them.
+
+Either way, save the result to `content-studio/brand/BRAND.md` and `brand.tokens.json` so the next piece matches.
 
 **No photos?** Pick by what must be believed. A thing people buy or a place they go: build it in 3D. An app or a number: make the real interface or chart. A printed or handmade thing: draw it flat, with its real material.
 

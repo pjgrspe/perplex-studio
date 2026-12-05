@@ -89,3 +89,8 @@ Format: **Mistake** → **Rule** → *Check*.
 - **Mistake:** the lamp tile held full screen for about 1.6 s before the wall pulled back. With no label and no motion, a cold viewer couldn't tell what they were looking at, and the shot only made sense if you already knew the gallery.
 - **Rule:** write for a viewer with zero context. Every shot answers "what is this?" through motion, a label, a line of voiceover or the shot before it. A held still needs a reason and a caption. By the end the viewer must know what the product is, who it's for, what it costs and where to get it.
 - **Check:** watch muted as a stranger. At every 2-second mark, say in one sentence what is on screen and why. If you can't, add a label or cut the shot.
+
+### A fresh agent built a whole brand without asking a single question
+- **Mistake:** given a five-line brief that said "no brand yet", a fresh agent went straight to setup and design. It never asked whether the owner had a logo or colours to match, never offered the direction picker, and decided the look alone. The film kit said "if the user wants to choose, run init", so silence read as "you decide".
+- **Rule:** with no brand files, the default is to ask, once and before any setup: is there an existing brand to match, do you want to pick a direction (the picker) or shall I decide, and anything the film must say that the brief lacks. Skip it only when the user said "you decide" or nobody can answer.
+- **Check:** in a fresh run's log, the agent's first message to the user comes before any `studio-film.mjs start` and contains those questions, unless the brief waived them.
