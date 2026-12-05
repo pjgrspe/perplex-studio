@@ -8,7 +8,7 @@ Films are React components rendered by **PERPLEX Render**, the studio's own engi
 ```bash
 node "$SKILL/scripts/studio-film.mjs" start    # adds remotion/ with the kit; never overwrites existing files
 ```
-It installs React, esbuild and TypeScript (about 40 MB). Rendering also needs FFmpeg and a Chrome, Chromium or Edge already on the machine. If `start` reports that no browser was found, tell the user the size it prints (about 130 MB) and ask; on a yes, run `studio-film.mjs start --yes` to download Google's Chrome for Testing headless shell into `~/.perplex-studio/chrome`. If it reports FFmpeg missing, give the user the install command it prints.
+It installs React, esbuild and TypeScript (about 40 MB). Rendering also needs FFmpeg and a Chrome, Chromium or Edge already on the machine. If `start` reports that no browser was found, tell the user the size it prints (about 130 MB) and ask; on a yes, run `studio-film.mjs start --yes` to download Google's Chrome for Testing headless shell into `~/.perplex-studio/chrome`. If it reports FFmpeg missing, tell the user in one line why it's needed (it encodes the video) and the install command it prints, and offer to run that command for them. Run it only on a yes, then run `start` again.
 
 ## Brand first: ask before you design
 If `content-studio/brand/brand.tokens.json` exists, use it and skip to the next section.
