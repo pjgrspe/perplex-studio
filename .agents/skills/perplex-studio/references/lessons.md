@@ -109,3 +109,8 @@ Format: **Mistake** → **Rule** → *Check*.
 - **Mistake:** while moving the films onto PERPLEX Render, the engine guessed the wrong public folder, so every `<OffthreadVideo>` frame request failed. The film still rendered: the clips were simply blank, and only the timing (20 seconds a frame) gave it away.
 - **Rule:** a clip or picture the film asks for and cannot get is an error, not an empty box. PERPLEX Render now stops the render when an `<OffthreadVideo>` frame cannot be decoded, and names the file.
 - **Check:** after a render, look at one frame from every scene that plays a clip; `studio-film.mjs check` should show the footage, never a dark tile.
+
+### Replacing a film's score with generic real-sample music made it worse
+- **Mistake:** all 13 gallery scores were rewritten as new real-sample pieces in "fitting" genres. Every hit was in sync, yet the CEO preferred the originals: they were composed together with the picture, and the new ones read as generic songs. Effects used as music (static bursts, half-second station snippets, a vinyl-stop and static tail) read as "random noises".
+- **Rule:** never replace a score that was written for its picture. Improve it: keep the melody, structure and hits, and upgrade the sound (real drums under the groove, a better mix). No noise effects as transitions or endings; end on a chord or hit that rings out. When a new bed is needed, let the client audition two or three by ear before arranging.
+- **Check:** A/B the change against the original on the picture, and ship it only on the client's listen. A measurement can't stand in for that.
