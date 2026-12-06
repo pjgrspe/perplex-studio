@@ -144,3 +144,13 @@ Format: **Mistake** → **Rule** → *Check*.
 - **Mistake:** the site's hero worlds are muted, looping, autoplaying videos with no controls. iOS Safari still drew its own play, pause and skip-10 overlay on them, so a designed hero looked like a broken player.
 - **Rule:** on touch screens, background clips play out of sight and are painted onto a canvas. CSS that hides the controls fixed Safari but not Firefox on iPhone, and no browser can put controls on a canvas. Desktop keeps the plain video with its controls hidden. A first touch starts playback when Low Power Mode blocks autoplay.
 - **Check:** open the page on a real iPhone in Safari and Firefox, once with Low Power Mode on, and tap the hero. No player controls appear.
+
+### A page film rendered frozen on its first frame
+- **Mistake:** the Spokewell Reel was re-rendered at full size with `--time "f/30"`, but its page reads its clock in frames. Every frame came out as frame 0, and the render still reported PASS.
+- **Rule:** before rendering a page film, read how its `draw(t)` counts time (frames or seconds) and set `--time` to match. A PASS only means frames were written, not that they moved.
+- **Check:** make a contact strip of every 60th frame (`ffmpeg -vf "select='not(mod(n\,60))',scale=135:240,tile=8x1"`) and look at it. Every tile should be different.
+
+### Every launch-day post was the same Reel
+- **Mistake:** the launch-day calendar gave LinkedIn, Facebook, TikTok and both Stories the same launch Reel. The CEO: "Not all should be the launch reel, right?"
+- **Rule:** each platform gets its own piece on the same day, in its native format: a document for LinkedIn, an album or carousel for Facebook, a vertical film made for TikTok, designed Story frames. The hero film lives in one place.
+- **Check:** on any day with more than one post, list each post's asset. No file appears twice unless one post is a reshare.

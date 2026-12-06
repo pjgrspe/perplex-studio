@@ -1,0 +1,111 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>PERPLEX globe: dot earth</title>
+<!-- Concept 3, "dot-earth": the planet as halftone. One full-screen shader: an equal-area grid of dots on the
+     sphere; land dots in paper (sized by the light, like print), the sea as a faint dot field, and the brightest
+     city lights (NASA night lights) turned into lime dots with a soft lime haze. -->
+<style>html,body{margin:0;height:100%;background:#0b0b0b;overflow:hidden}canvas{width:100%;height:100%;display:block}</style>
+<canvas></canvas>
+<script src="../../3d/vendor/three.js"></script>
+<script type="module">
+import { q, spot, turn, headline, texture, finish, ready, fullscreen, fit } from "./stage.js";
+
+const renderer = new THREE.WebGLRenderer({ canvas: document.querySelector("canvas"), antialias: false, alpha: false });
+const [coast, lights] = await Promise.all([texture("coast.png"), texture("lights.webp")]);
+
+const material = new THREE.RawShaderMaterial({
+  glslVersion: THREE.GLSL3,
+  uniforms: {
+    coast: { value: coast }, lights: { value: lights },
+    res: { value: new THREE.Vector2() }, mid: { value: new THREE.Vector2() }, rad: { value: 1 }, spin: { value: 0 }, tilt: { value: 0.36 },
+    rows: { value: Number(q.get("rows") || 0) },
+  },
+  vertexShader: `in vec3 position; void main(){ gl_Position = vec4(position.xy, 0., 1.); }`,
+  fragmentShader: `
+  precision highp float;
+  uniform sampler2D coast, lights; uniform vec2 res, mid; uniform float rad, spin, tilt, rows;
+  out vec4 o;
+  const float PI = 3.14159265;
+  const vec3 INK = vec3(.043), PAPER = vec3(.961,.957,.937), LIME = vec3(.831,1.,.227);
+  float h(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
+  vec3 body(vec3 n){
+    float c = cos(tilt), s = sin(tilt);
+    n = vec3(n.x, n.y*c + n.z*s, -n.y*s + n.z*c);
+    float a = spin; return vec3(n.x*cos(a) - n.z*sin(a), n.y, n.x*sin(a) + n.z*cos(a));
+  }
+  vec3 unbody(vec3 q){   // the inverse: globe frame back to view space
+    float a = -spin; q = vec3(q.x*cos(a) - q.z*sin(a), q.y, q.x*sin(a) + q.z*cos(a));
+    float c = cos(tilt), s = sin(tilt); return vec3(q.x, q.y*c - q.z*s, q.y*s + q.z*c);
+  }
+  vec2 uvOf(vec3 q){ return vec2(atan(q.x, q.z)/(2.*PI)+.5, .5-asin(clamp(q.y,-1.,1.))/PI); }
+  void main(){
+    vec2 p = (gl_FragCoord.xy - mid)/rad;
+    float l = length(p), px = 1./rad;
+    vec3 col = INK;
+    if (l < 1.+3.*px){
+      float z = sqrt(max(0., 1.-l*l));
+      vec3 n = vec3(p, z), qv = body(n);
+      vec3 L = normalize(vec3(-.62,.48,.62));
+      float NR = rows > 0. ? rows : 104.;            // rows of dots pole to pole
+      float D = PI/NR;                               // their spacing, in radians
+      float lat = asin(clamp(qv.y,-1.,1.)), lon = atan(qv.x, qv.z);
+      float r0 = floor((lat + PI/2.)/D);
+      // nearest dot among this row and its neighbours
+      float best = 1e9; vec3 bc = vec3(0);
+      for (int k = -1; k <= 1; k++){
+        float ri = r0 + float(k);
+        if (ri < 0. || ri >= NR) continue;
+        float la = -PI/2. + (ri + .5)*D;
+        float nd = max(1., floor(2.*PI*cos(la)/D + .5));
+        float st = 2.*PI/nd, off = fract(ri*.618)*st;           // each row starts somewhere else: no seams line up
+        float j = floor((lon - off)/st + .5);
+        for (int m = -1; m <= 1; m++){
+          float lo = off + (j + float(m))*st;
+          vec3 c = vec3(cos(la)*sin(lo), sin(la), cos(la)*cos(lo));
+          float d = length(qv - c);
+          if (d < best){ best = d; bc = c; }
+        }
+      }
+      vec2 cuv = uvOf(bc);
+      float s = (textureLod(coast, cuv, 0.).r*255. - 128.)*.5;   // <0 on land, in map pixels (0.18 deg)
+      float land = smoothstep(1.5, -1.5, s);
+      float city = textureLod(lights, cuv, 1.).r;
+      float cityOn = smoothstep(.10, .30, city)*land;
+      vec3 cv = unbody(bc);                                       // the dot's centre, seen from here
+      float lit = clamp(dot(cv, L)*.5 + .5, 0., 1.);              // wrapped light: the night side stays readable
+      float face = clamp(cv.z, 0., 1.);
+      // dot size: land almost even (a touch fuller in the light, like print), sea a fine screen, cities full
+      float rr = mix(mix(.11, .15, face), mix(.30, .38, lit), land);
+      rr = mix(rr, .40, cityOn);
+      float d = best/D, fw = max(fwidth(d), 1e-4);
+      float dot_ = clamp((rr - d)/fw + .5, 0., 1.);
+      vec3 dc = mix(PAPER*mix(.20, .30, lit), PAPER*mix(.58, 1., lit), land);
+      dc = mix(dc, LIME, cityOn);
+      vec3 c = mix(INK + vec3(.012)*lit, dc, dot_);
+      // the lime haze: the city lights, heavily blurred, as light on the ground between the dots
+      float haze = textureLod(lights, uvOf(qv), 4.).r;
+      c += LIME*smoothstep(.04, .30, haze)*.16*smoothstep(0., .4, z);
+      c *= mix(.55, 1., smoothstep(0., .25, z));                  // the limb settles into the ink
+      col = mix(col, c, clamp((1.-l)/px + .5, 0., 1.));
+    }
+    // a thin lime breath round the night side, a paper hairline on the lit side
+    float side = dot(normalize(p), normalize(vec2(-.62,.48)));
+    float out_ = max(l - 1., 0.)/px;
+    col += mix(LIME*.16, PAPER*.05, smoothstep(-.5, .5, side))*(exp(-out_*.35)*.6 + exp(-out_*.04)*.4)*step(1., l);
+    o = vec4(col + (h(gl_FragCoord.xy)-.5)/255., 1);
+  }`,
+});
+const { scene, camera } = fullscreen(material);
+
+function draw(t) {
+  const { w, h, dpr } = fit(renderer);
+  const s = spot(w, h);
+  material.uniforms.res.value.set(w * dpr, h * dpr);
+  material.uniforms.mid.value.set(s.x * dpr, (h - s.y) * dpr);
+  material.uniforms.rad.value = s.r * dpr;
+  material.uniforms.spin.value = 0.35 + turn(t);
+  renderer.render(scene, camera);
+  finish(renderer);
+}
+await ready(draw, [headline()]);
+</script>

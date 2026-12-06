@@ -1,0 +1,151 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>PERPLEX globe: line earth</title>
+<!-- Concept 2, "line-earth": the planet as an engraving. One full-screen shader: coastlines from a distance field
+     baked from earth-day.webp (land told from sea by colour), offshore contour ripples in lime, land shaded by
+     latitude hatching whose weight follows the light, a faint graticule, and the far side seen through the sea. -->
+<style>html,body{margin:0;height:100%;background:#0b0b0b;overflow:hidden}canvas{width:100%;height:100%;display:block}</style>
+<canvas></canvas>
+<script src="../../3d/vendor/three.js"></script>
+<script type="module">
+import { spot, turn, headline, texture, finish, ready, fullscreen, fit } from "./stage.js";
+
+const renderer = new THREE.WebGLRenderer({ canvas: document.querySelector("canvas"), antialias: false, alpha: false });
+const coast = await texture("coast.png");
+
+const material = new THREE.RawShaderMaterial({
+  glslVersion: THREE.GLSL3,
+  uniforms: { coast: { value: coast }, res: { value: new THREE.Vector2() }, mid: { value: new THREE.Vector2() }, rad: { value: 1 }, spin: { value: 0 }, tilt: { value: 0.36 }, pal: { value: 2 }, stage: { value: Number(new URLSearchParams(location.search).get("stage") ?? 3) }, look: { value: ({ lime: 0, paper: 1, inverted: 2 })[new URLSearchParams(location.search).get("look")] ?? 0 } },
+  vertexShader: `in vec3 position; void main(){ gl_Position = vec4(position.xy, 0., 1.); }`,
+  fragmentShader: `
+  precision highp float;
+  uniform sampler2D coast; uniform vec2 res, mid; uniform float rad, spin, tilt; uniform int pal; uniform float stage; uniform int look;
+  out vec4 o;
+  const float PI = 3.14159265;
+  const vec3 INK = vec3(.043), PAPER = vec3(.961,.957,.937), LIME = vec3(.831,1.,.227);
+  // colour options (?pal=lime|sunset|spectrum); spectrum borrows the gallery brands' own colours
+  const vec3 MAGENTA = vec3(1.,.24,.545), AMBER = vec3(1.,.71,.28), SKY = vec3(.30,.64,1.), NAVY = vec3(.055,.10,.20);
+  const vec3 C0 = vec3(.184,.498,.816), C1 = vec3(.831,1.,.227), C2 = vec3(1.,.24,.545), C3 = vec3(1.,.71,.28), C4 = vec3(.851,.227,.169), C5 = vec3(.949,.769,.627);
+  vec3 spectrum(float lond){ float x = mod(lond + 180., 360.)/60.; int i = int(floor(x)); float f = smoothstep(.2, .8, fract(x));
+    vec3 a = i==0?C0:i==1?C1:i==2?C2:i==3?C3:i==4?C4:C5; vec3 b = i==0?C1:i==1?C2:i==2?C3:i==3?C4:i==4?C5:C0; return mix(a, b, f); }
+  // brand looks (?look=lime|paper|inverted): ink, paper and lime only
+  vec3 brandLand(float latd){ return look==0 ? mix(LIME*.62, LIME, smoothstep(-50., 60., latd)) : look==1 ? PAPER : vec3(.085); }
+  vec3 brandSea(){ return look==2 ? PAPER*.92 : vec3(.085); }
+  vec3 brandRip(){ return look==0 ? PAPER : LIME; }
+  vec3 landCol(float latd, float lond){ return pal==1 ? LIME : pal==2 ? mix(MAGENTA, AMBER, smoothstep(-40., 60., latd)) : pal==3 ? spectrum(lond) : PAPER; }
+  float h(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
+  // a line of width w px where f crosses a whole number; fw is f's change per pixel
+  float iso(float f, float fw, float w){ float d = abs(fract(f+.5)-.5)/max(fw,1e-5); return clamp(.5*w+.5-d, 0., 1.)*min(1., w); }
+  // the globe's own frame: undo the tilt, then the turn
+  vec3 body(vec3 n){
+    float c = cos(tilt), s = sin(tilt);
+    n = vec3(n.x, n.y*c + n.z*s, -n.y*s + n.z*c);
+    float a = spin; return vec3(n.x*cos(a) - n.z*sin(a), n.y, n.x*sin(a) + n.z*cos(a));
+  }
+  struct Geo { vec2 uv; float lat, lon; };
+  Geo geo(vec3 q){ Geo g; g.lon = atan(q.x, q.z); g.lat = asin(clamp(q.y,-1.,1.)); g.uv = vec2(g.lon/(2.*PI)+.5, .5-g.lat/PI); return g; }
+  float sdf(vec2 uv, vec2 dx, vec2 dy){ return (textureGrad(coast, uv, dx*2.5, dy*2.5).r*255. - 128.)*.5; } // px of the 2048 map, <0 on land
+  void main(){
+    vec2 p = (gl_FragCoord.xy - mid)/rad;
+    float l = length(p), px = 1./rad;                 // one screen pixel in globe units
+    vec3 col = INK;
+    // the stages of a design job: 0 sketch, 1 line art, 2 colour, 3 finished
+    float wS = clamp(1.-stage, 0., 1.);               // sketch: pencil lines and construction guides
+    float wC = clamp(stage-1., 0., 1.);               // colour floods in
+    float wF = clamp(stage-2., 0., 1.);               // the finished, lit planet
+    // construction guides around the globe, like a canvas in a design tool
+    float g1 = clamp(1.2 - min(abs(abs(p.x)-1.12), abs(abs(p.y)-1.12))/px, 0., 1.)*step(max(abs(p.x),abs(p.y)), 1.12+px);
+    float cross = clamp(1.1 - min(abs(p.x), abs(p.y))/px, 0., 1.)*step(l, 1.32);
+    float dash = step(.5, fract(atan(p.y,p.x)*30./PI));
+    float g2 = clamp(1.1 - abs(l-1.26)/px, 0., 1.)*dash;
+    float handle = 0.;
+    for (int k = 0; k < 4; k++){ vec2 c4 = vec2(k<2?-1.12:1.12, (k==0||k==2)?-1.12:1.12); vec2 d = abs(p-c4); handle = max(handle, step(max(d.x,d.y), 8.*px)*(1.-step(max(d.x,d.y), 6.*px))); }
+    col = mix(col, LIME, (g1*.55 + handle)*wS);
+    col = mix(col, PAPER, (cross*.22 + g2*.25)*wS);
+    // a quiet instrument ring around the planet: hairline plus ticks that turn with it
+    float ringR = 1.075, rr = abs(l-ringR)/px;
+    float ang = atan(p.y, p.x) - (spin - .35)/12.;    // the ring turns a twelfth as fast: one major tick per loop
+    float arc = 2.*PI*l/px;                             // pixels around the ring
+    float minor = clamp(1.2 - abs(fract(ang/(2.*PI)*72.+.5)-.5)*arc/72., 0., 1.);
+    float major = clamp(1.4 - abs(fract(ang/(2.*PI)*12.+.5)-.5)*arc/12., 0., 1.);
+    float band = smoothstep(ringR-.012-px, ringR-.012, l)*step(l, ringR);
+    float bandM = smoothstep(ringR-.03-px, ringR-.03, l)*step(l, ringR);
+    float tick = max(minor*band*.5, major*bandM);
+    col = mix(col, PAPER, (clamp(1.1-rr, 0., 1.)*.20 + tick*.30)*(1.-wS));
+    if (l < 1.+2.*px){
+      float z = sqrt(max(0., 1.-l*l));
+      vec3 L = normalize(vec3(-.62,.48,.62));
+      // far side first: coastlines only, very faint, as if the sea were glass
+      vec3 qb = body(vec3(p, -z)); Geo gb = geo(qb);
+      vec2 bdx = dFdx(gb.uv), bdy = dFdy(gb.uv); bdx.x -= round(bdx.x); bdy.x -= round(bdy.x);
+      float sb = sdf(gb.uv, bdx, bdy);
+      float back = iso(sb/1e3, fwidth(sb)/1e3, 1.1)*.085;
+      // near side
+      vec3 n = vec3(p, z), q = body(n); Geo g = geo(q);
+      vec2 dx = dFdx(g.uv), dy = dFdy(g.uv); dx.x -= round(dx.x); dy.x -= round(dy.x);
+      float s = sdf(g.uv, dx, dy), fs = fwidth(s);
+      float land = clamp(.5 - s/max(fs, 1e-4), 0., 1.);
+      float lit = clamp(dot(n, L)*.75 + .35, 0., 1.);
+      float edge = smoothstep(0., .35, z);              // everything softens into the limb
+      // graticule every 15 degrees (meridians stop short of the poles)
+      float latd = degrees(g.lat), lond = degrees(g.lon);
+      float flw = fwidth(latd), fln = fwidth(lond); fln = min(fln, 360.-fln);
+      float grat = max(iso(latd/15., flw/15., 1.2), iso(lond/15., fln/15., 1.2)*smoothstep(80., 70., abs(latd)));
+      float eq = iso(latd/180.+.5, flw/180., 1.6);       // the equator, a touch stronger
+      // land: engraved hatching along the parallels, its weight following the light
+      float hf = latd/1.15, hw = fwidth(hf);
+      float wgt = mix(.55, 2.1, lit*lit);
+      float hatch = iso(hf, hw, wgt);
+      hatch = mix(hatch, wgt*.45, smoothstep(.22, .45, hw));   // too fine to draw: the line's average tone
+      // coast: a crisp paper line, a faint inner echo, then lime ripples out to sea
+      float coastL = iso(s/1e3, fs/1e3, 2.1);
+      float inner = iso((s+4.5)/1e3, fs/1e3, 1.)*.35*land;
+      float sea = 1.-land;
+      float rip = iso(s/8., fs/8., 1.3)*sea*step(4., s)*smoothstep(21., 6., s);
+      // light falls off around the back, so the planet has a lit face and a quiet night side
+      float day = smoothstep(-.6, .5, dot(n, L));
+      vec3 c = mix(INK, brandSea()*(look==2 ? mix(.55, 1., day) : 1.), sea*(.35 + .65*day)*wC);
+      c = mix(c, PAPER, back*sea*(1.-.5*day));
+      c = mix(c, PAPER, grat*(.15 + .25*wS)*(1.-.6*wF)*edge);
+      c = mix(c, LIME, eq*.40*edge);
+      vec3 lc = brandLand(latd);
+      c = mix(c, mix(PAPER, lc, wC), hatch*land*mix(.62, .85, wC)*mix(.45, 1., day)*edge*(1.-wS)*(1.-.75*wF));
+      c = mix(c, mix(LIME, brandRip(), wC), rip*mix(.40, .85, day)*edge*(1.-wS));
+      // finished: solid land and sea, lit
+      c = mix(c, lc*(.28 + .85*lit), land*wF);
+      c = mix(c, brandSea()*(look==2 ? mix(.45, 1., day) : (.8 + .6*day)), sea*wF*.9);
+      // sketch: a thinner, doubled pencil coast; later the crisp engraved line
+      float pencil = max(iso(s/1e3, fs/1e3, 1.0), iso((s+2.6)/1e3, fs/1e3, .8)*.6);
+      c = mix(c, mix(PAPER*mix(.8, 1., 1.-wS), look==0 ? PAPER : LIME, wC), mix(max(coastL, inner), pencil, wS)*mix(.70, 1., day)*mix(.6, 1., edge)*(1.-.35*wF));
+      float inside = clamp((1.-l)/px + .5, 0., 1.);
+      col = mix(col, c, inside);
+      // the outline: a paper hairline, lit side brighter, with a lime breath on the night side
+      float rim = clamp(1.4-abs(l-1.)/px*.8, 0., 1.);
+      float side = dot(normalize(p), normalize(L.xy));
+      col = mix(col, mix(LIME, PAPER, smoothstep(-.6, .4, side)), rim*mix(.55, .9, smoothstep(-.6, .4, side)));
+    }
+    o = vec4(col + (h(gl_FragCoord.xy)-.5)/255., 1);
+  }`,
+});
+const { scene, camera } = fullscreen(material);
+
+function draw(t) {
+  const { w, h, dpr } = fit(renderer);
+  const s = spot(w, h);
+  material.uniforms.res.value.set(w * dpr, h * dpr);
+  material.uniforms.mid.value.set(s.x * dpr, (h - s.y) * dpr);
+  material.uniforms.rad.value = s.r * dpr;
+  material.uniforms.spin.value = 0.35 + turn(t);
+  // ?cycle=1: walk the stages as it turns (hold, morph, hold...), then fold back to the sketch
+  if (new URLSearchParams(location.search).get("cycle") === "1") {
+    const k = (t % 12) / 12 * 4; // 12 s per cycle: sketch, line, colour, finished
+    const i = Math.floor(k), f = k - i;
+    const ease = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    const m = ease(Math.min(1, Math.max(0, (f - 0.55) / 0.45)));
+    material.uniforms.stage.value = i < 3 ? i + m : 3 - 3 * m;
+  }
+  renderer.render(scene, camera);
+  finish(renderer);
+}
+await ready(draw, [headline()]);
+</script>
