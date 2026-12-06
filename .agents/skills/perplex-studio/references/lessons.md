@@ -139,3 +139,8 @@ Format: **Mistake** → **Rule** → *Check*.
 - **Mistake:** the launch Reel opened on the typed ask "Make my bike van look famous." The CEO asked "what kinda prompt is that": nobody briefs a designer like that, and it clashed with the plain asks in the rest of the Reel.
 - **Rule:** prompts shown on screen are real, plain asks that name the deliverable and the business ("3D film for my bike repair van"). Never use slogans, jokes or vague goals like "make it pop" or "look famous". The prompt must match the label of the piece it produces.
 - **Check:** read every on-screen prompt next to its "Made by the agent" label. Each one names what that label delivers.
+
+### iPhones drew video controls over a background loop
+- **Mistake:** the site's hero worlds are muted, looping, autoplaying videos with no controls. iOS Safari still drew its own play, pause and skip-10 overlay on them, so a designed hero looked like a broken player.
+- **Rule:** background videos hide every built-in control (`::-webkit-media-controls*` set to `display: none`), ignore taps, and start on the first touch when Low Power Mode blocks autoplay.
+- **Check:** open the page on a real iPhone, once with Low Power Mode on, and tap the hero. No player controls appear.
