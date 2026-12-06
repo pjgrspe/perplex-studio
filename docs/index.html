@@ -33,6 +33,12 @@ h3 { font-weight: 700; font-size: clamp(24px, 2.1vw, 34px); letter-spacing: -0.0
 .worlds { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .worlds > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .open { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+/* the worlds are pictures, not players: iOS Safari can still draw its own play, pause and skip overlay on a muted
+   looping video (Low Power Mode, or after a swipe), so hide every built-in control on them */
+.worlds video { -webkit-touch-callout: none; }
+.worlds video::-webkit-media-controls, .worlds video::-webkit-media-controls-panel,
+.worlds video::-webkit-media-controls-overlay-play-button, .worlds video::-webkit-media-controls-start-playback-button,
+.worlds video::-webkit-media-controls-enclosure { display: none !important; -webkit-appearance: none; opacity: 0 !important; }
 .open:active { cursor: grabbing; }
 .open a, .open button { cursor: pointer; }
 header { display: flex; align-items: center; gap: 30px; padding: 26px var(--pad); font-weight: 600; }
@@ -153,7 +159,7 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
     <a class="more" href="https://github.com/pjgrspe/perplex-studio">GitHub</a>
   </header>
   <div class="say">
-    <div class="kick">Perplex the world</div>
+    <div class="kick">PERPLEX Design Studio</div>
     <h1 aria-label="World-class design, for everyone."><span aria-hidden="true">World-class</span><span aria-hidden="true">design, for</span><span aria-hidden="true">everyone.</span></h1>
     <p>Your own design studio inside your AI agent. Films, Reels, ads, posters and websites from one message. Free.</p>
     <a class="btn desk" href="#how">Get the studio</a>
@@ -401,6 +407,8 @@ function type(t) {
 
 /* swipe left for the next world, right for the one before; on Earth the globe turns with your finger */
 let held = null;
+// Low Power Mode blocks autoplay: the first touch anywhere on the hero starts the world that is showing
+open.addEventListener("pointerdown", () => { if (layer instanceof HTMLVideoElement && layer.paused) layer.play().catch(() => {}); });
 open.addEventListener("pointerdown", (e) => {
   if (e.target.closest("a, button") || e.button > 0) return;
   held = { x: e.clientX, y: e.clientY, t: e.timeStamp, moved: 0, last: e.clientX, v: 0 };
