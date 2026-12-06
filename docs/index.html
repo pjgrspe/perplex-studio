@@ -127,7 +127,7 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   header .more { display: none; }
   /* stacked: the world fills the top of the screen at full detail, then the type sits on its colour */
   .open { height: auto; min-height: 0; }
-  .say { margin: 0; padding-top: calc(var(--scene, 60svh) - var(--head, 64px) + 6px); padding-bottom: 48px; }
+  .say { margin: 0; padding-top: calc(var(--scene, 60svh) - var(--head, 64px) + 40px); padding-bottom: 48px; }   /* + the dots' row under the label */
   h1 { font-size: min(11.4vw, 7.4svh); }
   .kick { margin-bottom: 0.8em; }
   .say p { margin: 0.8em 0 1em; }
@@ -419,7 +419,7 @@ function frame(t) {
     if (!held && !anim && !paused && !document.hidden) { idle += dt; if (done(at)) { idle = 0; show(at + 1, 1); } } else idle = 0;
     type(t);
     const v = fit(c);
-    Object.assign(dial.style, { left: `${v.x}px`, top: `${tall.matches ? Math.min(v.y + v.r + 14, parseFloat(open.style.getPropertyValue("--scene")) - dial.offsetHeight - 16) : Math.min(open.clientHeight - 64, v.y + v.r + 22)}px` });
+    Object.assign(dial.style, { left: `${v.x}px`, top: `${tall.matches ? Math.min(v.y + v.r + 14, parseFloat(open.style.getPropertyValue("--scene")) - 56) : Math.min(open.clientHeight - 64, v.y + v.r + 22)}px` });
   }
   requestAnimationFrame(frame);
 }
