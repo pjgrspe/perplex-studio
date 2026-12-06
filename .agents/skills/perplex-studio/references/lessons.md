@@ -159,3 +159,13 @@ Format: **Mistake** → **Rule** → *Check*.
 - **Mistake:** The pre-launch teasers were numbered "1 / 6" and each one sold a single showcase world. That told people the studio makes six things, when the showcase pieces are only examples and it makes any world you can describe.
 - **Rule:** Showcase pieces are proof of range, never the product. Don't number them, count them ("six worlds") or give one piece a whole post when the point is breadth. Cut across many different pieces, change the mix each time, and keep the line on what the user can make.
 - **Check:** Before shipping a teaser or launch series, read every on-screen line and caption: any count of pieces, "1 of N", or a post about one piece alone gets rewritten.
+
+### A teaser printed a reveal date that wasn't final
+- **Mistake:** Every teaser carried "21.12" on screen and "Revealed 21 December" in the caption, and the Story used a countdown sticker, while the date could still move. One change would have made ten posts wrong.
+- **Rule:** Until a date is locked, teasers say "Soon." and never print a date, count days, or promise a cadence ("one a day"). Captions too.
+- **Check:** Search every teaser frame and caption for digits, month names and "a day" before delivery.
+
+### A teaser used the launch film's fast track and froze on its last frame
+- **Mistake:** The teaser borrowed a slice of the upbeat launch soundtrack and its picture stopped moving after 3 seconds, holding a still for the rest.
+- **Rule:** A teaser builds anticipation: slow tempo or no drums, sustained low notes, a swell and a riser into one hit for the payoff line. The picture keeps moving to the last frame, timed so its big moment lands on the hit.
+- **Check:** A contact strip with no two identical frames, and the score's hit on the payoff line's first frame.
