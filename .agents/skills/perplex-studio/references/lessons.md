@@ -154,3 +154,8 @@ Format: **Mistake** → **Rule** → *Check*.
 - **Mistake:** the launch-day calendar gave LinkedIn, Facebook, TikTok and both Stories the same launch Reel. The CEO: "Not all should be the launch reel, right?"
 - **Rule:** each platform gets its own piece on the same day, in its native format: a document for LinkedIn, an album or carousel for Facebook, a vertical film made for TikTok, designed Story frames. The hero film lives in one place.
 - **Check:** on any day with more than one post, list each post's asset. No file appears twice unless one post is a reshare.
+
+### Teasers counted the showcase as a fixed set
+- **Mistake:** The pre-launch teasers were numbered "1 / 6" and each one sold a single showcase world. That told people the studio makes six things, when the showcase pieces are only examples and it makes any world you can describe.
+- **Rule:** Showcase pieces are proof of range, never the product. Don't number them, count them ("six worlds") or give one piece a whole post when the point is breadth. Cut across many different pieces, change the mix each time, and keep the line on what the user can make.
+- **Check:** Before shipping a teaser or launch series, read every on-screen line and caption: any count of pieces, "1 of N", or a post about one piece alone gets rewritten.
