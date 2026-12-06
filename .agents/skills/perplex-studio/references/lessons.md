@@ -142,5 +142,5 @@ Format: **Mistake** → **Rule** → *Check*.
 
 ### iPhones drew video controls over a background loop
 - **Mistake:** the site's hero worlds are muted, looping, autoplaying videos with no controls. iOS Safari still drew its own play, pause and skip-10 overlay on them, so a designed hero looked like a broken player.
-- **Rule:** background videos hide every built-in control (`::-webkit-media-controls*` set to `display: none`), ignore taps, and start on the first touch when Low Power Mode blocks autoplay.
-- **Check:** open the page on a real iPhone, once with Low Power Mode on, and tap the hero. No player controls appear.
+- **Rule:** on touch screens, background clips play out of sight and are painted onto a canvas. CSS that hides the controls fixed Safari but not Firefox on iPhone, and no browser can put controls on a canvas. Desktop keeps the plain video with its controls hidden. A first touch starts playback when Low Power Mode blocks autoplay.
+- **Check:** open the page on a real iPhone in Safari and Firefox, once with Low Power Mode on, and tap the hero. No player controls appear.
