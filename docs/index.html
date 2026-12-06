@@ -134,7 +134,12 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   .now { bottom: 20px; font-size: 16px; }
   .what { font-size: 15px; padding: 9px 15px; }
   .dial { gap: 8px; }
-  .dots, .what .long { display: none; }
+  .what .long { display: none; }
+  /* the dots stay on phones: past the first world they are the only sign there are more to swipe to */
+  .dots { gap: 0; padding: 2px 6px; }
+  .dots button { width: 18px; height: 18px; }
+  .dots button::after { width: 6px; height: 6px; }
+  .dots button[aria-current="true"]::after { width: 14px; }
   /* each world fades into its own colour above the headline, so the type always sits on a clean ground */
   .open { background: var(--bg, #000); transition: background-color 0.45s; }
   .phone { display: inline-flex; }
@@ -414,7 +419,7 @@ function frame(t) {
     if (!held && !anim && !paused && !document.hidden) { idle += dt; if (done(at)) { idle = 0; show(at + 1, 1); } } else idle = 0;
     type(t);
     const v = fit(c);
-    Object.assign(dial.style, { left: `${v.x}px`, top: `${tall.matches ? Math.min(v.y + v.r + 14, parseFloat(open.style.getPropertyValue("--scene")) - 56) : Math.min(open.clientHeight - 64, v.y + v.r + 22)}px` });
+    Object.assign(dial.style, { left: `${v.x}px`, top: `${tall.matches ? Math.min(v.y + v.r + 14, parseFloat(open.style.getPropertyValue("--scene")) - dial.offsetHeight - 16) : Math.min(open.clientHeight - 64, v.y + v.r + 22)}px` });
   }
   requestAnimationFrame(frame);
 }
