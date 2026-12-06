@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // The skill ships a copy of part of remotion/ as templates/film, and a copy of engine/ (PERPLEX Render) as
 // scripts/engine, so `npx skills add` users get both. Edit remotion/ or engine/, then run this.
-// `npm test` fails if either copy is out of date.
+// It also copies the site's drawn Earth (docs/globe.js, docs/coast.png) beside the films' page for it.
+// `npm test` fails if any copy is out of date.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -48,9 +49,16 @@ function driftOf(want, from, to) {
   ];
 }
 
+/** The site's drawn Earth, copied beside the films' page for it (remotion/public/showcase/earth/drawn.html). */
+export const COPIES = [
+  ["docs/globe.js", "remotion/public/showcase/earth/globe.js"],
+  ["docs/coast.png", "remotion/public/showcase/earth/coast.png"],
+];
+
 /** Kit and engine paths that are missing, different or no longer wanted. */
 export function drift() {
-  return [...driftOf(kitFiles(), "remotion", KIT), ...driftOf(engineFiles(), "engine", ENGINE)];
+  const copies = COPIES.filter(([from, to]) => !fs.existsSync(path.join(root, to)) || !read(path.join(root, from)).equals(read(path.join(root, to)))).map(([, to]) => to);
+  return [...driftOf(kitFiles(), "remotion", KIT), ...driftOf(engineFiles(), "engine", ENGINE), ...copies];
 }
 
 /** Every file the installers must name for the film kit and the engine (skill-relative). */
@@ -67,6 +75,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       fs.writeFileSync(dest, read(path.join(root, from, f)));
     }
   }
+  for (const [from, to] of COPIES) fs.writeFileSync(path.join(root, to), read(path.join(root, from)));
   // the installers name every file
   const { engine, kit } = installerFiles();
   for (const [file, end] of [["install.sh", " \\"], ["install.ps1", ","]]) {

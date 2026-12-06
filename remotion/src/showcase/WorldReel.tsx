@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { AbsoluteFill, Audio, continueRender, delayRender, Sequence, staticFile } from "@perplex/frames";
+import { AbsoluteFill, Audio, continueRender, delayRender, staticFile } from "@perplex/frames";
 import { blurIn, EASE, inkUp, ramp, useTime, waterfall } from "../studio/motion";
-import { Stage3D } from "../studio/Stage3D";
-import { CIRCLE_FRAMES, OneCircle, RIPPLE, WORLD_FRAMES } from "./OneCircle";
+import { CIRCLE_FRAMES, EARTH_FRAMES, OneCircle, RIPPLE, WORLD_FRAMES } from "./OneCircle";
 
 /**
  * PERPLEX Studio's own launch Reel (9:16), made with the studio. Posts on IG, TikTok and Facebook.
@@ -10,21 +9,21 @@ import { CIRCLE_FRAMES, OneCircle, RIPPLE, WORLD_FRAMES } from "./OneCircle";
  * same circle, each named as it lands, then our mark and the promise.
  * Grid: 120 BPM, one beat = 15 frames. Earth for 6 beats, each world 3 beats.
  *
- *   0      Earth turning. "Every world you're about to see was made by one studio."
+ *   0      the Earth being drawn (OneCircle's opening). "Every world you're about to see was made by one studio."
  *   6      first world grows out of the Earth; a label names each one as it lands
  *   24     our mark; 25.7 it settles: "World-class design, for everyone."  27 end button.
  */
-const EARTH = 90;
-export const WORLD_REEL_FRAMES = EARTH + CIRCLE_FRAMES;
+const EARTH = EARTH_FRAMES;
+export const WORLD_REEL_FRAMES = CIRCLE_FRAMES;
 const FAMILY = "Archivo, sans-serif";
-const C = { x: 540, y: 672, r: 356.4 };
-const LABELS: [string, string, string][] = [
-  ["A website", "for a lamp shop.", "#fff3df"],
-  ["A Reel", "for a running club.", "#ffffff"],
-  ["A 3D listing", "for a house.", "#fbf3e6"],
-  ["Art direction", "for a gallery.", "#121212"],
-  ["A Reel", "for a bike repair van.", "#12352a"],
-  ["A launch film", "for a radio.", "#fff0e0"],
+// one per world, in OneCircle's (the site's) order; the radio's sits lower, under its speaker
+const LABELS: [string, string, string, number][] = [
+  ["A website", "for a lamp shop.", "#fff3df", 1210],
+  ["A Reel", "for a bike repair van.", "#12352a", 1210],
+  ["A 3D listing", "for a house.", "#fbf3e6", 1210],
+  ["A launch film", "for a radio.", "#fff0e0", 1330],
+  ["A Reel", "for a running club.", "#ffffff", 1210],
+  ["Art direction", "for a gallery.", "#121212", 1210],
 ];
 
 const Font: React.FC = () => {
@@ -55,27 +54,18 @@ export const WorldReel: React.FC<{ muted?: boolean }> = ({ muted = false }) => {
   const u = t - EARTH;
   const world = Math.floor(u / WORLD_FRAMES);
   const land = (i: number) => EARTH + i * WORLD_FRAMES + Math.round(RIPPLE * 0.55);
-  // Earth stays underneath while the first world grows out of it
-  const grow = u < RIPPLE ? Math.max(0, u / RIPPLE) : 1;
-  const p = grow < 0.5 ? 4 * grow ** 3 : 1 - (-2 * grow + 2) ** 3 / 2;
-  const far = Math.hypot(540, 1920 - C.y) + 4;
   const mark = EARTH + 6 * WORLD_FRAMES;
   const settled = mark + 30;
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <Font />
-      {t < EARTH + RIPPLE ? <Stage3D src="showcase/earth/earth.html" query="spot=0.5,0.35,0.33" at={(s) => s} /> : null}
-      <Sequence from={EARTH}>
-        <AbsoluteFill style={u < RIPPLE ? { clipPath: `circle(${(far * p).toFixed(1)}px at ${C.x}px ${C.y}px)` } : undefined}>
-          <OneCircle />
-        </AbsoluteFill>
-      </Sequence>
+      <OneCircle />
       <div style={{ position: "absolute", left: 90, top: 250, fontFamily: FAMILY, fontWeight: 800, fontSize: 30, letterSpacing: "0.18em", color: world >= 0 && world < 6 ? LABELS[world][2] : "#f5f4ef", opacity: 1 }}>
         PERPLEX THE WORLD
       </div>
       <Words t={t} from={-30} to={EARTH + 4} lines={["Every world", "you're about", "to see was", "made by", "one studio."]} color="#f5f4ef" size={96} />
-      {LABELS.map(([a, b2, color], i) => (
-        <Words key={i} t={t} from={land(i)} to={EARTH + (i + 1) * WORLD_FRAMES + Math.round(RIPPLE * 0.5)} lines={[a, b2]} color={color} size={78} top={i === 5 ? 1330 : 1210} />
+      {LABELS.map(([a, b2, color, top], i) => (
+        <Words key={i} t={t} from={land(i)} to={EARTH + (i + 1) * WORLD_FRAMES + Math.round(RIPPLE * 0.5)} lines={[a, b2]} color={color} size={78} top={top} />
       ))}
       {t >= settled ? (
         <div style={{ position: "absolute", left: 0, right: 0, top: 1060, textAlign: "center", color: "#f5f4ef" }}>

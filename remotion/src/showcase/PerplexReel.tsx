@@ -20,7 +20,7 @@ import { VoltReel } from "./Volt";
  * Grid: 150 BPM trap, one beat = 12 frames, one bar = 4 beats. 101 beats, 40.4 s. Every seam is on a bar line.
  *
  *   0-8    intro    2 bars. "PERPLEX STUDIO · FREE / Give your AI agent a design studio." An agent prompt types
- *                  "/perplex-studio Make my bike van look famous.", Enter at 4, then the agent's steps tick through to Done.
+ *                  "/perplex-studio 3D film for my bike repair van.", Enter at 4, then the agent's steps tick through to Done.
  *   7.5             the gap
  *   8      DROP 1   CRASH ZOOM into the Enter key; the Spokewell street grows out of it
  *   each world      the agent's answer sits where the ask was ("MADE BY THE AGENT / Launch film · radio"), then the next ask types
@@ -30,8 +30,11 @@ import { VoltReel } from "./Volt";
  *   64     DROP 2   IRIS Halden.  68 WHIP left: Veyra
  *   72     PULL     Veyra is one tile of a wall of everything; the camera pulls back. 77: "Every piece you just saw was made by an AI agent."
  *   80              the drums leave, a roll climbs.  83.5 dead stop
- *   84     HIT      the wall collapses into one circle.  85 RACK FOCUS: the Earth
+ *   84     HIT      the wall collapses into one circle.  85 RACK FOCUS: the wall dissolves and the circle is the rim of
+ *                  the site's drawn Earth (showcase/earth/drawn.html), its design guides being dragged out
  *   86+             PERPLEX THE WORLD / World-class design, for everyone. / The free design skill for AI agents.  92: Free · perplextheworld.com
+ *                  under the card the Earth is drawn, sped up and settling: 85-88.7 grid and the lime pen tracing the coast,
+ *                  88.7-92.3 hatching, 92-96 ink bleeds in with ripples, 96-101 the inked engraving holds (never clears)
  */
 const B = 12;
 const b = (beats: number) => Math.round(beats * B);
@@ -59,7 +62,7 @@ type Piece = { name: string; el: React.ReactNode; from: number; fit: Fit; bg: st
 const P = {
   spokewell: { name: "spokewell", el: <SpokewellReel muted />, from: 3.4, fit: "full", bg: "#964634" },
   halo: { name: "halo", el: <HaloReel muted />, from: 4.6, fit: "full", bg: "#1a0d24" },
-  volt: { name: "volt", el: <VoltReel muted />, from: 6.0, fit: "full", bg: "#0a0a0a" },
+  volt: { name: "volt", el: <VoltReel muted />, from: 5.6, fit: "full", bg: "#0a0a0a" },
   linden: { name: "linden", el: <LindenReel muted />, from: 3.3, fit: "full", bg: "#f2d9c4" },
   sandlark: { name: "sandlark", el: <SandlarkReel muted />, from: 8.0, fit: "full", bg: "#2f7fd0" },
   ninth: { name: "ninth", el: <NinthRoomTeaser muted />, from: 6.0, fit: "full", bg: "#d93a2b" },
@@ -254,7 +257,7 @@ export const PerplexReel: React.FC<{ muted?: boolean }> = ({ muted = false }) =>
 
   // hook: crash into the send button
   const hookSize = 64;
-  const HOOK = { left: 90, right: 990, top: 930, text: "Make my bike van\nlook famous." };
+  const HOOK = { left: 90, right: 990, top: 930, text: "3D film for my\nbike repair van." };
   const hookH = promptBox(hookSize, 2).h;
   const hookBtn = keyAt(hookSize, 2, HOOK.right, HOOK.top + hookH);
   const hookChars = Math.floor(HOOK.text.length * ramp(t, b(0.6), b(3.2), EASE.linear));
@@ -300,6 +303,10 @@ export const PerplexReel: React.FC<{ muted?: boolean }> = ({ muted = false }) =>
   const blurBox: React.CSSProperties = { position: "absolute", inset: 0 };
 
   const endIn = T.earth + 8;
+  // the drawing's clock (seconds into docs/globe.js's cycle): from the guides at the rack focus, fast, then easing
+  // into the inked engraving's hold, so the last frame is the finished drawing
+  const drawn = (f: number) => 0.5 + 9.1 * (1 - (1 - Math.min(1, Math.max(0, (f - T.earth) / (T.end - 1 - T.earth)))) ** 1.6);
+  const wallGone = ramp(t, T.earth - 3, 8, EASE.linear); // under the rack's peak blur
   const fall = waterfall(t, endIn, ["anchor", "normal", "normal"], { gap: 4 });
 
   return (
@@ -347,9 +354,16 @@ export const PerplexReel: React.FC<{ muted?: boolean }> = ({ muted = false }) =>
         <Slot piece={P.veyra} start={T.veyra - WHIP} len={T.lamp - T.veyra + WHIP} style={{ transform: at(whipPos(T.veyra, "x", "in")) }} />
       </SpeedBlur>
 
+      {/* the drawn Earth, under the wall from just before the rack focus, so the dissolve has it ready */}
+      {t >= T.earth - 4 ? (
+        <AbsoluteFill style={{ background: INK, filter: rack.blur > 0.3 ? `blur(${rack.blur}px)` : undefined, transform: `scale(${rack.scale})`, transformOrigin: `${CIRCLE.x}px ${CIRCLE.y}px` }}>
+          <Stage3D src="showcase/earth/drawn.html" query={`spot=${(CIRCLE.x / W).toFixed(4)},${(CIRCLE.y / H).toFixed(4)},${(CIRCLE.r / W).toFixed(4)}&ink=0`} at={(s) => drawn(s * 30)} />
+        </AbsoluteFill>
+      ) : null}
+
       {/* 57-64 the wall of everything, then the circle */}
-      {t >= T.lamp && t < T.earth + 8 ? (
-        <AbsoluteFill style={{ background: INK, transform: `translate(${hitShake.x}px, ${hitShake.y}px)` }}>
+      {t >= T.lamp && t < T.earth + 5 ? (
+        <AbsoluteFill style={{ background: INK, opacity: 1 - wallGone, transform: `translate(${hitShake.x}px, ${hitShake.y}px)` }}>
           <AbsoluteFill style={{ clipPath: `circle(${ring.toFixed(1)}px at ${CIRCLE.x}px ${CIRCLE.y}px)`, filter: rack.blur > 0.3 ? `blur(${rack.blur}px)` : undefined }}>
             <div style={{ position: "absolute", left: 0, top: 0, transformOrigin: "0 0", transform: `translate(${CIRCLE.x}px, ${960 + (CIRCLE.y - 960) * fold}px) scale(${wallScale}) translate(${-cx}px, ${-cy}px)` }}>
               <Wall start={T.lamp} />
@@ -363,18 +377,15 @@ export const PerplexReel: React.FC<{ muted?: boolean }> = ({ muted = false }) =>
 
       {/* 64-75 the circle becomes the world */}
       {t >= T.earth ? (
-        <AbsoluteFill style={{ background: INK }}>
-          <AbsoluteFill style={{ filter: rack.blur > 0.3 ? `blur(${rack.blur}px)` : undefined, transform: `scale(${rack.scale})`, transformOrigin: `${CIRCLE.x}px ${CIRCLE.y}px` }}>
-            <Stage3D src="showcase/earth/earth.html" query={`spot=${(CIRCLE.x / W).toFixed(4)},${(CIRCLE.y / H).toFixed(4)},${(CIRCLE.r / W).toFixed(4)}`} at={(s) => s + 3} />
-          </AbsoluteFill>
+        <AbsoluteFill>
           <div style={{ position: "absolute", left: 0, right: 0, top: 210, textAlign: "center", fontFamily: FAMILY, fontWeight: 800, fontSize: 32, letterSpacing: "0.3em", paddingLeft: "0.3em", color: PAPER, ...blurIn(t, T.earth + 2, 8, 10) }}>PERPLEX THE WORLD</div>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 940, display: "flex", flexDirection: "column", alignItems: "center", color: PAPER }}>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 1040, display: "flex", flexDirection: "column", alignItems: "center", color: PAPER }}>
             {["World-class", "design, for", "everyone."].map((l, i) => (
-              <div key={l} style={{ ...big(118), visibility: fall[i].visible ? "visible" : "hidden", transform: `translateY(${fall[i].y}px)` }}>{l}</div>
+              <div key={l} style={{ ...big(108), visibility: fall[i].visible ? "visible" : "hidden", transform: `translateY(${fall[i].y}px)` }}>{l}</div>
             ))}
           </div>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 1290, textAlign: "center", fontFamily: FAMILY, fontWeight: 600, fontSize: 44, letterSpacing: "-0.01em", color: PAPER, opacity: 0.88 * inkUp(t, b(90), 8) }}>The free design skill for AI agents.</div>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 1392, textAlign: "center", opacity: inkUp(t, b(92), 6) }}>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 1362, textAlign: "center", fontFamily: FAMILY, fontWeight: 600, fontSize: 44, letterSpacing: "-0.01em", color: PAPER, opacity: 0.88 * inkUp(t, b(90), 8) }}>The free design skill for AI agents.</div>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 1440, textAlign: "center", opacity: inkUp(t, b(92), 6) }}>
             <span style={{ display: "inline-block", padding: "24px 46px", borderRadius: 60, background: VOLT, color: INK, fontFamily: FAMILY, fontWeight: 700, fontSize: 42, letterSpacing: "-0.01em" }}>Free · perplextheworld.com</span>
           </div>
         </AbsoluteFill>

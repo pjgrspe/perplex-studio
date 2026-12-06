@@ -108,7 +108,10 @@ export function makeGlobe(canvas, base = "") {
       float latd = degrees(g.lat), lond = degrees(g.lon);
       float flw = fwidth(latd), lx = dFdx(lond), ly = dFdy(lond);
       float fln = abs(lx - 360.*round(lx/360.)) + abs(ly - 360.*round(ly/360.));   // across the date line too
-      float par = iso(latd/15., flw/15., 1.2)*step(p.x*.5+.5, grd*1.1);
+      // each parallel draws itself out along its length, both ways from the meridian that faces you at the start, top to bottom;
+      // drawn on the globe, not the screen, so the lines stay with it when it is dragged
+      float pk = clamp(grd*1.6 - (90.-latd)/180.*.6, 0., 1.);
+      float par = iso(latd/15., flw/15., 1.2)*step(abs(mod(lond + 20. + 180., 360.) - 180.)/180., pk);
       float mer = iso(lond/15., fln/15., 1.2)*smoothstep(80., 70., abs(latd))*step((90.-latd)/180., grd*1.1);
       float grat = max(par, mer);
       float eq = iso(latd/180.+.5, flw/180., 1.6)*step(abs(latd), 45.);   // the equator, a touch stronger (not the poles)
@@ -143,8 +146,14 @@ export function makeGlobe(canvas, base = "") {
       c = mix(c, SEA*(.8 + .6*day), sea*seaF*.9);
       // sketch: a thinner, doubled pencil coast; later the crisp engraved line
       float pencil = max(iso(s/1e3, fs/1e3, 1.0), iso((s+2.6)/1e3, fs/1e3, .8)*.6);
-      float traced = step(sweep, cd*1.02);
-      float tip = smoothstep(.035, 0., abs(sweep - cd))*step(.001, cd)*step(cd, .999);
+      // the pen goes clockwise round the face of the globe it started on, measured on the globe itself, so the traced
+      // coast stays with the land when the globe is dragged (a screen-fixed sweep cut the coasts off mid-drag)
+      vec3 FA = normalize(vec3(-.3204, .3523, .8798));            // the point facing you at the start (lon -20, tilt .36)
+      vec3 FU = normalize(vec3(0., 1., 0.) - FA*.3523);
+      vec3 FR = FU.yzx*FA.zxy - FU.zxy*FA.yzx;                       // FU x FA (the name cross is taken by the guides)
+      float gsw = fract(atan(dot(q, FR), dot(q, FU))/(2.*PI) + 1.);
+      float traced = step(gsw, cd*1.02);
+      float tip = smoothstep(.035, 0., abs(gsw - cd))*step(.001, cd)*step(cd, .999);
       float lineA = mix(max(coastL, inner), pencil, wS)*mix(.70, 1., day)*mix(.6, 1., edge)*(1.-.35*wF)*traced;
       c = mix(c, mix(PAPER*mix(.8, 1., 1.-wS), ACC, wC), lineA);
       c = mix(c, ACC, max(coastL, pencil)*tip*edge);                 // the pen tip glows where it is drawing
@@ -220,7 +229,9 @@ export function makeGlobe(canvas, base = "") {
     /** Start a fresh drawing from the blank canvas: each visit to the Earth draws it again. */
     restart() { clock = START; ink = (ink + 1) % ACCENTS.length; },
     get pixelRatio() { return Math.min(devicePixelRatio || 1, cap); },
-    draw({ x, y, r, lon, lat, time, instant = false }) {
+    /** `at` (seconds into the drawing) and `accent` (an index into ACCENTS) are for films: they set the drawing directly,
+     *  so every frame renders the same however it was reached. The site passes neither. */
+    draw({ x, y, r, lon, lat, time, instant = false, at, accent }) {
       const now = performance.now(), ft = now - then;
       then = now;
       if (ft > 0 && ft < 100) {
@@ -231,7 +242,9 @@ export function makeGlobe(canvas, base = "") {
       const w = Math.round(canvas.clientWidth * dpr);
       const h = Math.round(canvas.clientHeight * dpr);
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
-      if (got && last !== null && time > last) clock += Math.min(time - last, 0.1); // the drawing starts once the coastline has loaded
+      if (accent !== undefined) ink = ((accent % ACCENTS.length) + ACCENTS.length) % ACCENTS.length;
+      if (at !== undefined) clock = at;
+      else if (got && last !== null && time > last) clock += Math.min(time - last, 0.1); // the drawing starts once the coastline has loaded
       last = time;
       if (got) shown = instant ? 1 : shown + (1 - shown) * 0.06;
       const R = r * dpr, cx = x * dpr, cy = h - y * dpr;

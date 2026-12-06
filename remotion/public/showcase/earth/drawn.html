@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- The site's drawn Earth ("the world, being designed") as a film shot, for <Stage3D>. globe.js and coast.png
+     beside it are copies of docs/ (node tools/sync-film-kit.mjs keeps them identical; npm test checks).
+     window.draw(s): s is seconds into the drawing (0 blank canvas, 1.1-3.7 the pen traces the coast, 4.4-6.2 hatching,
+     6.0-8.2 ink and ripples, 8.2-10.4 the inked engraving holds, 10.4-11 it clears). Each frame is set from s alone.
+     Query:
+       spot=x,y,r   the globe's centre and radius: x and r as fractions of the width, y of the height
+       lon=-0.35    the turn at s = 0 (radians, the site starts at -0.35)   spin=0.105  radians turned per second of s, west to east as on the site
+       lat=0.36     the tilt   ink=0  the accent: 0 PERPLEX lime, then the brands in docs/globe.js ACCENTS
+       t=0          the drawing time of the first frame (Stage3D passes it) -->
+<style>html,body{margin:0;height:100%;background:#0b0b0b;overflow:hidden}canvas{width:100%;height:100%;display:block}</style>
+<canvas></canvas>
+<script type="module">
+import { makeGlobe } from "./globe.js";
+const c = document.querySelector("canvas"), q = new URLSearchParams(location.search);
+const num = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
+const g = makeGlobe(c);
+const [x, y, r] = (q.get("spot") || "0.5,0.35,0.33").split(",").map(Number);
+const lon = num("lon", -0.35), spin = num("spin", 0.105), lat = num("lat", 0.36), ink = num("ink", 0);
+window.draw = (s) => {
+  const w = innerWidth, h = innerHeight;
+  g.draw({ x: w * x, y: h * y, r: w * r, lon: lon - spin * s, lat, time: s, instant: true, at: Math.max(0, s), accent: ink });
+  c.getContext("webgl2").readPixels(0, 0, 1, 1, 6408, 5121, new Uint8Array(4));
+};
+const wait = () => (g.loaded ? (window.draw(num("t", 0)), (document.body.dataset.ready = "1")) : requestAnimationFrame(wait));
+wait();
+</script>

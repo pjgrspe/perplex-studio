@@ -9,16 +9,19 @@ import { FONT } from "./shared";
 
 /**
  * The opening of the PERPLEX Studio site.
- * Idea: one circle never moves. Every second the whole world around it changes, and each world is a
- * piece the studio made: a lamp, a run club, a house, a gallery, a bike van, a radio.
+ * Idea: one circle never moves. First it is the Earth, drawn live as on the site (docs/globe.js, sped up),
+ * then every second the whole world around it changes, and each world is a piece the studio made, in the
+ * site's order: a lamp shop, a bike van, a house, a radio, a run club, a gallery.
  * At the end it is the circle in the studio's own mark.
- * Grid: 120 BPM, one beat = 15 frames, one world = 3 beats.
+ * Grid: 120 BPM, one beat = 15 frames, the Earth = 6 beats, one world = 3 beats.
  */
 const B = 15;
 const n = (beats: number) => Math.round(beats * B);
-export const WORLDS = ["orrolo", "volt", "linden", "ninth", "spokewell", "halo"] as const;
+/** The worlds in the site's order (docs/index.html WORLDS). */
+export const WORLDS = ["orrolo", "spokewell", "linden", "halo", "volt", "ninth"] as const;
+export const EARTH_FRAMES = n(6);
 export const WORLD_FRAMES = n(3);
-export const CIRCLE_FRAMES = WORLDS.length * WORLD_FRAMES + n(5.2);
+export const CIRCLE_FRAMES = EARTH_FRAMES + WORLDS.length * WORLD_FRAMES + n(5.2);
 
 type Spot = { x: number; y: number; r: number; w: number; h: number };
 /** `p` (0..1) is set only in the site's looping clips: the world has arrived and keeps moving, and p = 1 looks exactly like p = 0. */
@@ -31,21 +34,18 @@ const calm = (c: Spot): React.CSSProperties => {
   return { WebkitMaskImage: m, maskImage: m };
 };
 
-const Orrolo: World = ({ u, c, p }) => {
-  const plate = (f: number) => staticFile(`showcase/circle/${c.w > c.h ? "wide" : "tall"}-${String(f).padStart(2, "0")}.jpg`);
-  const full = { position: "absolute", width: "100%", height: "100%" } as const;
-  if (p === undefined) return <Img src={plate(Math.min(44, Math.max(0, Math.round(u))))} style={full} />;
-  // the globe settles a little and lifts again, blending between the rendered plates
-  const f = 44 - 12 * (0.5 - 0.5 * Math.cos(TAU * p));
-  const a = Math.floor(f);
-  const b = Math.min(44, a + 1);
-  return (
-    <>
-      <Img src={plate(a)} style={full} />
-      <Img src={plate(b)} style={{ ...full, opacity: f - a }} />
-    </>
-  );
+/** The Earth, as the site opens: the drawn globe (showcase/earth/drawn.html, a copy of docs/globe.js), in PERPLEX lime.
+ *  Sped up and easing out: the pen has traced the coast by frame 25, the ink is in by 65, then the engraving holds. */
+const Earth: World = ({ u, c }) => {
+  const d = 9.4 * (1 - (1 - Math.min(1, Math.max(0, u / 84))) ** 1.4);
+  return <Stage3D src="showcase/earth/drawn.html" query={`spot=${(c.x / c.w).toFixed(4)},${(c.y / c.h).toFixed(4)},${(c.r / c.w).toFixed(4)}&ink=0`} at={() => d} />;
 };
+
+/** Orrolo, as on the site: the lamp's glass globe is the circle, with the orrolo.shop pill (showcase/orrolo-lift/set.html).
+ *  In the film a hand lifts it and sets it down within its beat; the site's loop plays the lift at its own pace. */
+const Orrolo: World = ({ u, p }) => (
+  <Stage3D src="showcase/orrolo-lift/set.html" at={() => (p === undefined ? Math.min(134, 30 + 2 * u) : p * 135)} />
+);
 
 const Volt: World = ({ u, c, p }) => {
   const { x, y, r } = c;
@@ -208,7 +208,11 @@ const Mark: World = ({ u, c }) => {
   );
 };
 
+/** Every world by the number its site picture was rendered with, less one (media/worlds/<wide|tall>-<k+1>, OneWorld k). */
 const SCENES: World[] = [Orrolo, Volt, Linden, Ninth, Spokewell, HaloRadio];
+/** The film's order, the site's: its PIC, less one, after the Earth. */
+const ORDER: World[] = [Earth, ...[0, 4, 2, 5, 1, 3].map((k) => SCENES[k])];
+const startOf = (i: number) => (i === 0 ? 0 : EARTH_FRAMES + (i - 1) * WORLD_FRAMES);
 
 /** Frames for each new world to spread out from the circle, like a ripple. */
 export const RIPPLE = 22;
@@ -218,16 +222,17 @@ export const OneCircle: React.FC = () => {
   const t = useTime();
   const { width: w, height: h } = useVideoConfig();
   const c: Spot = w > h ? { x: w * 0.665, y: h * 0.47, r: h * 0.29, w, h } : { x: w / 2, y: h * 0.35, r: w * 0.33, w, h };
-  const i = Math.min(SCENES.length, Math.floor(t / WORLD_FRAMES));
-  const u = t - i * WORLD_FRAMES;
-  const Scene = SCENES[i] ?? Mark;
-  const Before = i > 0 ? SCENES[i - 1] : null;
+  const i = t < EARTH_FRAMES ? 0 : Math.min(ORDER.length, 1 + Math.floor((t - EARTH_FRAMES) / WORLD_FRAMES));
+  const u = t - startOf(i);
+  const Scene = ORDER[i] ?? Mark;
+  const Before = i > 0 ? ORDER[i - 1] : null;
+  const beforeU = i > 0 ? t - startOf(i - 1) : 0;
   // the new world grows out of the middle of the circle and keeps going to the edges
   const far = Math.hypot(Math.max(c.x, w - c.x), Math.max(c.y, h - c.y)) + 4;
   const p = Before && u < RIPPLE ? ripple(u / RIPPLE) : 1;
   return (
     <AbsoluteFill style={{ background: "#0B0B0B", overflow: "hidden" }}>
-      {p < 1 && Before ? <Before u={u + WORLD_FRAMES} c={c} /> : null}
+      {p < 1 && Before ? <Before u={beforeU} c={c} /> : null}
       <AbsoluteFill style={p < 1 ? { clipPath: `circle(${(far * p).toFixed(1)}px at ${c.x}px ${c.y}px)` } : undefined}>
         <Scene u={u} c={c} />
       </AbsoluteFill>

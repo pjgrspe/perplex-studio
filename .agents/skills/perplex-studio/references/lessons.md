@@ -119,3 +119,23 @@ Format: **Mistake** → **Rule** → *Check*.
 - **Mistake:** the second Five Lines run faked its harbour reflection with stretched noise. In the close-up the water under the boat read as hair or static, and the CEO spotted it at once in the Product Hunt film. That shot had to be cut and replaced with the run's strongest real shots, because touching up the agent's output would break "made by the agent".
 - **Rule:** water is a softened planar reflection with gentle ripples (spatial-3d.md, "Water That Reads as Water"). When a film shows an agent's real output, show its strongest real moments; never repair them silently.
 - **Check:** a full-size still of any water at phone size reads as calm water at a glance.
+
+### A borrowed clip ran into its own next scene for six frames
+- **Mistake:** the launch Reel showed a slice of the Volt Reel. The slice ran past the end of the route-loop scene, so the run club's "pace" screen flashed for 0.2 s before the next world wiped in. It read as a bug.
+- **Rule:** when a film borrows a window of another film, the whole window, including the overlap under the outgoing transition, must sit inside a single scene of the source.
+- **Check:** scene-detect the render (`ffmpeg ... select='gt(scene,0.25)'`). Every cut must be one you planned.
+
+### A reveal fixed to the screen broke when the globe was dragged
+- **Mistake:** the site's globe drew its grid and coast with screen-space wipes (left to right, clockwise round the screen). When a visitor dragged the globe mid-drawing, the land slid under the fixed wipe and the lines looked cut off.
+- **Rule:** anything a visitor can move or rotate is revealed in its own coordinates, such as longitude, latitude, or angle on the body. Use screen-space wipes only for things that never move, like the guides.
+- **Check:** render the drawing at two different rotations at the same moments. The drawn lines must sit on the same land in both.
+
+### End-card text was set for a globe with no outer ring
+- **Mistake:** the new drawn globe's outer ring reached past the old circle, and the end-card headline overlapped it.
+- **Rule:** when you swap the art under a layout, re-measure the art's real bounds, including halos, rings and guides, and keep a clear gap of at least 40 px.
+- **Check:** look at a full-size still of the last frame for any overlap.
+
+### A cute prompt read as fake
+- **Mistake:** the launch Reel opened on the typed ask "Make my bike van look famous." The CEO asked "what kinda prompt is that": nobody briefs a designer like that, and it clashed with the plain asks in the rest of the Reel.
+- **Rule:** prompts shown on screen are real, plain asks that name the deliverable and the business ("3D film for my bike repair van"). Never use slogans, jokes or vague goals like "make it pop" or "look famous". The prompt must match the label of the piece it produces.
+- **Check:** read every on-screen prompt next to its "Made by the agent" label. Each one names what that label delivers.

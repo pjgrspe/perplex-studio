@@ -67,9 +67,9 @@ Object.assign($(".logo").style, { left: px(L.logo[0]), top: px(L.logo[1]), fontS
 const nav = $(".nav");
 nav.innerHTML = (wide ? ["The light", "Details"] : []).map((t) => `<span>${t}</span>`).join("");
 Object.assign(nav.style, { right: px(W - L.nav[0]), top: px(L.nav[1]), fontSize: px(L.nav[2]), gap: px(L.nav[3]) });
-Object.assign($("h1").style, { right: px(W - L.h1[0]), top: px(L.h1[1] + (wide ? 60 : 82)), fontSize: px(L.h1[2]) });
+Object.assign($("h1").style, { right: px(W - L.h1[0]), top: px(L.h1[1] + (wide ? 60 : 82)), fontSize: px(L.h1[2]), display: wide ? "" : "none" });   // phones crop the top of the tall clip: only the address pill stays, lower down
 // the one web cue: an address bar, without the browser window, above Orrolo's headline (clear of the hero's top crop)
-Object.assign($(".url").style, { right: px(W - L.h1[0]), top: px(wide ? 90 : 106), fontSize: px(wide ? 22 : 40) });
+Object.assign($(".url").style, { right: px(W - L.h1[0]), top: px(wide ? 90 : 205), fontSize: px(wide ? 22 : 40) });
 Object.assign($(".hint").style, { left: px(L.hint[0]), top: px(L.hint[1]), fontSize: px(L.hint[2]) });
 Object.assign($(".hint svg").style, { width: px(L.hint[3] * 0.53), height: px(L.hint[3]), marginBottom: px(L.hint[3] * 0.18) });
 for (const s of document.querySelectorAll(".cur svg")) {
