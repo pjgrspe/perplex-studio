@@ -112,9 +112,9 @@ const Linden: World = ({ u, c, p }) => {
       {p === undefined ? null : (
         <div style={{ position: "absolute", left: c.x - c.r * 2.2, top: c.y - c.r * 2.2 + drift, width: c.r * 4.4, height: c.r * 4.4, borderRadius: "50%", background: "radial-gradient(circle, rgba(255,226,170,0.5) 24%, transparent 50%)", opacity: 0.25 + 0.25 * Math.sin(TAU * p) }} />
       )}
-      <div style={{ position: "absolute", left: 0, right: 0, top: lawn - 2, bottom: 0, background: "linear-gradient(#56532f, #3b3a22)" }} />
       <Img src={staticFile("showcase/circle/house-dusk.webp")} style={{ position: "absolute", left: c.x - w / 2, top, width: w, height: h, WebkitMaskImage: "linear-gradient(90deg, transparent 4%, #000 17%, #000 83%, transparent 96%)", maskImage: "linear-gradient(90deg, transparent 4%, #000 17%, #000 83%, transparent 96%)" }} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: lawn - 0.01 * h, height: h * 0.25, background: "linear-gradient(#56532f, #3b3a22 70%)" }} />
+      {/* one lawn from the house to the bottom edge: two stacked gradients left a visible step in tall frames */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: lawn - 0.01 * h, bottom: 0, background: `linear-gradient(rgba(86,83,47,0) 0px, #56532f ${(0.03 * h).toFixed(0)}px, #47452a ${(0.25 * h).toFixed(0)}px, #34331e 100%)` }} />
     </AbsoluteFill>
   );
 };
