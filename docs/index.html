@@ -316,6 +316,8 @@ const clip = (k) => still(k).replace(/\.webp$/, ".mp4");
 const fetched = new Set();
 const ahead = (k) => { if (k > 0 && !calmMotion.matches && !fetched.has(clip(k))) { fetched.add(clip(k)); document.head.append(Object.assign(document.createElement("link"), { rel: "prefetch", href: clip(k) })); } };
 ahead(1);
+// phones (or ?paint to test on a desktop) get the worlds painted onto a canvas; see world()
+const touchScreen = matchMedia("(pointer: coarse)").matches || new URLSearchParams(location.search).has("paint");
 /* each world keeps moving while it is on screen: a short seamless loop whose first frame is the still */
 function world(k) {
   if (calmMotion.matches) return Object.assign(document.createElement("img"), { src: still(k), alt: "", decoding: "async", draggable: false });
@@ -324,7 +326,32 @@ function world(k) {
   v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.disablePictureInPicture = true;
   v.poster = still(k); v.src = clip(k);
   v.play?.().catch(() => {});
-  return v;
+  if (!touchScreen) return v;
+  /* phones: some browsers (Firefox on iPhone) draw their own play, pause and skip buttons over any visible video,
+     whatever the page says. So the clip plays out of sight and its frames are painted onto a canvas, which no
+     browser puts controls on. The still shows until the first frame is ready. */
+  const c = document.createElement("canvas"), g = c.getContext("2d"), pic = new Image();
+  pic.src = still(k);
+  Object.assign(v.style, { position: "fixed", left: "0", top: "0", width: "2px", height: "2px", opacity: "0", pointerEvents: "none" });
+  document.body.append(v);
+  c.clip = v;
+  let born = false;
+  const paint = () => {
+    if (!c.isConnected && born) { v.pause(); v.removeAttribute("src"); v.load(); v.remove(); return; }
+    if (c.isConnected) {
+      born = true;
+      const d = Math.min(devicePixelRatio || 1, 2), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d);
+      if (w && h && (c.width !== w || c.height !== h)) { c.width = w; c.height = h; }
+      const src = v.readyState >= 2 ? v : pic.complete && pic.naturalWidth ? pic : null;
+      if (src && w && h) {
+        const sw = src.videoWidth || src.naturalWidth, sh = src.videoHeight || src.naturalHeight, s = Math.max(w / sw, h / sh);
+        g.drawImage(src, (w - sw * s) / 2, (h - sh * s) / 2, sw * s, sh * s);   // object-fit: cover, centred
+      }
+    }
+    requestAnimationFrame(paint);
+  };
+  requestAnimationFrame(paint);
+  return c;
 }
 
 function dress(k) {
@@ -408,7 +435,7 @@ function type(t) {
 /* swipe left for the next world, right for the one before; on Earth the globe turns with your finger */
 let held = null;
 // Low Power Mode blocks autoplay: the first touch anywhere on the hero starts the world that is showing
-open.addEventListener("pointerdown", () => { if (layer instanceof HTMLVideoElement && layer.paused) layer.play().catch(() => {}); });
+open.addEventListener("pointerdown", () => { const v = layer.clip || layer; if (v instanceof HTMLVideoElement && v.paused) v.play().catch(() => {}); });
 open.addEventListener("pointerdown", (e) => {
   if (e.target.closest("a, button") || e.button > 0) return;
   held = { x: e.clientX, y: e.clientY, t: e.timeStamp, moved: 0, last: e.clientX, v: 0 };
