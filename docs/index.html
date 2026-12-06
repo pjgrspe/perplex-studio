@@ -77,7 +77,9 @@ section { padding: clamp(84px, 10vw, 180px) var(--pad); }
 .cmd { margin-top: 20px; display: flex; align-items: center; background: var(--black); color: var(--paper); border-radius: 16px; padding: 10px 10px 10px 24px; gap: 16px; }
 .cmd code { font: 500 clamp(13px, 1.25vw, 19px)/1.3 ui-monospace, Consolas, Menlo, monospace; flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; padding: 12px 0; }
 .cmd button { border: 0; border-radius: 10px; min-height: 48px; padding: 0 22px; font-weight: 650; background: var(--paper); color: var(--black); }
-blockquote { margin-top: 20px; padding: 26px 30px; border-radius: 26px 26px 6px 26px; background: #e4572e; background: #dff2e8; font-size: clamp(18px, 1.4vw, 22px); line-height: 1.45; max-width: 32em; }
+/* the brief as it is really sent: an agent prompt, not a text bubble */
+blockquote { margin-top: 20px; padding: 22px 28px 26px; border-radius: 18px; background: #141414; color: #f5f4ef; border: 1px solid rgb(245 244 239 / .14); font-size: clamp(18px, 1.4vw, 22px); line-height: 1.5; max-width: 32em; }
+blockquote .cmd-line { display: block; margin-bottom: 12px; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .82em; color: #d4ff3a; }
 .result { position: sticky; top: 40px; }
 .result video { width: 100%; aspect-ratio: 9 / 16; display: block; border-radius: 20px; background: #964634; }
 .result p { margin-top: 14px; color: var(--grey); font-size: 16px; }
@@ -173,8 +175,8 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
     </li>
     <li>
       <h3>Say what you need</h3>
-      <p>Type <b>/perplex-studio</b>, then write like you're texting a designer. This is a real one:</p>
-      <blockquote>I run Spokewell, a bike repair van in Leeds. I come to your door and fix your bike while you get on with your day. A full service is £45, and you book online at the link in bio. Make me a Reel for Instagram, about 15 seconds, vertical, with music. I have no brand yet and no photos. Make it look like a proper studio did it. You decide everything, I'm busy.</blockquote>
+      <p>Type <b>/perplex-studio</b> to your agent, then say what you need in plain words, the way you'd brief a designer. This is a real one:</p>
+      <blockquote><span class="cmd-line">&gt; /perplex-studio film</span>I run Spokewell, a bike repair van in Leeds. I come to your door and fix your bike while you get on with your day. A full service is £45, and you book online at the link in bio. Make me a Reel for Instagram, about 15 seconds, vertical, with music. I have no brand yet and no photos. Make it look like a proper studio did it. You decide everything, I'm busy.</blockquote>
     </li>
     <li>
       <h3>Get it back, finished</h3>
@@ -230,7 +232,7 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   </form>
   <p class="status" role="status"></p>
 </section>
-<footer><span>PERPLEX Studio. Every brand in the work is fictional. Earth imagery: NASA.</span><a href="gallery/">Full gallery</a><a href="https://www.instagram.com/perplextheworld/">Instagram</a><a href="https://www.tiktok.com/@perplextheworld">TikTok</a><a href="https://www.facebook.com/perplextheworld">Facebook</a><a href="https://github.com/pjgrspe/perplex-studio">GitHub</a></footer>
+<footer><span>PERPLEX Studio. Every brand in the work is fictional. Coastlines: Natural Earth.</span><a href="gallery/">Full gallery</a><a href="https://www.instagram.com/perplextheworld/">Instagram</a><a href="https://www.tiktok.com/@perplextheworld">TikTok</a><a href="https://www.facebook.com/perplextheworld">Facebook</a><a href="https://github.com/pjgrspe/perplex-studio">GitHub</a></footer>
 
 <dialog aria-label="Film"><button type="button">Close</button><video controls playsinline></video></dialog>
 
@@ -255,22 +257,28 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* Opening. Earth, then six pieces we made, and round again. One swipe moves one world; each new world
    grows out of the circle. Pictures are stills from the opening film, so what you see always matches its name. */
 const WORLDS = [
-  ["#2a150c", "#f4dcc0", "Orrolo", "website for a lamp shop", "gallery/orrolo/", "#fff3df", "#33201a"],
-  ["#ffffff", "#0b0b0b", "Volt", "Reel for a running club", "volt-reel"],
-  ["#fff6e8", "#2a1a2e", "Linden Row", "3D listing for a house", "linden-reel"],
-  ["#121212", "#eeebe4", "Ninth Room", "art direction for a gallery", "ninth-room-teaser"],
+  ["#fff3df", "#33201a", "Orrolo", "website for a lamp shop", "gallery/orrolo/", "#fff3df", "#33201a"],
   ["#12352a", "#dff5e9", "Spokewell", "Reel for a bike repair van", "spokewell-reel"],
+  ["#fff6e8", "#2a1a2e", "Linden Row", "3D listing for a house", "linden-reel"],
   ["#fff0e0", "#2a1030", "Halo", "launch film for a radio", "halo-reel"],
+  ["#ffffff", "#0b0b0b", "Volt", "Reel for a running club", "volt-reel"],
+  ["#121212", "#eeebe4", "Ninth Room", "art direction for a gallery", "ninth-room-teaser"],
 ];
 const SPACE = ["#f5f4ef", "#0b0b0b"];
+// each world's picture and clip, by the number it was rendered with (media/worlds/<wide|tall>-<n>), in the order above
+const PIC = [0, 1, 5, 3, 6, 2, 4];
 // the plain colour each world fades into on phones, picked from the bottom of its picture
-const GROUND = ["#000000", "#2b1b14", "#0a0a0a", "#3b3a22", "#eeebe4", "#86d8b1", "#3b1236"];
+const GROUND = ["#000000", "#2b1b14", "#86d8b1", "#3b3a22", "#3b1236", "#0a0a0a", "#eeebe4"];
 const N = WORLDS.length + 1; // with Earth first
+const TURN = (2 * Math.PI) / 60; // Earth turns once a minute
 const RIP = 1.2; // seconds for a world to grow out of the circle
 const HOLD = (k) => (k === 0 ? 4.6 : 4.5); // seconds each one stays when nobody is touching (one loop of its clip)
+// the Earth stays until its drawing is finished and has held a moment (the globe's own clock, so a slow load never cuts it short)
+const DRAWN = 9.8;
+const done = (k) => (k === 0 && globe && !calm ? globe.drawing >= DRAWN : idle > HOLD(k));
 const open = $(".open"), stage = $(".worlds"), sky = $(".worlds canvas"), dial = $(".dial"), what = $(".what"), label = $(".what span");
 const tall = matchMedia("(max-aspect-ratio: 4/5), (max-width: 760px)");
-let globe = null, lon = 0.35, spin = 0, at = 0, layer = sky, anim = null, idle = 0, paused = 0, visible = true, bend = 0;
+let globe = null, lon = -0.35, spin = 0, at = 0, layer = sky, anim = null, idle = 0, paused = 0, visible = true, bend = 0;
 import("./globe.js").then((m) => { globe = m.makeGlobe(sky); }).catch(() => {}).finally(() => { if (!globe) { sky.remove(); show(1, 0); } });
 
 /* On phones the pictures shrink so the circle fits between the logo and the headline,
@@ -295,7 +303,7 @@ function spot() {
   return t ? { x: ox + 540 * k, y: oy + 672 * k, r: 356.4 * k } : { x: ox + 1276.8 * k, y: oy + 507.6 * k, r: 313.2 * k };
 }
 const ease = (p) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2);
-const still = (k) => `${M}worlds/${tall.matches ? "tall" : "wide"}-${k}.webp`;
+const still = (k) => `${M}worlds/${tall.matches ? "tall" : "wide"}-${PIC[k]}.webp`;
 for (let k = 1; k < N; k++) new Image().src = still(k); // fetched ahead, so every change is instant
 const calmMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const clip = (k) => still(k).replace(/\.webp$/, ".mp4");
@@ -320,7 +328,7 @@ function dress(k) {
   open.style.setProperty("--bg", GROUND[k]);
   const link = k > 0 && w[4];
   if (k === 0) label.textContent = "Swipe to see what the studio made";
-  else label.innerHTML = `<b>${w[2]}</b><span class="long"> · ${w[3]}</span>${link ? ' <span class="go">Watch</span>' : ""} <span class="n">${k}/${N - 1}</span>`;
+  else label.innerHTML = `<b>${w[2]}</b><span class="long"> · ${w[3]}</span>${link ? ` <span class="go">${link.endsWith("/") ? "Visit" : "Watch"}</span>` : ""} <span class="n">${k}/${N - 1}</span>`;
   open.classList.toggle("on", k > 0);
   what.toggleAttribute("href", Boolean(link));
   if (link) what.href = link.endsWith("/") ? link : "#work";
@@ -339,6 +347,7 @@ $(".dots").append(...dots);
 function show(k, dir) {
   k = ((k % N) + N) % N;
   if (k === at && !anim) return;
+  if (k === 0) globe?.restart?.();
   const next = k === 0 ? sky : world(k);
   ahead((k + 1) % N);
   if (next !== sky) stage.append(next);
@@ -365,11 +374,11 @@ function frame(t) {
       bend = Math.sin(Math.PI * Math.min(1, anim.t)) * 0.75 * anim.dir;
       if (anim.t >= 1) { anim.layer.style.clipPath = ""; if (anim.old !== sky) anim.old.remove(); anim = null; }
     } else bend *= Math.exp(-dt * 8);
-    lon += spin * dt - (held ? 0 : 0.2 * dt); // west to east, like the real one
+    lon += spin * dt - (held || calmMotion.matches ? 0 : TURN * dt); // west to east, like the real one; still if motion is reduced
     spin *= Math.exp(-dt * 2.5);
-    if (globe && (at === 0 || anim?.old === sky)) globe.draw({ ...c, lon, lat: 0.28, time: t / 1000 });
+    if (globe && (at === 0 || anim?.old === sky)) globe.draw({ ...c, lon, lat: 0.36, time: t / 1000 });
     paused = Math.max(0, paused - dt);
-    if (!held && !anim && !paused && !document.hidden) { idle += dt; if (idle > HOLD(at)) { idle = 0; show(at + 1, 1); } } else idle = 0;
+    if (!held && !anim && !paused && !document.hidden) { idle += dt; if (done(at)) { idle = 0; show(at + 1, 1); } } else idle = 0;
     type(t);
     const v = fit(c);
     Object.assign(dial.style, { left: `${v.x}px`, top: `${tall.matches ? Math.min(v.y + v.r + 14, parseFloat(open.style.getPropertyValue("--scene")) - 56) : Math.min(open.clientHeight - 64, v.y + v.r + 22)}px` });

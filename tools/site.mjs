@@ -17,8 +17,6 @@ const git = (args, env = {}) => execFileSync("git", args, { cwd: root, encoding:
 const HEAVY = [
   "remotion/public/showcase/earth/earth-day.webp",
   "remotion/public/showcase/earth/earth-data.webp",
-  "docs/earth-day.webp",
-  "docs/earth-data.webp",
   "remotion/public/showcase/circle",
   "remotion/public/showcase/perplex-reel/media",
   "remotion/public/showcase/ph-hero/media",

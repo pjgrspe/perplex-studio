@@ -15,7 +15,7 @@ Every brand is fictional, and nothing in `media/` was drawn by hand or made by a
 | Websites | Orrolo | `orrolo/index.html`, pictures from `scenes/orrolo.html` |
 | Product films | Halden | `Halden.tsx`, frames from `templates/threejs-studio` |
 | Also in the gallery | Brask, Volt, Halo, Ledgerly | their own `.tsx` files |
-| The site's opening | One circle, many worlds | `OneCircle.tsx`, Earth in `docs/globe.js` (NASA imagery) |
+| The site's opening | One circle, many worlds | `OneCircle.tsx`, Earth in `docs/globe.js` (Natural Earth coastlines, `tools/build-coast.mjs`) |
 
 Soundtracks come from `remotion/public/showcase/<brand>/audio-cues.json` via
 `.agents/skills/perplex-studio/scripts/studio-sfx.mjs --cue-sheet`. The WAVs are regenerated on every build and are git-ignored.
