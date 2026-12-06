@@ -169,3 +169,8 @@ Format: **Mistake** → **Rule** → *Check*.
 - **Mistake:** The teaser borrowed a slice of the upbeat launch soundtrack and its picture stopped moving after 3 seconds, holding a still for the rest.
 - **Rule:** A teaser builds anticipation: slow tempo or no drums, sustained low notes, a swell and a riser into one hit for the payoff line. The picture keeps moving to the last frame, timed so its big moment lands on the hit.
 - **Check:** A contact strip with no two identical frames, and the score's hit on the payoff line's first frame.
+
+### Overlay PNGs came out at 1.5x and the text landed off frame
+- **Mistake:** The browser's device scale changed between sessions, so the screenshot overlays saved at 1620x2880 instead of 1080x1920. ffmpeg overlaid them unscaled and the text sat too low or off the frame.
+- **Rule:** Check every screenshot overlay's pixel size before compositing, and scale it to the video size (or set the page's device scale to 1).
+- **Check:** Print each overlay's size next to the video's; a contact strip at the text's timings shows the text in place.
