@@ -6,7 +6,7 @@ Films are React components rendered by **PERPLEX Render**, the studio's own engi
 
 ## Set up (once per project)
 ```bash
-node "$SKILL/scripts/studio-film.mjs" start    # adds remotion/ with the kit; never overwrites existing files
+node "$SKILL/scripts/studio-film.mjs" start    # adds film/ with the kit (keeps using an older remotion/ one); never overwrites existing files
 ```
 It installs React, esbuild and TypeScript (about 40 MB). Rendering also needs FFmpeg and a Chrome, Chromium or Edge already on the machine. If `start` reports that no browser was found, tell the user the size it prints (about 130 MB) and ask; on a yes, run `studio-film.mjs start --yes` to download Google's Chrome for Testing headless shell into `~/.perplex-studio/chrome`. If it reports FFmpeg missing, tell the user in one line why it's needed (it encodes the video) and the size, and ask. On a yes, `studio-film.mjs start --yes` installs it for them: a ready-made build into `~/.perplex-studio/ffmpeg` (checked against its published SHA-256 on Windows and Linux), or `brew install ffmpeg` on a Mac with Homebrew. No admin rights needed. One `--yes` covers both Chrome and FFmpeg, so ask about both in one message.
 
@@ -25,10 +25,18 @@ Then decide everything else yourself (idea, shots, type, music) and don't ask ag
 
 Either way, save the result to `content-studio/brand/BRAND.md` and `brand.tokens.json` so the next piece matches.
 
-**No photos?** Pick by what must be believed. A thing people buy or a place they go: build it in 3D. An app or a number: make the real interface or chart. A printed or handmade thing: draw it flat, with its real material.
+## Pictures: use the real thing first
+In this order:
+1. **The client's own photos and footage**, from their own website and accounts only. Anyone else's posts (visitors, influencers, press) are reference, never material. Before using a clip, look at every frame for a watermark or another company's logo; crop it out or drop the clip. Edited Reels already contain cuts: run scene detection (`ffmpeg -vf "select='gt(scene,0.25)',showinfo"`) and trim inside one shot.
+2. **Photos only?** Never a slideshow. Move inside them: a slow push to a detail, parallax between a cut-out subject and its background, a mask that opens onto the next photo. Each photo gets a different move.
+3. **Nothing usable?** Pick by what must be believed. A thing people buy or a place they go: build it in 3D. An app or a number: make the real interface or chart. A printed or handmade thing: draw it with its real material.
+
+**Drawing in code needs a material and a tradition.** Flat vector shapes with default gradients are what generic AI animation looks like; never ship them as the picture. Draw after a real reference (the brand's own art, or a craft that belongs to the business: ink and colour on paper, print texture, real light in 3D), with grain, line and shading. Characters need a rig (breathe, blink, cloth and hair in wind, a walk) and a different pose in every shot. Flat cut-outs of the brand's art slid past a camera read as stickers, not animation. For any drawn character, show the user a 5 s style test before the full film.
+
+**Research costs the user's tokens.** Look at 3 or 4 of the client's posts to learn their look; don't download every one.
 
 ## Study one example before designing
-Pick the closest one and read its source, starting with the shot plan in the comment at the top. Take the *method* (one idea, every seam caused by something on screen, real data). **Never reskin it:** each new brand gets its own idea, palette, type and motion.
+Pick the closest one and read **only its shot plan**, the comment at the top of the file (about 40 lines). Don't read the whole file. Take one *method* from it (one idea, every seam caused by something on screen, real data). **Never take its main object or reskin it:** if your film would be carried by the same kind of object (a ticket, a phone, a van), pick a different one. Each new brand gets its own idea, palette, type and motion.
 
 | Work | Read | What it teaches |
 |---|---|---|
@@ -40,11 +48,14 @@ Pick the closest one and read its source, starting with the shot plan in the com
 | App Store video and screenshots | `Ferro.tsx` | Phone UI that tells a story |
 | Product ads and carousel | `Veyra.tsx` | 3D product pictures used across a set |
 
-They are in `remotion/src/showcase/`. `studio-film.mjs list` shows their names and sizes.
+They are in `src/showcase/` inside the film folder. `studio-film.mjs list` shows their names and sizes.
 
 ## Make the film
-1. **Idea.** Write one sentence: what is sold, to whom, and the single picture that proves it. If the picture would suit any other brand, find another.
-2. **Shot plan** by bars and beats, as a comment at the top of `remotion/src/films/<Name>.tsx` ([motion-craft](./motion-craft.md) §1). **Every scene is a different shot:** change the shot size, the angle or the subject at each seam (a wide of the place, a close-up of the product, the customer's point of view). Changing only the light or the words on one framing reads as one long shot. The end card keeps moving too (a drift, a light, the product still working); never hold a frozen frame for more than 2 seconds. Pick a BPM whose beat is a whole number of frames: `bpm = 1800 / framesPerBeat` at 30 fps.
+1. **Idea.** Write one sentence: what is sold, to whom, and the single picture that proves it. If the picture would suit any other brand, find another. A list ("5 reasons", "1/5") is a fallback, not an idea.
+   **Length before words.** Set the length first: a Reel is 15 to 30 s. Then write any voiceover to fit it (about 2.5 words a second, with the last line ending before the end card). Never stretch the picture to fit a long script: that is how a 44 s film ends on a 10 s frozen card.
+   **Make what was asked.** One ad and a poster means one ad and a poster. Offer more in one line; don't make six.
+2. **Shot plan** by bars and beats, as a comment at the top of `src/films/<Name>.tsx` in the film folder ([motion-craft](./motion-craft.md) §1). **Every scene is a different shot:** change the shot size, the angle or the subject at each seam (a wide of the place, a close-up of the product, the customer's point of view). Changing only the light or the words on one framing reads as one long shot. The first frame moves: something changes within half a second, because that is when people decide to stay. Cuts are clean: never a smeared blur between shots. The end card holds 4 s at most and keeps moving (a drift, a light, the product still working); never hold a frozen frame for more than 2 seconds.
+   **Text on a phone:** subtitles and small print sit on a soft dark band or a scrim, never straight on a busy picture; small print is 30 px or more at 1080 wide. Place logo art by where its ink ends, not by its box, and match the sky behind a logo to the logo file's own background colour. Pick a BPM whose beat is a whole number of frames: `bpm = 1800 / framesPerBeat` at 30 fps.
 3. **Build** with `src/studio/motion.tsx` and `withFonts` from `src/studio/fonts`. For 3D use `<Stage3D>`: any three.js page in `public/` (load `3d/vendor/three.js`; no network needed). Real sets define `window.draw(seconds)` so the page stays open. Put the words on real surfaces in the scene (a wall, a van, a sign) rather than floating over it.
    **Fonts:** every brand gets its own. Download an open-licence `.woff2` (Google Fonts or `@fontsource` on npm) into `public/films/<name>/` and load it the way `Sandlark.tsx` does with `DisplayFont`.
 4. **Register** it in `src/Root.tsx` with a `<Composition>`.
@@ -58,10 +69,15 @@ node "$SKILL/scripts/studio-film.mjs" preview <Id>                # a scrubber p
 node "$SKILL/scripts/studio-film.mjs" check <Id>                  # about 40 frames across the film, numbered
 node "$SKILL/scripts/studio-film.mjs" check <Id> --frames 84,85,86,87   # every frame of one transition
 node "$SKILL/scripts/studio-film.mjs" still <Id> --frame 240      # full size
-node "$SKILL/scripts/studio-film.mjs" render <Id>                 # heavy 3D: add --concurrency 2
-node "$SKILL/scripts/visual-critic.mjs" inspect-video --video remotion/out/<Id>.mp4
+node "$SKILL/scripts/studio-film.mjs" render <Id>                 # heavy 3D: add --concurrency 2; ends with the film checks
+node "$SKILL/scripts/studio-film.mjs" qa out/<Id>.mp4             # the film checks on any video, e.g. a re-cut or a delivered copy
 ```
 Open the sheet and look at it. Then look at one full-size frame per scene, and at every frame of each fast move. Go through [lessons](./lessons.md). Expect two or three rounds: the first version always has text touching something, a label over the picture, or a claim the picture does not support.
+
+**The film checks** (`film-qa.mjs`, run by every render) measure what a contact sheet hides: the length and any length in the file name, a still opening, empty dark frames, smeared stretches, frozen holds, the end card's length, a quiet first second, the sound dropping out, and an ending louder than the drop. A FAIL means fix and render again; never deliver over one. A WARN is a taste call: change it or tell the user why this film breaks the rule (a teaser that opens in silence: `--skip quiet-start`). The LOOK lines (watermarks, text on a phone, a frame any brand could own) are yours to check by eye.
+
+## Deliver
+Name files by what they are and their real length (`reel-legend-28s.mp4`; never "15s" on a 17 s film, never "3d" on flat cut-outs). Delete temp files and drafts from the delivery folder. Recommend the one piece you'd post first, and say why.
 
 ## Licences
 PERPLEX Render is PERPLEX's own engine, so there is no renderer licence to buy or to mention, whatever the size of the user's company. Fonts, music samples, footage and pictures keep their own licences: use open-licence fonts and the kit's CC0 samples, and credit what asks for credit.

@@ -1,0 +1,243 @@
+#!/usr/bin/env node
+/**
+ * PERPLEX Studio: measures a rendered film and fails on the faults a contact sheet hides.
+ *
+ *   film-qa.mjs <film.mp4> [--max-length 30] [--card-max 4] [--skip quiet-start,length] [--json]
+ *
+ * Checks (each prints PASS or FAIL with the time to look at):
+ *   length       (warn) a 9:16 film runs 30 s at most (16:9: 90 s); --max-length to change it
+ *   name         a length in the file name ("15s") matches the film
+ *   opening      (warn) the picture moves within the first second
+ *   blank        no empty dark frames in the middle of the film
+ *   blur         no smeared, out-of-focus stretches (a blurry transition)
+ *   hold         nothing stays frozen for more than 3 s before the end card
+ *   end-card     the last shot holds 4 s at most (--card-max); films under 8 s are skipped
+ *   quiet-start  (warn) the first second is audible
+ *   dropout      the sound never drops out in the middle
+ *   loud-end     the ending is not the loudest moment
+ * --skip names checks the brief rules out (a teaser that starts in silence: --skip quiet-start); they print as SKIP.
+ * Exit 0 when nothing failed, 1 when something did, 2 for bad arguments.
+ */
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { ffmpegPath } from "./engine/ffmpeg.mjs";
+
+const FPS = 10; // samples per second: enough to see a 0.2 s fault, cheap on a 60 s film
+const W = 144; // analysis width; height follows the film's shape
+const RATE = 8000;
+
+const ffmpeg = (args, maxBuffer = 1 << 29) => spawnSync(ffmpegPath(), ["-v", "error", ...args], { maxBuffer, windowsHide: true });
+
+/** Duration, size and whether there is sound, read from FFmpeg's own description of the file. */
+export function probe(file) {
+  const r = spawnSync(ffmpegPath(), ["-hide_banner", "-i", file], { encoding: "utf8", windowsHide: true });
+  const text = r.stderr || "";
+  const d = /Duration: (\d+):(\d+):([\d.]+)/.exec(text);
+  const v = /Video:.*?(\d{2,5})x(\d{2,5})/.exec(text);
+  if (!d || !v) throw new Error(`cannot read ${file} as a video`);
+  return { duration: +d[1] * 3600 + +d[2] * 60 + +d[3], width: +v[1], height: +v[2], audio: /Audio:/.test(text) };
+}
+
+/** Grey frames at FPS, as Uint8Arrays of w*h. */
+function frames(file, w, h) {
+  const r = ffmpeg(["-i", file, "-vf", `fps=${FPS},scale=${w}:${h},format=gray`, "-f", "rawvideo", "-"]);
+  if (r.status !== 0) throw new Error(`could not decode the picture: ${String(r.stderr).trim()}`);
+  const size = w * h;
+  return Array.from({ length: Math.floor(r.stdout.length / size) }, (_, i) => r.stdout.subarray(i * size, (i + 1) * size));
+}
+
+/** Share of pixels that changed by more than 12 levels. */
+const changed = (a, b) => {
+  let c = 0;
+  for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 12) c++;
+  return c / a.length;
+};
+
+const meanDiff = (a, b) => {
+  let s = 0;
+  for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]);
+  return s / a.length;
+};
+
+/** Spread of brightness (0 for a flat frame) and edge strength (low for a blurred one). */
+function texture(f, w, h) {
+  let sum = 0;
+  let sq = 0;
+  const hist = new Uint32Array(512);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const p = f[y * w + x];
+      sum += p;
+      sq += p * p;
+      if (x + 1 < w && y + 1 < h) hist[Math.abs(p - f[y * w + x + 1]) + Math.abs(p - f[(y + 1) * w + x])]++;
+    }
+  const n = w * h;
+  const mean = sum / n;
+  // the strongest edges in the frame: flat artwork keeps a few hard ones, a smeared frame has none
+  const top = (share) => {
+    let k = 511;
+    for (let seen = 0; k > 0 && seen < n * share; k--) seen += hist[k];
+    return k;
+  };
+  // edge: the strongest edges of the picture; mark: is there anything drawn at all (a thin ring, an icon)
+  return { mean, std: Math.sqrt(Math.max(0, sq / n - mean * mean)), edge: top(0.005), mark: top(0.001) };
+}
+
+/** Loudness in dB of each 1 s window, stepping 0.25 s. */
+function loudness(file) {
+  const r = ffmpeg(["-i", file, "-vn", "-ac", "1", "-ar", String(RATE), "-f", "s16le", "-"]);
+  if (r.status !== 0 || !r.stdout.length) return null;
+  const s = new Int16Array(r.stdout.buffer, r.stdout.byteOffset, Math.floor(r.stdout.length / 2));
+  const win = RATE;
+  const hop = RATE / 4;
+  const out = [];
+  for (let at = 0; at + win <= s.length; at += hop) {
+    let e = 0;
+    for (let i = at; i < at + win; i++) e += (s[i] / 32768) ** 2;
+    out.push({ t: at / RATE, db: 10 * Math.log10(e / win + 1e-12) });
+  }
+  return out;
+}
+
+const median = (xs) => {
+  const s = [...xs].sort((a, b) => a - b);
+  return s.length ? s[Math.floor(s.length / 2)] : 0;
+};
+const fmt = (t) => `${t.toFixed(1)} s`;
+
+/** Runs of true in a boolean list, as [startIndex, length]. */
+function runs(list) {
+  const out = [];
+  let start = -1;
+  list.forEach((on, i) => {
+    if (on && start < 0) start = i;
+    if (!on && start >= 0) out.push([start, i - start]), (start = -1);
+  });
+  if (start >= 0) out.push([start, list.length - start]);
+  return out;
+}
+
+export function measure(file) {
+  const info = probe(file);
+  const h = Math.max(2, Math.round((W * info.height) / info.width / 2) * 2);
+  const fr = frames(file, W, h);
+  const tex = fr.map((f) => texture(f, W, h));
+  const diff = fr.map((f, i) => (i ? meanDiff(f, fr[i - 1]) : 0));
+  // how long each frame's picture stays put: frames until it differs from it by more than HOLD
+  const HOLD = 2.5;
+  const endHold = (() => {
+    const last = fr[fr.length - 1];
+    let i = fr.length - 1;
+    while (i > 0 && meanDiff(fr[i - 1], last) < HOLD) i--;
+    return { from: i / FPS, length: (fr.length - i) / FPS };
+  })();
+  const holds = [];
+  for (let i = 0; i < fr.length; ) {
+    let j = i + 1;
+    while (j < fr.length && meanDiff(fr[j], fr[i]) < HOLD) j++;
+    holds.push({ from: i / FPS, length: (j - i) / FPS });
+    i = j;
+  }
+  return { info, tex, diff, endHold, holds, opening: fr.length > FPS ? Math.max(changed(fr[0], fr[FPS / 2]), changed(fr[0], fr[FPS])) : 0, sound: info.audio ? loudness(file) : null };
+}
+
+export function judge(m, file, { maxLength, cardMax = 4, skip = [] } = {}) {
+  const { info, tex, endHold, holds, sound } = m;
+  const res = [];
+  // WARN checks are taste calls a brief can overrule (a teaser that opens in silence); FAIL checks are faults
+  const SOFT = ["length", "opening", "quiet-start"];
+  const add = (name, ok, detail) => res.push({ name, status: skip.includes(name) ? "SKIP" : ok ? "PASS" : SOFT.includes(name) ? "WARN" : "FAIL", detail });
+  const dur = info.duration;
+  const n = tex.length;
+
+  const limit = maxLength ?? (info.height > info.width ? 30 : 90);
+  add("length", dur <= limit + 0.25, `${fmt(dur)} (limit ${limit} s${info.height > info.width ? " for a 9:16 film" : ""})`);
+
+  const named = /(?:^|[^\d])(\d{1,3})s(?:[^a-z]|$)/i.exec(path.basename(file));
+  add("name", !named || Math.abs(+named[1] - dur) <= 1.5, named ? `the name says ${named[1]}s, the film is ${fmt(dur)}` : "no length in the name");
+
+  const moved = Math.round(m.opening * 100);
+  const still = holds[0]?.length > 1 ? ` (the first ${fmt(holds[0].length)} hold still)` : "";
+  add("opening", m.opening >= 0.02, m.opening >= 0.02 ? `${moved}% of the picture changes in the first second` : `${moved}% of the picture changes in the first second${still}: people decide to stay in that second, so open on movement`);
+
+  // blank: an empty dark frame in the middle of the film (a colour wipe or a lone icon on a flat ground is design, not blank)
+  const inner = (i) => i / FPS > 0.15 && i / FPS < dur - 0.5;
+  const blank = runs(tex.map((t, i) => inner(i) && t.std < 6 && t.mean < 40 && t.mark < 15)).filter(([, len]) => len >= 2);
+  add("blank", !blank.length, blank.length ? `empty dark frames at ${blank.map(([s, l]) => `${fmt(s / FPS)} (${fmt(l / FPS)})`).join(", ")}: it reads as the video freezing` : "none");
+
+  // blur: the strongest edges far softer than the film's own, for 0.5 s or more (a quick blur wipe is fine)
+  const norm = median(tex.map((t) => t.edge));
+  const soft = runs(tex.map((t, i) => inner(i) && t.std >= 15 && t.edge < norm * 0.3)).filter(([, len]) => len >= 5);
+  add("blur", !soft.length, soft.length ? `smeared frames at ${soft.map(([s, l]) => `${fmt(s / FPS)} (${fmt(l / FPS)})`).join(", ")}: cut cleanly or move a sharp picture` : "none");
+
+  // a hold from the very first frame is the opening's business (warned above), not a mid-film freeze
+  const frozen = holds.filter((x) => x.length > 3 && x.from > 0.15 && x.from + x.length < endHold.from + 0.05);
+  add("hold", !frozen.length, frozen.length ? `frozen ${frozen.map((x) => `${fmt(x.length)} from ${fmt(x.from)}`).join(", ")}` : "nothing frozen over 3 s");
+
+  // a clip under 8 s is often one shot; there is no separate end card to time
+  add("end-card", dur < 8 || endHold.length <= cardMax + 0.25, `the last shot holds ${fmt(endHold.length)} from ${fmt(endHold.from)} (limit ${cardMax} s)`);
+
+  if (!sound || !sound.length) {
+    for (const name of ["quiet-start", "dropout", "loud-end"]) add(name, true, "no sound track");
+  } else {
+    const loudest = Math.max(...sound.map((s) => s.db));
+    const mid = median(sound.map((s) => s.db));
+    const first = sound[0].db;
+    add("quiet-start", first >= loudest - 15, `first second ${first.toFixed(1)} dB, loudest ${loudest.toFixed(1)} dB`);
+    const dips = sound.filter((s) => s.t >= 2 && s.t + 1 <= dur - 2 && s.db < mid - 15);
+    add("dropout", !dips.length, dips.length ? `the sound drops to ${Math.min(...dips.map((d) => d.db)).toFixed(1)} dB at ${fmt(dips[0].t)} (the film sits at ${mid.toFixed(1)} dB)` : "steady");
+    const two = (t0) => {
+      const w = sound.filter((s) => s.t >= t0 && s.t + 1 <= t0 + 2);
+      return w.length ? Math.max(...w.map((s) => s.db)) : -Infinity;
+    };
+    const end = two(Math.max(0, dur - 2));
+    const before = Math.max(...sound.filter((s) => s.t + 1 <= dur - 2).map((s) => s.db), -Infinity);
+    add("loud-end", !(end > before + 1), `last 2 s ${end.toFixed(1)} dB, loudest before ${before.toFixed(1)} dB`);
+  }
+  return res;
+}
+
+/** Things no measurement can see; printed every time so they get looked at. */
+export const LOOK = [
+  "watermarks or another company's logo in any footage (crop it or drop the clip)",
+  "every line of text readable on a phone: subtitles over a busy picture need a dark band; small print 30 px or more at 1080 wide",
+  "could one frame from each scene belong to any other brand's AI-made Reel? Then change its material or source",
+];
+
+export function runCli(argv = process.argv.slice(2)) {
+  const opt = (name) => {
+    const i = argv.indexOf(`--${name}`);
+    return i < 0 ? undefined : argv[i + 1];
+  };
+  const file = argv.find((a, i) => !a.startsWith("--") && !(i > 0 && argv[i - 1].startsWith("--") && argv[i - 1] !== "--json"));
+  if (!file || !fs.existsSync(file)) {
+    console.error("usage: film-qa.mjs <film.mp4> [--max-length 30] [--card-max 4] [--skip name,name] [--json]");
+    return (process.exitCode = 2);
+  }
+  try {
+    const res = judge(measure(file), file, {
+      maxLength: opt("max-length") ? Number(opt("max-length")) : undefined,
+      cardMax: opt("card-max") ? Number(opt("card-max")) : 4,
+      skip: (opt("skip") ?? "").split(",").filter(Boolean),
+    });
+    if (argv.includes("--json")) console.log(JSON.stringify(res, null, 2));
+    else {
+      for (const r of res) console.log(`${r.status.padEnd(4)} ${r.name.padEnd(11)} ${r.detail}`);
+      for (const l of LOOK) console.log(`LOOK ${l}`);
+    }
+    const failed = res.filter((r) => r.status === "FAIL");
+    const warned = res.filter((r) => r.status === "WARN");
+    if (warned.length) console.log(`WARN: ${warned.map((r) => r.name).join(", ")}: change it, or say in your reply why this film should break the rule.`);
+    if (failed.length) console.log(`FAIL: ${failed.length} check${failed.length > 1 ? "s" : ""} failed in ${path.basename(file)}. Fix the film and render again.`);
+    else console.log(`PASS: ${path.basename(file)}`);
+    return (process.exitCode = failed.length ? 1 : 0);
+  } catch (e) {
+    console.error(`FAIL: ${e.message}`);
+    return (process.exitCode = 1);
+  }
+}
+
+const isMain = Boolean(process.argv[1]) && fs.existsSync(process.argv[1]) && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+if (isMain) runCli();

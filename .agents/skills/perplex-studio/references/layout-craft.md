@@ -1,6 +1,6 @@
 # Layout Craft: Spacing, Fit and Type Inside Frames
 
-Load this for every poster, ad, carousel card, Reel and film frame, alongside [motion-craft](./motion-craft.md). Helpers live in `remotion/src/studio/motion.tsx` (`layoutStack`, `GAP`, `fitSize`, `fitInCircle`, `inkMetrics`, `measureLine`). Never eyeball a font size or a gap for hero type: measure it.
+Load this for every poster, ad, carousel card, Reel and film frame, alongside [motion-craft](./motion-craft.md). Helpers live in `src/studio/motion.tsx` in the film folder (`layoutStack`, `GAP`, `fitSize`, `fitInCircle`, `inkMetrics`, `measureLine`). Never eyeball a font size or a gap for hero type: measure it.
 
 Distilled from impeccable (layout, typeset, craft floor), video-shotcraft aesthetic rules, HyperFrames layout audit and safe areas, and published text-measuring techniques for video. Sizes are for a 1080px short side.
 

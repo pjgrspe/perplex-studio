@@ -179,3 +179,48 @@ Format: **Mistake** → **Rule** → *Check*.
 - **Mistake:** In a test for a real museum, the "5 reasons to visit" Reel was drawn from flat code shapes: gradient blobs for flowers on straight green sticks, a plain grey moon, a figure made of flat blocks, centred serif text, and a "1/5" list template. It checked clean, but the CEO: "it felt cheap, like the usual Claude animation things." The same run's film cut from the museum's own footage was far stronger.
 - **Rule:** Flat vector shapes with default gradients are the look of generic AI animation, so never ship them as the picture. When the client has real photos or footage of the thing people buy, use it. When drawing is the right call, give it a material and a tradition that belong to the brand (ink and colour on paper for a Korean legend, print texture, real light in 3D), with grain, edges and shading. A list format ("5 reasons", "1/5") is a fallback, not an idea.
 - **Check:** Look at one full-size frame per scene and ask: could this frame come from any other brand's AI-made Reel? If yes, change the material or the source before showing anyone.
+
+### A real business's Reel was a slideshow of its photos
+- **Mistake:** In a test for a real museum, the first Reel set the venue's photos one after another with type on top. Nothing moved inside a picture, so it read as a slideshow.
+- **Rule:** Photos are never shown flat in a film. Give each one its own move: a push to a detail, parallax between a cut-out subject and its ground, a mask opening onto the next. Better still, use the client's own footage.
+- **Check:** On the contact sheet, every scene's first and last frames differ by more than the text.
+
+### A 44 s voiceover set the film's length and the end card froze for 10 s
+- **Mistake:** The narration was written first and ran 44 s, so every version of the film (four of them) was stretched to fit it and ended on a card held 8 to 12 s. Re-rendering never fixed it, because nothing measured it.
+- **Rule:** Set the film's length before writing any words (a Reel is 15 to 30 s), then write the voiceover to fit. The end card holds 4 s at most.
+- **Check:** `studio-film.mjs render` ends with the film checks; `end-card` and `length` must not FAIL or WARN without a reason given to the user.
+
+### The same faults survived six films because the checks only looked at stills
+- **Mistake:** Across six films for one business the agent shipped smeared transitions, a black flash, sound that dropped to near silence mid-film and long end cards, version after version. Its contact sheets showed none of them.
+- **Rule:** Every render runs `film-qa.mjs`, which measures blur, blank frames, holds, the end card, length, the name and the sound. A FAIL is fixed before anyone sees the film.
+- **Check:** The last lines of the render say `PASS: <file>`, or the reply to the user lists each WARN and why it stays.
+
+### Footage from the client's posts carried another company's watermark
+- **Mistake:** A clip trimmed from the museum's Reels showed the production company's name across the top, and it stayed in three versions.
+- **Rule:** Use footage only from the client's own channels, look at every frame of each clip for watermarks and other logos, and crop or drop. Other people's posts are reference only.
+- **Check:** One full-size frame from the start, middle and end of each clip, looked at before it goes in the film.
+
+### Trimmed clips from edited Reels hid cuts and flashed five shots in two seconds
+- **Mistake:** Clips were trimmed from the brand's finished Reels by time alone, so a 2.6 s trim contained a cut, and fast-cut teasers trimmed into 1-bar slots flashed shot after shot under narration. Some crops also missed the subject's face.
+- **Rule:** Run scene detection before trimming and trim inside one shot. Under narration, use 2-bar continuous takes from the slowest-cut source, and centre the crop on the face, panning when the subject moves.
+- **Check:** `ffmpeg -vf "select='gt(scene,0.22)',showinfo"` on each clip shows no cut, or a cut exactly on a bar line.
+
+### Cut-outs of the brand's art slid past a 3D camera looked like stickers
+- **Mistake:** For an "animated" version, the brand's illustrations were cut out of their videos and set on planes under a moving camera. The CEO: "doesn't look good". Soft edges from compressed video made it worse.
+- **Rule:** To animate in a brand's art style, draw the world in code after the brand's art (its line, palette and proportions), rig the characters (breathe, blink, cloth and hair in wind, a walk), give them a different pose in each shot, and show a 5 s style test before the full film.
+- **Check:** An approved style-test clip exists before the full build, and no two shots show the character in the same pose.
+
+### Logo art carried its own subtitle and its own background
+- **Mistake:** A client's logo image had its subtitle low in the square and a background a shade off the sky behind it. Placed by its box, the subtitle hit the headline and a dark disc showed around the logo.
+- **Rule:** Place logo art by where its ink ends, and make the colour behind it the logo file's own background (sample it). Fade scenery into a text area with a gradient, never a flat panel.
+- **Check:** A full-resolution still of every frame that holds the logo, looked at before delivery.
+
+### Small labels vanished over bright photos
+- **Mistake:** Small white page labels on a carousel sat straight on white lanterns and a yellow sky.
+- **Rule:** Small text over a photo always sits on a scrim or a soft band in the brand's dark colour.
+- **Check:** Downscale each slide to 480 px wide; every label is still readable.
+
+### The agent borrowed an example's main object and made six pieces for one brief
+- **Mistake:** Told to study the closest example, the agent read the whole Sandlark source and ended its own event Reel on a fanning ticket, Sandlark's object. It also downloaded about nine of the client's Reels for research and made six films when the brief was an ad and a poster.
+- **Rule:** Read only an example's shot plan and take one method, never its main object. Look at 3 or 4 of the client's posts. Make what was asked and offer more in one line.
+- **Check:** Before building, name the film's main object and confirm no example is carried by the same kind of object; count the deliverables against the brief.

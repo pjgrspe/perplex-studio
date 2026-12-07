@@ -4,13 +4,15 @@
  * film workspace with the motion tools, fonts and finished example pieces, then previews, checks and
  * renders films in it.
  *
- *   studio-film.mjs start [--dir remotion] [--yes]      copy the kit and install it (never overwrites your files);
+ *   studio-film.mjs start [--dir film] [--yes]          copy the kit into film/ and install it (never overwrites your files);
  *                                                       --yes also downloads a headless Chrome and FFmpeg if missing
  *   studio-film.mjs list                                every composition, yours first
  *   studio-film.mjs preview <Id> [--port 3210]          a scrubber page for one film; edits reload it
  *   studio-film.mjs check <Id> [--frames 0,40 | --every 12]   one numbered sheet of frames to review
  *   studio-film.mjs still <Id> [--frame 0] [--out file.png]
- *   studio-film.mjs render <Id> [--out film.mp4] [--voice] [--concurrency 2]    --voice also makes a narrated copy
+ *   studio-film.mjs render <Id> [--out film.mp4] [--voice] [--concurrency 2]    --voice also makes a narrated copy;
+ *                                                       every render ends with the film checks (film-qa.mjs)
+ *   studio-film.mjs qa <film.mp4> [--max-length 30] [--card-max 4] [--skip name]   the film checks on any video
  *   studio-film.mjs key <name>                          find the musical key least like your other films
  *
  * Scores: any public/**\/audio-cues.json (synth, studio-sfx) or score.mjs (real samples, studio-beat) is turned into
@@ -24,6 +26,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { renderCueSheetToPcm } from "./studio-sfx.mjs";
 import { kitStatus } from "./studio-beat.mjs";
 import { ffmpegPath } from "./engine/ffmpeg.mjs";
+import { judge, LOOK, measure } from "./film-qa.mjs";
 
 const here = path.dirname(fs.realpathSync(fileURLToPath(import.meta.url)));
 const KIT = path.join(here, "../templates/film");
@@ -193,7 +196,19 @@ async function check(s, dir, id, opts, out) {
   console.log(`PASS: ${shots.length} frames -> ${out}`);
 }
 
-async function render(s, dir, id, out, voice, concurrency) {
+/** The film checks on a rendered file. Prints every line; returns false when one failed. */
+export function qa(file, opts = {}) {
+  const res = judge(measure(file), file, opts);
+  for (const r of res) console.log(`${r.status.padEnd(4)} ${r.name.padEnd(11)} ${r.detail}`);
+  for (const l of LOOK) console.log(`LOOK ${l}`);
+  const failed = res.filter((r) => r.status === "FAIL");
+  const warned = res.filter((r) => r.status === "WARN");
+  if (warned.length) console.log(`WARN: ${warned.map((r) => r.name).join(", ")}: change it, or tell the user why this film breaks the rule.`);
+  if (failed.length) console.log(`FAIL: ${failed.map((r) => r.name).join(", ")} in ${path.basename(file)}. The film is written, but fix these and render again before showing anyone.`);
+  return !failed.length;
+}
+
+async function render(s, dir, id, out, voice, concurrency, qaOpts = {}) {
   const { entry } = await s.find(id);
   const { defaultWorkers } = await engine("render.mjs");
   let shown = -1;
@@ -205,7 +220,10 @@ async function render(s, dir, id, out, voice, concurrency) {
     },
   });
   console.log(`PASS: ${out}`);
-  if (!voice) return;
+  if (!voice) {
+    if (!qa(out, qaOpts)) process.exitCode = 1;
+    return;
+  }
   // the narrated mix replaces the sound; the picture is copied as is
   const script = fs.readdirSync(path.join(dir, "public"), { recursive: true }).map(String).filter((f) => path.basename(f) === "voiceover.json" && f.toLowerCase().split(/[\\/]/).some((p) => p.length > 2 && id.toLowerCase().startsWith(p)))[0];
   if (!script) throw new UsageError(`no voiceover.json in public/**/<name>/ where ${id} starts with <name>`);
@@ -218,6 +236,7 @@ async function render(s, dir, id, out, voice, concurrency) {
   const { requireFfmpeg } = await engine("ffmpeg.mjs");
   execFileSync(requireFfmpeg(), ["-v", "error", "-y", "-i", out, "-i", mix, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", narrated], { cwd: dir, stdio: "inherit" });
   console.log(`PASS: ${narrated}`);
+  if (!qa(narrated, qaOpts)) process.exitCode = 1;
 }
 
 async function preview(s, dir, id, port) {
@@ -281,16 +300,20 @@ function key(dir, name) {
   console.log(`Use rootHz ${rows[0].rootHz}. Lower means more different: above about 0.6 the two will sound related. A different "energy" also helps.`);
 }
 
+/** Folder names of a film project: film/ now, remotion/ in projects made before the rename. */
+export const FILM_DIRS = ["film", "remotion"];
+
 /**
- * The film project folder. Works from the project root, from inside remotion/ or from any folder below it,
- * so running a command from the wrong folder never reads as "no composition".
+ * The film project folder. Works from the project root, from inside the folder or from any folder below it,
+ * so running a command from the wrong folder never reads as "no composition". A new project gets film/,
+ * unless the project already has an older remotion/ one.
  */
 export function findFilmDir(cwd, starting = false) {
-  if (starting) return path.join(cwd, "remotion");
   for (let d = cwd; ; d = path.dirname(d)) {
-    if (path.basename(d) === "remotion" && fs.existsSync(path.join(d, "src"))) return d;
-    if (fs.existsSync(path.join(d, "remotion", "src"))) return path.join(d, "remotion");
-    if (path.dirname(d) === d) return path.join(cwd, "remotion");
+    if (FILM_DIRS.includes(path.basename(d)) && fs.existsSync(path.join(d, "src"))) return d;
+    const found = FILM_DIRS.find((n) => fs.existsSync(path.join(d, n, "src")));
+    if (found) return path.join(d, found);
+    if (starting || path.dirname(d) === d) return path.join(cwd, "film");
   }
 }
 
@@ -304,9 +327,19 @@ export async function runCli(argv = process.argv.slice(2)) {
   let s;
   try {
     if (cmd === "start") return await start(dir, argv.includes("--yes"));
-    if (!["list", "preview", "check", "still", "render", "key"].includes(cmd)) throw new UsageError("commands: start, list, preview, check, still, render, key");
-    if (cmd !== "list" && (!id || id.startsWith("--"))) throw new UsageError(`${cmd} needs a ${cmd === "key" ? "film folder name" : "composition id (see: list)"}`);
+    if (!["list", "preview", "check", "still", "render", "key", "qa"].includes(cmd)) throw new UsageError("commands: start, list, preview, check, still, render, qa, key");
+    if (cmd !== "list" && (!id || id.startsWith("--"))) throw new UsageError(`${cmd} needs a ${cmd === "key" ? "film folder name" : cmd === "qa" ? "video file" : "composition id (see: list)"}`);
     if (cmd === "key") return key(dir, id);
+    const qaOpts = {
+      maxLength: opt("max-length") ? Number(opt("max-length")) : undefined,
+      cardMax: opt("card-max") ? Number(opt("card-max")) : 4,
+      skip: (opt("skip") ?? "").split(",").filter(Boolean),
+    };
+    if (cmd === "qa") {
+      if (!fs.existsSync(id)) throw new UsageError(`no file ${id}`);
+      if (!qa(id, qaOpts)) process.exitCode = 1;
+      return;
+    }
     s = await open(dir);
     const file = (name) => {
       const f = path.resolve(opt("out") ?? path.join(dir, "out", name));
@@ -326,7 +359,7 @@ export async function runCli(argv = process.argv.slice(2)) {
       const { shots } = await s.r.stills({ entry, comp: id, frames: [pickFrames(composition.durationInFrames, { frames: opt("frame") ?? "0" })[0]], workers: 1 });
       fs.writeFileSync(out, shots[0].buffer);
       console.log(`PASS: ${out}`);
-    } else await render(s, dir, id, file(`${id}.mp4`), argv.includes("--voice"), opt("concurrency") ? Number(opt("concurrency")) : null);
+    } else await render(s, dir, id, file(`${id}.mp4`), argv.includes("--voice"), opt("concurrency") ? Number(opt("concurrency")) : null, qaOpts);
   } catch (e) {
     console.error(`FAIL: ${e.message}`);
     process.exitCode = e instanceof UsageError ? 2 : 1;

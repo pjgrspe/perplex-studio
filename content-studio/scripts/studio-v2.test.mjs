@@ -446,13 +446,43 @@ test("studio-beat downloads nothing without consent", () => {
   fs.rmSync(home, { recursive: true, force: true });
 });
 
-test("studio-film finds the film project from the root, from inside remotion/ or from below it", () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "filmdir-"));
-  fs.mkdirSync(path.join(root, "remotion", "src", "films"), { recursive: true });
-  const want = path.join(root, "remotion");
-  assert.equal(findFilmDir(root), want);
-  assert.equal(findFilmDir(want), want);
-  assert.equal(findFilmDir(path.join(want, "src", "films")), want);
-  assert.equal(findFilmDir(root, true), want);
-  fs.rmSync(root, { recursive: true, force: true });
+test("studio-film finds the film project from the root, from inside it or from below it", () => {
+  for (const name of ["film", "remotion"]) {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "filmdir-"));
+    fs.mkdirSync(path.join(root, name, "src", "films"), { recursive: true });
+    const want = path.join(root, name);
+    assert.equal(findFilmDir(root), want);
+    assert.equal(findFilmDir(want), want);
+    assert.equal(findFilmDir(path.join(want, "src", "films")), want);
+    // start reuses an older remotion/ project instead of making a second one
+    assert.equal(findFilmDir(root, true), want);
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+  const fresh = fs.mkdtempSync(path.join(os.tmpdir(), "filmdir-"));
+  assert.equal(findFilmDir(fresh, true), path.join(fresh, "film"));
+  fs.rmSync(fresh, { recursive: true, force: true });
+});
+
+test("film-qa fails a black flash, a long end card and a length in the name that is wrong", { skip: !HAS_FFMPEG && "FFmpeg not installed" }, async () => {
+  const { judge, measure } = await import("./film-qa.mjs");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "filmqa-"));
+  const film = path.join(dir, "reel-5s.mp4");
+  // 4 s of moving test picture with a tone, 1 s of black and silence, then a still card for 6 s with the tone
+  const r = spawnSync("ffmpeg", ["-v", "error", "-y",
+    "-f", "lavfi", "-i", "testsrc2=size=180x320:rate=30:duration=4",
+    "-f", "lavfi", "-i", "color=c=black:size=180x320:rate=30:duration=1",
+    "-f", "lavfi", "-i", "color=c=0x3366cc:size=180x320:rate=30:duration=6",
+    "-f", "lavfi", "-i", "sine=frequency=440:duration=4",
+    "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono:d=1",
+    "-f", "lavfi", "-i", "sine=frequency=440:duration=6",
+    "-filter_complex", "[0:v][1:v][2:v]concat=n=3:v=1:a=0,drawbox=x=60:y=140:w=60:h=40:color=white:t=fill:enable='gte(t,5)'[v];[3:a]aresample=44100[a0];[5:a]aresample=44100[a2];[a0][4:a][a2]concat=n=3:v=0:a=1[a]",
+    "-map", "[v]", "-map", "[a]", "-pix_fmt", "yuv420p", film]);
+  assert.equal(r.status, 0, String(r.stderr));
+  const res = Object.fromEntries(judge(measure(film), film).map((x) => [x.name, x.status]));
+  assert.equal(res.name, "FAIL"); // says 5s, runs 11 s
+  assert.equal(res.blank, "FAIL"); // the black second
+  assert.equal(res["end-card"], "FAIL"); // the card holds 6 s
+  assert.equal(res.opening, "PASS");
+  assert.equal(res.length, "PASS");
+  fs.rmSync(dir, { recursive: true, force: true });
 });

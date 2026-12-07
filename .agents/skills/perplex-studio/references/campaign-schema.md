@@ -28,7 +28,7 @@ What the scripts actually read and enforce. `validate-campaign.mjs` = **V**, `vi
 |---|---|---|
 | `slides[].index` | | **Required**, 1-based and sequential (V). |
 | `slides[].id` | | **Required**, unique; the join key to `03_copy.json` (V, C, R). |
-| `slides[].template` | | **Required**, one of the templates in `validate-campaign.mjs` `VALID_TEMPLATES` (V). Add bespoke templates there + in `remotion/src/studio/types.ts`. |
+| `slides[].template` | | **Required**, one of the templates in `validate-campaign.mjs` `VALID_TEMPLATES` (V). Add bespoke templates there + in `src/studio/types.ts` in the film folder. |
 | `slides[].asset`, `secondaryAsset`, `avatar` | | File names inside `04_assets/`; missing = warning, error with `--strict-assets` (V). |
 | `fps` | 30 | Card, reel and reading-time math (C, R). |
 | `cardDurationSec` / `slides[].durationSec` | 5 | Card MP4 length; per-slide value wins (C, R). |

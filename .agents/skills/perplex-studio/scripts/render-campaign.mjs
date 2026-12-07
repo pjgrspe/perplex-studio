@@ -30,9 +30,11 @@ const WIDE_STILL_FRAME = 95;
 
 export function findRemotionDir(campaignDir, cwd = process.cwd()) {
   const candidates = [
+    path.join(cwd, "film"),
     path.join(cwd, "remotion"),
     path.join(cwd, "content-studio", "remotion"),
     path.join(cwd, "promo-video"),
+    path.resolve(campaignDir, "..", "..", "..", "film"),
     path.resolve(campaignDir, "..", "..", "..", "remotion"),
     path.resolve(campaignDir, "..", "..", "..", "promo-video"),
   ];

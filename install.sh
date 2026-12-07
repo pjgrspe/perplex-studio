@@ -91,6 +91,7 @@ install_skill_to_dir() {
     "scripts/studio-beat.mjs" \
     "scripts/studio_voice.py" \
     "scripts/visual-critic.mjs" \
+    "scripts/film-qa.mjs" \
     "references/design-philosophy.md" \
     "references/motion-choreography.md" \
     "references/film-kit.md" \
@@ -201,6 +202,7 @@ if [[ "$SCOPE" == "project" ]]; then
   install_file "content-studio/scripts/studio-beat.mjs" "$TARGET_DIR/content-studio/scripts/studio-beat.mjs" "true"
   install_file "content-studio/scripts/studio-film.mjs" "$TARGET_DIR/content-studio/scripts/studio-film.mjs" "true"
   install_file "content-studio/scripts/visual-critic.mjs" "$TARGET_DIR/content-studio/scripts/visual-critic.mjs" "true"
+  install_file "content-studio/scripts/film-qa.mjs" "$TARGET_DIR/content-studio/scripts/film-qa.mjs" "true"
 
   # Leave content-studio/brand/ clean (zero pre-baked branding) so /perplex-studio absorb or /perplex-studio init locks YOUR brand
   mkdir -p "$TARGET_DIR/content-studio/brand"

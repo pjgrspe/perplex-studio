@@ -56,6 +56,7 @@ $SkillFiles = @(
     "scripts/studio-beat.mjs",
     "scripts/studio_voice.py",
     "scripts/visual-critic.mjs",
+    "scripts/film-qa.mjs",
     "references/design-philosophy.md",
     "references/motion-choreography.md",
     "references/film-kit.md",
@@ -251,6 +252,7 @@ if ($Scope -eq "Project") {
     Install-StudioFile -RepoRelativePath "content-studio/scripts/studio-beat.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\studio-beat.mjs") -AllowOverwrite $true
     Install-StudioFile -RepoRelativePath "content-studio/scripts/studio-film.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\studio-film.mjs") -AllowOverwrite $true
     Install-StudioFile -RepoRelativePath "content-studio/scripts/visual-critic.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\visual-critic.mjs") -AllowOverwrite $true
+    Install-StudioFile -RepoRelativePath "content-studio/scripts/film-qa.mjs" -DestinationPath (Join-Path $resolvedTarget "content-studio\scripts\film-qa.mjs") -AllowOverwrite $true
 
     # Leave content-studio/brand/ clean (zero pre-baked branding) so /perplex-studio absorb or /perplex-studio init locks YOUR brand
     $brandDir = Join-Path $resolvedTarget "content-studio\brand"

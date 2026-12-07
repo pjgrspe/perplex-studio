@@ -68,9 +68,10 @@ export function detectEngines(cwd = process.cwd()) {
     findLocalBinary(cwd, "node_modules/.bin/hyperframes.cmd");
   const python = probePython();
 
-  // the film kit lives in remotion/ (folder name kept for older projects); PERPLEX Render needs esbuild + React there
-  const filmPkgPath = path.resolve(cwd, "remotion", "package.json");
-  const filmInstalled = fs.existsSync(filmPkgPath) && ["esbuild", "react", "react-dom"].every((m) => fs.existsSync(path.resolve(cwd, "remotion", "node_modules", m, "package.json")));
+  // the film kit lives in film/ (remotion/ in projects made before the rename); PERPLEX Render needs esbuild + React there
+  const filmDir = path.resolve(cwd, ["film", "remotion"].find((n) => fs.existsSync(path.resolve(cwd, n, "package.json"))) ?? "film");
+  const filmPkgPath = path.join(filmDir, "package.json");
+  const filmInstalled = fs.existsSync(filmPkgPath) && ["esbuild", "react", "react-dom"].every((m) => fs.existsSync(path.join(filmDir, "node_modules", m, "package.json")));
 
   const geminiConfigured = Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim().length > 0);
   const elevenLabsConfigured = Boolean(process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_API_KEY.trim().length > 0);
@@ -86,7 +87,7 @@ export function detectEngines(cwd = process.cwd()) {
         engine: "PERPLEX Render (scripts/engine)",
         available: filmInstalled,
         projectPresent: fs.existsSync(filmPkgPath),
-        path: fs.existsSync(filmPkgPath) ? path.resolve(cwd, "remotion") : null,
+        path: fs.existsSync(filmPkgPath) ? filmDir : null,
       },
       ffmpeg,
       ffprobe,

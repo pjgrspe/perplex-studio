@@ -415,7 +415,16 @@ export function bakePosterFrame({ videoPath, timestampSec, posterPath }) {
     throw new Error(`Frame-0 poster bake failed: ${bake.stderr || bake.error?.message}`);
   }
 
-  fs.renameSync(tmpOut, absVideo);
+  // Windows refuses a rename over a file another program has open; copy instead, and never leave the temp file behind
+  try {
+    fs.renameSync(tmpOut, absVideo);
+  } catch {
+    try {
+      fs.copyFileSync(tmpOut, absVideo);
+    } finally {
+      fs.rmSync(tmpOut, { force: true });
+    }
+  }
   return { ok: true, videoPath: absVideo, posterPath: absPoster, timestampSec: ts };
 }
 

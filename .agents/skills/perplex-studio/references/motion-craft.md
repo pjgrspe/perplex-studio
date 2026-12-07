@@ -1,6 +1,6 @@
 # Motion Craft: Directed, Not Generated
 
-Load this with [motion-choreography](./motion-choreography.md) for every film, Reel or animated card. Choreography sets the arc, timing budgets and audio. This file sets the *motion language*: how things enter, leave, hand off and land. Primitives live in `remotion/src/studio/motion.tsx` (missing? run `studio-film.mjs start`). Use them instead of hand-rolling `interpolate` for every move. Spacing, fit and type-inside-shapes rules live in [layout-craft](./layout-craft.md).
+Load this with [motion-choreography](./motion-choreography.md) for every film, Reel or animated card. Choreography sets the arc, timing budgets and audio. This file sets the *motion language*: how things enter, leave, hand off and land. Primitives live in `src/studio/motion.tsx` in the film folder (missing? run `studio-film.mjs start`). Use them instead of hand-rolling `interpolate` for every move. Spacing, fit and type-inside-shapes rules live in [layout-craft](./layout-craft.md).
 
 Distilled from measured launch-film breakdowns (HyperFrames motion doctrine, video-shotcraft shot cards, published motion guides for agents, Emil Kowalski's choreography rules, Apple's "Don't Blink"). Numbers are at 30fps.
 
