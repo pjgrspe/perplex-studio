@@ -224,3 +224,28 @@ Format: **Mistake** → **Rule** → *Check*.
 - **Mistake:** Told to study the closest example, the agent read the whole Sandlark source and ended its own event Reel on a fanning ticket, Sandlark's object. It also downloaded about nine of the client's Reels for research and made six films when the brief was an ad and a poster.
 - **Rule:** Read only an example's shot plan and take one method, never its main object. Look at 3 or 4 of the client's posts. Make what was asked and offer more in one line.
 - **Check:** Before building, name the film's main object and confirm no example is carried by the same kind of object; count the deliverables against the brief.
+
+### A Reel and seven posts for one caterer all used one template
+- **Mistake:** In a test for a real caterer, every scene of the Reel and every post had the same orange ground, a headline at the top and a round photo in the middle; only the photo changed. Every automatic check passed, and the set still read as a template ad.
+- **Rule:** A brand shares palette and type across a set, never one layout. Change the composition from scene to scene and post to post (full-bleed close-up, a wide from above, the person big, type alone, a grid). Measurements can't see this; look for it.
+- **Check:** Put the scenes (or the posts) side by side as thumbnails. If three in a row have the same framing and ground, rebuild one of them.
+
+### Dishes cut from the client's posters went blotchy when enlarged
+- **Mistake:** The only pictures were 300 to 600 px crops of the caterer's flattened social posters. Blown up to fill a 1080 px slide, the lechon turned into blotches of flat colour.
+- **Rule:** Check each photo's pixel size before layout. Never show it larger than its source (2x at most, with the dither softened). When posts are all there is, ask the client for the original photos before building.
+- **Check:** One still per photo at 100% zoom: no stair-stepped colour bands or blocks.
+
+### A brand device drawn as a round crop read as a template
+- **Mistake:** The caterer's logo mark is a plate, so the plate was meant to carry the film, but it was drawn as a round photo crop with a thin white ring. It looked like any promo's circle frame.
+- **Rule:** When an object carries a film, give it its real material: a shaded rim, a contact shadow, the surface under it.
+- **Check:** Cover the content inside it; the shape alone still reads as the object.
+
+### The reviewer called part of the client's logo a mistake
+- **Mistake:** The studio's review said a cursor "covered the logo's A" on the end card. The caterer's wordmark uses a cursor as its A; it was the logo itself.
+- **Rule:** Before reviewing a client's piece, look at their logo and posts closely enough to know which marks are theirs.
+- **Check:** Every note about the logo names what the logo really looks like.
+
+### A caption tagged a city nobody had confirmed
+- **Mistake:** The caterer's captions carried #QuezonCity, but no source the agent read said where the kitchen is; the brand file said only Metro Manila.
+- **Rule:** Every fact, place and hashtag in a caption comes from a source you read.
+- **Check:** For each place name or location tag, point to the page that says it.

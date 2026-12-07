@@ -204,6 +204,8 @@ export const LOOK = [
   "watermarks or another company's logo in any footage (crop it or drop the clip)",
   "every line of text readable on a phone: subtitles over a busy picture need a dark band; small print 30 px or more at 1080 wide",
   "could one frame from each scene belong to any other brand's AI-made Reel? Then change its material or source",
+  "do neighbouring scenes share the same framing and ground with only the picture swapped? Then change shot size, angle or subject",
+  "is any photo shown bigger than its source pixels (soft, blotchy or banded at full size)? Use a larger original or show it smaller",
 ];
 
 export function runCli(argv = process.argv.slice(2)) {
