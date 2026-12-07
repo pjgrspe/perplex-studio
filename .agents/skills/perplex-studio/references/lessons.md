@@ -174,3 +174,8 @@ Format: **Mistake** → **Rule** → *Check*.
 - **Mistake:** The browser's device scale changed between sessions, so the screenshot overlays saved at 1620x2880 instead of 1080x1920. ffmpeg overlaid them unscaled and the text sat too low or off the frame.
 - **Rule:** Check every screenshot overlay's pixel size before compositing, and scale it to the video size (or set the page's device scale to 1).
 - **Check:** Print each overlay's size next to the video's; a contact strip at the text's timings shows the text in place.
+
+### A drawn Reel looked like every other AI animation
+- **Mistake:** In a test for a real museum, the "5 reasons to visit" Reel was drawn from flat code shapes: gradient blobs for flowers on straight green sticks, a plain grey moon, a figure made of flat blocks, centred serif text, and a "1/5" list template. It checked clean, but the CEO: "it felt cheap, like the usual Claude animation things." The same run's film cut from the museum's own footage was far stronger.
+- **Rule:** Flat vector shapes with default gradients are the look of generic AI animation, so never ship them as the picture. When the client has real photos or footage of the thing people buy, use it. When drawing is the right call, give it a material and a tradition that belong to the brand (ink and colour on paper for a Korean legend, print texture, real light in 3D), with grain, edges and shading. A list format ("5 reasons", "1/5") is a fallback, not an idea.
+- **Check:** Look at one full-size frame per scene and ask: could this frame come from any other brand's AI-made Reel? If yes, change the material or the source before showing anyone.
