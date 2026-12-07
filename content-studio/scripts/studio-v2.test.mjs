@@ -486,3 +486,24 @@ test("film-qa fails a black flash, a long end card and a length in the name that
   assert.equal(res.length, "PASS");
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test("studio-beat fit finds the tempo and starts the cut on a downbeat", { skip: !HAS_FFMPEG && "FFmpeg not installed" }, async () => {
+  const { fitTrack, SR: rate } = await import("./studio-beat.mjs");
+  const { encodeStereoWav } = await import("./studio-sfx.mjs");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fit-"));
+  // 30 s at 120 BPM: a click every beat from 0.3 s, a louder low thump on every bar's first beat
+  const L = new Float32Array(rate * 30);
+  for (let b = 0; 0.3 + b * 0.5 < 29.9; b++) {
+    const at = Math.round((0.3 + b * 0.5) * rate);
+    const down = b % 4 === 0;
+    for (let i = 0; i < rate * 0.05; i++) L[at + i] += Math.exp(-i / (rate * 0.01)) * Math.sin((2 * Math.PI * (down ? 110 : 1800) * i) / rate) * (down ? 0.9 : 0.4);
+  }
+  const src = path.join(dir, "clicks.wav");
+  fs.writeFileSync(src, encodeStereoWav(L, L, rate));
+  const r = fitTrack(src, { length: 8 });
+  assert.ok(Math.abs(r.bpm - 120) <= 1, `tempo ${r.bpm}`);
+  const bars = (r.start - 0.3) / 2;
+  assert.ok(Math.abs(bars - Math.round(bars)) < 0.03, `start ${r.start} is not on a bar line`);
+  assert.equal(r.L.length, rate * 8);
+  fs.rmSync(dir, { recursive: true, force: true });
+});

@@ -249,3 +249,8 @@ Format: **Mistake** → **Rule** → *Check*.
 - **Mistake:** The caterer's captions carried #QuezonCity, but no source the agent read said where the kitchen is; the brand file said only Metro Manila.
 - **Rule:** Every fact, place and hashtag in a caption comes from a source you read.
 - **Check:** For each place name or location tag, point to the page that says it.
+
+### A score built from samples was rejected: "use real music"
+- **Mistake:** For a caterer's holiday Reel the agent composed a Christmas party track from the sample kit, as the skill said to. The CEO: "i really don't like the score, use real music or like better music."
+- **Rule:** For client work, offer finished, produced tracks first: 2 to 4 royalty-free tracks with a licence that allows commercial use, each cut to the film with `studio-beat.mjs fit`, one copy of the film per track, picked by ear. A composed score is for when they ask for an original or no track fits. Credit the track in every caption and keep a licence note in the delivery folder.
+- **Check:** Before the score is final, the user has heard the candidates and picked one; the licence note and the caption credit exist.

@@ -8,6 +8,9 @@
  *   studio-beat.mjs list                            every sample: role, recorded pitch, what it is
  *   studio-beat.mjs check <arrangement.mjs>         lint only (bar grid, pitch range, timing)
  *   studio-beat.mjs render <arrangement.mjs> [--out soundtrack.wav] [--energy-out audio-energy.json] [--fps 30]
+ *   studio-beat.mjs fit <track.mp3> --length 24 [--bpm 120] [--film-bpm 120] [--min-start 0] [--out soundtrack.wav]
+ *                                                   cut a finished track to the film: starts on a downbeat with energy from
+ *                                                   the first second, beats on the film's bar lines, a soft 1.6 s fade out
  *
  * An arrangement is an ES module (write loops to build bars) exporting:
  *   bpm, durationSec, tracks, events            required
@@ -25,7 +28,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { spawnSync } from "node:child_process";
 import { computeRmsEnergyFromStereo, decodePcm16WavBuffer, encodeStereoWav } from "./studio-sfx.mjs";
+import { ffmpegPath } from "./engine/ffmpeg.mjs";
 
 const here = path.dirname(fs.realpathSync(fileURLToPath(import.meta.url)));
 export const SR = 44100;
@@ -232,6 +237,153 @@ function report({ errors, warnings }) {
   return errors.length === 0;
 }
 
+/** Onset strength every 10 ms: the rise in loudness of the sharpened signal (drums and plucks stand out). */
+function onsets(mono, hop) {
+  const n = Math.floor(mono.length / hop);
+  const rms = new Float64Array(n);
+  const flux = new Float64Array(n);
+  const body = new Float64Array(n); // rise in full-range loudness: where the kick and bass land, which marks the bar
+  let prev = 0;
+  let prevBody = 0;
+  for (let i = 0; i < n; i++) {
+    let e = 0;
+    let hi = 0;
+    for (let j = i * hop; j < (i + 1) * hop; j++) {
+      e += mono[j] * mono[j];
+      const d = mono[j] - (j ? mono[j - 1] : 0);
+      hi += d * d;
+    }
+    rms[i] = Math.sqrt(e / hop);
+    const lv = Math.log1p(hi * 1000);
+    flux[i] = Math.max(0, lv - prev);
+    prev = lv;
+    const lb = Math.log1p(e * 1000);
+    body[i] = Math.max(0, lb - prevBody);
+    prevBody = lb;
+  }
+  return { rms, flux, body };
+}
+
+/** Beats per minute from the onset curve, between 70 and 180, leaning to 90-150 where most songs sit. */
+export function estimateBpm(flux, hopSec = 0.01) {
+  let best = 120;
+  let bestScore = -Infinity;
+  for (let bpm = 70; bpm <= 180; bpm += 0.1) {
+    const lag = 60 / bpm / hopSec;
+    let s = 0;
+    for (let i = 0; i + Math.ceil(lag) < flux.length; i++) {
+      const k = i + lag;
+      const a = Math.floor(k);
+      s += flux[i] * (flux[a] * (1 - (k - a)) + flux[a + 1] * (k - a));
+    }
+    const lean = bpm >= 90 && bpm <= 150 ? 1 : 0.85;
+    if (s * lean > bestScore) (bestScore = s * lean), (best = bpm);
+  }
+  return best;
+}
+
+/**
+ * Cut a finished track to a film: tempo nudged to the film's (at most 8%, pitch kept), a window of `length` seconds
+ * that starts on a downbeat and has energy from its first second, a soft fade over the last 1.6 s, peak -1 dBFS.
+ */
+export function fitTrack(file, { length, bpm, filmBpm, minStart = 0 }) {
+  let tempo = "";
+  const decode = (af) => {
+    const r = spawnSync(ffmpegPath(), ["-v", "error", "-i", file, "-af", `${af}aresample=${SR}`, "-ac", "2", "-f", "s16le", "-"], { maxBuffer: 1 << 30, windowsHide: true });
+    if (r.status !== 0) throw new UsageError(`cannot decode ${file}: ${String(r.stderr).trim()}`);
+    const pcm = new Int16Array(r.stdout.buffer, r.stdout.byteOffset, Math.floor(r.stdout.length / 2));
+    const L = new Float32Array(pcm.length / 2);
+    const R = new Float32Array(pcm.length / 2);
+    for (let i = 0; i < L.length; i++) (L[i] = pcm[2 * i] / 32768), (R[i] = pcm[2 * i + 1] / 32768);
+    return { L, R };
+  };
+  let { L, R } = decode("");
+  const hop = SR / 100;
+  const mono = Float32Array.from(L, (v, i) => (v + R[i]) / 2);
+  let { flux } = onsets(mono, hop);
+  const found = bpm || estimateBpm(flux);
+  let eff = found;
+  const notes = [`tempo ${found.toFixed(1)} BPM${bpm ? "" : " (measured)"}`];
+  if (filmBpm) {
+    // the film's bar may be a half or double of the song's beat
+    const ratios = [filmBpm / found, filmBpm / (found * 2), (filmBpm * 2) / found].sort((a, b) => Math.abs(1 - a) - Math.abs(1 - b));
+    if (Math.abs(1 - ratios[0]) <= 0.08) {
+      tempo = `atempo=${ratios[0].toFixed(5)},`;
+      eff = found * ratios[0];
+      ({ L, R } = decode(tempo));
+      notes.push(`nudged ${((ratios[0] - 1) * 100).toFixed(1)}% to sit on the film's ${filmBpm} BPM`);
+    } else notes.push(`more than 8% from the film's ${filmBpm} BPM, left as it is: cut the picture to the song's beat instead`);
+  }
+  const mono2 = Float32Array.from(L, (v, i) => (v + R[i]) / 2);
+  const o = onsets(mono2, hop);
+  flux = o.flux;
+  const n = flux.length;
+  const T = 60 / eff / 0.01;
+  // the strongest onset within 30 ms of where a beat should be, so a small tempo error doesn't drift off the hits
+  const near = (arr, x) => {
+    let m = 0;
+    for (let d = -3; d <= 3; d++) m = Math.max(m, arr[Math.min(n - 1, Math.max(0, Math.round(x) + d))]);
+    return m;
+  };
+  const at = (x) => near(flux, x);
+  let phase = 0;
+  let best = -1;
+  for (let p = 0; p < T; p++) {
+    let s = 0;
+    for (let x = p; x < n; x += T) s += at(x);
+    if (s > best) (best = s), (phase = p);
+  }
+  // the window above finds the right neighbourhood; the exact hits pick the hop inside it
+  let exact = phase;
+  best = -1;
+  for (let p = phase - 3; p <= phase + 3; p++) {
+    let s = 0;
+    for (let x = p; x < n; x += T) if (x >= 0) s += flux[Math.min(n - 1, Math.round(x))];
+    if (s > best) (best = s), (exact = p);
+  }
+  phase = Math.max(0, exact);
+  const beats = [];
+  for (let x = phase; x < n; x += T) beats.push(x);
+  let bar = 0;
+  best = -1;
+  const atBody = (x) => near(o.body, x);
+  for (let k = 0; k < 4; k++) {
+    let s = 0;
+    for (let i = k; i < beats.length; i += 4) s += atBody(beats[i]);
+    if (s > best) (best = s), (bar = k);
+  }
+  const total = L.length / SR;
+  const downs = beats.filter((_, i) => i >= bar && (i - bar) % 4 === 0).map((x) => x * 0.01);
+  const cands = downs.filter((d) => d >= minStart && d + length <= total);
+  if (!cands.length) throw new UsageError(`the track runs ${total.toFixed(1)} s, too short for a ${length} s film from ${minStart} s`);
+  const mean = (a, b) => {
+    let s = 0;
+    for (let i = a; i < b; i++) s += o.rms[i];
+    return s / Math.max(1, b - a);
+  };
+  const score = (d) => mean(Math.round(d * 100), Math.round((d + length) * 100)) * 0.6 + mean(Math.round(d * 100), Math.round(d * 100) + 100) * 0.4;
+  const start = cands.reduce((a, b) => (score(b) > score(a) ? b : a));
+  const a = Math.round(start * SR);
+  const len = Math.round(length * SR);
+  const outL = L.slice(a, a + len);
+  const outR = R.slice(a, a + len);
+  const fade = Math.round(1.6 * SR);
+  const lead = Math.round(0.01 * SR);
+  let peak = 0;
+  for (let i = 0; i < len; i++) {
+    let g = 1;
+    if (i >= len - fade) g = ((len - i) / fade) ** 1.5;
+    if (i < lead) g *= i / lead;
+    outL[i] *= g;
+    outR[i] *= g;
+    peak = Math.max(peak, Math.abs(outL[i]), Math.abs(outR[i]));
+  }
+  const norm = peak > 0 ? 0.89 / peak : 1;
+  for (let i = 0; i < len; i++) (outL[i] *= norm), (outR[i] *= norm);
+  notes.push(`starts at ${start.toFixed(2)} s of the track, on a downbeat`);
+  return { L: outL, R: outR, start, bpm: eff, notes };
+}
+
 export async function runCli(argv = process.argv.slice(2)) {
   const flag = (name) => { const i = argv.indexOf(`--${name}`); return i < 0 ? undefined : argv[i + 1]; };
   const [cmd, a] = argv;
@@ -264,7 +416,15 @@ export async function runCli(argv = process.argv.slice(2)) {
       const energyOut = flag("energy-out");
       if (energyOut) fs.writeFileSync(energyOut, JSON.stringify(computeRmsEnergyFromStereo(L, R, SR, A.durationSec, Number(flag("fps") ?? 30), { bpm: A.bpm })));
       console.log(`PASS: ${out} (${A.durationSec}s at ${A.bpm} BPM, ${A.events.length} hits)`);
-    } else throw new UsageError("commands: status, kit, list, check, render");
+    } else if (cmd === "fit") {
+      if (!a || !fs.existsSync(a)) throw new UsageError("fit needs a track: studio-beat.mjs fit <track.mp3> --length 24 [--bpm 120] [--film-bpm 120] --out soundtrack.wav");
+      const length = Number(flag("length"));
+      if (!(length > 0)) throw new UsageError("--length is the film's length in seconds");
+      const r = fitTrack(a, { length, bpm: flag("bpm") ? Number(flag("bpm")) : undefined, filmBpm: flag("film-bpm") ? Number(flag("film-bpm")) : undefined, minStart: Number(flag("min-start") ?? 0) });
+      const out = flag("out") ?? "soundtrack.wav";
+      fs.writeFileSync(out, encodeStereoWav(r.L, r.R, SR));
+      console.log(`PASS: ${out} (${length}s; ${r.notes.join("; ")})`);
+    } else throw new UsageError("commands: status, kit, list, check, render, fit");
   } catch (e) {
     console.error(e instanceof UsageError ? `[err] ${e.message}` : e);
     process.exitCode = e instanceof UsageError ? 2 : 1;
