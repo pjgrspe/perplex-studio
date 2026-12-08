@@ -1,44 +1,44 @@
 node_modules/
-remotion/node_modules/
-remotion/public/studio-assets/
+film/node_modules/
+film/public/studio-assets/
 content-studio/campaigns/*/05_out/
 .DS_Store
 Thumbs.db
 *.log
 # Generated from audio-cues.json by docs/gallery/build.mjs
-remotion/public/showcase/*/soundtrack.wav
-remotion/public/showcase/*/soundtrack-voice.wav
-remotion/public/3d/
+film/public/showcase/*/soundtrack.wav
+film/public/showcase/*/soundtrack-voice.wav
+film/public/3d/
 
 # Site media: lives on the `site` branch so installs stay small (tools/site.mjs pull | publish)
 docs/preview/
 docs/gallery/media/
 docs/gallery/orrolo/plates/
-remotion/public/showcase/linden/day.mp4
-remotion/public/showcase/linden/cover.jpg
-remotion/public/showcase/linden/plan.jpg
-remotion/public/showcase/halden/end.jpg
-remotion/public/showcase/halden/macro.jpg
-remotion/public/showcase/halden/play.mp4
-remotion/public/showcase/halden/poster-dark.jpg
-remotion/public/showcase/halden/poster-light.jpg
-remotion/public/showcase/halden/specs.mp4
-remotion/public/showcase/halden/top.jpg
-remotion/public/showcase/halden/turntable.mp4
-remotion/public/showcase/pelloway/voice
-remotion/public/showcase/sandlark/voice
-remotion/public/showcase/sandlark/voice-wren.wav
+film/public/showcase/linden/day.mp4
+film/public/showcase/linden/cover.jpg
+film/public/showcase/linden/plan.jpg
+film/public/showcase/halden/end.jpg
+film/public/showcase/halden/macro.jpg
+film/public/showcase/halden/play.mp4
+film/public/showcase/halden/poster-dark.jpg
+film/public/showcase/halden/poster-light.jpg
+film/public/showcase/halden/specs.mp4
+film/public/showcase/halden/top.jpg
+film/public/showcase/halden/turntable.mp4
+film/public/showcase/pelloway/voice
+film/public/showcase/sandlark/voice
+film/public/showcase/sandlark/voice-wren.wav
 docs/earth-day.webp
 docs/earth-data.webp
-remotion/public/showcase/circle/
-remotion/public/showcase/earth/earth-day.webp
-remotion/public/showcase/earth/earth-data.webp
-remotion/public/showcase/perplex-reel/media/
+film/public/showcase/circle/
+film/public/showcase/earth/earth-day.webp
+film/public/showcase/earth/earth-data.webp
+film/public/showcase/perplex-reel/media/
 docs/kit/
 
 # PH hero film: run #2 footage and cached voice clips stay local (like perplex-reel/media)
-remotion/public/showcase/ph-hero/media/
-remotion/public/showcase/ph-hero/voice/
+film/public/showcase/ph-hero/media/
+film/public/showcase/ph-hero/voice/
 
 # local render scratch (tools/check-all-films.mjs default)
 out/

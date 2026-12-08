@@ -512,10 +512,10 @@ test("absorb CLI fails loudly on a missing repo, a bad --energy, and refuses to 
 });
 
 // ---------------------------------------------------------------------------------------------
-// Phase 3: render-campaign (pure helpers; the full Remotion render is verified manually / in CI with deps)
+// Phase 3: render-campaign (pure helpers; the full film render is verified manually / in CI with deps)
 // ---------------------------------------------------------------------------------------------
 
-test("C5: brand logos are staged into remotion/public and the token rewritten (public/ prefix broke staticFile)", () => {
+test("C5: brand logos are staged into film/public and the token rewritten (public/ prefix broke staticFile)", () => {
   const root = tmpDir("perplex-logo-stage-");
   try {
     writeFixture(root, {
@@ -523,13 +523,13 @@ test("C5: brand logos are staged into remotion/public and the token rewritten (p
       "content-studio/brand/brand.tokens.json": "{}",
       "content-studio/brand/mark-white.png": "png",
     });
-    const remotionDir = path.join(root, "remotion");
-    const stagedAssetsDir = path.join(remotionDir, "public", "studio-assets", "c1");
+    const filmDir = path.join(root, "film");
+    const stagedAssetsDir = path.join(filmDir, "public", "studio-assets", "c1");
     const { brand, warnings } = stageBrandLogos({
       brand: { brandName: "X", logo: { ink: "public/logo.svg", light: "mark-white.png", alt: "https://cdn.example/logo.png", gone: "nope.svg" } },
       brandTokensPath: path.join(root, "content-studio/brand/brand.tokens.json"),
       cwd: root,
-      remotionDir,
+      filmDir,
       stagedAssetsDir,
       campaignId: "c1",
     });
@@ -540,7 +540,7 @@ test("C5: brand logos are staged into remotion/public and the token rewritten (p
     assert.ok(fs.existsSync(path.join(stagedAssetsDir, "brand", "ink-logo.svg")));
     assert.match(warnings.join("\n"), /brand\.logo\.gone "nope\.svg" not found/);
 
-    const none = stageBrandLogos({ brand: { logo: { ink: "missing.svg" } }, cwd: root, remotionDir, stagedAssetsDir, campaignId: "c1" });
+    const none = stageBrandLogos({ brand: { logo: { ink: "missing.svg" } }, cwd: root, filmDir, stagedAssetsDir, campaignId: "c1" });
     assert.equal(none.brand.logo, undefined, "an all-missing logo object must be dropped so the wordmark renders");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
@@ -553,7 +553,7 @@ test("cards honor cardDurationSec / durationSec instead of a fixed 150 frames", 
   assert.deepEqual(cardTiming({ cardDurationSec: 3, fps: 24 }, { durationSec: 7 }), { fps: 24, durationInFrames: 168 });
   assert.equal(stillFrameFor(90, 125), 89, "the PNG still frame must exist inside a short card");
   assert.equal(stillFrameFor(150, 125), 125);
-  const root = fs.readFileSync(path.join(scriptsDir, "../../remotion/src/Root.tsx"), "utf8");
+  const root = fs.readFileSync(path.join(scriptsDir, "../../film/src/Root.tsx"), "utf8");
   assert.equal((root.match(/calculateMetadata=\{cardMetadata\}/g) || []).length, 2, "both card compositions need calculateMetadata");
 });
 
@@ -572,7 +572,7 @@ test("reel picks up 04_assets/soundtrack.wav (reels used to render silent)", () 
     fs.writeFileSync(path.join(dir, "soundtrack.wav"), "RIFF");
     assert.deepEqual(resolveSoundtrack({}, dir, "c1"), { audioSrc: "studio-assets/c1/soundtrack.wav" });
     assert.match(resolveSoundtrack({ soundtrack: "custom.wav" }, dir, "c1").warning, /custom\.wav" not found/);
-    const comp = fs.readFileSync(path.join(scriptsDir, "../../remotion/src/studio/StudioCompositions.tsx"), "utf8");
+    const comp = fs.readFileSync(path.join(scriptsDir, "../../film/src/studio/StudioCompositions.tsx"), "utf8");
     assert.match(comp, /<Audio src=\{staticFile\(/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -583,8 +583,8 @@ test("16:9 scene concat list survives Windows paths and quotes", () => {
   assert.equal(buildConcatList(["C:\\a b\\scene-01.mp4", "/x/it's.mp4"]), "file 'C:/a b/scene-01.mp4'\nfile '/x/it'\\''s.mp4'\n");
 });
 
-test("Remotion logo mark never falls back to a bundled third-party logo and strips public/", () => {
-  const chrome = fs.readFileSync(path.join(scriptsDir, "../../remotion/src/studio/EditorialChrome.tsx"), "utf8");
+test("Film logo mark never falls back to a bundled third-party logo and strips public/", () => {
+  const chrome = fs.readFileSync(path.join(scriptsDir, "../../film/src/studio/EditorialChrome.tsx"), "utf8");
   assert.ok(!chrome.includes("perplex-logo"), "white-label renders must not reference bundled PERPLEX logos");
   assert.ok(chrome.includes(String.raw`.replace(/^public\//, "")`));
 });

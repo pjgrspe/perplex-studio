@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// The skill ships a copy of part of remotion/ as templates/film, and a copy of engine/ (PERPLEX Render) as
-// scripts/engine, so `npx skills add` users get both. Edit remotion/ or engine/, then run this.
+// The skill ships a copy of part of film/ as templates/film, and a copy of engine/ (PERPLEX Render) as
+// scripts/engine, so `npx skills add` users get both. Edit film/ or engine/, then run this.
 // It also copies the site's drawn Earth (docs/globe.js, docs/coast.png) beside the films' page for it.
 // `npm test` fails if any copy is out of date. It also refreshes this machine's installed copy
 // (~/.claude/skills/perplex-studio) when there is one, so new sessions load what the repo has.
@@ -17,17 +17,17 @@ const walk = (d) => fs.readdirSync(path.join(root, d), { withFileTypes: true }).
 
 export function kitFiles() {
   return [
-    "remotion/package.json",
-    "remotion/tsconfig.json",
-    ...walk("remotion/types"),
-    ...walk("remotion/public/fonts"),
-    "remotion/src/index.ts",
-    "remotion/src/Root.tsx",
-    ...walk("remotion/src/studio"),
-    ...["examples.ts", "ExamplesRoot.tsx", "shared.tsx", ...EXAMPLES.map((n) => `${n}.tsx`)].map((f) => `remotion/src/showcase/${f}`),
+    "film/package.json",
+    "film/tsconfig.json",
+    ...walk("film/types"),
+    ...walk("film/public/fonts"),
+    "film/src/index.ts",
+    "film/src/Root.tsx",
+    ...walk("film/src/studio"),
+    ...["examples.ts", "ExamplesRoot.tsx", "shared.tsx", ...EXAMPLES.map((n) => `${n}.tsx`)].map((f) => `film/src/showcase/${f}`),
     // example media: scores, scripts, fonts and pictures. Generated audio and recorded clips stay out.
-    ...EXAMPLES.map((n) => `remotion/public/showcase/${n.toLowerCase()}`).filter((d) => fs.existsSync(path.join(root, d))).flatMap(walk).filter((f) => !/\.wav$|timing\.json$|voice\.json$/.test(f)),
-  ].map((f) => f.slice("remotion/".length));
+    ...EXAMPLES.map((n) => `film/public/showcase/${n.toLowerCase()}`).filter((d) => fs.existsSync(path.join(root, d))).flatMap(walk).filter((f) => !/\.wav$|timing\.json$|voice\.json$/.test(f)),
+  ].map((f) => f.slice("film/".length));
 }
 
 /** PERPLEX Render as the skill runs it: everything in engine/ but its tests. */
@@ -51,16 +51,16 @@ function driftOf(want, from, to) {
   ];
 }
 
-/** The site's drawn Earth, copied beside the films' page for it (remotion/public/showcase/earth/drawn.html). */
+/** The site's drawn Earth, copied beside the films' page for it (film/public/showcase/earth/drawn.html). */
 export const COPIES = [
-  ["docs/globe.js", "remotion/public/showcase/earth/globe.js"],
-  ["docs/coast.png", "remotion/public/showcase/earth/coast.png"],
+  ["docs/globe.js", "film/public/showcase/earth/globe.js"],
+  ["docs/coast.png", "film/public/showcase/earth/coast.png"],
 ];
 
 /** Kit and engine paths that are missing, different or no longer wanted. */
 export function drift() {
   const copies = COPIES.filter(([from, to]) => !fs.existsSync(path.join(root, to)) || !read(path.join(root, from)).equals(read(path.join(root, to)))).map(([, to]) => to);
-  return [...driftOf(kitFiles(), "remotion", KIT), ...driftOf(engineFiles(), "engine", ENGINE), ...copies];
+  return [...driftOf(kitFiles(), "film", KIT), ...driftOf(engineFiles(), "engine", ENGINE), ...copies];
 }
 
 /** Every file the installers must name for the film kit and the engine (skill-relative). */
@@ -69,7 +69,7 @@ export function installerFiles() {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  for (const [files, from, to] of [[kitFiles(), "remotion", KIT], [engineFiles(), "engine", ENGINE]]) {
+  for (const [files, from, to] of [[kitFiles(), "film", KIT], [engineFiles(), "engine", ENGINE]]) {
     fs.rmSync(path.join(root, to), { recursive: true, force: true });
     for (const f of files) {
       const dest = path.join(root, to, f);

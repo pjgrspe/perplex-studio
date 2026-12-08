@@ -103,10 +103,10 @@ test("bundle aliases @perplex/frames (and the legacy name) to our runtime and on
   assert.equal(a["react-dom"], path.join("/nm", "react-dom"));
 });
 
-const MODULES = path.join(HERE, "..", "remotion", "node_modules");
+const MODULES = path.join(HERE, "..", "film", "node_modules");
 const HAVE_MODULES = ["esbuild", "react", "react-dom"].every((m) => fs.existsSync(path.join(MODULES, m)));
 
-test("a film importing @perplex/frames or the legacy name compiles against our runtime", { skip: !HAVE_MODULES && "no esbuild/react in remotion/node_modules" }, async () => {
+test("a film importing @perplex/frames or the legacy name compiles against our runtime", { skip: !HAVE_MODULES && "no esbuild/react in film/node_modules" }, async () => {
   const dir = tmp("perplex-alias-");
   for (const spec of ["@perplex/frames", "remotion"]) {
     const entry = path.join(dir, `${spec.replace(/\W/g, "")}.tsx`);
@@ -167,7 +167,7 @@ test("the render and preview servers serve the public folder and nothing outside
   }
 });
 
-test("the preview page escapes its title and the preview server refuses traversal", { skip: !HAVE_MODULES && "no esbuild/react in remotion/node_modules" }, async () => {
+test("the preview page escapes its title and the preview server refuses traversal", { skip: !HAVE_MODULES && "no esbuild/react in film/node_modules" }, async () => {
   assert.ok(!previewPage({ title: "<script>x</script>" }).includes("<script>x</script>"));
   const dir = tmp("perplex-preview-");
   const pub = path.join(dir, "public");

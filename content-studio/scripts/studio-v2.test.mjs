@@ -358,7 +358,7 @@ test("studio-voice places lines on beats, flags collisions and ducks music only 
   assert.ok(Math.max(...l.slice(50000, 60000)) > 0.1);
 });
 
-test("the film kit in the skill matches remotion/ (run: node tools/sync-film-kit.mjs)", async () => {
+test("the film kit in the skill matches film/ (run: node tools/sync-film-kit.mjs)", async () => {
   const { drift } = await import("../../tools/sync-film-kit.mjs");
   assert.deepEqual(drift(), []);
 });

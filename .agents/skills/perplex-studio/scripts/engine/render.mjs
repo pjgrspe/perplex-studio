@@ -10,14 +10,14 @@
  *            drawing; the soundtrack every <Audio> asked for is mixed afterwards and muxed in without re-encoding
  *
  * Entry mode (React films importing "@perplex/frames"; see engine/bundle.mjs):
- *   node engine/render.mjs list --entry remotion/src/showcase/index.ts
- *   node engine/render.mjs --entry remotion/src/showcase/index.ts --comp PerplexReel [--props '{"muted":true}' | --props-file p.json]
- *     [--out out/reel.mp4] [--workers 6] [--only 0,120] [--range 0-299] [--public remotion/public] [--scale 0.5]
+ *   node engine/render.mjs list --entry film/src/showcase/index.ts
+ *   node engine/render.mjs --entry film/src/showcase/index.ts --comp PerplexReel [--props '{"muted":true}' | --props-file p.json]
+ *     [--out out/reel.mp4] [--workers 6] [--only 0,120] [--range 0-299] [--public film/public] [--scale 0.5]
  *   Size, fps and length come from the composition (after its calculateMetadata, if any).
  *   --only writes PNG stills (<out>-<frame>.png) instead of a film.
  *
  * Page mode (a plain page that defines window.draw, e.g. a three.js set):
- *   node engine/render.mjs --public remotion/public --page showcase/spokewell/set.html --frames 480 \
+ *   node engine/render.mjs --public film/public --page showcase/spokewell/set.html --frames 480 \
  *     --time "f/30" --audio showcase/spokewell/soundtrack.wav --out out/spokewell.mp4 [--size 1080x1920] [--fps 30]
  *   --time is how the page's clock relates to the frame number f: "f" (frames), "f/30" (seconds), "f/30*0.5", ...
  *
@@ -44,7 +44,7 @@ export function defaultWorkers() {
   return Math.max(1, Math.min(6, Math.floor(os.cpus().length / 3)));
 }
 
-/** The public folder for a film entry: the nearest folder above it that has one (remotion/src/x.ts -> remotion/public). */
+/** The public folder for a film entry: the nearest folder above it that has one (film/src/x.ts -> film/public). */
 export function findPublic(entry) {
   for (let d = path.dirname(path.resolve(entry)); ; d = path.dirname(d)) {
     if (fs.existsSync(path.join(d, "public")) && fs.statSync(path.join(d, "public")).isDirectory()) return path.join(d, "public");
@@ -311,7 +311,7 @@ async function main(argv) {
   const COMP = arg("comp");
   const PAGE = arg("page");
   const workers = Number(arg("workers", arg("tabs", defaultWorkers())));
-  const r = new Renderer({ publicDir: arg("public") ?? (ENTRY ? findPublic(ENTRY) : "remotion/public"), modules: arg("modules") });
+  const r = new Renderer({ publicDir: arg("public") ?? (ENTRY ? findPublic(ENTRY) : "film/public"), modules: arg("modules") });
   try {
     if (ENTRY) {
       if (LIST) {

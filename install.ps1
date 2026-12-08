@@ -1,24 +1,24 @@
 # PERPLEX Studio Cross-Agent Installer (PowerShell 5.1+ and 7+)
 # Works BOTH via `irm https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.ps1 | iex`
-# AND locally via `.\install.ps1 [-Scope Project|Global] [-TargetDir PATH] [-WithRemotion] [-ForceRemotion]`
+# AND locally via `.\install.ps1 [-Scope Project|Global] [-TargetDir PATH] [-WithFilm] [-ForceFilm]`
 # Re-running is upgrade-safe: skill files are refreshed, content-studio/brand/ is never touched, and existing
-# remotion/ files (which you may have customized) are preserved unless you pass -ForceRemotion.
+# film/ files (which you may have customized) are preserved unless you pass -ForceFilm.
 
 $ErrorActionPreference = "Stop"
 
 $Scope = if ($env:PERPLEX_SCOPE) { $env:PERPLEX_SCOPE } else { "Project" }
 $TargetDir = (Get-Location).Path
-$WithRemotion = ($env:PERPLEX_WITH_REMOTION -eq "1" -or $env:PERPLEX_WITH_REMOTION -eq "true")
-$ForceRemotion = $false
+$WithFilm = ($env:PERPLEX_WITH_FILM -eq "1" -or $env:PERPLEX_WITH_FILM -eq "true" -or $env:PERPLEX_WITH_REMOTION -eq "1")
+$ForceFilm = $false
 
 for ($i = 0; $i -lt $args.Count; $i++) {
     switch -Regex ([string]$args[$i]) {
         '^-Scope$'         { if ($i + 1 -lt $args.Count) { $Scope = [string]$args[++$i] } }
         '^-TargetDir$'     { if ($i + 1 -lt $args.Count) { $TargetDir = [string]$args[++$i] } }
-        '^-WithRemotion$'  { $WithRemotion = $true }
-        '^-ForceRemotion$' { $WithRemotion = $true; $ForceRemotion = $true }
+        '^-(WithFilm|WithRemotion)$'  { $WithFilm = $true }
+        '^-(ForceFilm|ForceRemotion)$' { $WithFilm = $true; $ForceFilm = $true }
         '^-h$|^--help$' {
-            Write-Host "Usage: install.ps1 [-Scope Project|Global] [-TargetDir PATH] [-WithRemotion] [-ForceRemotion]"
+            Write-Host "Usage: install.ps1 [-Scope Project|Global] [-TargetDir PATH] [-WithFilm] [-ForceFilm]"
             return
         }
     }
@@ -149,36 +149,36 @@ $SkillFiles = @(
     "templates/cinema/shot-sheet.example.json"
 )
 
-$RemotionFiles = @(
-    "remotion/package.json",
-    "remotion/tsconfig.json",
-    "remotion/types/perplex-frames/index.d.ts",
-    "remotion/types/perplex-frames/math.d.ts",
-    "remotion/types/perplex-frames/package.json",
-    "remotion/public/fonts/InstrumentSerif-400.woff2",
-    "remotion/public/fonts/InstrumentSerif-400i.woff2",
-    "remotion/public/fonts/InterTight-600.woff2",
-    "remotion/public/fonts/InterTight-700.woff2",
-    "remotion/public/fonts/Inter-400.woff2",
-    "remotion/public/fonts/Inter-500.woff2",
-    "remotion/public/fonts/Inter-600.woff2",
-    "remotion/public/fonts/IBMPlexMono-400.woff2",
-    "remotion/public/fonts/IBMPlexMono-500.woff2",
-    "remotion/public/fonts/IBMPlexMono-600.woff2",
-    "remotion/src/index.ts",
-    "remotion/src/Root.tsx",
-    "remotion/src/studio/fonts.tsx",
-    "remotion/src/studio/types.ts",
-    "remotion/src/studio/motion.tsx",
-    "remotion/src/studio/Stage3D.tsx",
-    "remotion/src/studio/contact-sheet.tsx",
-    "remotion/src/studio/EditorialChrome.tsx",
-    "remotion/src/studio/FoodPromoTemplates.tsx",
-    "remotion/src/studio/ShowcaseStyleTemplates.tsx",
-    "remotion/src/studio/BroadcastTrailer16x9.tsx",
-    "remotion/src/studio/ProofWidgets.tsx",
-    "remotion/src/studio/SlideRenderer.tsx",
-    "remotion/src/studio/StudioCompositions.tsx"
+$FilmFiles = @(
+    "film/package.json",
+    "film/tsconfig.json",
+    "film/types/perplex-frames/index.d.ts",
+    "film/types/perplex-frames/math.d.ts",
+    "film/types/perplex-frames/package.json",
+    "film/public/fonts/InstrumentSerif-400.woff2",
+    "film/public/fonts/InstrumentSerif-400i.woff2",
+    "film/public/fonts/InterTight-600.woff2",
+    "film/public/fonts/InterTight-700.woff2",
+    "film/public/fonts/Inter-400.woff2",
+    "film/public/fonts/Inter-500.woff2",
+    "film/public/fonts/Inter-600.woff2",
+    "film/public/fonts/IBMPlexMono-400.woff2",
+    "film/public/fonts/IBMPlexMono-500.woff2",
+    "film/public/fonts/IBMPlexMono-600.woff2",
+    "film/src/index.ts",
+    "film/src/Root.tsx",
+    "film/src/studio/fonts.tsx",
+    "film/src/studio/types.ts",
+    "film/src/studio/motion.tsx",
+    "film/src/studio/Stage3D.tsx",
+    "film/src/studio/contact-sheet.tsx",
+    "film/src/studio/EditorialChrome.tsx",
+    "film/src/studio/FoodPromoTemplates.tsx",
+    "film/src/studio/ShowcaseStyleTemplates.tsx",
+    "film/src/studio/BroadcastTrailer16x9.tsx",
+    "film/src/studio/ProofWidgets.tsx",
+    "film/src/studio/SlideRenderer.tsx",
+    "film/src/studio/StudioCompositions.tsx"
 )
 
 $LocalRoot = if ($PSScriptRoot -and (Test-Path -LiteralPath (Join-Path $PSScriptRoot ".agents\skills\$SkillName\SKILL.md"))) {
@@ -261,9 +261,9 @@ if ($Scope -eq "Project") {
         [void][System.IO.Directory]::CreateDirectory($brandDir)
     }
 
-    if ($WithRemotion) {
-        foreach ($rel in $RemotionFiles) {
-            Install-StudioFile -RepoRelativePath $rel -DestinationPath (Join-Path $resolvedTarget ($rel -replace "/", "\")) -AllowOverwrite $ForceRemotion
+    if ($WithFilm) {
+        foreach ($rel in $FilmFiles) {
+            Install-StudioFile -RepoRelativePath $rel -DestinationPath (Join-Path $resolvedTarget ($rel -replace "/", "\")) -AllowOverwrite $ForceFilm
         }
     }
 
@@ -271,13 +271,13 @@ if ($Scope -eq "Project") {
     Write-Host "Done! Installed /perplex-studio into $resolvedTarget (clean white-label workspace)" -ForegroundColor Cyan
     Write-Host "  Existing repo? Run '/perplex-studio absorb' (or 'node .agents/skills/perplex-studio/scripts/absorb-brand.mjs . --open-picker') to preserve your brand."
     Write-Host "  New brand?     Run '/perplex-studio init' (or 'node .agents/skills/perplex-studio/scripts/studio-picker.mjs') to lock a fresh direction."
-    if ($WithRemotion) {
+    if ($WithFilm) {
         Write-Host "  Film kit: run 'node .agents/skills/perplex-studio/scripts/studio-film.mjs start' to enable PNG/MP4/Reel/16:9 rendering with PERPLEX Render."
-        if (-not $ForceRemotion) {
-            Write-Host "  Existing remotion/ files were preserved. Pass -ForceRemotion to overwrite them with the latest starter."
+        if (-not $ForceFilm) {
+            Write-Host "  Existing film/ files were preserved. Pass -ForceFilm to overwrite them with the latest starter."
         }
     } else {
-        Write-Host "  Tip: pass -WithRemotion (or set PERPLEX_WITH_REMOTION=1) to also install the film starter templates (the remotion/ folder; rendered by PERPLEX Render)."
+        Write-Host "  Tip: pass -WithFilm (or set PERPLEX_WITH_FILM=1) to also install the film starter templates (the film/ folder; rendered by PERPLEX Render)."
     }
 } else {
     $agySkillDir = Join-Path $HOME ".gemini\config\skills\$SkillName"

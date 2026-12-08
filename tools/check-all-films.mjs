@@ -3,9 +3,9 @@
 import fs from "node:fs"; import path from "node:path";
 import { Renderer } from "../engine/render.mjs";
 const out = process.argv[2] ?? "out/check-all"; fs.mkdirSync(out, { recursive: true });
-const r = new Renderer({ publicDir: "remotion/public" });
+const r = new Renderer({ publicDir: "film/public" });
 const res = [];
-for (const entry of ["remotion/src/index.ts", "remotion/src/showcase/index.ts"]) {
+for (const entry of ["film/src/index.ts", "film/src/showcase/index.ts"]) {
   for (const c of await r.list(entry)) {
     const f = Math.floor(c.durationInFrames / 2);
     try {

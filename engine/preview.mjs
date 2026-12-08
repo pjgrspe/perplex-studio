@@ -4,7 +4,7 @@
  * number, keyboard arrows) on 127.0.0.1. Edits under the film's src/ rebuild the bundle and the page reloads
  * at the same frame.
  *
- *   node engine/preview.mjs --entry remotion/src/index.ts --comp MyFilm [--public remotion/public] [--port 3210]
+ *   node engine/preview.mjs --entry film/src/index.ts --comp MyFilm [--public film/public] [--port 3210]
  *
  * Plays silently: sound is mixed at render time (studio-film.mjs render).
  */

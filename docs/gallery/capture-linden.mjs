@@ -11,7 +11,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const out = path.join(here, "../../remotion/public/showcase/linden");
+const out = path.join(here, "../../film/public/showcase/linden");
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_CORE || "playwright-core");
 const FRAMES = 34 * 18;
 const VIEWS = {
@@ -53,7 +53,7 @@ if (mode) {
   ff.stdin.end();
   await new Promise((ok) => ff.on("close", ok));
   // The on-screen clock reads the same sun the render used.
-  fs.writeFileSync(path.join(here, "../../remotion/src/showcase/linden-hours.json"), `${JSON.stringify(hours)}\n`);
+  fs.writeFileSync(path.join(here, "../../film/src/showcase/linden-hours.json"), `${JSON.stringify(hours)}\n`);
   for (const k of Object.keys(VIEWS)) fs.writeFileSync(path.join(out, k), await view(k));
   console.log("done");
 }

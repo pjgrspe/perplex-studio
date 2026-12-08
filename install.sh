@@ -2,26 +2,26 @@
 # PERPLEX Studio Cross-Agent Installer (macOS / Linux)
 # Usage:
 #   curl -fsSL https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.sh | bash
-#   curl -fsSL https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.sh | bash -s -- --with-remotion
+#   curl -fsSL https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.sh | bash -s -- --with-film
 #   curl -fsSL https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.sh | bash -s -- --global
 # Re-running is upgrade-safe: skill files are refreshed, content-studio/brand/ is never touched, and existing
-# remotion/ files (which you may have customized) are preserved unless you pass --force-remotion.
+# film/ files (which you may have customized) are preserved unless you pass --force-film.
 set -euo pipefail
 
 SCOPE="project"
 TARGET_DIR="$(pwd)"
-WITH_REMOTION="false"
-FORCE_REMOTION="false"
+WITH_FILM="false"
+FORCE_FILM="false"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --global) SCOPE="global"; shift ;;
     --project) SCOPE="project"; shift ;;
     --target) TARGET_DIR="$2"; shift 2 ;;
-    --with-remotion) WITH_REMOTION="true"; shift ;;
-    --force-remotion) WITH_REMOTION="true"; FORCE_REMOTION="true"; shift ;;
+    --with-film|--with-remotion) WITH_FILM="true"; shift ;;
+    --force-film|--force-remotion) WITH_FILM="true"; FORCE_FILM="true"; shift ;;
     -h|--help)
-      echo "Usage: install.sh [--project|--global] [--target DIR] [--with-remotion] [--force-remotion]"
+      echo "Usage: install.sh [--project|--global] [--target DIR] [--with-film] [--force-film]"
       exit 0
       ;;
     *) echo "Unknown option: $1" >&2; exit 1 ;;
@@ -208,38 +208,38 @@ if [[ "$SCOPE" == "project" ]]; then
   # Leave content-studio/brand/ clean (zero pre-baked branding) so /perplex-studio absorb or /perplex-studio init locks YOUR brand
   mkdir -p "$TARGET_DIR/content-studio/brand"
 
-  if [[ "$WITH_REMOTION" == "true" ]]; then
+  if [[ "$WITH_FILM" == "true" ]]; then
     for rel in \
-      "remotion/package.json" \
-      "remotion/tsconfig.json" \
-      "remotion/types/perplex-frames/index.d.ts" \
-      "remotion/types/perplex-frames/math.d.ts" \
-      "remotion/types/perplex-frames/package.json" \
-      "remotion/public/fonts/InstrumentSerif-400.woff2" \
-      "remotion/public/fonts/InstrumentSerif-400i.woff2" \
-      "remotion/public/fonts/InterTight-600.woff2" \
-      "remotion/public/fonts/InterTight-700.woff2" \
-      "remotion/public/fonts/Inter-400.woff2" \
-      "remotion/public/fonts/Inter-500.woff2" \
-      "remotion/public/fonts/Inter-600.woff2" \
-      "remotion/public/fonts/IBMPlexMono-400.woff2" \
-      "remotion/public/fonts/IBMPlexMono-500.woff2" \
-      "remotion/public/fonts/IBMPlexMono-600.woff2" \
-      "remotion/src/index.ts" \
-      "remotion/src/Root.tsx" \
-      "remotion/src/studio/fonts.tsx" \
-      "remotion/src/studio/types.ts" \
-      "remotion/src/studio/motion.tsx" \
-      "remotion/src/studio/Stage3D.tsx" \
-      "remotion/src/studio/contact-sheet.tsx" \
-      "remotion/src/studio/EditorialChrome.tsx" \
-      "remotion/src/studio/FoodPromoTemplates.tsx" \
-      "remotion/src/studio/ShowcaseStyleTemplates.tsx" \
-      "remotion/src/studio/BroadcastTrailer16x9.tsx" \
-      "remotion/src/studio/ProofWidgets.tsx" \
-      "remotion/src/studio/SlideRenderer.tsx" \
-      "remotion/src/studio/StudioCompositions.tsx"; do
-      install_file "$rel" "$TARGET_DIR/$rel" "$FORCE_REMOTION"
+      "film/package.json" \
+      "film/tsconfig.json" \
+      "film/types/perplex-frames/index.d.ts" \
+      "film/types/perplex-frames/math.d.ts" \
+      "film/types/perplex-frames/package.json" \
+      "film/public/fonts/InstrumentSerif-400.woff2" \
+      "film/public/fonts/InstrumentSerif-400i.woff2" \
+      "film/public/fonts/InterTight-600.woff2" \
+      "film/public/fonts/InterTight-700.woff2" \
+      "film/public/fonts/Inter-400.woff2" \
+      "film/public/fonts/Inter-500.woff2" \
+      "film/public/fonts/Inter-600.woff2" \
+      "film/public/fonts/IBMPlexMono-400.woff2" \
+      "film/public/fonts/IBMPlexMono-500.woff2" \
+      "film/public/fonts/IBMPlexMono-600.woff2" \
+      "film/src/index.ts" \
+      "film/src/Root.tsx" \
+      "film/src/studio/fonts.tsx" \
+      "film/src/studio/types.ts" \
+      "film/src/studio/motion.tsx" \
+      "film/src/studio/Stage3D.tsx" \
+      "film/src/studio/contact-sheet.tsx" \
+      "film/src/studio/EditorialChrome.tsx" \
+      "film/src/studio/FoodPromoTemplates.tsx" \
+      "film/src/studio/ShowcaseStyleTemplates.tsx" \
+      "film/src/studio/BroadcastTrailer16x9.tsx" \
+      "film/src/studio/ProofWidgets.tsx" \
+      "film/src/studio/SlideRenderer.tsx" \
+      "film/src/studio/StudioCompositions.tsx"; do
+      install_file "$rel" "$TARGET_DIR/$rel" "$FORCE_FILM"
     done
   fi
 
@@ -247,13 +247,13 @@ if [[ "$SCOPE" == "project" ]]; then
   echo "Done! Installed /perplex-studio into $TARGET_DIR (clean white-label workspace)"
   echo "  Existing repo? Run '/perplex-studio absorb' (or 'node .agents/skills/perplex-studio/scripts/absorb-brand.mjs . --open-picker') to preserve your brand."
   echo "  New brand?     Run '/perplex-studio init' (or 'node .agents/skills/perplex-studio/scripts/studio-picker.mjs') to lock a fresh direction."
-  if [[ "$WITH_REMOTION" == "true" ]]; then
+  if [[ "$WITH_FILM" == "true" ]]; then
     echo "  Film kit: run 'node .agents/skills/perplex-studio/scripts/studio-film.mjs start' to enable PNG/MP4/Reel/16:9 rendering with PERPLEX Render."
-    if [[ "$FORCE_REMOTION" != "true" ]]; then
-      echo "  Existing remotion/ files were preserved. Pass --force-remotion to overwrite them with the latest starter."
+    if [[ "$FORCE_FILM" != "true" ]]; then
+      echo "  Existing film/ files were preserved. Pass --force-film to overwrite them with the latest starter."
     fi
   else
-    echo "  Tip: pass --with-remotion to also install the film starter templates (the remotion/ folder; rendered by PERPLEX Render)."
+    echo "  Tip: pass --with-film to also install the film starter templates (the film/ folder; rendered by PERPLEX Render)."
   fi
 else
   install_skill_to_dir "$HOME/.gemini/config/skills/$SKILL_NAME"

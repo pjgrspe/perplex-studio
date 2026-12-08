@@ -180,6 +180,6 @@ export type ReelCampaignProps = {
   slides: SlideData[];
   framesPerSlide: number;
   fps?: number;
-  /** Path inside remotion/public (e.g. "studio-assets/<id>/soundtrack.wav"). */
+  /** Path inside film/public (e.g. "studio-assets/<id>/soundtrack.wav"). */
   audioSrc?: string;
 };

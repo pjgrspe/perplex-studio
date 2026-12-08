@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * PERPLEX Render bundle step: compiles a film entry (e.g. remotion/src/showcase/index.ts) with esbuild.
+ * PERPLEX Render bundle step: compiles a film entry (e.g. film/src/showcase/index.ts) with esbuild.
  * Films import "@perplex/frames", which resolves to our runtime (engine/runtime/index.tsx). The older
  * module name "remotion" resolves to the same runtime, so projects made before the switch still compile.
  * Output: <out>/index.html + <out>/bundle.js, served by render.mjs at /__perplex/<id>/ next to the
  * public folder (staticFile("x") resolves to /x).
  *
- *   node engine/bundle.mjs remotion/src/showcase/index.ts [outDir]
+ *   node engine/bundle.mjs film/src/showcase/index.ts [outDir]
  *
- * esbuild, react and react-dom are loaded from remotion/node_modules (or --modules <dir>).
+ * esbuild, react and react-dom are loaded from film/node_modules (or --modules <dir>).
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -34,7 +34,7 @@ export function aliases(nm) {
   };
 }
 
-/** Find the node_modules that holds esbuild + react: next to the entry, walking up, then remotion/. */
+/** Find the node_modules that holds esbuild + react: next to the entry, walking up, then film/. */
 function findModules(entry, given) {
   if (given) return path.resolve(given);
   for (let d = path.dirname(path.resolve(entry)); ; d = path.dirname(d)) {
@@ -42,7 +42,7 @@ function findModules(entry, given) {
     if (fs.existsSync(path.join(nm, "esbuild")) && fs.existsSync(path.join(nm, "react-dom"))) return nm;
     if (path.dirname(d) === d) break;
   }
-  for (const fallback of [path.join(HERE, "..", "remotion", "node_modules"), path.join(HERE, "node_modules")]) {
+  for (const fallback of [path.join(HERE, "..", "film", "node_modules"), path.join(HERE, "node_modules")]) {
     if (fs.existsSync(path.join(fallback, "esbuild")) && fs.existsSync(path.join(fallback, "react-dom"))) return fallback;
   }
   throw new Error("cannot find node_modules with esbuild, react and react-dom next to the film; run studio-film.mjs start (or npm install in the film folder)");

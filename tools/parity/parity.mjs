@@ -17,8 +17,8 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const ENTRY = path.join(root, "remotion/src/showcase/index.ts");
-const PUBLIC = path.join(root, "remotion/public");
+const ENTRY = path.join(root, "film/src/showcase/index.ts");
+const PUBLIC = path.join(root, "film/public");
 export const DEFAULT_SET = [
   "SpokewellReel:0,75,165,300,400,470",
   "HaloReel:30,120,215,300,385,390",
@@ -47,10 +47,10 @@ fs.mkdirSync(refDir, { recursive: true });
 
 if (cmd === "refs") {
   const here = path.dirname(fileURLToPath(import.meta.url));
-  const base = fs.existsSync(path.join(here, "node_modules/@remotion/bundler")) ? here : path.join(root, "remotion");
+  const base = fs.existsSync(path.join(here, "node_modules/@film/bundler")) ? here : path.join(root, "film");
   const rq = createRequire(path.join(base, "package.json"));
-  const { bundle } = rq("@remotion/bundler");
-  const { renderStill, selectComposition } = rq("@remotion/renderer");
+  const { bundle } = rq("@film/bundler");
+  const { renderStill, selectComposition } = rq("@film/renderer");
   const serveUrl = await bundle({
     entryPoint: ENTRY,
     publicDir: PUBLIC,

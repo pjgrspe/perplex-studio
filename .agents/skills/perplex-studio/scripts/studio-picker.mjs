@@ -302,7 +302,7 @@ export const DEFAULT_PROPOSALS = {
 };
 
 // display = headline face, editorial = accent-word face (this is how the film templates use them).
-// Each preset differs in what actually renders, using only the fonts bundled in remotion/public/fonts.
+// Each preset differs in what actually renders, using only the fonts bundled in film/public/fonts.
 export const TYPOGRAPHY_PRESETS = {
   "heritage-editorial": {
     label: "Heritage Editorial (Serif Headlines + Inter Body)",

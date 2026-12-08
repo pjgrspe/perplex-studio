@@ -50,7 +50,7 @@ const RUN_SH_E2E = Boolean(BASH) && (process.platform !== "win32" || process.env
 /** Copy the installable parts of the repo to a temp "clone" so installers never touch this checkout. */
 function makeTempClone(root) {
   const clone = path.join(root, "clone");
-  for (const rel of [".agents", ".claude", "content-studio/scripts", "remotion", "install.sh", "install.ps1"]) {
+  for (const rel of [".agents", ".claude", "content-studio/scripts", "film", "install.sh", "install.ps1"]) {
     fs.cpSync(path.join(repoRoot, rel), path.join(clone, rel), {
       recursive: true,
       filter: (src) => !src.split(path.sep).includes("node_modules"),
@@ -79,8 +79,8 @@ test("installers list every skill file and every content-studio wrapper (no mani
     for (const rel of listFiles(skillRoot)) {
       assert.ok(src.includes(`"${rel}"`), `${installer} does not install skill file ${rel}`);
     }
-    for (const f of fs.readdirSync(path.join(repoRoot, "remotion", "src", "studio"))) {
-      assert.ok(src.includes(`"remotion/src/studio/${f}"`), `${installer} does not install remotion/src/studio/${f}`);
+    for (const f of fs.readdirSync(path.join(repoRoot, "film", "src", "studio"))) {
+      assert.ok(src.includes(`"film/src/studio/${f}"`), `${installer} does not install film/src/studio/${f}`);
     }
     for (const w of wrappers) {
       assert.ok(src.includes(`content-studio/scripts/${w}`), `${installer} does not install wrapper ${w}`);
@@ -135,30 +135,30 @@ test("install.ps1 project install works into a path with spaces", { skip: !PWSH 
   }
 });
 
-function assertRemotionPreservation(runInstall, target) {
-  const tpl = path.join(target, "remotion", "src", "studio", "SlideRenderer.tsx");
-  let res = runInstall(["remotion"]);
-  assert.equal(res.status, 0, `install --with-remotion failed: ${res.stderr}${res.stdout}`);
+function assertFilmPreservation(runInstall, target) {
+  const tpl = path.join(target, "film", "src", "studio", "SlideRenderer.tsx");
+  let res = runInstall(["film"]);
+  assert.equal(res.status, 0, `install --with-film failed: ${res.stderr}${res.stdout}`);
   fs.appendFileSync(tpl, "\n// MY BESPOKE TEMPLATE\n");
-  res = runInstall(["remotion"]);
+  res = runInstall(["film"]);
   assert.equal(res.status, 0, `re-install failed: ${res.stderr}${res.stdout}`);
-  assert.ok(fs.readFileSync(tpl, "utf8").includes("MY BESPOKE TEMPLATE"), "re-install overwrote customized remotion/ files");
+  assert.ok(fs.readFileSync(tpl, "utf8").includes("MY BESPOKE TEMPLATE"), "re-install overwrote customized film/ files");
   res = runInstall(["force"]);
   assert.equal(res.status, 0, `forced re-install failed: ${res.stderr}${res.stdout}`);
-  assert.ok(!fs.readFileSync(tpl, "utf8").includes("MY BESPOKE TEMPLATE"), "--force-remotion should refresh remotion/ files");
+  assert.ok(!fs.readFileSync(tpl, "utf8").includes("MY BESPOKE TEMPLATE"), "--force-film should refresh film/ files");
 }
 
-test("install.ps1 re-install preserves customized remotion/ files unless -ForceRemotion", { skip: !PWSH && "PowerShell not available", timeout: 240000 }, () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "perplex install ps remotion "));
+test("install.ps1 re-install preserves customized film/ files unless -ForceFilm", { skip: !PWSH && "PowerShell not available", timeout: 240000 }, () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "perplex install ps film "));
   try {
     const clone = makeTempClone(root);
     const target = path.join(root, "proj");
     fs.mkdirSync(target);
-    assertRemotionPreservation(
+    assertFilmPreservation(
       ([mode]) =>
         spawnSync(
           PWSH,
-          ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(clone, "install.ps1"), "-TargetDir", target, mode === "force" ? "-ForceRemotion" : "-WithRemotion"],
+          ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(clone, "install.ps1"), "-TargetDir", target, mode === "force" ? "-ForceFilm" : "-WithFilm"],
           { encoding: "utf8" }
         ),
       target
@@ -168,15 +168,15 @@ test("install.ps1 re-install preserves customized remotion/ files unless -ForceR
   }
 });
 
-test("install.sh re-install preserves customized remotion/ files unless --force-remotion", { skip: !RUN_SH_E2E && "bash e2e disabled (set STUDIO_TEST_SH_E2E=1 on Windows)", timeout: 900000 }, () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "perplex install sh remotion "));
+test("install.sh re-install preserves customized film/ files unless --force-film", { skip: !RUN_SH_E2E && "bash e2e disabled (set STUDIO_TEST_SH_E2E=1 on Windows)", timeout: 900000 }, () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "perplex install sh film "));
   try {
     const clone = makeTempClone(root);
     const target = path.join(root, "proj");
     fs.mkdirSync(target);
-    assertRemotionPreservation(
+    assertFilmPreservation(
       ([mode]) =>
-        spawnSync(BASH, [posix(path.join(clone, "install.sh")), "--target", posix(target), mode === "force" ? "--force-remotion" : "--with-remotion"], {
+        spawnSync(BASH, [posix(path.join(clone, "install.sh")), "--target", posix(target), mode === "force" ? "--force-film" : "--with-film"], {
           encoding: "utf8",
         }),
       target

@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Rebuilds every gallery asset in docs/gallery/media from code.
 //
-//   cd remotion && npm install && cd ..   (react, react-dom, esbuild: films render on PERPLEX Render, engine/)
+//   cd film && npm install && cd ..   (react, react-dom, esbuild: films render on PERPLEX Render, engine/)
 //   node docs/gallery/build.mjs            # everything
 //   node docs/gallery/build.mjs volt oro   # only pieces whose name contains one of the filters
 //
-// Needs FFmpeg on PATH. The Halden 3D plates in remotion/public/showcase/halden were captured
+// Needs FFmpeg on PATH. The Halden 3D plates in film/public/showcase/halden were captured
 // from templates/threejs-studio/index.html (?t=..&cam=..&hud=0) with a headless browser; see README.md.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -16,7 +16,7 @@ import { Renderer } from "../../engine/render.mjs";
 
 const here = path.dirname(fs.realpathSync(fileURLToPath(import.meta.url)));
 const root = path.resolve(here, "../..");
-const remotionDir = path.join(root, "remotion");
+const filmDir = path.join(root, "film");
 const media = path.join(here, "media");
 
 /** still: frame to export as .webp; video: also export .mp4 (with audio if the composition has it). */
@@ -74,7 +74,7 @@ if (!selected.length) {
 // 1. Soundtracks are generated, not stored: studio-sfx renders each cue sheet deterministically.
 const sfx = path.join(root, ".agents/skills/perplex-studio/scripts/studio-sfx.mjs");
 for (const brand of ["halden", "volt", "ledgerly", "launch", "halo", "tessel", "ferro", "ninth", "brask", "linden", "pelloway", "sandlark", "spokewell"]) {
-  const dir = path.join(remotionDir, "public/showcase", brand);
+  const dir = path.join(filmDir, "public/showcase", brand);
   execFileSync(process.execPath, [sfx, "--cue-sheet", path.join(dir, "audio-cues.json"), "--out", path.join(dir, "soundtrack.wav")], { stdio: "inherit" });
   // layer.mjs: real recorded parts (studio-beat) under the piece's own score, never instead of it
   const layer = path.join(dir, "layer.mjs");
@@ -92,7 +92,7 @@ for (const brand of ["halden", "volt", "ledgerly", "launch", "halo", "tessel", "
 // The Product Hunt film: a real-sample score (studio-beat) with the boss2 narrator mixed in. The spoken clips are
 // cached in ph-hero/voice (kept on the site branch), so no voice model runs; the brand voice comes from PERPLEX HQ.
 {
-  const dir = path.join(remotionDir, "public/showcase/ph-hero");
+  const dir = path.join(filmDir, "public/showcase/ph-hero");
   const music = path.join(dir, "score.wav");
   execFileSync(process.execPath, [path.join(path.dirname(sfx), "studio-beat.mjs"), "render", path.join(dir, "score.mjs"), "--out", music], { stdio: "inherit" });
   const brand = process.env.PERPLEX_HQ_BRAND ?? path.resolve(root, "../PERPLEX HQ/content-studio/brand");
@@ -101,14 +101,14 @@ for (const brand of ["halden", "volt", "ledgerly", "launch", "halo", "tessel", "
 }
 
 // 3D sets load the same three.js the skill ships.
-fs.cpSync(path.join(root, ".agents/skills/perplex-studio/templates/threejs-studio/vendor"), path.join(remotionDir, "public/3d/vendor"), { recursive: true });
+fs.cpSync(path.join(root, ".agents/skills/perplex-studio/templates/threejs-studio/vendor"), path.join(filmDir, "public/3d/vendor"), { recursive: true });
 
 // 2. One bundle for every composition.
 fs.mkdirSync(media, { recursive: true });
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "studio-gallery-"));
 console.log("Bundling showcase entry...");
-const entry = path.join(remotionDir, "src/showcase/index.ts");
-const renderer = new Renderer({ publicDir: path.join(remotionDir, "public") });
+const entry = path.join(filmDir, "src/showcase/index.ts");
+const renderer = new Renderer({ publicDir: path.join(filmDir, "public") });
 const comps = Object.fromEntries((await renderer.list(entry)).map((c) => [c.id, c]));
 
 const ff = (args) => execFileSync("ffmpeg", ["-v", "error", "-y", ...args], { stdio: "inherit" });
@@ -135,7 +135,7 @@ for (const piece of selected) {
     console.log(`video  ${piece.name}.mp4`);
     if (piece.voice) {
       // Same picture with the narrated mix. The spoken clips are committed, so no voice model is needed here.
-      const dir = path.join(remotionDir, "public/showcase", piece.voice);
+      const dir = path.join(filmDir, "public/showcase", piece.voice);
       const mixed = path.join(tmp, `${piece.name}-voice.wav`);
       execFileSync(process.execPath, [path.join(path.dirname(sfx), "studio-voice.mjs"), "make", path.join(dir, "voiceover.json"), "--music", path.join(dir, "soundtrack.wav"), "--brand", dir, "--out", mixed], { stdio: "inherit" });
       ff(["-i", path.join(media, `${piece.name}.mp4`), "-i", mixed, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", path.join(media, `${piece.name}-voice.mp4`)]);
@@ -152,8 +152,8 @@ for (const piece of selected) {
 
 // 3. The raw 3D turntable (Three.js template output) goes in as its own piece.
 if (!filters.length || filters.some((f) => "halden-turntable".includes(f))) {
-  ff(["-i", path.join(remotionDir, "public/showcase/halden/turntable.mp4"), "-vf", "scale=1280:-2", "-c:v", "libx264", "-preset", "slow", "-crf", "26", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", path.join(media, "halden-turntable.mp4")]);
-  ff(["-i", path.join(remotionDir, "public/showcase/halden/macro.jpg"), "-c:v", "libwebp", "-quality", "84", path.join(media, "halden-turntable.webp")]);
+  ff(["-i", path.join(filmDir, "public/showcase/halden/turntable.mp4"), "-vf", "scale=1280:-2", "-c:v", "libx264", "-preset", "slow", "-crf", "26", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", path.join(media, "halden-turntable.mp4")]);
+  ff(["-i", path.join(filmDir, "public/showcase/halden/macro.jpg"), "-c:v", "libwebp", "-quality", "84", path.join(media, "halden-turntable.webp")]);
 }
 
 await renderer.close();

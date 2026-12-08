@@ -85,7 +85,7 @@ curl -fsSL https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install
 irm https://raw.githubusercontent.com/pjgrspe/perplex-studio/main/install.ps1 | iex
 ```
 
-Add `--global` (`-Scope Global`) to install for every project, or `--with-remotion` (`-WithRemotion`) to copy the film kit straight away. Re-running is safe: your brand files and edited templates are kept.
+Add `--global` (`-Scope Global`) to install for every project, or `--with-film` (`-WithFilm`) to copy the film kit straight away. Re-running is safe: your brand files and edited templates are kept.
 </details>
 
 ## What you can ask for
@@ -115,12 +115,12 @@ Run `/perplex-studio` on its own for the full list.
 ```bash
 npm run verify                    # tests, example campaign check and visual audit
 node tools/site.mjs pull          # get the site's videos and pictures (kept off main so installs stay small)
-node docs/gallery/build.mjs tessel   # rebuild gallery pieces on PERPLEX Render; needs remotion/ installed (react, react-dom, esbuild) and FFmpeg
+node docs/gallery/build.mjs tessel   # rebuild gallery pieces on PERPLEX Render; needs film/ installed (react, react-dom, esbuild) and FFmpeg
 node tools/site.mjs publish       # put docs/ online at perplextheworld.com
-node tools/sync-film-kit.mjs      # copy remotion/ changes into the skill's film kit
+node tools/sync-film-kit.mjs      # copy film/ changes into the skill's film kit
 ```
 
-The showcase source is in `remotion/src/showcase`. The seven example pieces that ship with the skill live in `.agents/skills/perplex-studio/templates/film`.
+The showcase source is in `film/src/showcase`. The seven example pieces that ship with the skill live in `.agents/skills/perplex-studio/templates/film`.
 </details>
 
 ## License

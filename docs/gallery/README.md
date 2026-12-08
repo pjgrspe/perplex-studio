@@ -5,9 +5,9 @@ Every brand is fictional, and nothing in `media/` was drawn by hand or made by a
 
 | Kind of work | Piece | Source |
 | --- | --- | --- |
-| Launch films | Tessel | `remotion/src/showcase/Tessel.tsx` |
-| Explainers with a narrator | Pelloway | `remotion/src/showcase/Pelloway.tsx` |
-| Promos and Reels | Spokewell, Sandlark | `Spokewell.tsx` (3D set in `remotion/public/showcase/spokewell`), `Sandlark.tsx` |
+| Launch films | Tessel | `film/src/showcase/Tessel.tsx` |
+| Explainers with a narrator | Pelloway | `film/src/showcase/Pelloway.tsx` |
+| Promos and Reels | Spokewell, Sandlark | `Spokewell.tsx` (3D set in `film/public/showcase/spokewell`), `Sandlark.tsx` |
 | 3D | 8 Linden Row | `Linden.tsx`, scene in `scenes/linden.html` |
 | Posters and print | Oro, Ninth Room | `Oro.tsx`, `NinthRoom.tsx` |
 | Ads and carousels | Veyra | `Veyra.tsx` |
@@ -17,22 +17,22 @@ Every brand is fictional, and nothing in `media/` was drawn by hand or made by a
 | Also in the gallery | Brask, Volt, Halo, Ledgerly | their own `.tsx` files |
 | The site's opening | One circle, many worlds | `OneCircle.tsx`, Earth in `docs/globe.js` (Natural Earth coastlines, `tools/build-coast.mjs`) |
 
-Soundtracks come from `remotion/public/showcase/<brand>/audio-cues.json` via
+Soundtracks come from `film/public/showcase/<brand>/audio-cues.json` via
 `.agents/skills/perplex-studio/scripts/studio-sfx.mjs --cue-sheet`. The WAVs are regenerated on every build and are git-ignored.
 
-The showcase compositions use their own entry (`remotion/src/showcase/index.ts`) and render on PERPLEX Render (`engine/`). They are not part of the white-label starter, so the installers never copy them into your project.
+The showcase compositions use their own entry (`film/src/showcase/index.ts`) and render on PERPLEX Render (`engine/`). They are not part of the white-label starter, so the installers never copy them into your project.
 
 ## Rebuild
 
 ```bash
-cd remotion && npm install && cd ..
+cd film && npm install && cd ..
 node docs/gallery/build.mjs                 # everything (FFmpeg required)
 node docs/gallery/build.mjs volt ledgerly   # only matching pieces
 STILLS_ONLY=1 node docs/gallery/build.mjs   # skip video renders
 CONCURRENCY=2 node docs/gallery/build.mjs   # lower this if Chrome runs out of memory
 ```
 
-To preview or tweak a piece interactively, run `node engine/preview.mjs --entry remotion/src/showcase/index.ts` from the repo root.
+To preview or tweak a piece interactively, run `node engine/preview.mjs --entry film/src/showcase/index.ts` from the repo root.
 
 The Halden 3D plates are already committed. To re-capture them from the Three.js template:
 

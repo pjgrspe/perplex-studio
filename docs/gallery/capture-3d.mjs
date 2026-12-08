@@ -5,7 +5,7 @@
 //   npm i -g playwright-core      (or any project-local install)
 //   CHROME_PATH="/path/to/chrome" node docs/gallery/capture-3d.mjs
 //
-// Writes remotion/public/showcase/halden/{play.mp4, specs.mp4, top.jpg, end.jpg, poster-dark.jpg, poster-light.jpg,
+// Writes film/public/showcase/halden/{play.mp4, specs.mp4, top.jpg, end.jpg, poster-dark.jpg, poster-light.jpg,
 // turntable.mp4, macro.jpg}. Framing uses the template's zoom / px / py (camera, never a slid image);
 // play=1 presses the pads on the film's 120 BPM grid, hi= lights the part each spec names.
 // Needs FFmpeg on PATH.
@@ -19,7 +19,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const here = path.dirname(fs.realpathSync(fileURLToPath(import.meta.url)));
 const root = path.resolve(here, "../..");
 const template = path.join(root, ".agents/skills/perplex-studio/templates/threejs-studio/index.html");
-const out = path.join(root, "remotion/public/showcase/halden");
+const out = path.join(root, "film/public/showcase/halden");
 const require = createRequire(import.meta.url);
 
 let chromium;

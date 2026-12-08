@@ -28,12 +28,15 @@ export const DEFAULT_REEL_FRAMES = 110;
 const CARD_STILL_FRAME = 125;
 const WIDE_STILL_FRAME = 95;
 
-export function findRemotionDir(campaignDir, cwd = process.cwd()) {
+export function findFilmDir(campaignDir, cwd = process.cwd()) {
   const candidates = [
     path.join(cwd, "film"),
+    path.join(cwd, "film"),
     path.join(cwd, "remotion"),
+    path.join(cwd, "content-studio", "film"),
     path.join(cwd, "content-studio", "remotion"),
     path.join(cwd, "promo-video"),
+    path.resolve(campaignDir, "..", "..", "..", "film"),
     path.resolve(campaignDir, "..", "..", "..", "film"),
     path.resolve(campaignDir, "..", "..", "..", "remotion"),
     path.resolve(campaignDir, "..", "..", "..", "promo-video"),
@@ -42,12 +45,12 @@ export function findRemotionDir(campaignDir, cwd = process.cwd()) {
   // PERPLEX Render bundles films with the project's own esbuild, react and react-dom
   const ready = (dir) => ["esbuild", "react", "react-dom"].every((m) => fs.existsSync(path.join(dir, "node_modules", m, "package.json")));
   const withCli = candidates.find((dir) => fs.existsSync(path.join(dir, "package.json")) && ready(dir));
-  if (withCli) return { remotionDir: withCli, installed: true };
+  if (withCli) return { filmDir: withCli, installed: true };
 
   const withPkg = candidates.find((dir) => fs.existsSync(path.join(dir, "package.json")));
-  if (withPkg) return { remotionDir: withPkg, installed: false };
+  if (withPkg) return { filmDir: withPkg, installed: false };
 
-  return { remotionDir: null, installed: false };
+  return { filmDir: null, installed: false };
 }
 
 function commitRenderedFile(tempFile, finalPath) {
@@ -88,11 +91,11 @@ export function stillFrameFor(durationInFrames, preferred) {
 
 /**
  * Brand logos are written as repo-relative paths (absorb: "public/logo.svg") or paths next to
- * brand.tokens.json, but staticFile() only serves files inside <remotion>/public and
+ * brand.tokens.json, but staticFile() only serves files inside <film>/public and
  * rejects a "public/" prefix. Copy each local logo into the staged campaign assets and rewrite the
  * token; drop (with a warning) any logo that cannot be found so the render falls back to the wordmark.
  */
-export function stageBrandLogos({ brand, brandTokensPath, cwd, remotionDir, stagedAssetsDir, campaignId }) {
+export function stageBrandLogos({ brand, brandTokensPath, cwd, filmDir, stagedAssetsDir, campaignId }) {
   const warnings = [];
   const out = { ...brand };
   if (!brand?.logo || typeof brand.logo !== "object") return { brand: out, warnings };
@@ -109,7 +112,7 @@ export function stageBrandLogos({ brand, brandTokensPath, cwd, remotionDir, stag
       path.isAbsolute(p) ? p : null,
       brandTokensPath ? path.resolve(path.dirname(brandTokensPath), p) : null,
       path.resolve(cwd, p),
-      path.join(remotionDir, "public", withoutPublic),
+      path.join(filmDir, "public", withoutPublic),
     ].filter(Boolean);
     const found = candidates.find((c) => fs.existsSync(c) && fs.statSync(c).isFile());
     if (!found) {
@@ -192,26 +195,26 @@ export function runCli(args = process.argv.slice(2)) {
     process.exit(2);
   }
 
-  // 3. Locate the film project (remotion/) with clear local setup instructions if missing
-  const { remotionDir, installed } = findRemotionDir(campaignDir, process.cwd());
-  if (!remotionDir) {
-    console.error("\nFilm project directory (remotion/) not found in this workspace.");
+  // 3. Locate the film project (film/) with clear local setup instructions if missing
+  const { filmDir, installed } = findFilmDir(campaignDir, process.cwd());
+  if (!filmDir) {
+    console.error("\nFilm project directory (film/) not found in this workspace.");
     console.error("Set it up first, then re-run render-campaign.mjs:");
     console.error("  node \"<skill>/scripts/studio-film.mjs\" start");
     process.exit(1);
   }
   if (!installed) {
-    console.error(`\nThe film project's dependencies are not installed in: ${remotionDir}`);
-    console.error(`Run:  node "<skill>/scripts/studio-film.mjs" start   (or: cd "${remotionDir}" && npm install)`);
+    console.error(`\nThe film project's dependencies are not installed in: ${filmDir}`);
+    console.error(`Run:  node "<skill>/scripts/studio-film.mjs" start   (or: cd "${filmDir}" && npm install)`);
     process.exit(1);
   }
 
   // PERPLEX Render, our own engine, ships next to this script
   const engineJs = path.join(path.dirname(fs.realpathSync(fileURLToPath(import.meta.url))), "engine", "render.mjs");
 
-  // 4. Stage 04_assets/* into <remotionDir>/public/studio-assets/<campaignId>/
+  // 4. Stage 04_assets/* into <filmDir>/public/studio-assets/<campaignId>/
   const srcAssetsDir = path.join(campaignDir, "04_assets");
-  const stagedAssetsDir = path.join(remotionDir, "public", "studio-assets", campaignId);
+  const stagedAssetsDir = path.join(filmDir, "public", "studio-assets", campaignId);
   fs.mkdirSync(stagedAssetsDir, { recursive: true });
   if (fs.existsSync(srcAssetsDir)) {
     for (const file of fs.readdirSync(srcAssetsDir)) {
@@ -222,7 +225,7 @@ export function runCli(args = process.argv.slice(2)) {
     }
   }
 
-  const staged = stageBrandLogos({ brand: rawBrand, brandTokensPath, cwd: process.cwd(), remotionDir, stagedAssetsDir, campaignId });
+  const staged = stageBrandLogos({ brand: rawBrand, brandTokensPath, cwd: process.cwd(), filmDir, stagedAssetsDir, campaignId });
   for (const w of staged.warnings) console.warn(`[warn] ${w}`);
   const brand = staged.brand;
 
@@ -265,10 +268,10 @@ export function runCli(args = process.argv.slice(2)) {
     console.log(`\n--> ${label}`);
     const [kind, entry, comp, out, ...flags] = cliArgs;
     const flag = (name) => flags.find((f) => f.startsWith(`--${name}=`))?.slice(name.length + 3);
-    const args = [engineJs, "--entry", path.join(remotionDir, entry), "--comp", comp, "--public", path.join(remotionDir, "public"), "--out", out];
+    const args = [engineJs, "--entry", path.join(filmDir, entry), "--comp", comp, "--public", path.join(filmDir, "public"), "--out", out];
     if (flag("props")) args.push("--props-file", flag("props"));
     if (kind === "still") args.push("--only", flag("frame") ?? "0", "--workers", "1");
-    const result = spawnSync(process.execPath, args, { cwd: remotionDir, stdio: kind === "still" ? ["ignore", "ignore", "inherit"] : "inherit", shell: false });
+    const result = spawnSync(process.execPath, args, { cwd: filmDir, stdio: kind === "still" ? ["ignore", "ignore", "inherit"] : "inherit", shell: false });
     if (result.status !== 0) {
       console.error(`PERPLEX Render failed during: ${label}`);
       process.exit(result.status ?? 1);

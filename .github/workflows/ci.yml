@@ -39,7 +39,7 @@ jobs:
         run: |
           target="$RUNNER_TEMP/smoke project"
           mkdir -p "$target"
-          bash ./install.sh --target "$target" --with-remotion
+          bash ./install.sh --target "$target" --with-film
           test -f "$target/.agents/skills/perplex-studio/SKILL.md"
           test -z "$(ls -A "$target/content-studio/brand")"
           node "$target/.agents/skills/perplex-studio/scripts/detect-engines.mjs" --json > /dev/null
@@ -50,7 +50,7 @@ jobs:
         run: |
           $target = Join-Path $env:RUNNER_TEMP "smoke project"
           New-Item -ItemType Directory -Force -Path $target | Out-Null
-          ./install.ps1 -TargetDir $target -WithRemotion
+          ./install.ps1 -TargetDir $target -WithFilm
           if (-not (Test-Path -LiteralPath (Join-Path $target ".agents\skills\perplex-studio\SKILL.md"))) { throw "skill not installed" }
           if ((Get-ChildItem -LiteralPath (Join-Path $target "content-studio\brand") -Force | Measure-Object).Count -ne 0) { throw "brand dir not empty" }
 
@@ -62,7 +62,7 @@ jobs:
         with:
           node-version: 22
       - name: Typecheck film templates (PERPLEX Render)
-        working-directory: remotion
+        working-directory: film
         run: |
           npm install --no-audit --no-fund
           npx tsc --noEmit
