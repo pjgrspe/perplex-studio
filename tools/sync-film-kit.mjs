@@ -2,8 +2,10 @@
 // The skill ships a copy of part of remotion/ as templates/film, and a copy of engine/ (PERPLEX Render) as
 // scripts/engine, so `npx skills add` users get both. Edit remotion/ or engine/, then run this.
 // It also copies the site's drawn Earth (docs/globe.js, docs/coast.png) beside the films' page for it.
-// `npm test` fails if any copy is out of date.
+// `npm test` fails if any copy is out of date. It also refreshes this machine's installed copy
+// (~/.claude/skills/perplex-studio) when there is one, so new sessions load what the repo has.
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -92,4 +94,19 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     }
   }
   console.log(`${kit.length} files in ${KIT}, ${engine.length} in ${ENGINE}`);
+  // keep this machine's installed copy of the skill (what new sessions load) the same as the repo's
+  const skill = path.join(root, ".agents/skills/perplex-studio");
+  // ~/.claude/skills/perplex-studio is often a link to ~/.agents/skills/perplex-studio (npx skills add): refresh where it points
+  const link = path.join(os.homedir(), ".claude", "skills", "perplex-studio");
+  const installed = fs.existsSync(link) ? fs.realpathSync(link) : null;
+  if (!process.argv.includes("--no-install") && installed && installed !== fs.realpathSync(skill)) {
+    fs.cpSync(skill, installed, { recursive: true, force: true });
+    const gone = (dir, rel = "") => fs.readdirSync(path.join(dir, rel), { withFileTypes: true }).flatMap((e) => {
+      const r = path.join(rel, e.name);
+      if (!fs.existsSync(path.join(skill, r))) return [r];
+      return e.isDirectory() ? gone(dir, r) : [];
+    });
+    for (const r of gone(installed)) fs.rmSync(path.join(installed, r), { recursive: true, force: true });
+    console.log(`installed copy refreshed: ${installed} (--no-install to skip)`);
+  }
 }

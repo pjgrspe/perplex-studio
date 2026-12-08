@@ -63,6 +63,7 @@ $SkillFiles = @(
     "references/motion-craft.md",
     "references/layout-craft.md",
     "references/lessons.md",
+    "references/lessons-archive.md",
     "references/spatial-3d.md",
     "references/ai-cinema.md",
     "references/engine-adapters.md",
