@@ -62,3 +62,5 @@ Read this before planning and again before delivering. Each line is a rule learn
 ## Process
 - Before sharing, run the review gates: motion-craft §9, layout-craft §6, this file, one full-size frame per scene. *You can name what you inspected.*
 - A clip or picture the film asks for and can't get is an error, never an empty tile. *One frame from every scene that plays a clip shows footage.*
+- Anything the agent must know before its first message (the questions, the music choice, never recommending "you decide") lives in SKILL.md, not in a reference it reads after asking. *The first message's questions match SKILL.md rule 1.*
+- A Reel is composed for 9:16, never the carousel's 4:5 layout stretched; the pieces of a set tell different angles. *No Reel frame has a headline on top, a small picture mid-frame and empty ground below.*
