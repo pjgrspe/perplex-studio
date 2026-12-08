@@ -55,6 +55,9 @@ Methods that make work look directed, whatever the brief:
 - Words live on real surfaces in the scene (a wall, a sign, a screen), not floating on top.
 - One continuous camera beats a stack of slides when the place is the product.
 
+## Words in the audience's own language
+Write the way the audience talks to each other, not the way a textbook or a translation app writes. In Metro Manila that is usually Taglish: English and Tagalog mixed mid-sentence, short, a little teasing ("Bago ka mag-kape, dito ka muna."). Never write the line in English and translate it: formal or literary words (kadalasan, sinimulan, buong taon, ipaayos) are the giveaway. Use the client's own words from the brief, their signs and their posts first. In the hand-off, list every line that is not in English with a plain English gloss and ask the client to change any that don't sound like them; never call that copy final until they have read it.
+
 ## Make the film
 1. **Idea.** Write one sentence: what is sold, to whom, and the single picture that proves it. If the picture would suit any other brand, find another. A list ("5 reasons", "1/5") is a fallback, not an idea.
    **Length before words.** Set the length first: a Reel is 15 to 30 s. Then write any voiceover to fit it (about 2.5 words a second, with the last line ending before the end card). Never stretch the picture to fit a long script: that is how a 44 s film ends on a 10 s frozen card.
