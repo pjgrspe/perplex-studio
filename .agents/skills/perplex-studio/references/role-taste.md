@@ -27,8 +27,8 @@ If the user already has an existing codebase, website source, or brand guideline
 ## Workflow (Interactive Visual Picker First)
 1. Inspect every image in `content-studio/brand/moodboard/` (or the user's product/niche brief).
 2. Present a concise DNA extraction showing the overlapping threads across references.
-3. Author a tailored `proposals.json` with **3-4 distinct original visual directions** (never copies of one reference) including exact hex palettes, typography presets, photo grade, format, and a `recommended: true` rationale for each.
-4. **Launch the Interactive Art-Direction Picker** so the user can visually compare all options, tweak colors/fonts/photo grade live, read contrast & niche recommendations, type specific instructions & anti-references, and click **LOCK ART DIRECTION & SAVE**:
+3. Author a tailored `proposals.json` with **3-4 distinct original visual directions** (never copies of one reference) including exact hex palettes, type, a one-line `idea`, a `preview` page of the real deliverable, and `recommended: true` on the one you would pick (format in `brand-file-schema.md`).
+4. **Launch the Interactive Art-Direction Picker** so the user can compare the previews, adjust the chosen direction's colours and type (with a contrast check), add a note, and click **Lock this look**:
    ```bash
    node "$SKILL/scripts/studio-picker.mjs" --out <brand-or-campaign-dir> --proposals <proposals.json>
    ```

@@ -8,7 +8,7 @@ Never rebrand a repo that already has colors, fonts, and logos. Run the zero-dep
 # Inspect detected brand DNA (CSS vars, Tailwind, Google/next fonts, logos, docs)
 node "$SKILL/scripts/absorb-brand.mjs" .
 
-# Option A: Open visual picker pre-loaded with "Keep Existing Brand (Detected)" as Option #1
+# Option A: Open the picker with "Keep your current brand" first, plus two variations of it
 node "$SKILL/scripts/absorb-brand.mjs" . --open-picker --out content-studio/brand
 
 # Option B: Headless 1-shot lock preserving exact existing tokens (zero rebrand)
@@ -16,14 +16,14 @@ node "$SKILL/scripts/absorb-brand.mjs" . --lock --out content-studio/brand
 ```
 
 ## Fast Setup for New Brands via Interactive Visual Picker (`/perplex-studio init`)
-Run Role 0 (`/perplex-studio init`) by launching the zero-dependency browser picker:
+Run Role 0 (`/perplex-studio init`): write 3 or 4 directions made for this business, then launch the zero-dependency browser picker with them:
 ```bash
-node "$SKILL/scripts/studio-picker.mjs" --out content-studio/brand
+node "$SKILL/scripts/studio-picker.mjs" --proposals p/proposals.json --out content-studio/brand
 ```
-Pass `--proposals <proposals.json>` to load 3–4 custom visual directions tailored to the user's exact product. Clicking **LOCK ART DIRECTION & SAVE** writes `brand.tokens.json`, `BRAND.md`, and `art-direction-selection.json` directly to `--out`.
+`--proposals` is required; the picker has no built-in directions and exits 2 without it. Each card shows the direction's preview, name, one line on why it fits, palette and music. The user can adjust the chosen direction's colours and type, then clicks **Lock this look**, which writes `brand.tokens.json`, `BRAND.md`, and `art-direction-selection.json` directly to `--out`.
 
 ### Show the real thing: previews and sound (preferred)
-Generic cards don't help anyone choose. For each direction, write a preview page and point to it from the proposals file. The picker then shows only those previews: one big live preview per direction, its name, one line, a play button for its music, an optional "Anything to change?" note and a **Lock this look** button.
+Generic cards don't help anyone choose. For each direction, write a preview page and point to it from the proposals file. The picker shows one big live preview per direction, its name, one line, its palette, a play button for its music, an optional "Anything to change?" note, an **Adjust colours and type** panel and a **Lock this look** button. A direction without a `preview` gets a plain swatch card.
 
 - **`preview`**: an HTML page that shows the deliverable's key frame for THIS business, in that direction's palette and type: the real subject, the real headline, the real price. For a Reel, that is its opening frame. Animate it subtly if that is cheap (CSS keyframes or a few lines of script).
 - **`previewAspect`**: `9:16` (default, 1080x1920), `4:5` (1080x1350), `1:1` (1080x1080) or `16:9` (1920x1080). Lay the page out at that size; the picker scales it to fit.
@@ -54,7 +54,7 @@ Rules the picker enforces: `preview` and `sound` are paths relative to the propo
   ]
 }
 ```
-Run it with `node "$SKILL/scripts/studio-picker.mjs" --proposals p/proposals.json --out content-studio/brand`. The lock writes the same three files; `art-direction-selection.json` and `BRAND.md` also record the chosen direction's `idea` and `music`. Proposals without any `preview` open the classic picker.
+Run it with `node "$SKILL/scripts/studio-picker.mjs" --proposals p/proposals.json --out content-studio/brand`. The lock writes the same three files; `art-direction-selection.json` and `BRAND.md` also record the chosen direction's `idea` and `music`.
 
 ## 1. `BRAND.md` (Human-Readable Voice, Philosophy & Art Direction)
 Include these sections:

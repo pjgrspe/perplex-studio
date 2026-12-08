@@ -1,14 +1,22 @@
 #!/usr/bin/env node
 /**
- * PERPLEX Studio — Interactive Visual Art-Direction Picker (Zero Dependencies)
+ * PERPLEX Studio art-direction picker (zero dependencies)
  *
- * Launches a local browser UI so users can SEE tailored visual directions side-by-side,
- * customize palette/typography/photo-grade/format live, review smart contrast & niche
- * recommendations, type custom art-direction notes & anti-references, and click
- * "LOCK ART DIRECTION" to save brand.tokens.json + BRAND.md + art-direction-selection.json.
+ * Serves a local page that shows the 3 or 4 directions the agent wrote for this business, each with
+ * its preview. The user picks one, can adjust its colours and type, and clicks "Lock this look".
+ * The lock writes brand.tokens.json, BRAND.md and art-direction-selection.json to --out (backing up
+ * changed files to <out>/.history/<timestamp>/), prints a line starting "[locked]" and exits.
  *
  * Usage:
- *   node content-studio/scripts/studio-picker.mjs [--out <dir>] [--proposals <file.json>] [--port 4173] [--no-open]
+ *   node studio-picker.mjs --proposals <file.json> [--out <dir>] [--port 4173] [--no-open]
+ *
+ * Options:
+ *   --proposals <file>  Required. Directions written for this business (see references/brand-file-schema.md).
+ *                       preview and sound paths resolve against this file's folder.
+ *   --out <dir>         Where the brand files go. Default: content-studio/brand
+ *   --port <n>          Port to try first (0 picks a free one). Default: 4173
+ *   --no-open           Do not open a browser (headless or SSH machines).
+ *   -h, --help          Show this help.
  */
 
 import crypto from "node:crypto";
@@ -67,7 +75,7 @@ function sanitizeTypography(typo) {
  */
 export function normalizeProposals(raw) {
   const src = raw && typeof raw === "object" ? raw : {};
-  const dirs = Array.isArray(src.directions) && src.directions.length ? src.directions : DEFAULT_PROPOSALS.directions;
+  const dirs = Array.isArray(src.directions) ? src.directions : [];
   const directions = dirs
     .filter((d) => d && typeof d === "object")
     .map((d, idx) => {
@@ -97,8 +105,8 @@ export function normalizeProposals(raw) {
         palette,
         customTypography: customTypography || undefined,
         logo,
+        rationale: shortText(d.rationale, 400),
         absorbedFrom: Array.isArray(d.absorbedFrom) ? d.absorbedFrom.map(String) : undefined,
-        sample: d.sample && typeof d.sample === "object" ? d.sample : {},
       };
     });
   return { ...src, directions };
@@ -167,162 +175,32 @@ export function resolveDirectionMedia(proposals, baseDir) {
   return { proposals: normalized, media, warnings };
 }
 
-export const DEFAULT_PROPOSALS = {
-  projectTitle: "New Brand / Campaign",
-  niche: "general",
-  product: "Your Product or Offer",
-  price: "",
-  dmKeyword: "INFO",
-  directions: [
-    {
-      id: "warm-artisanal-food",
-      name: "Warm Artisanal Promo",
-      recommended: true,
-      nicheFit: "food-commerce",
-      energyDial: "tactile",
-      rationale:
-        "Warm cream, antique gold framing, bold price badge, and full-color appetizing photography built to convert local food & retail buyers fast.",
-      format: "3-slide-promo",
-      quoteAccent: false,
-      showPriceSeal: true,
-      typographyPreset: "heritage-editorial",
-      photoGrade: "full-color",
-      palette: {
-        paper: "#FAF3E6",
-        ink: "#1E1113",
-        accent: "#A81C3B",
-        surface: "#FFFFFF",
-        muted: "#7A6A6E",
-      },
-      sample: {
-        eyebrow: "SEASONAL SPECIAL",
-        headline: "Freshly Made Every Night",
-        subline: "Warm, handcrafted quality served fresh to order.",
-        priceBadge: "$12",
-        ctaLabel: "MENU & ORDER →",
-      },
-      visualAnchorPrefix:
-        "Warm luxury editorial food/product photography shot on 50mm lens, rich full color, soft golden warm ambient lighting, tactile surface detail, zero text, zero watermarks",
-    },
-    {
-      id: "monochrome-streetwear",
-      name: "High-Fashion Monochrome",
-      recommended: false,
-      nicheFit: "fashion-streetwear",
-      energyDial: "editorial",
-      rationale:
-        "Stark off-white & obsidian lookbook rhythm, oversized serif/grotesque display titles, surgical single-color accent, and cohesive 35mm B&W photography.",
-      format: "5-7-slide-carousel",
-      quoteAccent: true,
-      showPriceSeal: false,
-      typographyPreset: "streetwear-editorial",
-      photoGrade: "monochrome-35mm",
-      palette: {
-        paper: "#F7F7F5",
-        ink: "#0A0A0A",
-        accent: "#C8102E",
-        surface: "#FFFFFF",
-        muted: "#767672",
-      },
-      sample: {
-        eyebrow: "COLLECTION 001",
-        headline: "Built to Stand Out.",
-        subline: "Heavyweight craft. Zero shortcuts.",
-        priceBadge: "",
-        ctaLabel: "SWIPE →",
-      },
-      visualAnchorPrefix:
-        "High-fashion 35mm black-and-white direct-flash editorial studio photograph, brutalist raw concrete backdrop, crisp specular highlights, fine silver-gelatin film grain, pure B&W, zero text",
-    },
-    {
-      id: "clean-modern-saas",
-      name: "Sharp Builder / SaaS",
-      recommended: false,
-      nicheFit: "saas-tech",
-      energyDial: "commercial",
-      rationale:
-        "High-contrast clean typography, crisp cobalt/signal accents, real artifact proof framing, and fast 2-second scroll clarity for tech & creator audiences.",
-      format: "5-7-slide-carousel",
-      quoteAccent: false,
-      showPriceSeal: false,
-      typographyPreset: "modern-tech",
-      photoGrade: "natural-studio",
-      palette: {
-        paper: "#F5F7FA",
-        ink: "#0E131F",
-        accent: "#2563EB",
-        surface: "#FFFFFF",
-        muted: "#64748B",
-      },
-      sample: {
-        eyebrow: "WORKFLOW BREAKDOWN",
-        headline: "Ship 10x Faster in Code.",
-        subline: "One repeatable pipeline. Zero manual busywork.",
-        priceBadge: "FREE",
-        ctaLabel: "SEE HOW →",
-      },
-      visualAnchorPrefix:
-        "Clean minimalist studio product photography on matte architectural slate and soft diffused daylight, ultra-crisp edges, modern industrial design feel, zero text, zero watermarks",
-    },
-    {
-      id: "vibrant-pop-drop",
-      name: "Bold Street / Gen Z Pop",
-      recommended: false,
-      nicheFit: "cpg-streetfood",
-      energyDial: "kinetic",
-      rationale:
-        "Punchy saturated contrast, expressive poster typography, and immediate price/drop energy built for fast TikTok & IG Reels thumb-stops.",
-      format: "3-slide-promo",
-      quoteAccent: false,
-      showPriceSeal: true,
-      typographyPreset: "bold-pop",
-      photoGrade: "warm-film",
-      palette: {
-        paper: "#FFF8E7",
-        ink: "#1A1026",
-        accent: "#6D28D9",
-        surface: "#FFFFFF",
-        muted: "#6B5B7B",
-      },
-      sample: {
-        eyebrow: "LIMITED DROP",
-        headline: "Don't Miss Tonight's Drop",
-        subline: "Small batch. Bold flavor. Limited slots nightly.",
-        priceBadge: "$12",
-        ctaLabel: "GRAB YOURS →",
-      },
-      visualAnchorPrefix:
-        "Vibrant candid night-market editorial photography, rich saturated natural color, crisp flash pop against moody evening lights, authentic tactile energy, zero text, zero watermarks",
-    },
-  ],
-};
-
 // display = headline face, editorial = accent-word face (this is how the film templates use them).
 // Each preset differs in what actually renders, using only the fonts bundled in film/public/fonts.
 export const TYPOGRAPHY_PRESETS = {
   "heritage-editorial": {
-    label: "Heritage Editorial (Serif Headlines + Inter Body)",
+    label: "Serif headlines, Inter body",
     display: "'Instrument Serif', Georgia, serif",
     editorial: "'Instrument Serif', Georgia, serif",
     sans: "'Inter', sans-serif",
     mono: "'IBM Plex Mono', monospace",
   },
   "streetwear-editorial": {
-    label: "Streetwear Editorial (Tight Sans Headlines + Italic Serif Accent)",
+    label: "Tight sans headlines, serif accent",
     display: "'Inter Tight', sans-serif",
     editorial: "'Instrument Serif', Georgia, serif",
     sans: "'Inter', sans-serif",
     mono: "'IBM Plex Mono', monospace",
   },
   "modern-tech": {
-    label: "Sharp Modern Tech (All-Sans Headlines + Mono Details)",
+    label: "All sans, mono details",
     display: "'Inter Tight', sans-serif",
     editorial: "'Inter Tight', sans-serif",
     sans: "'Inter', sans-serif",
     mono: "'IBM Plex Mono', monospace",
   },
   "bold-pop": {
-    label: "Bold Pop Poster (Heavy Sans Headlines + Mono Accent)",
+    label: "Heavy sans headlines, mono accent",
     display: "'Inter Tight', sans-serif",
     editorial: "'IBM Plex Mono', monospace",
     sans: "'Inter', sans-serif",
@@ -332,19 +210,19 @@ export const TYPOGRAPHY_PRESETS = {
 
 export const PHOTO_GRADE_PRESETS = {
   "full-color": {
-    label: "Rich Full Color (Food / Lifestyle)",
+    label: "Rich full color",
     filter: "contrast(1.06) saturate(1.08)",
   },
   "warm-film": {
-    label: "Warm Analog Film",
+    label: "Warm analog film",
     filter: "contrast(1.05) sepia(0.1) saturate(1.08)",
   },
   "monochrome-35mm": {
-    label: "35mm Silver-Gelatin B&W",
+    label: "35mm black and white",
     filter: "grayscale(1) contrast(1.14) brightness(0.99)",
   },
   "natural-studio": {
-    label: "Natural Clean Studio (Unfiltered)",
+    label: "Natural studio, unfiltered",
     filter: "none",
   },
 };
@@ -441,10 +319,10 @@ export function buildBrandArtifacts(selection) {
   const handle = handleRaw.startsWith("@") ? handleRaw : `@${handleRaw}`;
   const product = String(selection.product || "").trim();
   const price = String(selection.price || "").trim();
-  const dmKeyword = String(selection.dmKeyword || "INFO")
+  const dmKeyword = String(selection.dmKeyword || "")
     .trim()
     .toUpperCase()
-    .replace(/[^A-Z0-9]/g, "") || "INFO";
+    .replace(/[^A-Z0-9]/g, "");
 
   const paper = sanitizeHex(selection.palette?.paper, "#F7F7F5");
   const ink = sanitizeHex(selection.palette?.ink, "#0A0A0A");
@@ -557,17 +435,17 @@ export function buildBrandArtifacts(selection) {
 
   const customNotes = String(selection.customInstructions || "").trim();
   const antiRefs = String(selection.antiReferences || "").trim();
-  const format = String(selection.format || "3-slide-promo");
+  const format = String(selection.format || "custom");
   const absorbedFrom = Array.isArray(selection.absorbedFrom) ? selection.absorbedFrom.filter(Boolean) : [];
   const typoSummary = customTypo
     ? `Existing Repo Fonts (Display: ${resolvedTypography.display} · Sans: ${resolvedTypography.sans} · Mono: ${resolvedTypography.mono})`
     : typo.label;
 
   const brandMarkdown = [
-    `# ${brandName} — Brand & Art Direction Bible`,
+    `# ${brandName}: Brand and Art Direction`,
     "",
     absorbedFrom.length
-      ? `> Absorbed from existing repository (${absorbedFrom.slice(0, 6).join(", ")}) — zero rebranding.`
+      ? `> Absorbed from existing repository (${absorbedFrom.slice(0, 6).join(", ")}) with no rebranding.`
       : `> Locked via PERPLEX Studio Interactive Art-Direction Picker`,
     "",
     "## Core Offer & Identity",
@@ -576,10 +454,10 @@ export function buildBrandArtifacts(selection) {
     `- **Chosen Direction:** ${selection.directionName || selection.directionId || "Custom"}`,
     ...(selection.idea ? [`- **Idea:** ${String(selection.idea).trim()}`] : []),
     ...(selection.music ? [`- **Music:** ${String(selection.music).trim()}`] : []),
-    `- **Creative Energy Dial:** \`${energyKey}\` — ${energyInfo.label} (${energyInfo.bpm} BPM)`,
+    `- **Creative Energy Dial:** \`${energyKey}\`, ${energyInfo.label} (${energyInfo.bpm} BPM)`,
     `- **Motion & Audio Character:** ${energyInfo.motionSummary}`,
     `- **Target Format:** \`${format}\``,
-    `- **DM Trigger Keyword:** \`${dmKeyword}\``,
+    ...(dmKeyword ? [`- **DM Trigger Keyword:** \`${dmKeyword}\``] : []),
     "",
     "## Visual Tokens",
     `- **Canvas / Paper:** \`${paper}\``,
@@ -590,8 +468,6 @@ export function buildBrandArtifacts(selection) {
       ? [`- **Detected Logos:** ${Object.entries(tokens.logo).map(([k, v]) => `${k}=\`${v}\``).join(", ")}`]
       : []),
     `- **Photo Color Grade:** ${PHOTO_GRADE_PRESETS[gradeKey].label} (\`${photoFilter}\`)`,
-    `- **Streetwear Quote Accents:** ${tokens.rules.quoteAccent ? "Enabled" : "Disabled"}`,
-    `- **Prominent Price Seal:** ${tokens.rules.showPriceSeal ? "Enabled" : "Disabled"}`,
     "",
     "## Visual Shoot Anchor (Role 4)",
     tokens.visualAnchor.stylePrefix,
@@ -607,7 +483,7 @@ export function buildBrandArtifacts(selection) {
   const selectionRecord = {
     lockedAt: new Date().toISOString(),
     ...selection,
-    dmKeyword,
+    ...(dmKeyword ? { dmKeyword } : {}),
     contrastPaperInk: computeContrastRatio(paper, ink),
     contrastAccentWhite: computeContrastRatio(accent, "#FFFFFF"),
   };
@@ -624,176 +500,223 @@ function escapeHtmlText(str) {
     .replace(/'/g, "&#39;");
 }
 
+/** Fonts the page may load from the skill's bundled film fonts (served at /fonts/<file>). Missing files fall back to system fonts. */
+export const PICKER_FONTS = [
+  ["Inter", 400, "normal", "Inter-400.woff2"],
+  ["Inter", 500, "normal", "Inter-500.woff2"],
+  ["Inter", 600, "normal", "Inter-600.woff2"],
+  ["Inter Tight", 600, "normal", "InterTight-600.woff2"],
+  ["Inter Tight", 700, "normal", "InterTight-700.woff2"],
+  ["Instrument Serif", 400, "normal", "InstrumentSerif-400.woff2"],
+  ["Instrument Serif", 400, "italic", "InstrumentSerif-400i.woff2"],
+  ["IBM Plex Mono", 400, "normal", "IBMPlexMono-400.woff2"],
+];
+const FONTS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "templates", "film", "public", "fonts");
+
 /**
- * Preview mode: used when at least one direction ships a `preview` page. Each card shows the agent's own mock
- * of the real deliverable in a sandboxed iframe (no allow-same-origin, so it can never read the lock token),
- * plus the direction name, one line and its music. Everything else comes from the proposals file.
+ * The picker page. Each card shows the agent's own preview of the real deliverable in a sandboxed iframe
+ * (no allow-same-origin, so it can never read the lock token), with the direction's name, why it fits,
+ * palette and music. A direction without a preview (absorb-brand's detected brand) gets a swatch card.
+ * The user can adjust the selected direction's colours and type before locking.
  */
-function renderPreviewPickerHtml(normalized, { nonce = "", lockToken = "" } = {}) {
+export function renderPickerHtml(proposals, { nonce = "", lockToken = "" } = {}) {
+  const normalized = normalizeProposals(proposals);
   const safeDataJson = JSON.stringify(normalized)
     .replace(/</g, "\\u003c")
     .replace(/>/g, "\\u003e")
     .replace(/&/g, "\\u0026");
   const brandName = String(normalized.brandName || "").trim();
-  const title = brandName ? `Pick a look for ${brandName}` : "Pick a look";
+  const count = normalized.directions.length;
   const hasSound = normalized.directions.some((d) => d.sound);
-  const subtitle =
+  const lede =
     String(normalized.pickerNote || "").trim() ||
-    `Each one is a first look at your piece in that style.${hasSound ? " Press play to hear its music." : ""}`;
+    `Each one is a first look at your piece in that style.${hasSound ? " Press play to hear its music." : ""} Pick one, adjust it if you like, then lock it.`;
+  const typeOptions = Object.fromEntries(
+    Object.entries(TYPOGRAPHY_PRESETS).map(([k, v]) => [k, { label: v.label, display: v.display, sans: v.sans }])
+  );
+  const fontFaces = PICKER_FONTS.map(
+    ([family, weight, style, file]) =>
+      `@font-face { font-family: "${family}"; font-weight: ${weight}; font-style: ${style}; font-display: swap; src: url("/fonts/${file}") format("woff2"); }`
+  ).join("\n");
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>${escapeHtmlText(title)}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<title>${escapeHtmlText(brandName ? `Pick a look for ${brandName}` : "Pick a look")}</title>
 <style>
+${fontFaces}
 :root {
-  --ink: #0B0B0B;
-  --paper: #F5F4EF;
-  --lime: #D4FF3A;
-  --dim: rgba(245,244,239,0.56);
-  --faint: rgba(245,244,239,0.14);
+  --bg: #09090b;
+  --bg-2: #0f0f12;
+  --bg-3: #16161a;
+  --ink: #f5f4f0;
+  --ink-2: #c9c8c2;
+  --muted: #8f8f98;
+  --line: rgba(245, 244, 240, 0.1);
+  --line-hi: rgba(245, 244, 240, 0.24);
+  --accent: #d4ff3a;
+  --accent-fg: #09090b;
+  --warn: #ff8a7a;
+  --font-display: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pad: clamp(20px, 4vw, 48px);
+  --max: 1440px;
 }
-* { box-sizing: border-box; }
-html, body { margin: 0; background: var(--ink); color: var(--paper); }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
 body {
-  font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  padding-bottom: 120px;
+  text-rendering: optimizeLegibility;
+  padding-bottom: 132px;
 }
-button, input { font: inherit; color: inherit; }
-.wrap { max-width: 1480px; margin: 0 auto; padding: 0 40px; }
-header.wrap { padding-top: 32px; padding-bottom: 36px; text-align: center; }
-.mark { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: var(--dim); margin: 0 0 18px; }
-.mark i { display: inline-block; width: 7px; height: 7px; background: var(--lime); margin-right: 8px; vertical-align: 1px; }
-h1 { font-size: clamp(30px, 3vw, 42px); line-height: 1.04; letter-spacing: -0.025em; font-weight: 600; margin: 0; }
-.sub { margin: 12px auto 0; color: var(--dim); font-size: 16px; line-height: 1.45; max-width: 560px; }
-.mark { position: absolute; left: 40px; top: 30px; margin: 0; }
-header.wrap { position: relative; padding-top: 64px; }
-.grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 48px 40px;
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, p { margin: 0; }
+::selection { background: var(--accent); color: var(--accent-fg); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding-left: var(--pad); padding-right: var(--pad); }
+
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(9, 9, 11, 0.72);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid var(--line);
 }
+.topbar .wrap { display: flex; align-items: center; gap: 16px; height: 64px; }
+.wordmark { font-family: var(--font-display); font-weight: 700; font-size: 15px; letter-spacing: 0.02em; }
+.wordmark span { color: var(--muted); font-weight: 600; }
+.topbar .step { margin-left: auto; font-size: 14px; color: var(--muted); }
+
+header.intro { padding-top: clamp(36px, 6vh, 72px); padding-bottom: clamp(28px, 4vh, 48px); }
+.kicker { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-2); margin-bottom: 20px; }
+.dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(212, 255, 58, 0.22); }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(36px, 4.4vw, 64px); line-height: 1.0; letter-spacing: -0.032em; }
+h1 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; color: var(--accent); font-size: 1.1em; }
+.lede { margin-top: 18px; max-width: 34em; font-size: 17px; line-height: 1.6; color: var(--ink-2); }
+
+.grid { display: flex; flex-wrap: wrap; gap: 56px 32px; }
 .card {
-  /* as wide as the row allows, but short enough that the frame and its name fit on one screen */
-  --w: clamp(240px, min(calc((min(100vw, 1480px) - 80px - (var(--n) - 1) * 40px) / var(--n)), calc((100vh - 390px) * var(--ratio))), var(--max));
+  /* as wide as the row allows, but short enough that the frame and its text fit on one screen */
+  --w: clamp(240px, min(calc((min(100vw, var(--max)) - 2 * var(--pad) - (var(--n) - 1) * 32px) / var(--n)), calc((100vh - 330px) * var(--ratio))), var(--cap));
   width: var(--w);
   cursor: pointer;
   outline: none;
 }
 .frame {
-  position: relative;
-  width: 100%;
-  border-radius: 18px;
-  overflow: hidden;
-  background: #151515;
-  box-shadow: 0 0 0 1px var(--faint);
-  transition: box-shadow 220ms ease, transform 220ms ease;
+  position: relative; width: 100%; overflow: hidden;
+  border-radius: 6px;
+  background: var(--bg-3);
+  border: 1px solid var(--line);
+  transition: border-color 200ms var(--ease), box-shadow 200ms var(--ease);
 }
-.frame iframe {
-  position: absolute; top: 0; left: 0;
-  border: 0;
-  transform-origin: 0 0;
-  pointer-events: none;
-  background: transparent;
+.frame iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; pointer-events: none; background: transparent; }
+.card:hover .frame { border-color: var(--line-hi); }
+.card[aria-checked="true"] .frame { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent); }
+.card:focus-visible .frame { box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px rgba(245, 244, 240, 0.2); }
+.badge {
+  position: absolute; top: 12px; left: 12px; z-index: 1;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(9, 9, 11, 0.78); color: var(--ink);
+  font-size: 12px; font-weight: 600; border: 1px solid var(--line-hi);
 }
-.card:hover .frame { box-shadow: 0 0 0 1px rgba(245,244,239,0.4); }
-.card[aria-checked="true"] .frame { box-shadow: 0 0 0 2px var(--lime), 0 0 0 7px rgba(212,255,58,0.14); }
-.card:focus-visible .frame { box-shadow: 0 0 0 2px var(--paper), 0 0 0 6px rgba(245,244,239,0.2); }
-.tick {
-  flex: none; margin-top: 1px; margin-right: -4px;
-  width: 22px; height: 22px; border-radius: 50%;
-  box-shadow: inset 0 0 0 1.5px rgba(245,244,239,0.3);
-  color: var(--ink);
-  display: grid; place-items: center;
-  transition: background 160ms ease, box-shadow 160ms ease;
-}
-.tick svg { opacity: 0; transform: scale(0.5); transition: opacity 160ms ease, transform 220ms cubic-bezier(.2,.9,.3,1.3); }
-.card[aria-checked="true"] .tick { background: var(--lime); box-shadow: none; }
-.card[aria-checked="true"] .tick svg { opacity: 1; transform: scale(1); }
+.badge.chosen-badge { display: none; left: auto; right: 12px; background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.card[aria-checked="true"] .chosen-badge { display: block; }
 
-.meta { display: flex; align-items: flex-start; gap: 14px; padding: 18px 2px 0; }
+.mock { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 9% 9% 10%; }
+.mock-mark { font-size: clamp(13px, 1.1vw, 15px); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.72; }
+.mock-head { font-size: clamp(26px, 2.6vw, 40px); line-height: 1.02; letter-spacing: -0.02em; font-weight: 700; overflow-wrap: anywhere; }
+.mock-bar { display: flex; gap: 8px; align-items: center; }
+.mock-bar i { display: block; height: 10px; border-radius: 999px; }
+
+.meta { padding-top: 18px; }
+.meta-top { display: flex; align-items: flex-start; gap: 14px; }
 .meta-text { flex: 1; min-width: 0; }
-.name { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
-.idea { margin: 6px 0 0; color: var(--dim); font-size: 14.5px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.num { font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.name { font-family: var(--font-display); font-size: 21px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.15; }
+.why { margin-top: 6px; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+.facts { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 13px; color: var(--muted); }
+.swatches { display: flex; gap: 6px; }
+.swatches span { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(245, 244, 240, 0.24); }
+.adjusted { color: var(--accent); }
 .play {
-  flex: none;
-  width: 40px; height: 40px; border-radius: 50%;
-  border: 1px solid rgba(245,244,239,0.28);
-  background: transparent;
+  flex: none; width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid var(--line-hi); background: transparent;
   display: grid; place-items: center;
-  cursor: pointer;
-  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+  transition: background 200ms var(--ease), border-color 200ms var(--ease), color 200ms var(--ease);
 }
-.play:hover { border-color: var(--paper); }
-.play[aria-pressed="true"] { background: var(--lime); border-color: var(--lime); color: var(--ink); }
-.play:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
-.more {
-  margin: 10px 0 0; padding: 0; border: 0; background: none;
-  color: var(--dim); font-size: 12.5px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
-  text-decoration-color: rgba(245,244,239,0.25);
+.play:hover { border-color: var(--ink); }
+.play[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 22px; border-radius: 999px;
+  border: 1px solid var(--line-hi); background: transparent;
+  font-weight: 600; font-size: 15px; white-space: nowrap;
+  transition: background 200ms var(--ease), color 200ms var(--ease), border-color 200ms var(--ease), transform 200ms var(--ease);
 }
-.more:hover { color: var(--paper); }
-.details { margin-top: 10px; font-size: 13px; color: var(--dim); line-height: 1.6; }
-.swatches { display: flex; gap: 6px; margin-bottom: 6px; }
-.swatches span { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(245,244,239,0.2); }
+.btn:hover { border-color: var(--ink); }
+.btn:active { transform: scale(0.98); }
+.btn[aria-expanded="true"] { background: rgba(245, 244, 240, 0.08); border-color: var(--ink); }
+.lock { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); padding: 0 30px; }
+.lock:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.lock:disabled { opacity: 0.6; cursor: progress; }
+
 .bar {
-  position: fixed; left: 0; right: 0; bottom: 0;
-  background: rgba(11,11,11,0.9);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-top: 1px solid var(--faint);
-  z-index: 10;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  background: rgba(9, 9, 11, 0.9);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-top: 1px solid var(--line);
 }
-.bar .wrap { max-width: 1040px; display: flex; align-items: center; gap: 16px; padding-top: 16px; padding-bottom: 16px; }
-.bar input {
-  flex: 1; min-width: 0;
-  height: 48px; padding: 0 16px;
-  background: rgba(245,244,239,0.06);
-  border: 1px solid var(--faint);
-  border-radius: 12px;
+.bar-row { display: flex; align-items: center; gap: 12px; padding-top: 16px; padding-bottom: 16px; }
+.chosen { font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 28ch; }
+.chosen b { color: var(--ink); font-weight: 600; }
+.field {
+  height: 48px; padding: 0 16px; min-width: 0;
+  background: var(--bg-2); border: 1px solid var(--line-hi); border-radius: 12px;
   font-size: 15px;
 }
-.bar input.brand { flex: 0 1 220px; }
-.bar input::placeholder { color: rgba(245,244,239,0.42); }
-.bar input:focus { outline: none; border-color: rgba(245,244,239,0.5); }
-.bar input[aria-invalid="true"] { border-color: #ff6b5a; }
-.chosen { color: var(--dim); font-size: 14px; white-space: nowrap; }
-.chosen b { color: var(--paper); font-weight: 600; }
-.lock {
-  height: 48px; padding: 0 26px;
-  border: 0; border-radius: 12px;
-  background: var(--lime); color: var(--ink);
-  font-weight: 600; font-size: 15px;
-  cursor: pointer; white-space: nowrap;
-  transition: transform 120ms ease, filter 120ms ease;
-}
-.lock:hover { filter: brightness(1.06); }
-.lock:active { transform: scale(0.98); }
-.lock:disabled { opacity: 0.6; cursor: default; }
-.lock:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
-.done { flex: 1; font-size: 15px; }
-.done b { color: var(--lime); font-weight: 600; }
-.err { color: #ff8a7a; font-size: 13.5px; }
-@media (max-width: 720px) {
-  .wrap { padding: 0 20px; }
-  header.wrap { padding-top: 24px; padding-bottom: 28px; text-align: left; }
-  .mark { position: static; margin-bottom: 14px; }
-  .sub { margin-left: 0; }
-  .card { width: min(100%, 380px); }
-  .grid { gap: 40px; }
-  .chosen { order: -1; flex: 1 1 100%; font-size: 13px; }
-  .chosen::before { content: "Chosen: "; }
-  .bar .wrap { flex-wrap: wrap; gap: 10px; padding-top: 12px; padding-bottom: 12px; }
-  .bar input, .bar input.brand { flex: 1 1 100%; height: 44px; }
-  .lock { flex: 1 1 100%; height: 48px; }
-  body { padding-bottom: 190px; }
+.field::placeholder { color: var(--muted); }
+.field:focus { outline: none; border-color: var(--ink); }
+.field[aria-invalid="true"] { border-color: var(--warn); }
+#in-brand { flex: 0 1 220px; }
+#in-notes { flex: 1; }
+.done { flex: 1; font-size: 15px; color: var(--ink-2); }
+.done b { color: var(--accent); font-weight: 600; }
+.err { color: var(--warn); font-size: 14px; }
+
+.adjust { border-bottom: 1px solid var(--line); }
+.adjust[hidden] { display: none; }
+.adjust-inner { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px 28px; padding-top: 20px; padding-bottom: 20px; }
+.adjust label, .adjust .label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.color { display: flex; align-items: center; gap: 8px; }
+.color input[type="color"] { width: 44px; height: 44px; padding: 0; border: 1px solid var(--line-hi); border-radius: 10px; background: none; cursor: pointer; }
+.color input[type="color"]::-webkit-color-swatch-wrapper { padding: 3px; }
+.color input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 7px; }
+.color input[type="text"] { width: 96px; height: 44px; font-family: var(--font-mono); font-size: 14px; text-transform: uppercase; }
+.adjust select { height: 44px; padding: 0 12px; background: var(--bg-2); border: 1px solid var(--line-hi); border-radius: 12px; font-size: 14px; min-width: 260px; }
+.contrast { font-size: 13px; color: var(--ink-2); line-height: 1.5; min-width: 200px; }
+.contrast .low { color: var(--warn); }
+.adjust .hint { flex: 1 1 100%; font-size: 13px; color: var(--muted); }
+.linkish { border: 0; background: none; padding: 0; font-size: 13px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--accent); }
+
+@media (max-width: 760px) {
+  .card { width: 100%; max-width: 420px; }
+  .topbar .step { display: none; }
+  .bar-row { flex-wrap: wrap; gap: 10px; padding-top: 12px; padding-bottom: 12px; }
+  .chosen { flex: 1 1 100%; max-width: none; }
+  .field, #in-brand, #in-notes { flex: 1 1 100%; }
+  .btn { flex: 1 1 auto; }
+  body { padding-bottom: 240px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
@@ -801,28 +724,46 @@ header.wrap { position: relative; padding-top: 64px; }
 </style>
 </head>
 <body>
-<header class="wrap">
-  <p class="mark"><i></i>PERPLEX Studio</p>
-  <h1>${escapeHtmlText(title)}</h1>
-  <p class="sub">${escapeHtmlText(subtitle)}</p>
+<div class="topbar"><div class="wrap">
+  <span class="wordmark">PERPLEX <span>Studio</span></span>
+  <span class="step">Art direction</span>
+</div></div>
+<header class="wrap intro">
+  <p class="kicker"><span class="dot" aria-hidden="true"></span>${escapeHtmlText(
+    `${count} ${count === 1 ? "direction" : "directions"}${brandName ? ` for ${brandName}` : ""}`
+  )}</p>
+  <h1>Pick a <em>look</em>${brandName ? ` for ${escapeHtmlText(brandName)}` : ""}</h1>
+  <p class="lede">${escapeHtmlText(lede)}</p>
 </header>
 <main class="wrap">
-  <div class="grid" id="grid" role="radiogroup" aria-label="Looks"></div>
+  <div class="grid" id="grid" role="radiogroup" aria-label="Directions"></div>
 </main>
 <div class="bar">
-  <div class="wrap" id="bar-inner">
-    ${brandName ? "" : `<input class="brand" id="in-brand" type="text" placeholder="Brand name" aria-label="Brand name" autocomplete="off" />`}
-    <input id="in-notes" type="text" placeholder="Anything to change? (optional)" aria-label="Anything to change?" autocomplete="off" maxlength="600" />
+  <div class="adjust" id="adjust" hidden>
+    <div class="wrap adjust-inner">
+      <div><span class="label" id="lbl-paper">Background</span><div class="color"><input type="color" id="c-paper" aria-labelledby="lbl-paper" /><input class="field" type="text" id="t-paper" maxlength="7" aria-label="Background hex" spellcheck="false" /></div></div>
+      <div><span class="label" id="lbl-ink">Text</span><div class="color"><input type="color" id="c-ink" aria-labelledby="lbl-ink" /><input class="field" type="text" id="t-ink" maxlength="7" aria-label="Text hex" spellcheck="false" /></div></div>
+      <div><span class="label" id="lbl-accent">Accent</span><div class="color"><input type="color" id="c-accent" aria-labelledby="lbl-accent" /><input class="field" type="text" id="t-accent" maxlength="7" aria-label="Accent hex" spellcheck="false" /></div></div>
+      <div><label for="in-type">Type</label><select id="in-type"></select></div>
+      <p class="contrast" id="contrast" aria-live="polite"></p>
+      <p class="hint">Previews show the original. Your changes are saved when you lock. <button class="linkish" id="reset" type="button">Reset this direction</button></p>
+    </div>
+  </div>
+  <div class="wrap bar-row" id="bar-row">
     <span class="chosen" id="chosen"></span>
-    <button class="lock" id="lock-btn" type="button">Lock this look</button>
+    ${brandName ? "" : `<input class="field" id="in-brand" type="text" placeholder="Brand name" aria-label="Brand name" autocomplete="off" maxlength="80" />`}
+    <input class="field" id="in-notes" type="text" placeholder="Anything to change? (optional)" aria-label="Anything to change?" autocomplete="off" maxlength="600" />
+    <button class="btn" id="adjust-btn" type="button" aria-expanded="false" aria-controls="adjust">Adjust colours and type</button>
+    <button class="btn lock" id="lock-btn" type="button">Lock this look</button>
   </div>
 </div>
 <script${nonce ? ` nonce="${nonce}"` : ""}>
 const PROPOSALS = ${safeDataJson};
 const LOCK_TOKEN = ${JSON.stringify(String(lockToken))};
 const ASPECTS = ${JSON.stringify(PREVIEW_ASPECTS)};
-const TYPO_LABELS = ${JSON.stringify(Object.fromEntries(Object.entries(TYPOGRAPHY_PRESETS).map(([k, v]) => [k, v.label]))).replace(/</g, "\\u003c")};
+const TYPE_OPTIONS = ${JSON.stringify(typeOptions).replace(/</g, "\\u003c")};
 const directions = PROPOSALS.directions || [];
+const tweaks = directions.map(() => ({}));
 let selected = Math.max(0, directions.findIndex((d) => d.recommended));
 let playing = -1;
 const audio = new Audio();
@@ -838,7 +779,7 @@ function icon(kind) {
   svg.setAttribute("aria-hidden", "true");
   const p = document.createElementNS(SVG_NS, "path");
   p.setAttribute("fill", "currentColor");
-  p.setAttribute("d", kind === "pause" ? "M3 2h3v10H3zM8 2h3v10H8z" : kind === "tick" ? "M5.6 10.2 2.4 7l1-1 2.2 2.2 5-5 1 1z" : "M4 2.2v9.6L11.6 7z");
+  p.setAttribute("d", kind === "pause" ? "M3 2h3v10H3zM8 2h3v10H8z" : "M4 2.2v9.6L11.6 7z");
   svg.appendChild(p);
   return svg;
 }
@@ -848,29 +789,65 @@ function el(tag, cls, text) {
   if (text != null) n.textContent = text;
   return n;
 }
-function typeLine(d) {
-  const t = d.customTypography;
-  if (t) return [t.display, t.sans].filter(Boolean).map((s) => s.split(",")[0].replace(/["']/g, "").trim()).join(" and ");
-  return TYPO_LABELS[d.typographyPreset] || "";
+function firstFont(stack) {
+  return String(stack || "").split(",")[0].replace(/["']/g, "").trim();
+}
+function lum(hex) {
+  const c = String(hex || "#000000").replace("#", "");
+  const v = [0, 2, 4].map((i) => {
+    const s = parseInt(c.slice(i, i + 2), 16) / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+}
+function contrast(a, b) {
+  const x = lum(a);
+  const y = lum(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+function paletteOf(i) {
+  return { ...(directions[i].palette || {}), ...(tweaks[i].palette || {}) };
+}
+function typeOf(i) {
+  const t = tweaks[i].type;
+  const d = directions[i];
+  if (t && TYPE_OPTIONS[t]) return { key: t, display: TYPE_OPTIONS[t].display, sans: TYPE_OPTIONS[t].sans };
+  if (d.customTypography) return { key: "own", display: d.customTypography.display || d.customTypography.sans, sans: d.customTypography.sans || d.customTypography.display };
+  const k = TYPE_OPTIONS[d.typographyPreset] ? d.typographyPreset : Object.keys(TYPE_OPTIONS)[0];
+  return { key: k, display: TYPE_OPTIONS[k].display, sans: TYPE_OPTIONS[k].sans };
+}
+function typeName(i) {
+  const t = typeOf(i);
+  const a = firstFont(t.display);
+  const b = firstFont(t.sans);
+  return a && b && a !== b ? a + " and " + b : a || b;
+}
+function isTweaked(i) {
+  return Boolean(tweaks[i].palette || tweaks[i].type);
 }
 
 const grid = document.getElementById("grid");
-const maxByAspect = { "9:16": 360, "4:5": 400, "1:1": 420, "16:9": 620 };
-grid.style.setProperty("--n", String(Math.min(directions.length, 4)));
+const capByAspect = { "9:16": 420, "4:5": 460, "1:1": 500, "16:9": 760 };
 const cards = [];
 const frames = [];
+const parts = [];
 
 directions.forEach((d, i) => {
-  const [W, H] = ASPECTS[d.previewAspect] || ASPECTS["9:16"];
+  const aspect = ASPECTS[d.previewAspect] ? d.previewAspect : "9:16";
+  const [W, H] = ASPECTS[aspect];
   const card = el("div", "card");
   card.setAttribute("role", "radio");
   card.setAttribute("tabindex", "-1");
   card.setAttribute("aria-label", d.name);
-  card.style.setProperty("--max", maxByAspect[d.previewAspect] + "px");
+  card.style.setProperty("--n", String(Math.min(directions.length, aspect === "16:9" ? 2 : 4)));
+  card.style.setProperty("--cap", capByAspect[aspect] + "px");
   card.style.setProperty("--ratio", String(W / H));
 
   const frame = el("div", "frame");
   frame.style.aspectRatio = W + " / " + H;
+  if (d.recommended) frame.appendChild(el("span", "badge", "Our pick"));
+  frame.appendChild(el("span", "badge chosen-badge", "Chosen"));
+  let mock = null;
   if (d.preview) {
     const f = document.createElement("iframe");
     f.setAttribute("sandbox", "allow-scripts");
@@ -884,56 +861,26 @@ directions.forEach((d, i) => {
     frame.appendChild(f);
     frames.push({ frame, f, W });
   } else {
-    const pal = d.palette || {};
-    frame.style.background = pal.paper || "#151515";
-    const label = el("div", null, d.name);
-    label.style.cssText = "position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font-size:22px;font-weight:600;color:" + (pal.ink || "#F5F4EF");
-    frame.appendChild(label);
+    mock = el("div", "mock");
+    mock.setAttribute("aria-hidden", "true");
+    mock.appendChild(el("div", "mock-mark", PROPOSALS.brandName || d.name));
+    mock.appendChild(el("div", "mock-head", d.idea || d.name));
+    const bar = el("div", "mock-bar");
+    bar.appendChild(el("i"));
+    bar.appendChild(el("i"));
+    mock.appendChild(bar);
+    frame.appendChild(mock);
   }
   card.appendChild(frame);
 
   const meta = el("div", "meta");
-  const tick = el("span", "tick");
-  tick.appendChild(icon("tick"));
-  meta.appendChild(tick);
+  const top = el("div", "meta-top");
   const text = el("div", "meta-text");
-  text.appendChild(el("p", "name", d.name));
-  if (d.idea) {
-    const idea = el("p", "idea", d.idea);
-    idea.title = d.idea;
-    text.appendChild(idea);
-  }
-
-  const pal = d.palette || {};
-  const type = typeLine(d);
-  if (d.music || type || pal.paper) {
-    const more = el("button", "more", "Details");
-    more.type = "button";
-    more.setAttribute("aria-expanded", "false");
-    const details = el("div", "details");
-    details.hidden = true;
-    const sw = el("div", "swatches");
-    for (const k of ["paper", "ink", "accent"]) {
-      if (!pal[k]) continue;
-      const s = el("span");
-      s.style.background = pal[k];
-      s.title = pal[k];
-      sw.appendChild(s);
-    }
-    details.appendChild(sw);
-    if (type) details.appendChild(el("div", null, "Type: " + type));
-    if (d.music) details.appendChild(el("div", null, "Music: " + d.music));
-    more.addEventListener("click", (e) => {
-      e.stopPropagation();
-      details.hidden = !details.hidden;
-      more.setAttribute("aria-expanded", String(!details.hidden));
-      more.textContent = details.hidden ? "Details" : "Hide details";
-    });
-    text.appendChild(more);
-    text.appendChild(details);
-  }
-  meta.appendChild(text);
-
+  text.appendChild(el("p", "num", String(i + 1).padStart(2, "0")));
+  text.appendChild(el("h2", "name", d.name));
+  const why = d.idea || d.rationale;
+  if (why) text.appendChild(el("p", "why", why));
+  top.appendChild(text);
   if (d.sound) {
     const play = el("button", "play");
     play.type = "button";
@@ -945,8 +892,18 @@ directions.forEach((d, i) => {
       e.stopPropagation();
       togglePlay(i);
     });
-    meta.appendChild(play);
+    top.appendChild(play);
   }
+  meta.appendChild(top);
+  const facts = el("div", "facts");
+  const sw = el("div", "swatches");
+  facts.appendChild(sw);
+  const type = el("span");
+  facts.appendChild(type);
+  if (d.music) facts.appendChild(el("span", null, d.music));
+  const adjusted = el("span", "adjusted", "Adjusted");
+  facts.appendChild(adjusted);
+  meta.appendChild(facts);
   card.appendChild(meta);
 
   card.addEventListener("click", () => select(i));
@@ -958,7 +915,35 @@ directions.forEach((d, i) => {
   });
   grid.appendChild(card);
   cards.push(card);
+  parts.push({ sw, type, adjusted, mock });
+  paint(i);
 });
+
+function paint(i) {
+  const { sw, type, adjusted, mock } = parts[i];
+  const pal = paletteOf(i);
+  sw.replaceChildren();
+  for (const k of ["paper", "ink", "accent"]) {
+    if (!pal[k]) continue;
+    const s = el("span");
+    s.style.background = pal[k];
+    s.title = k + " " + pal[k];
+    sw.appendChild(s);
+  }
+  sw.setAttribute("aria-label", "Palette " + ["paper", "ink", "accent"].map((k) => pal[k]).filter(Boolean).join(", "));
+  type.textContent = typeName(i);
+  adjusted.hidden = !isTweaked(i);
+  if (mock) {
+    const t = typeOf(i);
+    mock.style.background = pal.paper;
+    mock.style.color = pal.ink;
+    mock.style.fontFamily = t.sans;
+    mock.querySelector(".mock-head").style.fontFamily = t.display;
+    const bars = mock.querySelectorAll(".mock-bar i");
+    bars[0].style.cssText = "width:42%;background:" + pal.accent;
+    bars[1].style.cssText = "width:18%;opacity:.35;background:" + pal.ink;
+  }
+}
 
 function fit() {
   for (const { frame, f, W } of frames) f.style.transform = "scale(" + frame.clientWidth / W + ")";
@@ -969,6 +954,81 @@ if ("ResizeObserver" in window) {
 }
 window.addEventListener("resize", fit);
 
+const adjust = document.getElementById("adjust");
+const adjustBtn = document.getElementById("adjust-btn");
+const typeSelect = document.getElementById("in-type");
+const contrastOut = document.getElementById("contrast");
+
+function syncAdjust() {
+  const d = directions[selected];
+  const pal = paletteOf(selected);
+  for (const k of ["paper", "ink", "accent"]) {
+    document.getElementById("c-" + k).value = pal[k].toLowerCase();
+    const t = document.getElementById("t-" + k);
+    t.value = pal[k];
+    t.removeAttribute("aria-invalid");
+  }
+  typeSelect.replaceChildren();
+  if (d.customTypography) {
+    const o = el("option", null, "Its own type (" + firstFont(d.customTypography.display || d.customTypography.sans) + ")");
+    o.value = "own";
+    typeSelect.appendChild(o);
+  }
+  for (const [k, v] of Object.entries(TYPE_OPTIONS)) {
+    const o = el("option", null, v.label);
+    o.value = k;
+    typeSelect.appendChild(o);
+  }
+  typeSelect.value = typeOf(selected).key;
+  const inkOnPaper = contrast(pal.ink, pal.paper);
+  const accentOnPaper = contrast(pal.accent, pal.paper);
+  contrastOut.replaceChildren();
+  const line = (label, r, min) => {
+    const s = el("span", r < min ? "low" : null, label + " " + r.toFixed(1) + ":1" + (r < min ? " (low)" : ""));
+    contrastOut.appendChild(s);
+    contrastOut.appendChild(document.createElement("br"));
+  };
+  line("Text on background", inkOnPaper, 4.5);
+  line("Accent on background", accentOnPaper, 3);
+}
+
+function setColor(k, hex) {
+  const v = String(hex || "").trim().toUpperCase();
+  if (!/^#[0-9A-F]{6}$/.test(v)) return false;
+  const base = (directions[selected].palette || {})[k];
+  const next = { ...(tweaks[selected].palette || {}) };
+  if (v === base) delete next[k];
+  else next[k] = v;
+  tweaks[selected].palette = Object.keys(next).length ? next : undefined;
+  paint(selected);
+  syncAdjust();
+  return true;
+}
+for (const k of ["paper", "ink", "accent"]) {
+  document.getElementById("c-" + k).addEventListener("input", (e) => setColor(k, e.target.value));
+  const t = document.getElementById("t-" + k);
+  t.addEventListener("change", () => {
+    const v = t.value.trim().startsWith("#") ? t.value.trim() : "#" + t.value.trim();
+    if (!setColor(k, v)) t.setAttribute("aria-invalid", "true");
+  });
+}
+typeSelect.addEventListener("change", () => {
+  const d = directions[selected];
+  const own = d.customTypography ? "own" : (TYPE_OPTIONS[d.typographyPreset] ? d.typographyPreset : Object.keys(TYPE_OPTIONS)[0]);
+  tweaks[selected].type = typeSelect.value === own ? undefined : typeSelect.value;
+  paint(selected);
+});
+document.getElementById("reset").addEventListener("click", () => {
+  tweaks[selected] = {};
+  paint(selected);
+  syncAdjust();
+});
+adjustBtn.addEventListener("click", () => {
+  adjust.hidden = !adjust.hidden;
+  adjustBtn.setAttribute("aria-expanded", String(!adjust.hidden));
+  if (!adjust.hidden) syncAdjust();
+});
+
 function select(i, focus) {
   selected = i;
   cards.forEach((c, j) => {
@@ -976,8 +1036,8 @@ function select(i, focus) {
     c.setAttribute("tabindex", j === i ? "0" : "-1");
   });
   const chosen = document.getElementById("chosen");
-  chosen.textContent = "";
-  chosen.appendChild(el("b", null, directions[i].name));
+  chosen.replaceChildren(document.createTextNode("Chosen: "), el("b", null, directions[i].name));
+  if (!adjust.hidden) syncAdjust();
   if (focus) cards[i].focus();
 }
 
@@ -1021,6 +1081,7 @@ document.getElementById("lock-btn").addEventListener("click", async () => {
     brandInput.focus();
     return;
   }
+  const t = typeOf(selected);
   const payload = {
     directionId: d.id,
     directionName: d.name,
@@ -1030,18 +1091,17 @@ document.getElementById("lock-btn").addEventListener("click", async () => {
     handle: PROPOSALS.handle || "",
     product: PROPOSALS.product || "",
     price: PROPOSALS.price || "",
-    dmKeyword: PROPOSALS.dmKeyword || "INFO",
-    palette: { ...d.palette },
-    typographyPreset: d.typographyPreset || "heritage-editorial",
-    customTypography: d.customTypography ? { ...d.customTypography } : null,
+    dmKeyword: PROPOSALS.dmKeyword || "",
+    palette: paletteOf(selected),
+    typographyPreset: t.key === "own" ? (d.typographyPreset || "") : t.key,
+    customTypography: t.key === "own" && d.customTypography ? { ...d.customTypography } : null,
     logo: d.logo ? { ...d.logo } : null,
     absorbedFrom: Array.isArray(d.absorbedFrom) ? [...d.absorbedFrom] : [],
-    photoGrade: d.photoGrade || "full-color",
-    energyDial: d.energyDial || "commercial",
+    photoGrade: d.photoGrade || "",
+    energyDial: d.energyDial || "",
     format: d.format || PROPOSALS.format || "custom",
-    quoteAccent: Boolean(d.quoteAccent),
-    showPriceSeal: Boolean(d.showPriceSeal),
     visualAnchorPrefix: d.visualAnchorPrefix || "",
+    adjusted: isTweaked(selected),
     customInstructions: document.getElementById("in-notes").value.trim(),
     antiReferences: "",
   };
@@ -1057,1465 +1117,21 @@ document.getElementById("lock-btn").addEventListener("click", async () => {
     if (!res.ok) throw new Error(data.error || "Save failed");
     audio.pause();
     setPlaying(-1);
-    const bar = document.getElementById("bar-inner");
+    adjust.hidden = true;
+    const row = document.getElementById("bar-row");
     const done = el("p", "done");
     done.appendChild(el("b", null, "Locked. "));
-    done.appendChild(document.createTextNode(d.name + " is saved. You can close this tab; the studio takes it from here."));
-    bar.replaceChildren(done);
+    done.appendChild(document.createTextNode(d.name + " is saved. You can close this tab."));
+    row.replaceChildren(done);
   } catch (err) {
     btn.disabled = false;
     btn.textContent = "Lock this look";
-    const bar = document.getElementById("bar-inner");
-    let msg = bar.querySelector(".err");
-    if (!msg) { msg = el("span", "err"); bar.insertBefore(msg, btn); }
+    const row = document.getElementById("bar-row");
+    let msg = row.querySelector(".err");
+    if (!msg) { msg = el("span", "err"); row.insertBefore(msg, btn); }
     msg.textContent = "Could not save: " + err.message;
   }
 });
-</script>
-</body>
-</html>`;
-}
-
-export function renderPickerHtml(proposals, { nonce = "", lockToken = "" } = {}) {
-  const normalizedProposals = normalizeProposals(proposals);
-  // Agent-made previews of the real deliverable replace the generic poster cards and the campaign form.
-  if (normalizedProposals.directions.some((d) => d.preview)) {
-    return renderPreviewPickerHtml(normalizedProposals, { nonce, lockToken });
-  }
-  const safeDataJson = JSON.stringify(normalizedProposals)
-    .replace(/</g, "\\u003c")
-    .replace(/>/g, "\\u003e")
-    .replace(/&/g, "\\u0026");
-
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>PERPLEX Studio — Art-Direction Picker</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-<style>
-:root {
-  --bg: #0c0c0e;
-  --panel: #141418;
-  --panel-2: #1b1b21;
-  --line: rgba(255,255,255,0.11);
-  --line-hi: rgba(255,255,255,0.26);
-  --fg: #f4f4f6;
-  --muted: #9898a3;
-  --good: #22c55e;
-  --warn: #f59e0b;
-  --bad: #ef4444;
-}
-* { box-sizing: border-box; }
-html, body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--fg);
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 28px;
-  border-bottom: 1px solid var(--line);
-  background: rgba(12,12,14,0.92);
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  backdrop-filter: blur(10px);
-}
-.brand-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.brand-dot {
-  width: 8px;
-  height: 8px;
-  background: #e11d48;
-  display: inline-block;
-}
-.top-hint {
-  font-size: 12.5px;
-  color: var(--muted);
-}
-.layout {
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: 24px;
-  max-width: 1420px;
-  margin: 0 auto;
-  padding: 24px 28px 64px;
-}
-@media (max-width: 1024px) {
-  .layout { grid-template-columns: 1fr; }
-}
-.section-title {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin: 0 0 12px;
-}
-.cards-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-@media (max-width: 640px) {
-  .cards-grid { grid-template-columns: 1fr; }
-}
-.dir-card {
-  background: var(--panel);
-  border: 1.5px solid var(--line);
-  padding: 14px;
-  cursor: pointer;
-  transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-}
-.dir-card:hover {
-  border-color: var(--line-hi);
-  transform: translateY(-2px);
-}
-.dir-card.selected {
-  border-color: #ffffff;
-  box-shadow: 0 0 0 1px #ffffff, 0 14px 32px rgba(0,0,0,0.45);
-}
-.dir-card:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 3px;
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-  .dir-card:hover { transform: none; }
-}
-.mini-poster {
-  aspect-ratio: 4 / 5;
-  width: 100%;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  position: relative;
-  overflow: hidden;
-  border: 1px solid rgba(255,255,255,0.10);
-  transition: filter 220ms ease;
-}
-.mini-poster.aspect-16x9 {
-  aspect-ratio: 16 / 9;
-  padding: 16px 20px;
-}
-.mini-poster.aspect-9x16 {
-  aspect-ratio: 9 / 14;
-  max-width: 240px;
-  margin: 0 auto;
-}
-.mini-poster.aspect-web {
-  aspect-ratio: 16 / 10;
-  padding-top: 34px;
-}
-.mini-poster::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(255,255,255,0.035) 1px, transparent 0);
-  background-size: 3px 3px;
-  pointer-events: none;
-  z-index: 1;
-}
-.mini-frame {
-  position: absolute;
-  inset: 9px;
-  border: 1px solid rgba(212,163,74,0.45);
-  pointer-events: none;
-  z-index: 2;
-}
-.mini-eyebrow-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  position: relative;
-  z-index: 3;
-}
-.mini-eyebrow {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 9px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  opacity: 0.85;
-}
-.mini-dial-tag {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 8.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 2px 6px;
-  border: 1px solid currentColor;
-  opacity: 0.72;
-}
-.mini-visual-stage {
-  position: relative;
-  z-index: 2;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 10px 0;
-  min-height: 92px;
-}
-/* Archetype 1: Editorial 35mm Cinema Frame */
-.stage-editorial {
-  width: 100%;
-  height: 100%;
-  min-height: 112px;
-  border: 1px solid rgba(255,255,255,0.18);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 10px;
-  overflow: hidden;
-}
-.stage-editorial .film-ticks {
-  display: flex;
-  justify-content: space-between;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 7.5px;
-  letter-spacing: 0.14em;
-  opacity: 0.65;
-}
-.stage-editorial .film-vignette {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 65% 38%, var(--card-accent-soft, rgba(245,166,35,0.28)), transparent 62%),
-              linear-gradient(180deg, rgba(0,0,0,0.06) 0%, rgba(0,0,0,0.52) 100%);
-  pointer-events: none;
-}
-.stage-editorial .crop-mark {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  border-color: currentColor;
-  opacity: 0.45;
-}
-/* Archetype 2: Hardware Blueprint + PCB Schematic */
-.stage-hardware {
-  width: 100%;
-  height: 100%;
-  min-height: 112px;
-  border: 1px solid rgba(255,255,255,0.16);
-  background-image: linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
-                    linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
-  background-size: 16px 16px;
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  position: relative;
-}
-.hw-svg {
-  width: 100%;
-  height: 76px;
-  display: block;
-}
-.hw-spec-bar {
-  display: flex;
-  justify-content: space-between;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 7.5px;
-  letter-spacing: 0.1em;
-  border-top: 1px solid rgba(255,255,255,0.14);
-  padding-top: 5px;
-  opacity: 0.78;
-}
-/* Archetype 3: Commercial Control Room Floating App UI */
-.stage-commercial {
-  width: 100%;
-  min-height: 112px;
-  border-radius: 8px;
-  border: 1px solid rgba(255,255,255,0.16);
-  background: rgba(255,255,255,0.05);
-  backdrop-filter: blur(6px);
-  padding: 9px 10px;
-  box-shadow: 0 12px 24px rgba(0,0,0,0.34);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.ui-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 7.5px;
-  opacity: 0.8;
-}
-.ui-dots { display: inline-flex; gap: 4px; }
-.ui-dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.4; display: inline-block; }
-.ui-metrics {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-.ui-tile {
-  padding: 6px 7px;
-  border-radius: 5px;
-  background: rgba(0,0,0,0.22);
-  border: 1px solid rgba(255,255,255,0.08);
-}
-.ui-tile small { display: block; font-family: "IBM Plex Mono", monospace; font-size: 7px; opacity: 0.6; }
-.ui-tile strong { font-family: "Inter Tight", sans-serif; font-size: 13px; }
-.ui-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  height: 26px;
-}
-.ui-bars span { flex: 1; border-radius: 2px 2px 0 0; opacity: 0.85; }
-/* Archetype 4: Kinetic Brutalist Typographic Poster */
-.stage-kinetic {
-  width: 100%;
-  min-height: 98px;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 6px;
-  overflow: hidden;
-}
-.kinetic-ghost {
-  position: absolute;
-  top: -10px;
-  right: -8px;
-  font-family: "Inter Tight", sans-serif;
-  font-weight: 700;
-  font-size: 74px;
-  line-height: 0.82;
-  letter-spacing: -0.06em;
-  opacity: 0.09;
-  pointer-events: none;
-  user-select: none;
-}
-.kinetic-slash {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 8.5px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  width: fit-content;
-  transform: rotate(-1.5deg);
-}
-.kinetic-ticker {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 8px;
-  letter-spacing: 0.2em;
-  opacity: 0.6;
-  border-top: 1px solid currentColor;
-  border-bottom: 1px solid currentColor;
-  padding: 4px 0;
-  white-space: nowrap;
-  overflow: hidden;
-}
-/* Archetype 5: Tactile Risograph / Print Paper Stock */
-.stage-tactile {
-  width: 100%;
-  min-height: 104px;
-  border: 1.5px dashed currentColor;
-  opacity: 0.9;
-  padding: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.tactile-emblem {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  border: 2px solid currentColor;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: "Instrument Serif", Georgia, serif;
-  font-style: italic;
-  font-size: 24px;
-  flex-shrink: 0;
-}
-/* Format overlays for Live Preview */
-.preview-timeline {
-  position: relative;
-  z-index: 4;
-  margin-top: 10px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 8px;
-  opacity: 0.82;
-}
-.preview-timeline-track {
-  flex: 1;
-  height: 3px;
-  background: rgba(255,255,255,0.2);
-  position: relative;
-  overflow: hidden;
-}
-.preview-timeline-fill {
-  width: 42%;
-  height: 100%;
-}
-.preview-safezone {
-  position: absolute;
-  top: 13%;
-  bottom: 20%;
-  left: 6%;
-  right: 13%;
-  border: 1px dashed rgba(255,255,255,0.38);
-  pointer-events: none;
-  z-index: 4;
-}
-.preview-safezone::before {
-  content: "9:16 SAFE ZONE";
-  position: absolute;
-  top: -13px;
-  left: 0;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 7.5px;
-  letter-spacing: 0.12em;
-  opacity: 0.7;
-}
-.preview-browser-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 24px;
-  background: rgba(0,0,0,0.42);
-  border-bottom: 1px solid rgba(255,255,255,0.14);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 10px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 8px;
-  z-index: 4;
-}
-/* Energy-Dial Motion Preview Animations */
-@keyframes animEditorial {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes animHardware {
-  from { opacity: 0; transform: translateX(-10px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-@keyframes animCommercial {
-  from { opacity: 0; transform: translateY(10px) scale(0.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes animKinetic {
-  0% { opacity: 0; transform: scale(1.16) rotate(-1.5deg); }
-  65% { opacity: 1; transform: scale(0.98) rotate(0.3deg); }
-  100% { opacity: 1; transform: scale(1) rotate(0); }
-}
-@keyframes animTactile {
-  from { opacity: 0; transform: translateY(12px) rotate(-0.8deg); }
-  to { opacity: 1; transform: translateY(0) rotate(0); }
-}
-.motion-editorial .mini-copy-block, .motion-editorial .mini-visual-stage { animation: animEditorial 780ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.motion-hardware .mini-copy-block, .motion-hardware .mini-visual-stage { animation: animHardware 240ms cubic-bezier(0.12, 0.8, 0.2, 1) both; }
-.motion-commercial .mini-copy-block, .motion-commercial .mini-visual-stage { animation: animCommercial 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-.motion-kinetic .mini-copy-block, .motion-kinetic .mini-visual-stage { animation: animKinetic 280ms cubic-bezier(0.19, 1, 0.22, 1) both; }
-.motion-tactile .mini-copy-block, .motion-tactile .mini-visual-stage { animation: animTactile 520ms cubic-bezier(0.25, 1, 0.5, 1) both; }
-
-.mini-seal {
-  position: absolute;
-  top: 34px;
-  right: 16px;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-family: "Inter Tight", sans-serif;
-  font-weight: 700;
-  font-size: 16px;
-  color: #ffffff;
-  border: 2px solid #d4a34a;
-  transform: rotate(6deg);
-  z-index: 4;
-}
-.mini-copy-block {
-  position: relative;
-  z-index: 3;
-}
-.mini-headline {
-  margin: 0;
-  font-size: 25px;
-  line-height: 0.96;
-  letter-spacing: -0.025em;
-}
-.mini-headline.is-editorial {
-  font-size: 29px;
-  font-weight: 400;
-  font-style: italic;
-  letter-spacing: -0.01em;
-}
-.mini-headline.is-kinetic {
-  font-size: 31px;
-  font-weight: 700;
-  text-transform: uppercase;
-  line-height: 0.88;
-  letter-spacing: -0.04em;
-}
-.mini-sub {
-  margin: 7px 0 0;
-  font-size: 11px;
-  line-height: 1.35;
-  opacity: 0.84;
-}
-.mini-cta {
-  margin-top: 10px;
-  padding: 6px 10px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  display: inline-block;
-}
-.mini-cta.cta-editorial {
-  background: transparent !important;
-  padding: 4px 0;
-  border-bottom: 1.5px solid currentColor;
-}
-.mini-cta.cta-hardware {
-  border-radius: 0;
-  border: 1px solid currentColor;
-}
-.mini-cta.cta-commercial {
-  border-radius: 999px;
-  padding: 6px 13px;
-}
-.mini-cta.cta-kinetic {
-  transform: skewX(-6deg);
-  padding: 7px 12px;
-}
-.card-meta-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.card-name {
-  font-family: "Inter Tight", sans-serif;
-  font-size: 17px;
-  font-weight: 700;
-}
-.rec-badge {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 3px 7px;
-  background: #ffffff;
-  color: #0a0a0a;
-}
-.card-rationale {
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--muted);
-}
-.card-footer-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.swatch-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.swatch-chip {
-  width: 16px;
-  height: 16px;
-  border: 1px solid rgba(255,255,255,0.28);
-}
-.meta-pills {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex-wrap: wrap;
-}
-.meta-pill {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 2px 6px;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid var(--line);
-  color: rgba(244,244,246,0.82);
-}
-
-/* Right Customizer Panel */
-.customizer {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  height: fit-content;
-}
-.live-header-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.replay-btn {
-  appearance: none;
-  background: var(--panel-2);
-  border: 1px solid var(--line-hi);
-  color: var(--fg);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 9.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 5px 10px;
-  cursor: pointer;
-}
-.replay-btn:hover {
-  border-color: #ffffff;
-}
-.live-preview-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--line);
-}
-.live-poster-shell {
-  width: 100%;
-  background: #09090b;
-  border: 1px solid var(--line);
-  padding: 12px;
-  display: flex;
-  justify-content: center;
-}
-.live-poster-shell .mini-poster {
-  max-width: 100%;
-}
-.live-poster-shell .mini-poster:not(.aspect-16x9):not(.aspect-web) {
-  max-width: 280px;
-}
-.live-preview-wrap .mini-seal {
-  width: 44px;
-  height: 44px;
-  font-size: 13px;
-  top: 26px;
-  right: 14px;
-}
-.live-preview-wrap .mini-headline {
-  font-size: 22px;
-}
-.live-preview-wrap .mini-headline.is-kinetic {
-  font-size: 26px;
-}
-.live-preview-wrap .mini-sub {
-  font-size: 10.5px;
-}
-.field-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.field.full { grid-column: 1 / -1; }
-.field label {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 10.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.field input[type="text"],
-.field select,
-.field textarea {
-  width: 100%;
-  background: var(--bg);
-  border: 1px solid var(--line-hi);
-  color: var(--fg);
-  font-family: "Inter", sans-serif;
-  font-size: 13.5px;
-  padding: 9px 11px;
-  outline: none;
-}
-.field input:focus,
-.field select:focus,
-.field textarea:focus {
-  border-color: #ffffff;
-}
-.field textarea {
-  min-height: 68px;
-  resize: vertical;
-  line-height: 1.45;
-}
-.color-pickers {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-.color-box {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--bg);
-  border: 1px solid var(--line-hi);
-  padding: 6px 8px;
-}
-.color-box input[type="color"] {
-  width: 26px;
-  height: 26px;
-  border: none;
-  background: transparent;
-  padding: 0;
-  cursor: pointer;
-}
-.color-box span {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
-}
-.toggles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-}
-.toggle-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  cursor: pointer;
-}
-.suggestions {
-  background: var(--panel-2);
-  border: 1px solid var(--line);
-  padding: 14px;
-}
-.suggestions ul {
-  margin: 0;
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 12.5px;
-  line-height: 1.42;
-  color: rgba(244,244,246,0.88);
-}
-.sug-ok { color: var(--good); }
-.sug-warn { color: var(--warn); }
-.lock-btn {
-  appearance: none;
-  border: 1px solid #ffffff;
-  background: #ffffff;
-  color: #0a0a0a;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  padding: 15px 18px;
-  cursor: pointer;
-  width: 100%;
-  transition: background 140ms ease, color 140ms ease;
-}
-.lock-btn:hover {
-  background: #e11d48;
-  border-color: #e11d48;
-  color: #ffffff;
-}
-.lock-btn:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-.locked-banner {
-  background: rgba(34, 197, 94, 0.14);
-  border: 1px solid var(--good);
-  padding: 16px;
-  font-size: 13.5px;
-  line-height: 1.5;
-}
-.locked-banner strong {
-  color: #86efac;
-  font-family: "IBM Plex Mono", monospace;
-  letter-spacing: 0.08em;
-}
-</style>
-</head>
-<body>
-<header class="topbar">
-  <div class="brand-pill">
-    <span class="brand-dot"></span>
-    <span>PERPLEX STUDIO // ART-DIRECTION PICKER</span>
-  </div>
-  <div class="top-hint">Pick a visual direction, tweak live, add instructions, then lock it in.</div>
-</header>
-
-<main class="layout">
-  <section>
-    <p class="section-title">01 / Visual Directions — Click Any Option to Preview</p>
-    <div id="cards-grid" class="cards-grid" role="radiogroup" aria-label="Art directions"></div>
-  </section>
-
-  <aside class="customizer">
-    <div class="live-header-row">
-      <p class="section-title" style="margin:0">02 / Live Preview &amp; Custom Controls</p>
-      <button id="replay-motion-btn" type="button" class="replay-btn">&#9654; Replay Motion</button>
-    </div>
-
-    <div class="live-preview-wrap">
-      <div class="live-poster-shell">
-        <div id="live-poster" class="mini-poster"></div>
-      </div>
-      <div class="field-grid">
-        <div class="field">
-          <label for="in-brand">Brand Name (required)</label>
-          <input id="in-brand" type="text" required aria-required="true" placeholder="Your brand" />
-        </div>
-        <div class="field">
-          <label for="in-handle">Social Handle</label>
-          <input id="in-handle" type="text" placeholder="@yourbrand" />
-        </div>
-        <div class="field">
-          <label for="in-product">Product / Offer</label>
-          <input id="in-product" type="text" />
-        </div>
-        <div class="field">
-          <label for="in-price">Price / Badge</label>
-          <input id="in-price" type="text" placeholder="e.g. $12 or FREE" />
-        </div>
-        <div class="field">
-          <label for="in-keyword">DM Keyword</label>
-          <input id="in-keyword" type="text" placeholder="e.g. LAUNCH" />
-        </div>
-      </div>
-    </div>
-
-    <div>
-      <p class="section-title">Palette (Live Update)</p>
-      <div class="color-pickers">
-        <div class="color-box">
-          <input id="col-paper" type="color" />
-          <div><div style="font-size:10px;color:var(--muted)">Canvas</div><span id="hex-paper"></span></div>
-        </div>
-        <div class="color-box">
-          <input id="col-ink" type="color" />
-          <div><div style="font-size:10px;color:var(--muted)">Ink / Dark</div><span id="hex-ink"></span></div>
-        </div>
-        <div class="color-box">
-          <input id="col-accent" type="color" />
-          <div><div style="font-size:10px;color:var(--muted)">Accent</div><span id="hex-accent"></span></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="field-grid">
-      <div class="field">
-        <label for="in-typo">Typography Pairing</label>
-        <select id="in-typo">
-          ${Object.entries(TYPOGRAPHY_PRESETS)
-            .map(([key, p]) => `<option value="${key}">${p.label}</option>`) /* static, trusted labels */
-            .join("\n          ")}
-        </select>
-      </div>
-      <div class="field">
-        <label for="in-grade">Photo Color Grade</label>
-        <select id="in-grade">
-          <option value="full-color">Rich Full Color (Food / Lifestyle)</option>
-          <option value="warm-film">Warm Analog Film</option>
-          <option value="monochrome-35mm">35mm Silver-Gelatin B&amp;W</option>
-          <option value="natural-studio">Natural Clean Studio</option>
-        </select>
-      </div>
-      <div class="field full">
-        <label for="in-energy">Creative Energy Dial (Pacing, Motion Physics &amp; Sound)</label>
-        <select id="in-energy">
-          <option value="editorial">Editorial — A24 / Gallery Restraint (Slow holds, sparse hits)</option>
-          <option value="commercial">Commercial Launch — Apple / Linear (Snappy springs, 15-25s arc)</option>
-          <option value="kinetic">Kinetic Viral — Nike / Studio Dumbar (Fast cuts, rhythmic punch)</option>
-          <option value="tactile">Tactile Craft — Risograph / Artisan F&amp;B (Warm paper/daylight, organic foley)</option>
-          <option value="hardware">Technical Hardware — Teenage Eng. / Braun (Precision detents, 85mm rim light)</option>
-        </select>
-      </div>
-      <div class="field full">
-        <label for="in-format">Primary Deliverable / Surface</label>
-        <select id="in-format">
-          <option value="3-slide-promo">Social Promo Carousel (3 Slides — Hero + Menu/Offer + Order)</option>
-          <option value="1-slide-poster">Single High-Impact Social Ad (4:5 or 1:1 Poster)</option>
-          <option value="5-7-slide-carousel">Editorial Story Carousel (5-7 Slides)</option>
-          <option value="reel-9x16">TikTok / IG Reel / Short (9:16 Vertical Video)</option>
-          <option value="launch-video-16x9">Product / Brand Launch Video (16:9 Widescreen)</option>
-          <option value="landing-drop-page">Website / Mobile Drop Page (Email or Order Capture)</option>
-          <option value="interactive-brand-app">Interactive Brand Mini-App / Tool / Storefront</option>
-          <option value="full-brand-launch">Full Multi-Surface Launch (Posts + Reel + Website + Funnel)</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="toggles">
-      <label class="toggle-item"><input id="chk-price" type="checkbox" /> Show bold price seal</label>
-      <label class="toggle-item"><input id="chk-quotes" type="checkbox" /> Streetwear &ldquo;quotation&rdquo; accent</label>
-    </div>
-
-    <div class="suggestions">
-      <p class="section-title" style="margin:0 0 8px">Live Smart Recommendations</p>
-      <ul id="suggestions-list"></ul>
-    </div>
-
-    <div class="field">
-      <label for="in-notes">Specific Art-Direction Instructions</label>
-      <textarea id="in-notes" placeholder="e.g., Make the price huge on Slide 1, warm golden-hour lighting, emphasize pickup &amp; delivery slots..."></textarea>
-    </div>
-
-    <div class="field">
-      <label for="in-anti">Anti-References (What to Ban)</label>
-      <textarea id="in-anti" placeholder="e.g., No orange, no monochrome streetwear quotes, no generic Canva clipart..."></textarea>
-    </div>
-
-    <button id="lock-btn" type="button" class="lock-btn">LOCK ART DIRECTION &amp; SAVE &rarr;</button>
-    <div id="locked-banner" class="locked-banner" hidden></div>
-  </aside>
-</main>
-
-<script${nonce ? ` nonce="${nonce}"` : ""}>
-const PROPOSALS = ${safeDataJson};
-const LOCK_TOKEN = ${JSON.stringify(String(lockToken))};
-const TYPO_PRESETS = ${JSON.stringify(TYPOGRAPHY_PRESETS).replace(/</g, "\\u003c")};
-const directions = PROPOSALS.directions || [];
-let selectedDir = directions.find((d) => d.recommended) || directions[0];
-
-const state = {
-  directionId: selectedDir.id,
-  directionName: selectedDir.name,
-  // Never invent a brand name: an empty name blocks locking so the user must type their own.
-  // projectTitle is a page heading ("New Brand / Campaign", "X — Existing Brand Absorbed"), never a brand name.
-  brandName: PROPOSALS.brandName || "",
-  handle: PROPOSALS.handle || "",
-  product: PROPOSALS.product || "",
-  // Sample prices are preview filler only; they must not leak into locked brand tokens.
-  price: PROPOSALS.price || "",
-  dmKeyword: PROPOSALS.dmKeyword || "INFO",
-  palette: { ...selectedDir.palette },
-  typographyPreset: selectedDir.typographyPreset || "heritage-editorial",
-  customTypography: selectedDir.customTypography ? { ...selectedDir.customTypography } : null,
-  logo: selectedDir.logo ? { ...selectedDir.logo } : null,
-  absorbedFrom: Array.isArray(selectedDir.absorbedFrom) ? [...selectedDir.absorbedFrom] : [],
-  photoGrade: selectedDir.photoGrade || "full-color",
-  energyDial: selectedDir.energyDial || "commercial",
-  format: selectedDir.format || "3-slide-promo",
-  quoteAccent: Boolean(selectedDir.quoteAccent),
-  showPriceSeal: Boolean(selectedDir.showPriceSeal),
-  visualAnchorPrefix: selectedDir.visualAnchorPrefix || "",
-  customInstructions: "",
-  antiReferences: "",
-};
-
-function escHtml(str) {
-  return String(str ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-function hexLum(hex) {
-  const c = (hex || "#000000").replace("#", "");
-  if (c.length !== 6) return 0;
-  const rgb = [0, 2, 4].map((i) => {
-    const v = parseInt(c.slice(i, i + 2), 16) / 255;
-    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-  });
-  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
-}
-function contrast(a, b) {
-  const l1 = hexLum(a), l2 = hexLum(b);
-  return ((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toFixed(1);
-}
-
-const DIAL_META = {
-  editorial: { label: "Editorial", bpm: 92, cue: "35MM · GALLERY" },
-  hardware: { label: "Hardware", bpm: 120, cue: "85MM · DETENT" },
-  commercial: { label: "Commercial", bpm: 116, cue: "APP · SPRING" },
-  kinetic: { label: "Kinetic", bpm: 128, cue: "HARD CUT · SLAM" },
-  tactile: { label: "Tactile", bpm: 102, cue: "PRINT · STOCK" },
-};
-
-function inferArchetype(dir, idx, usedSet) {
-  const valid = ["editorial", "hardware", "commercial", "kinetic", "tactile"];
-  let pick = valid.includes(dir.energyDial) ? dir.energyDial : "";
-  if (!pick) {
-    const blob = ((dir.name || "") + " " + (dir.rationale || "")).toLowerCase();
-    if (/(board|firmware|hardware|pcb|bench|cnc|synth|relay|machined)/.test(blob)) pick = "hardware";
-    else if (/(control|app|dashboard|screen|saas|sync|cloud|software)/.test(blob)) pick = "commercial";
-    else if (/(loud|dumb|smart|poster|hard cut|kinetic|viral|punch|contrast)/.test(blob)) pick = "kinetic";
-    else if (/(riso|craft|food|warm|paper|artisan|print|cafe|matcha)/.test(blob)) pick = "tactile";
-    else pick = "editorial";
-  }
-  // If multiple cards share the exact same archetype, differentiate visually using keywords or fallback order
-  if (usedSet && usedSet.has(pick)) {
-    const blob = ((dir.name || "") + " " + (dir.rationale || "")).toLowerCase();
-    const hints = [
-      ["hardware", /(board|firmware|hardware|pcb|bench|macro|relay)/],
-      ["commercial", /(app|control|screen|sync|machine|saas|ui)/],
-      ["kinetic", /(loud|poster|hard cut|dumb|smart|vs|scroll-stopper|bold)/],
-      ["tactile", /(paper|print|riso|warm|craft|food|light)/],
-      ["editorial", /(night|shift|film|story|lookbook|calm|documentary)/],
-    ];
-    for (const [cand, re] of hints) {
-      if (!usedSet.has(cand) && re.test(blob)) { pick = cand; break; }
-    }
-    if (usedSet.has(pick)) {
-      pick = valid.find((v) => !usedSet.has(v)) || valid[idx % valid.length];
-    }
-  }
-  if (usedSet) usedSet.add(pick);
-  return pick;
-}
-
-function getCardPolarity(archetype, pal) {
-  const paperLum = hexLum(pal.paper);
-  const inkLum = hexLum(pal.ink);
-  // Tactile / light print cards render on the light canvas; dark brands render on dark canvas
-  const lightCanvas = archetype === "tactile" && paperLum > 0.45 && inkLum < 0.25;
-  const bgColor = lightCanvas ? pal.paper : (paperLum < inkLum ? pal.paper : pal.ink);
-  const fgColor = lightCanvas ? pal.ink : (paperLum < inkLum ? pal.ink : pal.paper);
-  const btnText = hexLum(pal.accent) > 0.42 ? "#0A0A0A" : "#FFFFFF";
-  return { lightCanvas, bgColor, fgColor, btnText };
-}
-
-function buildVisualStage(archetype, pal, fgColor, btnText, opts) {
-  const accent = pal.accent;
-  if (archetype === "editorial") {
-    return (
-      '<div class="stage-editorial" style="--card-accent-soft:' + accent + '44;color:' + fgColor + '">' +
-        '<div class="film-vignette"></div>' +
-        '<span class="crop-mark" style="top:6px;left:6px;border-top:1.5px solid;border-left:1.5px solid;"></span>' +
-        '<span class="crop-mark" style="top:6px;right:6px;border-top:1.5px solid;border-right:1.5px solid;"></span>' +
-        '<span class="crop-mark" style="bottom:6px;left:6px;border-bottom:1.5px solid;border-left:1.5px solid;"></span>' +
-        '<span class="crop-mark" style="bottom:6px;right:6px;border-bottom:1.5px solid;border-right:1.5px solid;"></span>' +
-        '<div class="film-ticks"><span>35MM · F/1.8</span><span>FRAME 01A</span></div>' +
-        '<div style="text-align:center;position:relative;z-index:2;padding:8px 0;">' +
-          '<div style="width:44px;height:1px;background:' + accent + ';margin:0 auto 6px;"></div>' +
-          '<div style="font-family:Instrument Serif,Georgia,serif;font-style:italic;font-size:15px;opacity:0.9;">Gallery Sequence · Atmospheric Hold</div>' +
-        '</div>' +
-        '<div class="film-ticks"><span>ISO 800</span><span>92 BPM</span></div>' +
-      '</div>'
-    );
-  }
-  if (archetype === "hardware") {
-    return (
-      '<div class="stage-hardware" style="color:' + fgColor + '">' +
-        '<svg class="hw-svg" viewBox="0 0 240 84" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<rect x="14" y="10" width="212" height="62" rx="3" stroke="' + fgColor + '" stroke-opacity="0.38" stroke-width="1.2" fill="' + fgColor + '" fill-opacity="0.04"/>' +
-          '<rect x="26" y="20" width="66" height="42" stroke="' + accent + '" stroke-width="1.4" fill="' + accent + '" fill-opacity="0.12"/>' +
-          '<rect x="34" y="28" width="24" height="24" stroke="' + fgColor + '" stroke-opacity="0.55" stroke-width="1"/>' +
-          '<circle cx="74" cy="30" r="4" fill="' + accent + '"/>' +
-          '<circle cx="74" cy="46" r="4" stroke="' + fgColor + '" stroke-opacity="0.45"/>' +
-          '<path d="M92 31H134M92 41H154M92 51H124" stroke="' + fgColor + '" stroke-opacity="0.45" stroke-width="1.2"/>' +
-          '<rect x="158" y="22" width="56" height="38" stroke="' + fgColor + '" stroke-opacity="0.35" stroke-dasharray="3 2"/>' +
-          '<circle cx="172" cy="41" r="7" stroke="' + accent + '" stroke-width="1.5"/>' +
-          '<circle cx="198" cy="41" r="7" stroke="' + fgColor + '" stroke-opacity="0.5" stroke-width="1.2"/>' +
-          '<circle cx="20" cy="16" r="2" fill="' + fgColor + '" fill-opacity="0.4"/><circle cx="220" cy="16" r="2" fill="' + fgColor + '" fill-opacity="0.4"/>' +
-          '<circle cx="20" cy="66" r="2" fill="' + fgColor + '" fill-opacity="0.4"/><circle cx="220" cy="66" r="2" fill="' + fgColor + '" fill-opacity="0.4"/>' +
-        '</svg>' +
-        '<div class="hw-spec-bar"><span>PCB // REV 2.4</span><span style="color:' + accent + '">● 85MM RIM</span><span>120 BPM</span></div>' +
-      '</div>'
-    );
-  }
-  if (archetype === "commercial") {
-    return (
-      '<div class="stage-commercial" style="color:' + fgColor + '">' +
-        '<div class="ui-bar"><span class="ui-dots"><i></i><i></i><i></i></span><span style="color:' + accent + '">● LIVE SYNC</span></div>' +
-        '<div class="ui-metrics">' +
-          '<div class="ui-tile"><small>ACTIVE NODES</small><strong>24 / 24</strong></div>' +
-          '<div class="ui-tile"><small>UPTIME</small><strong style="color:' + accent + '">99.98%</strong></div>' +
-        '</div>' +
-        '<div class="ui-bars">' +
-          '<span style="height:42%;background:' + fgColor + ';opacity:0.25"></span>' +
-          '<span style="height:68%;background:' + fgColor + ';opacity:0.35"></span>' +
-          '<span style="height:55%;background:' + fgColor + ';opacity:0.28"></span>' +
-          '<span style="height:88%;background:' + accent + '"></span>' +
-          '<span style="height:74%;background:' + fgColor + ';opacity:0.35"></span>' +
-          '<span style="height:100%;background:' + accent + '"></span>' +
-        '</div>' +
-      '</div>'
-    );
-  }
-  if (archetype === "kinetic") {
-    // Double backslash: this code lives inside a template literal, so "\s" would be served as "s".
-    const ghostWord = (opts.headline || "BOLD").split(/\\s+/)[0].replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 7) || "DROP";
-    return (
-      '<div class="stage-kinetic" style="color:' + fgColor + '">' +
-        '<div class="kinetic-ghost">' + ghostWord + '</div>' +
-        '<div class="kinetic-slash" style="background:' + accent + ';color:' + btnText + '">128 BPM // HARD CUT</div>' +
-        '<div class="kinetic-ticker">HIGH CONTRAST · ZERO SLOP · BEAT SYNCED · HIGH CONTRAST ·</div>' +
-      '</div>'
-    );
-  }
-  // Tactile / Risograph / Print
-  const monogram = (opts.eyebrow || "PR").replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "01";
-  return (
-    '<div class="stage-tactile" style="color:' + fgColor + '">' +
-      '<div class="tactile-emblem" style="border-color:' + accent + ';color:' + accent + '">' + monogram + '</div>' +
-      '<div style="flex:1;font-family:IBM Plex Mono,monospace;font-size:8.5px;line-height:1.5;opacity:0.85;">' +
-        '<div>UNCOATED STOCK</div>' +
-        '<div style="color:' + accent + ';font-weight:600;">SPOT INK EDITION</div>' +
-        '<div>102 BPM · TACTILE</div>' +
-      '</div>' +
-    '</div>'
-  );
-}
-
-function getPosterBackground(archetype, pal, pol) {
-  if (pol.lightCanvas) {
-    return "linear-gradient(160deg, " + pal.paper + " 0%, " + (pal.surface || pal.paper) + " 100%)";
-  }
-  if (archetype === "kinetic") {
-    return "linear-gradient(155deg, " + pol.bgColor + " 0%, " + pol.bgColor + " 66%, " + pal.accent + "28 100%)";
-  }
-  if (archetype === "hardware") {
-    return "radial-gradient(circle at 82% 18%, " + pal.accent + "24, transparent 48%), linear-gradient(180deg, " + pol.bgColor + " 0%, #07090d 100%)";
-  }
-  if (archetype === "commercial") {
-    return "radial-gradient(circle at 50% 0%, " + pal.accent + "22, transparent 58%), linear-gradient(170deg, #161c24 0%, " + pol.bgColor + " 100%)";
-  }
-  if (archetype === "editorial") {
-    return "radial-gradient(circle at 20% 25%, rgba(255,255,255,0.06), transparent 50%), linear-gradient(180deg, #101318 0%, " + pol.bgColor + " 100%)";
-  }
-  return "linear-gradient(165deg, " + pol.bgColor + " 0%, #2d1815 48%, " + pol.bgColor + " 100%)";
-}
-
-function buildPosterHtml(dir, pal, opts) {
-  const archetype = opts.archetype || "commercial";
-  const pol = getCardPolarity(archetype, pal);
-  const dialInfo = DIAL_META[archetype] || DIAL_META.commercial;
-  // Mirror the film templates: headlines use typography.display, the accent word uses typography.editorial.
-  const preset = TYPO_PRESETS[opts.typographyPreset] || TYPO_PRESETS["heritage-editorial"];
-  const headFont = opts.customTypography?.display || preset.display;
-  const accentFont = opts.customTypography?.editorial || preset.editorial;
-  const accentOnBg = parseFloat(contrast(pal.accent, pol.bgColor)) >= 3.2 ? pal.accent : pol.fgColor;
-  const rawHead = escHtml(opts.headline || dir.sample?.headline || "Headline");
-  const headText = opts.quoteAccent
-    ? rawHead.replace(/(\\S+)$/, '<span style="font-family:' + escHtml(accentFont) + ';font-style:italic;"><span style="color:' + pal.accent + '">&ldquo;</span>$1<span style="color:' + pal.accent + '">&rdquo;</span></span>')
-    : rawHead.replace(/(\\S+)$/, '<span style="font-family:' + escHtml(accentFont) + ';color:' + accentOnBg + '">$1</span>');
-  const seal = opts.showPriceSeal && opts.price
-    ? '<div class="mini-seal" style="background:' + pal.accent + ';color:' + pol.btnText + '">' + escHtml(opts.price) + '</div>'
-    : "";
-  const goldFrame = archetype === "tactile" ? '<div class="mini-frame"></div>' : "";
-  const headClass = "mini-headline" + (archetype === "editorial" ? " is-editorial" : archetype === "kinetic" ? " is-kinetic" : "");
-  const ctaClass = "mini-cta cta-" + archetype;
-  const safeAccentText = parseFloat(contrast(pal.accent, pol.bgColor)) >= 3.2 ? pal.accent : pol.fgColor;
-  const ctaStyle = archetype === "editorial"
-    ? "color:" + safeAccentText + ";border-color:" + safeAccentText
-    : "background:" + pal.accent + ";color:" + pol.btnText + (archetype === "hardware" ? ";border-color:" + pol.fgColor : "");
-
-  const browserBar = opts.previewFormat === "landing-drop-page" || opts.previewFormat === "interactive-brand-app"
-    ? '<div class="preview-browser-bar" style="color:' + pol.fgColor + '"><span>● ● ●</span><span>' + escHtml((opts.eyebrow || "BRAND").toLowerCase().replace(/[^a-z0-9]/g, "")) + '.app</span></div>'
-    : "";
-  const safeZone = opts.previewFormat === "reel-9x16" ? '<div class="preview-safezone"></div>' : "";
-  const timeline = opts.previewFormat === "launch-video-16x9"
-    ? '<div class="preview-timeline" style="color:' + pol.fgColor + '"><span>00:00</span><div class="preview-timeline-track"><div class="preview-timeline-fill" style="background:' + pal.accent + '"></div></div><span>00:18 · ' + dialInfo.bpm + ' BPM</span></div>'
-    : "";
-
-  const visualStage = buildVisualStage(archetype, pal, pol.fgColor, pol.btnText, opts);
-  const compactStage = opts.previewFormat === "launch-video-16x9" ? "" : ('<div class="mini-visual-stage">' + visualStage + '</div>');
-
-  return {
-    bg: getPosterBackground(archetype, pal, pol),
-    html:
-      browserBar +
-      safeZone +
-      goldFrame +
-      seal +
-      '<div class="mini-eyebrow-row" style="color:' + pol.fgColor + '">' +
-        '<span class="mini-eyebrow">' + escHtml(opts.eyebrow || dir.sample?.eyebrow || "DROP 001") + '</span>' +
-        '<span class="mini-dial-tag" style="color:' + safeAccentText + ';border-color:' + safeAccentText + '">' + dialInfo.cue + '</span>' +
-      '</div>' +
-      compactStage +
-      '<div class="mini-copy-block">' +
-        '<h3 class="' + headClass + '" style="font-family:' + escHtml(headFont) + ';color:' + pol.fgColor + '">' + headText + '</h3>' +
-        '<p class="mini-sub" style="color:' + pol.fgColor + '">' + escHtml(opts.subline || dir.sample?.subline || "") + '</p>' +
-        '<span class="' + ctaClass + '" style="' + ctaStyle + '">' + escHtml(dir.sample?.ctaLabel || "SWIPE →") + '</span>' +
-      '</div>' +
-      timeline,
-  };
-}
-
-// Compute distinct visual archetype per card once on load
-const usedArchetypes = new Set();
-const cardArchetypes = directions.map((dir, idx) => inferArchetype(dir, idx, usedArchetypes));
-
-function renderCards() {
-  const grid = document.getElementById("cards-grid");
-  grid.innerHTML = "";
-  directions.forEach((dir, idx) => {
-    const archetype = cardArchetypes[idx];
-    // The pill reports the dial that will actually be locked (authored), not the visual variety archetype.
-    const dialInfo = DIAL_META[dir.energyDial] || DIAL_META[archetype] || DIAL_META.commercial;
-    const card = document.createElement("div");
-    const isSelected = dir.id === state.directionId;
-    card.className = "dir-card" + (isSelected ? " selected" : "");
-    card.setAttribute("role", "radio");
-    card.setAttribute("aria-checked", isSelected ? "true" : "false");
-    card.setAttribute("aria-label", dir.name || "Direction " + (idx + 1));
-    card.tabIndex = isSelected || (!state.directionId && idx === 0) ? 0 : -1;
-    const built = buildPosterHtml(dir, dir.palette, {
-      archetype,
-      typographyPreset: dir.typographyPreset,
-      customTypography: dir.customTypography,
-      quoteAccent: dir.quoteAccent,
-      showPriceSeal: dir.showPriceSeal,
-      price: dir.sample?.priceBadge || state.price,
-      eyebrow: dir.sample?.eyebrow,
-      headline: dir.sample?.headline,
-      subline: dir.sample?.subline,
-    });
-    const gradeFilter = dir.photoGrade === "monochrome-35mm" ? "grayscale(1) contrast(1.12)" : dir.photoGrade === "warm-film" ? "sepia(0.14) saturate(1.1)" : "none";
-    card.innerHTML =
-      '<div class="mini-poster" style="background:' + built.bg + ';filter:' + gradeFilter + '">' +
-        built.html +
-      '</div>' +
-      '<div class="card-meta-top">' +
-        '<span class="card-name">' + escHtml(dir.name) + '</span>' +
-        (dir.recommended ? '<span class="rec-badge">Recommended</span>' : '') +
-      '</div>' +
-      '<p class="card-rationale">' + escHtml(dir.rationale) + '</p>' +
-      '<div class="card-footer-row">' +
-        '<div class="swatch-row">' +
-          '<span class="swatch-chip" style="background:' + dir.palette.paper + '" title="Canvas: ' + dir.palette.paper + '"></span>' +
-          '<span class="swatch-chip" style="background:' + dir.palette.ink + '" title="Ink: ' + dir.palette.ink + '"></span>' +
-          '<span class="swatch-chip" style="background:' + dir.palette.accent + '" title="Accent: ' + dir.palette.accent + '"></span>' +
-        '</div>' +
-        '<div class="meta-pills">' +
-          '<span class="meta-pill">' + dialInfo.label + ' · ' + dialInfo.bpm + ' BPM</span>' +
-        '</div>' +
-      '</div>';
-    card.addEventListener("click", () => selectDirection(dir, archetype));
-    card.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        selectDirection(dir, archetype, true);
-      } else if (["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"].includes(e.key)) {
-        e.preventDefault();
-        const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1;
-        const next = (idx + step + directions.length) % directions.length;
-        selectDirection(directions[next], cardArchetypes[next], true);
-      }
-    });
-    grid.appendChild(card);
-  });
-}
-
-function triggerMotionReplay() {
-  const poster = document.getElementById("live-poster");
-  if (!poster) return;
-  poster.classList.remove("motion-editorial", "motion-hardware", "motion-commercial", "motion-kinetic", "motion-tactile");
-  void poster.offsetWidth;
-  poster.classList.add("motion-" + (state.energyDial || "commercial"));
-}
-
-function renderLivePreview(replay = false) {
-  const poster = document.getElementById("live-poster");
-  const dir = directions.find((d) => d.id === state.directionId) || directions[0];
-  const archetype = state.energyDial || "commercial";
-  const built = buildPosterHtml(dir, state.palette, {
-    archetype,
-    typographyPreset: state.typographyPreset,
-    customTypography: state.customTypography,
-    quoteAccent: state.quoteAccent,
-    showPriceSeal: state.showPriceSeal,
-    price: state.price,
-    eyebrow: state.brandName.toUpperCase(),
-    headline: state.product || dir.sample?.headline,
-    subline: dir.sample?.subline,
-    previewFormat: state.format,
-  });
-
-  poster.className = "mini-poster";
-  if (state.format === "launch-video-16x9") poster.classList.add("aspect-16x9");
-  else if (state.format === "reel-9x16") poster.classList.add("aspect-9x16");
-  else if (state.format === "landing-drop-page" || state.format === "interactive-brand-app") poster.classList.add("aspect-web");
-
-  const gradeFilter = state.photoGrade === "monochrome-35mm" ? "grayscale(1) contrast(1.12)" : state.photoGrade === "warm-film" ? "sepia(0.14) saturate(1.1)" : "none";
-  poster.style.background = built.bg;
-  poster.style.filter = gradeFilter;
-  poster.innerHTML = built.html;
-  if (replay) triggerMotionReplay();
-
-  document.getElementById("hex-paper").textContent = state.palette.paper.toUpperCase();
-  document.getElementById("hex-ink").textContent = state.palette.ink.toUpperCase();
-  document.getElementById("hex-accent").textContent = state.palette.accent.toUpperCase();
-
-  const sugs = [];
-  const cRatio = parseFloat(contrast(state.palette.paper, state.palette.ink));
-  if (cRatio < 4.5) {
-    sugs.push('<li class="sug-warn">Low Canvas/Ink contrast (' + cRatio + ':1). Darken Ink or lighten Canvas above 4.5:1 for mobile readability.</li>');
-  } else {
-    sugs.push('<li class="sug-ok">Strong Canvas/Ink readability (' + cRatio + ':1 WCAG AA+ pass).</li>');
-  }
-
-  if (state.price && !state.showPriceSeal) {
-    sugs.push('<li>You entered a price (' + escHtml(state.price) + ') — enabling the bold Price Seal on Slide 1 boosts scroll-stop conversion.</li>');
-  }
-  if (state.format === "3-slide-promo") {
-    sugs.push('<li>3-Slide Promo Arc: Slide 1 Craving Hero + Price → Slide 2 Menu/Offer → Slide 3 How to Order (' + escHtml(state.dmKeyword) + ').</li>');
-  } else if (state.format === "5-7-slide-carousel") {
-    sugs.push('<li>Editorial Carousel Arc: Cover Hook → 3–5 Focused Plates (1 hero idea per slide) → Clean Monogram CTA.</li>');
-  } else if (state.format === "reel-9x16") {
-    sugs.push('<li>9:16 TikTok/Reel Spec: Keep key text inside safe zones (away from top/bottom UI) with fast 2–3s visual cuts.</li>');
-  } else if (state.format === "launch-video-16x9") {
-    sugs.push('<li>16:9 Launch Video Arc: 3s Visual Hook → Problem Tension → Live Product Reveal → Proof → Brand End Card.</li>');
-  } else if (state.format === "landing-drop-page") {
-    sugs.push('<li>Drop Page Spec: Mobile-first 390x844 above-the-fold CTA + Netlify Forms email/order capture using these exact CSS tokens.</li>');
-  } else if (state.format === "interactive-brand-app") {
-    sugs.push('<li>Brand App Spec: Map these exact palette &amp; font tokens into CSS variables so the interactive app matches your social identity 1:1.</li>');
-  } else if (state.format === "full-brand-launch") {
-    sugs.push('<li>Full Launch Spec: One Brand Project File powers your Carousel + 9:16 Reel + Mobile Drop Page + DM Automation together.</li>');
-  }
-  document.getElementById("suggestions-list").innerHTML = sugs.join("");
-}
-
-function syncInputs() {
-  document.getElementById("in-brand").value = state.brandName;
-  document.getElementById("in-handle").value = state.handle;
-  document.getElementById("in-product").value = state.product;
-  document.getElementById("in-price").value = state.price;
-  document.getElementById("in-keyword").value = state.dmKeyword;
-  document.getElementById("col-paper").value = state.palette.paper;
-  document.getElementById("col-ink").value = state.palette.ink;
-  document.getElementById("col-accent").value = state.palette.accent;
-  document.getElementById("in-typo").value = state.typographyPreset;
-  document.getElementById("in-grade").value = state.photoGrade;
-  document.getElementById("in-energy").value = state.energyDial;
-  document.getElementById("in-format").value = state.format;
-  document.getElementById("chk-price").checked = state.showPriceSeal;
-  document.getElementById("chk-quotes").checked = state.quoteAccent;
-}
-
-function selectDirection(dir, resolvedArchetype, keepFocus = false) {
-  state.directionId = dir.id;
-  state.directionName = dir.name;
-  state.palette = { ...dir.palette };
-  state.typographyPreset = dir.typographyPreset;
-  state.customTypography = dir.customTypography ? { ...dir.customTypography } : null;
-  state.logo = dir.logo ? { ...dir.logo } : null;
-  state.absorbedFrom = Array.isArray(dir.absorbedFrom) ? [...dir.absorbedFrom] : [];
-  state.photoGrade = dir.photoGrade;
-  // The authored dial wins; the inferred archetype only fills in when the direction has none.
-  state.energyDial = dir.energyDial || resolvedArchetype || "commercial";
-  state.format = dir.format;
-  state.quoteAccent = Boolean(dir.quoteAccent);
-  state.showPriceSeal = Boolean(dir.showPriceSeal);
-  state.visualAnchorPrefix = dir.visualAnchorPrefix || "";
-  syncInputs();
-  renderCards();
-  renderLivePreview(true);
-  if (keepFocus) {
-    const cards = document.querySelectorAll("#cards-grid .dir-card");
-    const i = directions.indexOf(dir);
-    if (cards[i]) cards[i].focus();
-  }
-}
-
-document.getElementById("replay-motion-btn").addEventListener("click", () => triggerMotionReplay());
-document.getElementById("in-brand").addEventListener("input", (e) => { state.brandName = e.target.value; e.target.removeAttribute("aria-invalid"); renderLivePreview(); });
-document.getElementById("in-handle").addEventListener("input", (e) => { state.handle = e.target.value.trim(); });
-document.getElementById("in-product").addEventListener("input", (e) => { state.product = e.target.value; renderLivePreview(); });
-document.getElementById("in-price").addEventListener("input", (e) => { state.price = e.target.value; renderLivePreview(); });
-document.getElementById("in-keyword").addEventListener("input", (e) => { state.dmKeyword = e.target.value.toUpperCase(); renderLivePreview(); });
-document.getElementById("col-paper").addEventListener("input", (e) => { state.palette.paper = e.target.value; renderLivePreview(); });
-document.getElementById("col-ink").addEventListener("input", (e) => { state.palette.ink = e.target.value; renderLivePreview(); });
-document.getElementById("col-accent").addEventListener("input", (e) => { state.palette.accent = e.target.value; renderLivePreview(); });
-document.getElementById("in-typo").addEventListener("change", (e) => { state.typographyPreset = e.target.value; state.customTypography = null; renderLivePreview(); });
-document.getElementById("in-grade").addEventListener("change", (e) => { state.photoGrade = e.target.value; renderLivePreview(); });
-document.getElementById("in-energy").addEventListener("change", (e) => { state.energyDial = e.target.value; renderLivePreview(true); });
-document.getElementById("in-format").addEventListener("change", (e) => { state.format = e.target.value; renderLivePreview(); });
-document.getElementById("chk-price").addEventListener("change", (e) => { state.showPriceSeal = e.target.checked; renderLivePreview(); });
-document.getElementById("chk-quotes").addEventListener("change", (e) => { state.quoteAccent = e.target.checked; renderLivePreview(); });
-document.getElementById("in-notes").addEventListener("input", (e) => { state.customInstructions = e.target.value; });
-document.getElementById("in-anti").addEventListener("input", (e) => { state.antiReferences = e.target.value; });
-
-document.getElementById("lock-btn").addEventListener("click", async () => {
-  const btn = document.getElementById("lock-btn");
-  const banner = document.getElementById("locked-banner");
-  if (!String(state.brandName || "").trim()) {
-    const input = document.getElementById("in-brand");
-    input.setAttribute("aria-invalid", "true");
-    input.focus();
-    alert("Enter your brand name before locking.");
-    return;
-  }
-  btn.disabled = true;
-  btn.textContent = "SAVING ART DIRECTION...";
-  try {
-    const res = await fetch("/api/lock", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-Studio-Token": LOCK_TOKEN },
-      body: JSON.stringify(state),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Save failed");
-    btn.hidden = true;
-    banner.hidden = false;
-    banner.innerHTML =
-      "<strong>ART DIRECTION LOCKED ✓</strong><br/>Saved <code>brand.tokens.json</code>, <code>BRAND.md</code>, and <code>art-direction-selection.json</code>.<br/>You can close this tab — your agent has everything it needs to build your campaign.";
-  } catch (err) {
-    btn.disabled = false;
-    btn.textContent = "LOCK ART DIRECTION & SAVE ->";
-    alert("Could not save selection: " + err.message);
-  }
-});
-
-const initialIdx = directions.indexOf(selectedDir);
-if (initialIdx >= 0 && !selectedDir.energyDial && cardArchetypes[initialIdx]) {
-  state.energyDial = cardArchetypes[initialIdx];
-}
-syncInputs();
-renderCards();
-renderLivePreview();
 </script>
 </body>
 </html>`;
@@ -2540,6 +1156,30 @@ export const PREVIEW_CSP = [
 function sendNotFound(res) {
   res.writeHead(404, { "Content-Type": "text/plain" });
   res.end("Not found");
+}
+
+const FONT_FILES = new Set(PICKER_FONTS.map((f) => f[3]));
+
+/** Serve one of the bundled picker fonts. Unknown names and missing files are 404 (the page falls back to system fonts). */
+function serveFont(req, res, name) {
+  if (!FONT_FILES.has(name)) {
+    sendNotFound(res);
+    return;
+  }
+  let body;
+  try {
+    body = fs.readFileSync(path.join(FONTS_DIR, name));
+  } catch {
+    sendNotFound(res);
+    return;
+  }
+  res.writeHead(200, {
+    "Content-Type": "font/woff2",
+    "Content-Length": body.length,
+    "Cache-Control": "max-age=3600",
+    "X-Content-Type-Options": "nosniff",
+  });
+  res.end(req.method === "HEAD" ? undefined : body);
 }
 
 function servePreview(req, res, file) {
@@ -2621,9 +1261,12 @@ function safeTokenEqual(a, b) {
  *    a matching Origin when one is sent, and a per-session token embedded in the served page
  *  - strict CSP with a per-response script nonce, so injected markup cannot run script
  */
-export function startPickerServer({ outDir, proposals = DEFAULT_PROPOSALS, proposalsDir = null, port = 4173, onLocked }) {
+export function startPickerServer({ outDir, proposals, proposalsDir = null, port = 4173, onLocked }) {
   // Previews and sounds resolve against the proposals file's folder; without one they are dropped.
   const { proposals: normalized, media, warnings: mediaWarnings } = resolveDirectionMedia(proposals, proposalsDir);
+  if (!normalized.directions.length) {
+    return Promise.reject(new Error(NO_PROPOSALS_MESSAGE));
+  }
   const lockToken = crypto.randomBytes(24).toString("hex");
   let boundPort = port;
 
@@ -2659,8 +1302,8 @@ export function startPickerServer({ outDir, proposals = DEFAULT_PROPOSALS, propo
         "Content-Security-Policy": [
           "default-src 'none'",
           `script-src 'nonce-${nonce}'`,
-          "style-src 'unsafe-inline' https://fonts.googleapis.com",
-          "font-src https://fonts.gstatic.com",
+          "style-src 'unsafe-inline'",
+          "font-src 'self'",
           "img-src data:",
           "connect-src 'self'",
           "frame-src 'self'",
@@ -2671,6 +1314,12 @@ export function startPickerServer({ outDir, proposals = DEFAULT_PROPOSALS, propo
         ].join("; "),
       });
       res.end(renderPickerHtml(normalized, { nonce, lockToken }));
+      return;
+    }
+
+    const fontMatch = /^\/fonts\/([A-Za-z0-9-]+\.woff2)$/.exec(urlPath);
+    if ((req.method === "GET" || req.method === "HEAD") && fontMatch) {
+      serveFont(req, res, fontMatch[1]);
       return;
     }
 
@@ -2803,37 +1452,97 @@ function openBrowser(url) {
   }
 }
 
-export async function runCli(args = process.argv.slice(2)) {
-  const getArg = (flag) => {
-    const idx = args.indexOf(flag);
-    return idx !== -1 && idx + 1 < args.length ? args[idx + 1] : null;
-  };
+export const NO_PROPOSALS_MESSAGE =
+  "studio-picker needs --proposals <file.json>: write 3 or 4 directions made for this business first, each with a preview page (see references/brand-file-schema.md).";
 
-  const outArg = getArg("--out");
-  const outDir = outArg
-    ? path.resolve(process.cwd(), outArg)
-    : path.join(process.cwd(), "content-studio", "brand");
-  const proposalsArg = getArg("--proposals");
-  const portArg = Number(getArg("--port") || 4173);
-  if (!Number.isInteger(portArg) || portArg < 0 || portArg > 65535) {
-    console.error(`--port must be an integer between 0 and 65535 (got "${getArg("--port")}")`);
+export const USAGE = `Usage: node studio-picker.mjs --proposals <file.json> [--out <dir>] [--port 4173] [--no-open]
+
+Shows the directions you wrote for this business, each with its preview, and waits for the user
+to click "Lock this look". The lock writes brand.tokens.json, BRAND.md and
+art-direction-selection.json to --out, prints a line starting "[locked]" and exits.
+
+Options:
+  --proposals <file>  Required. Directions written for this business (see references/brand-file-schema.md).
+                      preview and sound paths resolve against this file's folder.
+  --out <dir>         Where the brand files go. Default: content-studio/brand
+  --port <n>          Port to try first (0 picks a free one). Default: 4173
+  --no-open           Do not open a browser (headless or SSH machines).
+  -h, --help          Show this help.`;
+
+const VALUE_FLAGS = new Set(["--out", "--proposals", "--port"]);
+const BOOL_FLAGS = new Set(["--no-open", "--help", "-h"]);
+
+/** Parse CLI args. Returns { help, error, values, noOpen }. */
+export function parseArgs(args) {
+  const values = {};
+  let noOpen = false;
+  let help = false;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (VALUE_FLAGS.has(arg)) {
+      const v = args[i + 1];
+      if (v === undefined || v.startsWith("--")) return { error: `${arg} needs a value` };
+      values[arg] = v;
+      i++;
+    } else if (BOOL_FLAGS.has(arg)) {
+      if (arg === "--no-open") noOpen = true;
+      else help = true;
+    } else {
+      return { error: `Unknown option: ${arg}` };
+    }
+  }
+  return { help, values, noOpen };
+}
+
+export async function runCli(args = process.argv.slice(2)) {
+  const parsed = parseArgs(args);
+  if (parsed.help) {
+    console.log(USAGE);
+    return;
+  }
+  if (parsed.error) {
+    console.error(parsed.error);
+    console.error(USAGE);
     process.exitCode = 2;
     return;
   }
-  const noOpen = args.includes("--no-open");
+  const { values, noOpen } = parsed;
 
-  let proposals = DEFAULT_PROPOSALS;
-  let proposalsDir = null;
-  if (proposalsArg) {
-    const proposalsPath = path.resolve(process.cwd(), proposalsArg);
-    if (!fs.existsSync(proposalsPath)) {
-      console.error(`Proposals file not found: ${proposalsPath}`);
-      process.exitCode = 2;
-      return;
-    }
-    proposals = readJsonFile(proposalsPath);
-    proposalsDir = path.dirname(proposalsPath);
+  const outDir = values["--out"]
+    ? path.resolve(process.cwd(), values["--out"])
+    : path.join(process.cwd(), "content-studio", "brand");
+  const portArg = Number(values["--port"] ?? 4173);
+  if (!Number.isInteger(portArg) || portArg < 0 || portArg > 65535) {
+    console.error(`--port must be an integer between 0 and 65535 (got "${values["--port"]}")`);
+    process.exitCode = 2;
+    return;
   }
+
+  if (!values["--proposals"]) {
+    console.error(NO_PROPOSALS_MESSAGE);
+    process.exitCode = 2;
+    return;
+  }
+  const proposalsPath = path.resolve(process.cwd(), values["--proposals"]);
+  if (!fs.existsSync(proposalsPath)) {
+    console.error(`Proposals file not found: ${proposalsPath}`);
+    process.exitCode = 2;
+    return;
+  }
+  let proposals;
+  try {
+    proposals = readJsonFile(proposalsPath);
+  } catch (err) {
+    console.error(err.message);
+    process.exitCode = 2;
+    return;
+  }
+  if (!normalizeProposals(proposals).directions.length) {
+    console.error(`No directions in ${proposalsPath}. ${NO_PROPOSALS_MESSAGE}`);
+    process.exitCode = 2;
+    return;
+  }
+  const proposalsDir = path.dirname(proposalsPath);
 
   let running;
   const handleLocked = ({ tokensPath, brandMdPath, selectionPath, backupDir }) => {
@@ -2872,12 +1581,8 @@ export async function runCli(args = process.argv.slice(2)) {
   for (const w of running.mediaWarnings || []) console.log(`(preview skipped) ${w}`);
   console.log(`\nStudio Art-Direction Picker running at: ${running.url}`);
   console.log(`Saving locked selection into: ${outDir}`);
-  const previewMode = (running.previewCount || 0) > 0;
-  console.log(
-    previewMode
-      ? `Showing ${running.previewCount} previews. Waiting for you to click "Lock this look" in the browser...`
-      : `Waiting for you to click "LOCK ART DIRECTION & SAVE" in the browser...`
-  );
+  const count = normalizeProposals(proposals).directions.length;
+  console.log(`Showing ${count} directions (${running.previewCount || 0} with previews). Waiting for "Lock this look" in the browser...`);
 
   if (!noOpen && !openBrowser(running.url)) {
     console.log(`(No display detected: open ${running.url} in a browser on this machine.)`);

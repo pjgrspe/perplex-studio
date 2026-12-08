@@ -1,17 +1,31 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import {
   buildBrandArtifacts,
   computeContrastRatio,
-  DEFAULT_PROPOSALS,
+  NO_PROPOSALS_MESSAGE,
+  parseArgs,
   PREVIEW_CSP,
   renderPickerHtml,
   resolveMediaPath,
   startPickerServer,
 } from "./studio-picker.mjs";
+
+const PICKER = path.join(path.dirname(fileURLToPath(import.meta.url)), "studio-picker.mjs");
+
+/** Directions without previews, like absorb-brand's detected brand. */
+const PLAIN_PROPOSALS = {
+  brandName: "Heel & Sole",
+  directions: [
+    { id: "keep", name: "Keep your current brand", idea: "Exact colours and fonts.", recommended: true, palette: { paper: "#F4EFE6", ink: "#1B1712", accent: "#B4532A" } },
+    { id: "dark", name: "Dark edition", rationale: "Same accent on a dark ground.", palette: { paper: "#111111", ink: "#F5F4F0", accent: "#B4532A" } },
+  ],
+};
 
 test("computeContrastRatio calculates WCAG ratios accurately", () => {
   assert.equal(computeContrastRatio("#FFFFFF", "#000000"), 21);
@@ -54,7 +68,7 @@ test("studio-picker HTTP server serves UI and locks art direction to disk", asyn
   let lockedPayload = null;
   const { server, url, lockToken } = await startPickerServer({
     outDir: tmpDir,
-    proposals: DEFAULT_PROPOSALS,
+    proposals: PLAIN_PROPOSALS,
     port: 0,
     onLocked: (payload) => {
       lockedPayload = payload;
@@ -65,8 +79,8 @@ test("studio-picker HTTP server serves UI and locks art direction to disk", asyn
     const htmlRes = await fetch(url);
     assert.equal(htmlRes.status, 200);
     const html = await htmlRes.text();
-    assert.match(html, /ART-DIRECTION PICKER/);
-    assert.match(html, /LOCK ART DIRECTION/);
+    assert.match(html, /Pick a <em>look<\/em> for Heel &amp; Sole/);
+    assert.match(html, /Lock this look/);
 
     const postRes = await fetch(`${url}/api/lock`, {
       method: "POST",
@@ -108,24 +122,80 @@ test("studio-picker HTTP server serves UI and locks art direction to disk", asyn
   }
 });
 
-test("renderPickerHtml emits valid client JS and 5 distinct visual archetype stages", () => {
-  const html = renderPickerHtml(DEFAULT_PROPOSALS);
-  const scriptMatch = html.match(/<script[^>]*>([\s\S]*?)<\/script>/);
-  assert.ok(scriptMatch, "Expected inline <script> block");
-  // Parse client JS mechanically to catch syntax errors before browser load
-  assert.doesNotThrow(() => new Function(scriptMatch[1]));
+test("picker page: client JS parses, no preset directions, no network fonts, swatch card for directions without a preview", () => {
+  const html = renderPickerHtml(PLAIN_PROPOSALS, { nonce: "n", lockToken: "t" });
+  const script = html.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1];
+  assert.doesNotThrow(() => new Function(script));
+  for (const preset of ["Warm Artisanal", "High-Fashion Monochrome", "Sharp Builder", "Bold Street", "Menu &amp; Order", "Menu & Order", "$12", "price seal", "quotation accent", '"INFO"']) {
+    assert.ok(!html.includes(preset), `preset leftover in page: ${preset}`);
+  }
+  assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/);
+  assert.doesNotMatch(html, /[\u2013\u2014]/, "no em or en dashes in page copy");
+  assert.match(html, /2 directions for Heel &amp; Sole/);
+  assert.match(html, /mock = el\("div", "mock"\)/, "directions without a preview get a swatch card");
+  assert.match(html, /const why = d\.idea \|\| d\.rationale/);
+  assert.match(html, /id="adjust-btn"/);
+  assert.match(html, /id="in-type"/);
+});
 
-  for (const marker of [
-    "stage-editorial",
-    "stage-hardware",
-    "stage-commercial",
-    "stage-kinetic",
-    "stage-tactile",
-    "aspect-16x9",
-    "aspect-9x16",
-    "replay-motion-btn",
-  ]) {
-    assert.ok(html.includes(marker), `Expected picker HTML to include ${marker}`);
+test("picker refuses to start without directions", async () => {
+  await assert.rejects(startPickerServer({ outDir: os.tmpdir(), proposals: { directions: [] }, port: 0 }), /3 or 4 directions/);
+  await assert.rejects(startPickerServer({ outDir: os.tmpdir(), port: 0 }), /3 or 4 directions/);
+});
+
+test("picker serves its bundled fonts from the skill and nothing else", async () => {
+  const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "perplex-picker-fonts-"));
+  const { server, url } = await startPickerServer({ outDir, proposals: PLAIN_PROPOSALS, port: 0 });
+  try {
+    const csp = (await fetch(url)).headers.get("content-security-policy");
+    assert.match(csp, /font-src 'self'/);
+    assert.doesNotMatch(csp, /googleapis|gstatic/);
+    const font = await fetch(`${url}/fonts/Inter-400.woff2`);
+    assert.equal(font.status, 200);
+    assert.equal(font.headers.get("content-type"), "font/woff2");
+    await font.arrayBuffer();
+    assert.equal((await fetch(`${url}/fonts/secret.woff2`)).status, 404);
+    assert.equal((await fetch(`${url}/fonts/..%2F..%2Fpackage.json`)).status, 404);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    fs.rmSync(outDir, { recursive: true, force: true });
+  }
+});
+
+test("studio-picker --help prints usage and exits 0 without serving", () => {
+  for (const flag of ["--help", "-h"]) {
+    const r = spawnSync(process.execPath, [PICKER, flag, "--no-open"], { encoding: "utf8", timeout: 15000 });
+    assert.equal(r.status, 0, `${flag} should exit 0 (stderr: ${r.stderr})`);
+    assert.match(r.stdout, /Usage: node studio-picker\.mjs --proposals/);
+    assert.doesNotMatch(r.stdout, /running at/);
+  }
+});
+
+test("studio-picker without --proposals exits 2 with one clear line and never serves", () => {
+  const r = spawnSync(process.execPath, [PICKER, "--no-open"], { encoding: "utf8", timeout: 15000 });
+  assert.equal(r.status, 2);
+  assert.equal(r.stderr.trim(), NO_PROPOSALS_MESSAGE);
+  assert.match(r.stderr, /3 or 4 directions made for this business/);
+  assert.doesNotMatch(r.stdout, /running at/);
+});
+
+test("studio-picker rejects unknown flags, missing values and empty proposals with exit 2", () => {
+  const bad = spawnSync(process.execPath, [PICKER, "--bogus"], { encoding: "utf8", timeout: 15000 });
+  assert.equal(bad.status, 2);
+  assert.match(bad.stderr, /Unknown option: --bogus/);
+  assert.match(bad.stderr, /Usage:/);
+  assert.match(parseArgs(["--proposals"]).error, /needs a value/);
+  assert.equal(parseArgs(["--proposals", "p.json", "--no-open"]).values["--proposals"], "p.json");
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "perplex-picker-empty-"));
+  try {
+    const file = path.join(dir, "p.json");
+    fs.writeFileSync(file, JSON.stringify({ brandName: "X", directions: [] }));
+    const empty = spawnSync(process.execPath, [PICKER, "--proposals", file, "--no-open"], { encoding: "utf8", timeout: 15000 });
+    assert.equal(empty.status, 2);
+    assert.match(empty.stderr, /No directions in/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 
@@ -203,8 +273,7 @@ test("preview mode: sandboxed iframes, previews served with their own CSP, sound
     const html = await pageRes.text();
     assert.match(html, /Pick a look for Wrenwater/);
     assert.match(html, /Lock this look/);
-    assert.doesNotMatch(html, /ART-DIRECTION PICKER/, "legacy campaign UI must not render in preview mode");
-    assert.doesNotMatch(html, /\u2014/, "no em dashes in preview mode copy");
+    assert.doesNotMatch(html, /\u2014/, "no em dashes in page copy");
     assert.doesNotMatch(html, /secret\.html/);
     // the iframe sandbox allows scripts only: never same-origin, so a preview cannot read the lock token
     assert.match(html, /setAttribute\("sandbox", "allow-scripts"\)/);
@@ -261,17 +330,14 @@ test("preview mode: sandboxed iframes, previews served with their own CSP, sound
   }
 });
 
-test("legacy proposals without previews still render the original picker", async () => {
-  const html = renderPickerHtml(DEFAULT_PROPOSALS);
-  assert.match(html, /ART-DIRECTION PICKER/);
-  assert.doesNotMatch(html, /Pick a look/);
-  // previews that do not resolve fall back to the legacy UI too
+test("previews that do not resolve fall back to swatch cards, not a different picker", async () => {
   const { root, dir, proposals } = makePreviewProject();
   for (const d of proposals.directions) d.preview = "../secret.html";
   const { server, url } = await startPickerServer({ outDir: path.join(root, "brand"), proposals, proposalsDir: dir, port: 0 });
   try {
     const page = await (await fetch(url)).text();
-    assert.match(page, /ART-DIRECTION PICKER/);
+    assert.match(page, /Pick a <em>look<\/em> for Wrenwater/);
+    assert.doesNotMatch(page, /secret\.html/);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     fs.rmSync(root, { recursive: true, force: true });

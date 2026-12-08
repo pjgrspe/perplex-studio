@@ -9,7 +9,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
-  DEFAULT_PROPOSALS,
   TYPOGRAPHY_PRESETS,
   buildBrandArtifacts,
   canOpenBrowser,
@@ -27,6 +26,16 @@ import { NO_FILM_MESSAGE, parseCompositionList, parseSlideArg, planRenders, post
 const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
 const HAS_FFMPEG =spawnSync("ffmpeg", ["-version"]).status === 0 && spawnSync("ffprobe", ["-version"]).status === 0;
 
+/** A small agent-written proposals file (the picker has no built-in directions). */
+const TEST_PROPOSALS = {
+  brandName: "Test Brand",
+  directions: [
+    { id: "a", name: "Direction A", idea: "First.", recommended: true, palette: { paper: "#FFFFFF", ink: "#111111", accent: "#2F5BEA" } },
+    { id: "b", name: "Direction B", idea: "Second.", palette: { paper: "#111111", ink: "#F5F4F0", accent: "#D9480F" } },
+    { id: "c", name: "Direction C", idea: "Third.", palette: { paper: "#F4EFE6", ink: "#1B1712", accent: "#B4532A" } },
+  ],
+};
+
 function tmpDir(prefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
@@ -42,7 +51,7 @@ function writeFixture(root, files) {
 
 async function withPicker(fn) {
   const outDir = tmpDir("perplex-picker-sec-");
-  const running = await startPickerServer({ outDir, proposals: DEFAULT_PROPOSALS, port: 0 });
+  const running = await startPickerServer({ outDir, proposals: TEST_PROPOSALS, port: 0 });
   try {
     await fn({ ...running, outDir });
   } finally {
@@ -152,7 +161,7 @@ test("hostile font stacks from a repo never reach the picker HTML or brand token
     for (const stack of Object.values(report.typography)) {
       assert.ok(!/[<>()=;]/.test(stack), `unsafe font stack survived: ${stack}`);
     }
-    const hostile = structuredClone(DEFAULT_PROPOSALS);
+    const hostile = structuredClone(TEST_PROPOSALS);
     hostile.directions[0].customTypography = { display: '"X"><img src=q onerror=alert(1)>' };
     hostile.directions[0].palette.accent = "red;background:url(https://evil.example)";
     hostile.directions[0].logo = { ink: '"><script>alert(1)</script>' };
@@ -172,7 +181,7 @@ test("hostile font stacks from a repo never reach the picker HTML or brand token
 });
 
 test("legit double-quoted font stacks survive normalization", () => {
-  const p = structuredClone(DEFAULT_PROPOSALS);
+  const p = structuredClone(TEST_PROPOSALS);
   p.directions[0].customTypography = { display: '"Space Grotesk", sans-serif' };
   assert.equal(normalizeProposals(p).directions[0].customTypography.display, '"Space Grotesk", sans-serif');
 });
@@ -216,7 +225,7 @@ test("picker re-lock backs up the previous brand files", async () => {
 // Phase 3: picker correctness
 // ---------------------------------------------------------------------------------------------
 
-function clientScript(proposals = DEFAULT_PROPOSALS) {
+function clientScript(proposals = TEST_PROPOSALS) {
   const html = renderPickerHtml(proposals, { nonce: "n", lockToken: "t" });
   return html.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1];
 }
@@ -224,13 +233,7 @@ function clientScript(proposals = DEFAULT_PROPOSALS) {
 test("picker client script parses and defines every global it references", () => {
   const js = clientScript();
   assert.doesNotThrow(() => new Function(js));
-  assert.match(js, /const TYPO_PRESETS = /, "buildPosterHtml uses TYPO_PRESETS; it must be injected");
-});
-
-test("kinetic ghost word keeps its whitespace regex when served (was /s+/)", () => {
-  const js = clientScript();
-  assert.ok(js.includes(String.raw`.split(/\s+/)`), "regex lost its backslash inside the template literal");
-  assert.ok(!js.includes(".split(/s+/)"));
+  assert.match(js, /const TYPE_OPTIONS = /, "typeOf uses TYPE_OPTIONS; it must be injected");
 });
 
 test("typography presets are actually distinct (each locks different tokens)", () => {
@@ -243,32 +246,31 @@ test("typography presets are actually distinct (each locks different tokens)", (
 });
 
 test("picker never invents a brand name, price or trademark", () => {
-  const js = clientScript({ ...DEFAULT_PROPOSALS, brandName: undefined, price: undefined });
+  const js = clientScript({ ...TEST_PROPOSALS, brandName: undefined, price: undefined });
   assert.ok(!js.includes('"My Brand"'));
-  assert.match(js, /brandName: PROPOSALS\.brandName \|\| "",/, "the projectTitle heading must not become the brand name");
-  assert.ok(!/price: PROPOSALS\.price \|\| selectedDir\.sample/.test(js), "sample price must not seed state.price");
+  assert.match(js, /const brandName = String\(PROPOSALS\.brandName \|\| \(brandInput && brandInput\.value\) \|\| ""\)/);
+  assert.match(js, /price: PROPOSALS\.price \|\| "",/, "price only comes from the proposals file");
+  assert.match(js, /dmKeyword: PROPOSALS\.dmKeyword \|\| "",/, "no invented DM keyword");
   const { tokens } = buildBrandArtifacts({ brandName: "Acme Goods", palette: validSelection.palette });
   assert.equal(tokens.wordmark, "ACME GOODS");
   assert.equal(tokens.handle, "@acmegoods");
   assert.ok(!JSON.stringify(tokens).includes("™"));
-  const html = renderPickerHtml(DEFAULT_PROPOSALS);
+  const html = renderPickerHtml(TEST_PROPOSALS);
   for (const leak of ["₱", "PUTO", "Simbang"]) assert.ok(!html.includes(leak), `regional placeholder leaked: ${leak}`);
 });
 
-test("authored energy dial is what gets locked, not the visual-variety archetype", () => {
+test("authored energy dial is what gets locked", () => {
   const js = clientScript();
-  assert.match(js, /state\.energyDial = dir\.energyDial \|\| resolvedArchetype/);
-  assert.match(js, /!selectedDir\.energyDial && cardArchetypes/);
+  assert.match(js, /energyDial: d\.energyDial \|\| "",/);
 });
 
 test("direction cards are keyboard accessible and motion respects reduced-motion", () => {
-  const html = renderPickerHtml(DEFAULT_PROPOSALS);
+  const html = renderPickerHtml(TEST_PROPOSALS);
   assert.match(html, /role="radiogroup"/);
   assert.match(html, /setAttribute\("role", "radio"\)/);
   assert.match(html, /aria-checked/);
   assert.match(html, /e\.key === "Enter" \|\| e\.key === " "/);
   assert.match(html, /prefers-reduced-motion: reduce/);
-  assert.match(html, /id="in-handle"/);
 });
 
 test("picker does not try to open a browser on headless Linux", () => {
