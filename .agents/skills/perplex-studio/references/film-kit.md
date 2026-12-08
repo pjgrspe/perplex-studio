@@ -58,6 +58,16 @@ Methods that make work look directed, whatever the brief:
 ## Words in the audience's own language
 Write the way the audience talks to each other, not the way a textbook or a translation app writes. In Metro Manila that is usually Taglish: English and Tagalog mixed mid-sentence, short, a little teasing ("Bago ka mag-kape, dito ka muna."). Never write the line in English and translate it: formal or literary words (kadalasan, sinimulan, buong taon, ipaayos) are the giveaway. Use the client's own words from the brief, their signs and their posts first. In the hand-off, list every line that is not in English with a plain English gloss and ask the client to change any that don't sound like them; never call that copy final until they have read it.
 
+## Light
+Default UI lighting (the same soft shadow straight down under every card, a round shine in a corner, stacked border rings, a glow in the middle of the frame) makes real objects look like app components. Light the scene like a photographer:
+- **One light, decided first.** Where it is (low dawn sun from the left, a bare bulb above the cart), its colour, hard or soft. Put it in one constant and derive every shadow and highlight from it.
+- **Shadows in two parts:** a tight dark contact shadow where the object touches the surface, and a cast shadow that falls away from the light, longer and softer the further the object stands off the surface. Tint shadows with the scene's colour, never pure black.
+- **Highlights follow the material.** Gloss gets a reflection band at the light's angle; paper and wood stay matte. No round shine blobs.
+- **Objects show their life:** chips, scratches, fading, rust at the screws, from real texture images used as masks.
+- When the objects are physical and the camera moves around them, build them as textured planes in `<Stage3D>` with a real light, and the shadows come for free.
+
+`studio-film.mjs check` prints `WARN light:` lines for shadows with no direction, two light directions, black shadows and centred glows. Fix them, or tell the user why this film breaks the rule.
+
 ## Make the film
 1. **Idea.** Write one sentence: what is sold, to whom, and the single picture that proves it. If the picture would suit any other brand, find another. A list ("5 reasons", "1/5") is a fallback, not an idea.
    **Length before words.** Set the length first: a Reel is 15 to 30 s. Then write any voiceover to fit it (about 2.5 words a second, with the last line ending before the end card). Never stretch the picture to fit a long script: that is how a 44 s film ends on a 10 s frozen card.

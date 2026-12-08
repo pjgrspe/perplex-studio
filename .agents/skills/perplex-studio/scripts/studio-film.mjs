@@ -19,6 +19,7 @@
  * soundtrack.wav beside it when it changes. A score.mjs wins when a folder has both.
  * Needs: Node 20+, FFmpeg, and Chrome, Chromium or Edge (`start --yes` downloads whichever is missing).
  */
+import { lintDir } from "./light-lint.mjs";
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -182,6 +183,13 @@ export function pickFrames(total, { frames, every }) {
   return Array.from({ length: Math.ceil(total / step) }, (_, i) => Math.round(i * step));
 }
 
+
+function lightWarnings(dir) {
+  const w = lintDir(path.join(dir, "src/films"));
+  for (const l of w) console.log(`WARN light: ${l}`);
+  if (w.length) console.log("WARN light: see film-kit.md \"Light\". Fix these, or tell the user why this film breaks the rule.");
+}
+
 async function check(s, dir, id, opts, out) {
   const { composition, entry } = await s.find(id);
   const frames = pickFrames(composition.durationInFrames, opts);
@@ -194,6 +202,7 @@ async function check(s, dir, id, opts, out) {
   const { shots: sheet } = await s.r.stills({ entry: path.join(dir, "src/studio/contact-sheet.tsx"), comp: "Sheet", frames: [0], props: { shots, cols, w, h }, workers: 1 });
   fs.writeFileSync(out, sheet[0].buffer);
   console.log(`PASS: ${shots.length} frames -> ${out}`);
+  lightWarnings(dir);
 }
 
 /** The film checks on a rendered file. Prints every line; returns false when one failed. */

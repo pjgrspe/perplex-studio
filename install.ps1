@@ -57,6 +57,7 @@ $SkillFiles = @(
     "scripts/studio_voice.py",
     "scripts/visual-critic.mjs",
     "scripts/film-qa.mjs",
+    "scripts/light-lint.mjs",
     "references/design-philosophy.md",
     "references/motion-choreography.md",
     "references/film-kit.md",
