@@ -253,7 +253,7 @@ test("picker never invents a brand name, price or trademark", () => {
   assert.match(js, /dmKeyword: PROPOSALS\.dmKeyword \|\| "",/, "no invented DM keyword");
   const { tokens } = buildBrandArtifacts({ brandName: "Acme Goods", palette: validSelection.palette });
   assert.equal(tokens.wordmark, "ACME GOODS");
-  assert.equal(tokens.handle, "@acmegoods");
+  assert.equal(tokens.handle, "", "no handle is invented from the brand name");
   assert.ok(!JSON.stringify(tokens).includes("™"));
   const html = renderPickerHtml(TEST_PROPOSALS);
   for (const leak of ["₱", "PUTO", "Simbang"]) assert.ok(!html.includes(leak), `regional placeholder leaked: ${leak}`);

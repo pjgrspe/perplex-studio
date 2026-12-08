@@ -69,6 +69,30 @@ function sanitizeTypography(typo) {
   return Object.keys(out).length ? out : null;
 }
 
+/** A tempo between 40 and 220, or undefined. */
+export function sanitizeBpm(v) {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) && n >= 40 && n <= 220 ? n : undefined;
+}
+
+/** "Felt piano, 76 BPM" -> 76. */
+export function bpmFromMusic(music) {
+  const m = /(\d{2,3})\s*bpm/i.exec(String(music || ""));
+  return m ? sanitizeBpm(m[1]) : undefined;
+}
+
+/** First family of a font stack: "'Shrikhand', cursive" -> "Shrikhand". */
+function fontFamilyName(stack) {
+  return String(stack || "").split(",")[0].trim().replace(/^['"]|['"]$/g, "");
+}
+
+function mixHex(a, b, t) {
+  const [ra, ga, ba] = hexToRgb(a);
+  const [rb, gb, bb] = hexToRgb(b);
+  const ch = (x, y) => Math.round(x + (y - x) * t).toString(16).padStart(2, "0");
+  return `#${ch(ra, rb)}${ch(ga, gb)}${ch(ba, bb)}`.toUpperCase();
+}
+
 /**
  * Proposals come from agent-written JSON or from absorb-brand.mjs scanning a repo, so treat them as
  * untrusted data: keep only valid hex colors, plain font stacks, safe logo paths, and known enum values.
@@ -102,6 +126,9 @@ export function normalizeProposals(raw) {
         id: String(d.id || `direction-${idx + 1}`),
         name: String(d.name || `Direction ${idx + 1}`),
         energyDial: VALID_ENERGY_DIALS.includes(d.energyDial) ? d.energyDial : undefined,
+        bpm: sanitizeBpm(d.bpm),
+        motion: shortText(d.motion, 240),
+        photoStyle: shortText(d.photoStyle, 300),
         palette,
         customTypography: customTypography || undefined,
         logo,
@@ -312,11 +339,10 @@ export function writeBrandFiles(outDir, files) {
 }
 
 export function buildBrandArtifacts(selection) {
-  const brandName = String(selection.brandName || "My Studio Brand").trim();
-  // Derive a handle from the brand name rather than shipping a placeholder like "@mybrand".
-  const handleRaw =
-    String(selection.handle || "").trim() || brandName.toLowerCase().replace(/[^a-z0-9_.]/g, "") || "brand";
-  const handle = handleRaw.startsWith("@") ? handleRaw : `@${handleRaw}`;
+  const brandName = String(selection.brandName || "").trim();
+  // Never invent a handle: only the proposals file or the user supplies one.
+  const handleRaw = String(selection.handle || "").trim().replace(/\s+/g, "");
+  const handle = !handleRaw ? "" : handleRaw.startsWith("@") ? handleRaw : `@${handleRaw}`;
   const product = String(selection.product || "").trim();
   const price = String(selection.price || "").trim();
   const dmKeyword = String(selection.dmKeyword || "")
@@ -328,8 +354,9 @@ export function buildBrandArtifacts(selection) {
   const ink = sanitizeHex(selection.palette?.ink, "#0A0A0A");
   const accent = sanitizeHex(selection.palette?.accent, "#C8102E");
   const isDarkCanvas = relativeLuminance(paper) < relativeLuminance(ink);
-  const muted = sanitizeHex(selection.palette?.muted, isDarkCanvas ? "#8E8E98" : "#767672");
-  let surface = sanitizeHex(selection.palette?.surface, isDarkCanvas ? "#141418" : "#FFFFFF");
+  // Missing palette roles are mixed from the brand's own paper and ink, never a fixed studio grey.
+  const muted = sanitizeHex(selection.palette?.muted, mixHex(ink, paper, 0.42));
+  let surface = sanitizeHex(selection.palette?.surface, isDarkCanvas ? mixHex(paper, ink, 0.06) : mixHex(paper, "#FFFFFF", 0.6));
   if (computeContrastRatio(surface, ink) < 4.5) {
     surface = isDarkCanvas ? paper : "#FFFFFF";
   }
@@ -337,30 +364,43 @@ export function buildBrandArtifacts(selection) {
   if (computeContrastRatio(darkSurface, paper) < 4.5) {
     darkSurface = ink;
   }
-  const border = sanitizeHex(selection.palette?.border, isDarkCanvas ? "#26262C" : "#DDD7CE");
-  const darkBorder = sanitizeHex(selection.palette?.darkBorder, isDarkCanvas ? "#26262C" : "#2D2A2E");
+  const border = sanitizeHex(selection.palette?.border, mixHex(paper, ink, 0.14));
+  const darkBorder = sanitizeHex(selection.palette?.darkBorder, mixHex(darkSurface, paper, 0.16));
 
   const typoKey = selection.typographyPreset in TYPOGRAPHY_PRESETS
     ? selection.typographyPreset
     : "heritage-editorial";
   const typo = TYPOGRAPHY_PRESETS[typoKey];
   const customTypo = sanitizeTypography(selection.customTypography);
-  const resolvedTypography = {
-    display: String(customTypo?.display || typo.display),
-    editorial: String(customTypo?.editorial || typo.editorial),
-    sans: String(customTypo?.sans || typo.sans),
-    mono: String(customTypo?.mono || typo.mono),
-  };
+  // A direction's own fonts fill each other's gaps; a preset face is never mixed into them.
+  const resolvedTypography = customTypo
+    ? (() => {
+        const display = customTypo.display || customTypo.sans || customTypo.editorial || customTypo.mono;
+        const sans = customTypo.sans || display;
+        return {
+          display,
+          editorial: customTypo.editorial || display,
+          sans,
+          mono: customTypo.mono || sans,
+        };
+      })()
+    : { display: typo.display, editorial: typo.editorial, sans: typo.sans, mono: typo.mono };
 
   const gradeKey = selection.photoGrade in PHOTO_GRADE_PRESETS
     ? selection.photoGrade
     : "full-color";
   const photoFilter = PHOTO_GRADE_PRESETS[gradeKey].filter;
 
-  const energyKey = selection.energyDial in ENERGY_DIALS
-    ? selection.energyDial
-    : "commercial";
-  const energyInfo = ENERGY_DIALS[energyKey];
+  // Energy, tempo, motion and photo style come from the direction; nothing generic fills a gap.
+  const energyKey = Object.hasOwn(ENERGY_DIALS, selection.energyDial) ? selection.energyDial : "";
+  const energyInfo = energyKey ? ENERGY_DIALS[energyKey] : null;
+  const bpm = sanitizeBpm(selection.bpm) ?? bpmFromMusic(selection.music) ?? energyInfo?.bpm ?? null;
+  const oneLine = (v) => String(v || "").replace(/\s+/g, " ").trim();
+  const motionLine = oneLine(selection.motion) || energyInfo?.motionSummary || "";
+  const photoStyle =
+    oneLine(selection.photoStyle) ||
+    oneLine(selection.visualAnchorPrefix) ||
+    "Real photos of this business, zero text, zero watermarks";
 
   const ghostParts = brandName
     .toUpperCase()
@@ -379,7 +419,7 @@ export function buildBrandArtifacts(selection) {
     aesthetic: String(selection.directionId || "custom-direction"),
     energyDial: energyKey,
     ...(sanitizeLogo(selection.logo) ? { logo: sanitizeLogo(selection.logo) } : {}),
-    ghostLines: ghostParts.length ? ghostParts : ["BRAND", "DROP"],
+    ghostLines: ghostParts,
     palette: {
       paper,
       ink,
@@ -392,7 +432,8 @@ export function buildBrandArtifacts(selection) {
     },
     typography: resolvedTypography,
     motion: {
-      bpm: energyInfo.bpm,
+      bpm,
+      ...(motionLine ? { character: motionLine } : {}),
       fps: 30,
       minSecondsPerWord: 0.3,
     },
@@ -420,16 +461,13 @@ export function buildBrandArtifacts(selection) {
       ],
     },
     visualAnchor: {
-      stylePrefix: String(
-        selection.visualAnchorPrefix ||
-          "Cohesive editorial studio photography matched to brand palette, zero text, zero watermarks"
-      ).trim(),
+      stylePrefix: photoStyle,
       photoFilter,
     },
     funnel: {
-      defaultPsLine: "P.S. check your DM requests",
+      defaultPsLine: dmKeyword ? `P.S. DM "${dmKeyword}"` : "",
       followLeft: brandName.toUpperCase(),
-      followRight: price ? `ONLY ${price}` : "FOLLOW FOR MORE",
+      followRight: price ? `ONLY ${price}` : handle,
     },
   };
 
@@ -438,7 +476,19 @@ export function buildBrandArtifacts(selection) {
   const format = String(selection.format || "custom");
   const absorbedFrom = Array.isArray(selection.absorbedFrom) ? selection.absorbedFrom.filter(Boolean) : [];
   const typoSummary = customTypo
-    ? `Existing Repo Fonts (Display: ${resolvedTypography.display} · Sans: ${resolvedTypography.sans} · Mono: ${resolvedTypography.mono})`
+    ? (() => {
+        const parts = [[resolvedTypography.display, "display"]];
+        if (fontFamilyName(resolvedTypography.editorial) !== fontFamilyName(resolvedTypography.display)) {
+          parts.push([resolvedTypography.editorial, "accent"]);
+        }
+        if (fontFamilyName(resolvedTypography.sans) !== fontFamilyName(resolvedTypography.display)) {
+          parts.push([resolvedTypography.sans, "text"]);
+        }
+        if (fontFamilyName(resolvedTypography.mono) !== fontFamilyName(resolvedTypography.sans)) {
+          parts.push([resolvedTypography.mono, "mono"]);
+        }
+        return parts.map(([stack, role]) => `${fontFamilyName(stack)} (${role})`).join(" + ");
+      })()
     : typo.label;
 
   const brandMarkdown = [
@@ -449,13 +499,15 @@ export function buildBrandArtifacts(selection) {
       : `> Locked via PERPLEX Studio Interactive Art-Direction Picker`,
     "",
     "## Core Offer & Identity",
-    `- **Brand Name:** ${brandName} (${handle})`,
-    `- **Product / Offer:** ${product || "TBD"}${price ? ` (${price})` : ""}`,
+    `- **Brand Name:** ${brandName}`,
+    `- **Handle:** ${handle || "none yet"}`,
+    `- **Product / Offer:** ${product || "not set"}${price ? ` (${price})` : ""}`,
     `- **Chosen Direction:** ${selection.directionName || selection.directionId || "Custom"}`,
     ...(selection.idea ? [`- **Idea:** ${String(selection.idea).trim()}`] : []),
     ...(selection.music ? [`- **Music:** ${String(selection.music).trim()}`] : []),
-    `- **Creative Energy Dial:** \`${energyKey}\`, ${energyInfo.label} (${energyInfo.bpm} BPM)`,
-    `- **Motion & Audio Character:** ${energyInfo.motionSummary}`,
+    `- **Creative Energy Dial:** ${energyKey ? `\`${energyKey}\`, ${energyInfo.label}` : "not set"}`,
+    `- **Tempo:** ${bpm ? `${bpm} BPM` : "not set"}`,
+    `- **Motion:** ${motionLine || "not set"}`,
     `- **Target Format:** \`${format}\``,
     ...(dmKeyword ? [`- **DM Trigger Keyword:** \`${dmKeyword}\``] : []),
     "",
@@ -1099,6 +1151,9 @@ document.getElementById("lock-btn").addEventListener("click", async () => {
     absorbedFrom: Array.isArray(d.absorbedFrom) ? [...d.absorbedFrom] : [],
     photoGrade: d.photoGrade || "",
     energyDial: d.energyDial || "",
+    bpm: d.bpm || null,
+    motion: d.motion || "",
+    photoStyle: d.photoStyle || "",
     format: d.format || PROPOSALS.format || "custom",
     visualAnchorPrefix: d.visualAnchorPrefix || "",
     adjusted: isTweaked(selected),

@@ -63,6 +63,54 @@ test("buildBrandArtifacts outputs valid white-label brand tokens and BRAND.md", 
   assert.match(brandMarkdown, /No orange, no monochrome streetwear quotes/);
 });
 
+test("locking a proposal with only palette + customTypography invents nothing", () => {
+  const { tokens, brandMarkdown } = buildBrandArtifacts({
+    directionId: "stall",
+    directionName: "Market Stall",
+    brandName: "Bibingka Puto Bumbong Since 1987",
+    handle: "",
+    palette: { paper: "#F6EBD9", ink: "#2A1A12", accent: "#C2412D" },
+    typographyPreset: "",
+    customTypography: { display: "'Shrikhand', cursive", sans: "'Karla', sans-serif" },
+  });
+  const all = JSON.stringify(tokens) + brandMarkdown;
+  assert.equal(tokens.handle, "");
+  assert.doesNotMatch(all, /@bibingka/i);
+  assert.match(brandMarkdown, /\*\*Handle:\*\* none yet/);
+  assert.equal(tokens.energyDial, "");
+  assert.equal(tokens.motion.bpm, null);
+  assert.doesNotMatch(all, /commercial/i);
+  assert.match(brandMarkdown, /Creative Energy Dial:\*\* not set/);
+  assert.equal(tokens.typography.mono, "'Karla', sans-serif");
+  assert.equal(tokens.typography.editorial, "'Shrikhand', cursive");
+  assert.doesNotMatch(all, /IBM Plex|Instrument Serif|Existing Repo Fonts/);
+  assert.match(brandMarkdown, /Shrikhand \(display\) \+ Karla \(text\)/);
+  assert.doesNotMatch(all, /editorial studio/i);
+  assert.equal(tokens.visualAnchor.stylePrefix, "Real photos of this business, zero text, zero watermarks");
+  assert.doesNotMatch(all, /FOLLOW FOR MORE|check your DM requests|"BRAND"|"DROP"/);
+  for (const hex of ["#8E8E98", "#767672", "#DDD7CE", "#26262C", "#2D2A2E"]) assert.ok(!all.includes(hex), `stock grey ${hex}`);
+  assert.ok(computeContrastRatio(tokens.palette.surface, tokens.palette.ink) >= 4.5);
+});
+
+test("direction-authored energy, tempo, motion and photo style are what get locked", () => {
+  const { tokens, brandMarkdown } = buildBrandArtifacts({
+    brandName: "Wrenwater",
+    music: "Felt piano, 76 BPM",
+    palette: { paper: "#F4E9D6", ink: "#0D1826", accent: "#F2A65A" },
+    customTypography: { display: "Georgia, serif", sans: "Arial, sans-serif", mono: "Consolas, monospace" },
+    motion: "Slow drift across the water",
+    photoStyle: "Dusk light on the harbour, zero text",
+  });
+  assert.equal(tokens.motion.bpm, 76, "bpm read from the music line");
+  assert.equal(tokens.motion.character, "Slow drift across the water");
+  assert.equal(tokens.visualAnchor.stylePrefix, "Dusk light on the harbour, zero text");
+  assert.equal(tokens.typography.mono, "Consolas, monospace");
+  assert.match(brandMarkdown, /Tempo:\*\* 76 BPM/);
+  const dialed = buildBrandArtifacts({ brandName: "W", energyDial: "tactile", bpm: 88, palette: tokens.palette }).tokens;
+  assert.equal(dialed.energyDial, "tactile");
+  assert.equal(dialed.motion.bpm, 88);
+});
+
 test("studio-picker HTTP server serves UI and locks art direction to disk", async () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "perplex-picker-test-"));
   let lockedPayload = null;

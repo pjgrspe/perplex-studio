@@ -165,7 +165,7 @@ export function auditCampaignVisuals(campaignDir) {
       checks.push(`energyDial=${tokens.energyDial}`);
     }
   } else {
-    warnings.push("brand.tokens.json has no energyDial set (defaults to commercial)");
+    warnings.push("brand.tokens.json has no energyDial set; pacing comes from motion.bpm and the storyboard");
   }
 
   // 2. WCAG Contrast checks. An unparseable color used to make contrastRatio() return null, which

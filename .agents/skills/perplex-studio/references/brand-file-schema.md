@@ -29,6 +29,7 @@ Generic cards don't help anyone choose. For each direction, write a preview page
 - **`previewAspect`**: `9:16` (default, 1080x1920), `4:5` (1080x1350), `1:1` (1080x1080) or `16:9` (1920x1080). Lay the page out at that size; the picker scales it to fit.
 - **`sound`** (optional): a short `.wav` loop of the music for that direction. If the kit is installed (`node "$SKILL/scripts/studio-beat.mjs" status`), write a tiny 8-bar arrangement per direction in its genre and render it: `node "$SKILL/scripts/studio-beat.mjs" render dusk-beat.mjs --out dusk.wav`.
 - **`idea`**: one short sentence, under 15 words. **`music`**: one line naming the genre and instruments.
+- Optional, per direction: **`energyDial`** (`editorial | commercial | kinetic | tactile | hardware`), **`bpm`** (40 to 220), **`motion`** (one line on how it moves), **`photoStyle`** (one line, becomes `visualAnchor.stylePrefix`), and **`customTypography.mono`**. The lock never fills these with a generic preset: no dial stays empty, `bpm` falls back to an "NN BPM" in `music`, `mono` falls back to the direction's `sans`, and BRAND.md says "not set". A top-level **`handle`** is used only if given; none is ever made up from the brand name.
 
 Rules the picker enforces: `preview` and `sound` are paths relative to the proposals file's folder and must stay inside it; previews are `.html` up to 2 MB, sounds are `.wav` up to 8 MB. A file that breaks a rule is skipped with a warning. Previews run sandboxed with no network: put everything inline (CSS, SVG, script, data: images) and use system fonts or data: fonts. Put `brandName`, `product` and `price` at the top level; the page does not ask for them.
 
@@ -96,6 +97,7 @@ Enforced by `validate-campaign.mjs` + `visual-critic.mjs` and read dynamically b
   },
   "motion": {
     "bpm": 116,
+    "character": "Stamp-down reveals, slow holds on the product",
     "fps": 30,
     "minSecondsPerWord": 0.3
   },
@@ -115,13 +117,13 @@ Enforced by `validate-campaign.mjs` + `visual-critic.mjs` and read dynamically b
     ]
   },
   "visualAnchor": {
-    "stylePrefix": "Cohesive editorial studio photography matched to your brand's lighting and surfaces, zero text, zero watermarks",
+    "stylePrefix": "Real photos of this business, zero text, zero watermarks",
     "photoFilter": "none"
   },
   "funnel": {
-    "defaultPsLine": "P.S. check your DM requests",
-    "followLeft": "YOUR BRAND™",
-    "followRight": "FOLLOW FOR MORE"
+    "defaultPsLine": "P.S. DM \"BREAD\"",
+    "followLeft": "YOUR BRAND",
+    "followRight": "ONLY $7"
   }
 }
 ```

@@ -37,7 +37,7 @@ In this order:
 
 **A brand device gets its real material.** When an object carries the film (a plate, a ticket, a bag), draw it as the object: a shaded rim, a contact shadow, the surface it sits on. A round crop of a photo with a thin ring is a template, not a plate. Paper, wood and fabric come from a real texture image or fine noise grain, never a repeating CSS stripe or gradient pattern, which reads as fake up close.
 
-**Never draw the product as vector clip art.** Flat shapes with a gradient and an outline read as cheap, however good the idea. Show the real thing: the client's photo, a `<Stage3D>` render with real materials (leather grain, stitching, light, a contact shadow), or a clearly marked placeholder plus a one-line ask for photos. Illustration is fine only when it is the chosen look and drawn with craft: texture, a light source, a line with weight that varies.
+**Never draw the product, food included.** Vector shapes, canvas painting or CSS, however much shading, grain and light you add, read as fake and cheap. Show the real thing: the client's photo, a `<Stage3D>` render with real materials, or a marked photo placeholder (a framed slot that says what to shoot, e.g. "PHOTO: bibingka on banana leaf, top-down, morning light"), with the layout designed around that photo and a one-line ask for it. Drawing is allowed only when the client picked an illustrated look in the picker.
 
 **Research costs the user's tokens.** Look at 3 or 4 of the client's posts to learn their look; don't download every one.
 
