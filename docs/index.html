@@ -73,10 +73,32 @@ h1 i { font-style: normal; display: inline-block; }
 .now:hover { text-decoration: underline; }
 
 section { padding: clamp(84px, 10vw, 180px) var(--pad); }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn.ghost { background: none; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+.open .btn.ghost { background: none; color: var(--ink, #fff3df); }
+.intro { font-size: clamp(19px, 1.5vw, 25px); line-height: 1.4; max-width: 27em; margin-top: 0.9em; }
+section > .kick { margin-bottom: 1.4em; }
+
+/* the offer */
+.offer h2 { max-width: 8em; }
+.packs-list { list-style: none; padding: 0; margin: clamp(36px, 4vw, 64px) 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 24px); }
+.packs-list li { border: 2px solid var(--black); border-radius: 20px; padding: 26px 28px 28px; display: flex; flex-direction: column; gap: 6px; }
+.packs-list b { font-size: clamp(22px, 1.8vw, 30px); font-weight: 750; letter-spacing: -0.02em; }
+.packs-list span { color: var(--grey); }
+.packs-list em { font-style: normal; font-weight: 800; font-stretch: 112%; font-size: clamp(40px, 4vw, 68px); letter-spacing: -0.04em; line-height: 1; margin-top: auto; padding-top: 26px; }
+.offer .small { color: var(--grey); margin: 22px 0 30px; }
+.work .next { margin-top: clamp(44px, 5vw, 80px); font-size: clamp(19px, 1.5vw, 25px); color: #a5a297; }
+.work .next a { color: var(--paper); font-weight: 650; }
+
+/* who */
+.who { background: #ebe9e1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 7vw, 130px); align-items: end; }
+.who h2 { max-width: 6em; }
+.who-text p { font-size: clamp(19px, 1.5vw, 25px); line-height: 1.45; max-width: 27em; }
+.who-text p + p { margin-top: 1em; color: var(--grey); }
 
 /* how to */
 .how { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 30vw); gap: clamp(40px, 7vw, 130px); align-items: start; }
-.how h2 { grid-column: 1 / -1; }
+.how > .head { grid-column: 1 / -1; }
 .steps { list-style: none; padding: 0; display: grid; min-width: 0; gap: clamp(44px, 4.6vw, 80px); }
 .steps > li { min-width: 0; }
 .steps p { margin-top: 10px; color: var(--grey); max-width: 34em; }
@@ -144,7 +166,9 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   .open { background: var(--bg, #000); transition: background-color 0.45s; }
   .phone { display: inline-flex; }
   .desk { display: none; }
-  .how, .think { grid-template-columns: minmax(0, 1fr); }
+  .how, .think, .who { grid-template-columns: minmax(0, 1fr); }
+  .packs-list { grid-template-columns: minmax(0, 1fr); }
+  .how .send { margin-top: 14px; }
   .cmd { padding-left: 18px; gap: 12px; }
   .cmd code { white-space: normal; overflow-wrap: anywhere; }
   .result { position: static; max-width: 420px; }
@@ -159,16 +183,16 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   <div class="worlds" aria-hidden="true"><canvas></canvas></div>
   <header>
     <a class="logo" href="#" aria-label="PERPLEX Studio"></a>
-    <a class="more" href="#how">How it works</a>
     <a class="more" href="#work">Work</a>
+    <a href="hire/">Hire us</a>
+    <a class="more" href="#how">Free engine</a>
     <a class="more" href="https://github.com/pjgrspe/perplex-studio">GitHub</a>
   </header>
   <div class="say">
     <div class="kick">PERPLEX Design Studio</div>
     <h1 aria-label="World-class design, for everyone."><span aria-hidden="true">World-class</span><span aria-hidden="true">design, for</span><span aria-hidden="true">everyone.</span></h1>
-    <p>Your own design studio inside your AI agent. Films, Reels, ads, posters and websites from one message. Free.</p>
-    <a class="btn desk" href="#how">Get the studio</a>
-    <button class="btn phone send" type="button">Send it to my computer</button>
+    <p>A design studio with its own engine. Launch films, Reels and brands, made in days. Hire us, or use the engine free.</p>
+    <div class="ctas"><a class="btn" href="hire/">Hire the studio</a><a class="btn ghost" href="#how">Use the engine free</a></div>
   </div>
   <div class="dial">
     <a class="what" href="#work"><svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="l" d="M7 2 2 7l5 5M2 7h7"/><path class="r" d="m19 2 5 5-5 5M24 7h-7"/></svg><span>Swipe to see what the studio made</span></a>
@@ -176,28 +200,16 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   </div>
 </div>
 
-<section class="how" id="how">
-  <h2>One message. A finished film.</h2>
-  <ol class="steps">
-    <li>
-      <h3>Add the studio</h3>
-      <p>Paste this in a terminal, in the folder for your project. You need <a href="https://claude.com/claude-code">Claude Code</a> or another AI coding agent, and <a href="https://nodejs.org">Node.js</a>. Films also use <a href="https://ffmpeg.org">FFmpeg</a>; if you don't have it, your agent asks and installs it for you.</p>
-      <div class="cmd"><code>npx skills add pjgrspe/perplex-studio</code><button type="button" id="copy">Copy</button></div>
-    </li>
-    <li>
-      <h3>Say what you need</h3>
-      <p>Type <b>/perplex-studio</b> to your agent, then say what you need in plain words, the way you'd brief a designer. This is a real one:</p>
-      <blockquote><span class="cmd-line">&gt; /perplex-studio film</span>I run Spokewell, a bike repair van in Leeds. I come to your door and fix your bike while you get on with your day. A full service is £45, and you book online at the link in bio. Make me a Reel for Instagram, about 15 seconds, vertical, with music. I have no brand yet and no photos. Make it look like a proper studio did it. You decide everything, I'm busy.</blockquote>
-    </li>
-    <li>
-      <h3>Get it back, finished</h3>
-      <p>The studio finds the idea, designs the brand, builds the set, scores the music and checks its own work. Want a change? Say so.</p>
-    </li>
-  </ol>
-  <div class="result">
-    <video src="gallery/media/spokewell-reel.mp4#t=0.6" poster="gallery/media/spokewell-reel.webp" controls playsinline preload="none"></video>
-    <p>Made from that message, with no photos, in about 40 minutes. We touched up the music afterwards.</p>
-  </div>
+<section class="offer" id="hire">
+  <h2>A launch film in 3&nbsp;days.</h2>
+  <p class="intro">Fixed price, both formats, script and music included. Directed by a person, made on our own engine.</p>
+  <ul class="packs-list">
+    <li><b>Launch film</b><span>15 to 30 s, 9:16 and 16:9</span><em>$250</em></li>
+    <li><b>Reel pack</b><span>3 Reels for your product</span><em>$99</em></li>
+    <li><b>Brand kit</b><span>Look, logo direction, poster and post templates</span><em>$199</em></li>
+  </ul>
+  <p class="small">Founding prices for our first five clients. Two films a week, so slots go in order.</p>
+  <a class="btn" href="hire/">Book a slot</a>
 </section>
 
 <section class="work" id="work">
@@ -220,26 +232,62 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   <div class="row">
     <button class="piece" data-wide style="--r:1.778" data-v="halden-film"><b>Product films</b><span>Halden, a synth</span></button>
   </div>
+  <p class="next">Every brand here is a brief we set ourselves. Yours could be next. <a href="hire/">Hire the studio</a> · <a href="gallery/">Full gallery</a></p>
+</section>
+
+<section class="who" id="who">
+  <h2>Directed by a&nbsp;person.</h2>
+  <div class="who-text">
+    <p><b>Patrick Jason Gorospe</b> started PERPLEX at 16 as a clothing label in Pampanga, with "PERPLEX THE WORLD" on the shirts. It's a design studio now, with its own engine, but the belief hasn't changed: everyone has ideas, and most people never had the time or the tools to show them.</p>
+    <p>Every piece is directed and signed off by a person. The engine does the making, which is why it takes days, not weeks.</p>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="head">
+    <div class="kick">Or make it yourself</div>
+    <h2>One message. A finished film.</h2>
+    <p class="intro">The engine behind the studio is free and open source. Add it to your AI agent and brief it like a designer.</p>
+  </div>
+  <ol class="steps">
+    <li>
+      <h3>Add the studio</h3>
+      <p>Paste this in a terminal, in the folder for your project. You need <a href="https://claude.com/claude-code">Claude Code</a> or another AI coding agent, and <a href="https://nodejs.org">Node.js</a>. Films also use <a href="https://ffmpeg.org">FFmpeg</a>; if you don't have it, your agent asks and installs it for you.</p>
+      <div class="cmd"><code>npx skills add pjgrspe/perplex-studio</code><button type="button" id="copy">Copy</button></div>
+      <button class="btn phone send" type="button">Send it to my computer</button>
+    </li>
+    <li>
+      <h3>Say what you need</h3>
+      <p>Type <b>/perplex-studio</b> to your agent, then say what you need in plain words, the way you'd brief a designer. This is a real one:</p>
+      <blockquote><span class="cmd-line">&gt; /perplex-studio film</span>I run Spokewell, a bike repair van in Leeds. I come to your door and fix your bike while you get on with your day. A full service is £45, and you book online at the link in bio. Make me a Reel for Instagram, about 15 seconds, vertical, with music. I have no brand yet and no photos. Make it look like a proper studio did it. You decide everything, I'm busy.</blockquote>
+    </li>
+    <li>
+      <h3>Get it back, finished</h3>
+      <p>The studio finds the idea, designs the brand, builds the set, scores the music and checks its own work. Want a change? Say so.</p>
+    </li>
+  </ol>
+  <div class="result">
+    <video src="gallery/media/spokewell-reel.mp4#t=0.6" poster="gallery/media/spokewell-reel.webp" controls playsinline preload="none"></video>
+    <p>Made from that message, with no photos, in about 40 minutes. We touched up the music afterwards.</p>
+  </div>
 </section>
 
 <section class="think">
-  <h2>You have the taste.<br>Now you have<br>the studio.</h2>
-  <div><h3>You already have the idea</h3><p>A business, a side project, a thing you love. Most people have one. What they're missing is the time and the tools to show it properly. That's what the studio is for.</p></div>
+  <h2>You have the product.<br>We have the studio.</h2>
   <div><h3>Presentation is the whole game</h3><p>The same idea can look homemade or world-class. What changes is how it's shown: the brand, the film, the posts, the site. That's the part the studio does for you.</p></div>
   <div><h3>Made for you, not from a template</h3><p>A ticket that folds into a kite. A lamp you light by lifting. If an idea would suit any other brand just as well, the studio throws it out.</p></div>
-  <div><h3>It checks its own work</h3><p>Every mistake we've caught becomes a rule the studio checks before you see anything. There are <a href="https://github.com/pjgrspe/perplex-studio/blob/main/.agents/skills/perplex-studio/references/lessons.md">54 so far</a>, and you can read them all.</p></div>
+  <div><h3>Taste, written down</h3><p>Every mistake we catch becomes a rule the engine checks next time. There are <a href="https://github.com/pjgrspe/perplex-studio/blob/main/.agents/skills/perplex-studio/references/lessons.md">54 so far</a>, and you can read them all.</p></div>
 </section>
 
 <section class="last" id="start">
-  <h2>Your studio is ready.</h2>
-  <p>It's free, and it's yours to keep.</p>
-  <a class="btn desk" href="#how">Get the studio</a>
-  <button class="btn phone send" type="button">Send it to my computer</button>
-  <p class="packs ask" hidden>Ready-made packs for restaurants, launches and more are coming. Want to hear first?</p>
+  <h2>Let's make yours.</h2>
+  <p>A launch film in 3 days, from $250. Or the engine behind it, free.</p>
+  <div class="ctas"><a class="btn" href="hire/">Hire the studio</a><a class="btn ghost" href="#how">Use the engine free</a></div>
+  <p class="packs ask" hidden>New work and the next free slots, about once a month.</p>
   <form class="packs" hidden>
     <label for="email" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Email</label>
     <input id="email" name="email" type="email" required placeholder="you@example.com" autocomplete="email">
-    <button class="btn">Tell me first</button>
+    <button class="btn">Keep me posted</button>
   </form>
   <p class="status" role="status"></p>
 </section>
