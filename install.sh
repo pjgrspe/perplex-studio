@@ -134,18 +134,10 @@ install_skill_to_dir() {
     "templates/film/public/fonts/InterTight-700.woff2" \
     "templates/film/src/index.ts" \
     "templates/film/src/Root.tsx" \
-    "templates/film/src/studio/BroadcastTrailer16x9.tsx" \
     "templates/film/src/studio/contact-sheet.tsx" \
-    "templates/film/src/studio/EditorialChrome.tsx" \
     "templates/film/src/studio/fonts.tsx" \
-    "templates/film/src/studio/FoodPromoTemplates.tsx" \
     "templates/film/src/studio/motion.tsx" \
-    "templates/film/src/studio/ProofWidgets.tsx" \
-    "templates/film/src/studio/ShowcaseStyleTemplates.tsx" \
-    "templates/film/src/studio/SlideRenderer.tsx" \
     "templates/film/src/studio/Stage3D.tsx" \
-    "templates/film/src/studio/StudioCompositions.tsx" \
-    "templates/film/src/studio/types.ts" \
     "templates/threejs-studio/index.html" \
     "templates/threejs-studio/glass-bottle.html" \
     "templates/threejs-studio/vendor/three.js" \
@@ -197,17 +189,9 @@ if [[ "$SCOPE" == "project" ]]; then
       "film/src/index.ts" \
       "film/src/Root.tsx" \
       "film/src/studio/fonts.tsx" \
-      "film/src/studio/types.ts" \
       "film/src/studio/motion.tsx" \
       "film/src/studio/Stage3D.tsx" \
-      "film/src/studio/contact-sheet.tsx" \
-      "film/src/studio/EditorialChrome.tsx" \
-      "film/src/studio/FoodPromoTemplates.tsx" \
-      "film/src/studio/ShowcaseStyleTemplates.tsx" \
-      "film/src/studio/BroadcastTrailer16x9.tsx" \
-      "film/src/studio/ProofWidgets.tsx" \
-      "film/src/studio/SlideRenderer.tsx" \
-      "film/src/studio/StudioCompositions.tsx"; do
+      "film/src/studio/contact-sheet.tsx"; do
       install_file "$rel" "$TARGET_DIR/$rel" "$FORCE_FILM"
     done
   fi
@@ -222,7 +206,7 @@ if [[ "$SCOPE" == "project" ]]; then
       echo "  Existing film/ files were preserved. Pass --force-film to overwrite them with the latest starter."
     fi
   else
-    echo "  Tip: pass --with-film to also install the film starter templates (the film/ folder; rendered by PERPLEX Render)."
+    echo "  Tip: pass --with-film to also install the film kit (the film/ folder; rendered by PERPLEX Render)."
   fi
 else
   install_skill_to_dir "$HOME/.gemini/config/skills/$SKILL_NAME"

@@ -75,7 +75,7 @@ node "$SKILL/scripts/studio-beat.mjs" check  score.mjs        # bar grid and pit
 node "$SKILL/scripts/studio-beat.mjs" render score.mjs --out 04_assets/soundtrack.wav --energy-out 04_assets/audio-energy.json
 ```
 
-Start from `$SKILL/templates/beat/example-trap.mjs` (the PERPLEX launch Reel's score). An arrangement is an ES module, so write loops for bars. Tuned samples take `note: "A4"` and the engine works out the shift from each recording's pitch. Then:
+Choose the genre, tempo and instruments from the brand and the film before writing a note. `$SKILL/templates/beat/example-trap.mjs` shows the file format only: never reuse its trap drums, tempo or structure unless the brand is trap. An arrangement is an ES module, so write loops for bars. Tuned samples take `note: "A4"` and the engine works out the shift from each recording's pitch. Then:
 - **Pick the genre from the brand**, not by habit. Trap or soul chops suit hype; a felt piano and cello suit a warm house; bells and music box suit something playful.
 - **Declare `sections`** and keep them on bar lines; `check` fails anything mid-bar.
 - **Stay in range.** `check` fails anything pitched more than 19 semitones up and any voice above +9.

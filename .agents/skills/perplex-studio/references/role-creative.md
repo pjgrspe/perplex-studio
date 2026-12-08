@@ -13,24 +13,14 @@ Design a cohesive, **niche-authentic** slide-by-slide visual system locked to th
    - **Fashion / Editorial Brand Story:** Strong photographic pacing, sculptural display hierarchy, intentional negative space, cohesive lookbook framing.
    - **SaaS / Builder Showcase:** Clear role/step hero titles (`84-92px`) + crisp plain-English takeaway (`30-34px`), real artifact proof, zero wall-of-text jargon.
 2. **One Cohesive Visual World:** Every slide in a campaign MUST belong to the exact same visual shoot and color universe. Never mix clashing art styles or slap fake SVG clip-art stickers on top of real photography.
-3. **Bespoke-in-Code First:** Built-in style packs below are **starting archetypes**, NOT hard cages. When a user's brand calls for a custom layout (e.g., vintage Filipino Christmas poster, skincare bottle grid, minimalist café menu), spec the exact custom template name and visual composition in `02_storyboard.json` so Role 5 (Code Editor) authors it directly as a PERPLEX Render film.
-4. **Header & Contrast Hygiene:** Match header text/logo polarity (`headerDark`) to the brightness behind the top edge of every slide's photo, and avoid duplicate logos on centered-monogram CTA slides.
-
-## Built-In Starter Style Packs (Extend or Author Custom Templates Anytime)
-- **`commerce-promo` (Food, Cafes, Holiday Promos, Local Retail):**
-  - `promo-hero`: Full-bleed appetizing product photo + warm framed border + **prominent price badge (`$12`, `FREE`, etc.)** + festive/seasonal banner + bold inviting headline.
-  - `promo-menu`: Warm clean Menu & Bundles card (dual product photos + itemized single/box pricing + add-ons/ingredients).
-  - `promo-order`: Warm "How to Order" closer (product banner + numbered order steps + hours/delivery info + bold DM/Order CTA bar).
-- **`editorial-lookbook` (Fashion, Streetwear, Agency, Luxury Brands):**
-  - `arthouse-cover`, `arthouse-gallery-plate`, `arthouse-split-editorial`, `arthouse-cinema-bleed`, `arthouse-ink-poster`, `arthouse-monolith`, `arthouse-cta`.
-- **`technical-spec` (Dev Tools & Engineering Breakdowns):**
-  - `cover-hook`, `step-card`, `terminal-proof`, `before-after`, `cta-closer`.
+3. **Every Campaign Gets Its Own Design:** There are no preset layouts. Describe this campaign's idea, each slide's picture and its motion in words, specific to this business (a vintage Filipino Christmas poster, a skincare bottle grid, a café menu chalked on a wall). Role 5 (Code Editor) builds it as the campaign's own film module with the [film kit](./film-kit.md).
+4. **Header & Contrast Hygiene:** Match header text and logo polarity to the brightness behind the top edge of every slide's photo, and avoid duplicate logos on centered-monogram CTA slides.
 
 ## Output Contract: `02_storyboard.json`
 ```json
 {
   "campaignId": "002-slug",
-  "stylePack": "commerce-promo",
+  "idea": "One sentence: what is sold, to whom, and the one picture that proves it.",
   "aspectRatio": "4:5",
   "fps": 30,
   "cardDurationSec": 5,
@@ -38,11 +28,11 @@ Design a cohesive, **niche-authentic** slide-by-slide visual system locked to th
     {
       "index": 1,
       "id": "hero",
-      "template": "promo-hero",
-      "theme": "dark",
       "asset": "cover.jpg",
-      "motionCue": "Gentle 4% warm zoom, price badge spring pop, headline rise"
+      "layout": "Overhead shot of the box on the counter, price written on the lid in the brand's hand.",
+      "motionCue": "The lid lifts in the first half second; steam rises; the price settles last."
     }
   ]
 }
 ```
+`layout` and `motionCue` are plain notes for the editor. Role 5 adds the `film` list (the composition ids) when it builds the module; see [campaign-schema](./campaign-schema.md).

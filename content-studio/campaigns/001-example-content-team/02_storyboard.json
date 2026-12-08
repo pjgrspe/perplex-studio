@@ -1,18 +1,21 @@
 {
   "campaignId": "001-example-content-team",
-  "stylePack": "arthouse-mixed-mediums",
+  "idea": "A content team that lives in a folder: each slide opens one drawer of the same desk and shows the file that role leaves behind.",
   "aspectRatio": "4:5",
   "fps": 30,
   "cardDurationSec": 5,
   "reelFramesPerSlide": 135,
-  "navTabs": ["Strategy", "Direction", "Copy", "Visuals", "Edit"],
+  "film": {
+    "posts": ["ExamplePost1", "ExamplePost2", "ExamplePost3", "ExamplePost4", "ExamplePost5", "ExamplePost6", "ExamplePost7"],
+    "reel": "ExampleReel"
+  },
   "slides": [
-    { "index": 1, "id": "cover", "template": "arthouse-cover", "theme": "dark", "asset": "cover.jpg" },
-    { "index": 2, "id": "strategist", "template": "arthouse-gallery-plate", "theme": "paper", "asset": "step_01.jpg" },
-    { "index": 3, "id": "creative", "template": "arthouse-split-editorial", "theme": "dark", "asset": "step_02.jpg" },
-    { "index": 4, "id": "copywriter", "template": "arthouse-cinema-bleed", "theme": "dark", "asset": "step_03.jpg" },
-    { "index": 5, "id": "visuals", "template": "arthouse-ink-poster", "theme": "paper", "asset": "step_04.jpg" },
-    { "index": 6, "id": "editor", "template": "arthouse-monolith", "theme": "dark", "asset": "step_05.jpg" },
-    { "index": 7, "id": "cta", "template": "arthouse-cta", "theme": "dark", "asset": "cta.jpg" }
+    { "index": 1, "id": "cover", "asset": "cover.jpg", "layout": "Top-down desk on charcoal. Headline set on the folder tab; the drawer slides open in the first half second." },
+    { "index": 2, "id": "strategist", "asset": "step_01.jpg", "layout": "Paper plate of the brief, pinned at one corner. A pencil circles the one angle." },
+    { "index": 3, "id": "creative", "asset": "step_02.jpg", "layout": "Split frame: moodboard photo left, the locked palette swatches right, sliding in from the edge." },
+    { "index": 4, "id": "copywriter", "asset": "step_03.jpg", "layout": "Full-bleed photo; the headline types onto a strip of paper laid across it." },
+    { "index": 5, "id": "visuals", "asset": "step_04.jpg", "layout": "Ink poster on paper; the picture prints in two passes, colour then black." },
+    { "index": 6, "id": "editor", "asset": "step_05.jpg", "layout": "Timeline strip of real frames scrolling under a playhead." },
+    { "index": 7, "id": "cta", "asset": "cta.jpg", "layout": "The drawer closes on the DM keyword written on the folder tab. Keeps a slow drift." }
   ]
 }

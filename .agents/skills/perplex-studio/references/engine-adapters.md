@@ -17,7 +17,7 @@ It probes local binaries and configured env availability (booleans only — neve
   2. Export procedural audio stems from `studio-sfx.mjs` into `<output>/composition/assets/audio/` using relative paths.
   3. Run `npx hyperframes check` as the pre-render browser gate (fix all WCAG contrast & overflow errors; confirm text-check coverage `> 0`).
   4. Render with `npx hyperframes render --quality delivery` and run `visual-critic.mjs bake-poster` to lock Frame 0.
-- **Zero-Install Fallback:** PERPLEX Render (`BroadcastTrailer16x9` / `StudioCompositions`) + `studio-sfx.mjs` + `visual-critic.mjs`.
+- **Zero-Install Fallback:** PERPLEX Render (the campaign's own compositions, built with the film kit) + `studio-sfx.mjs` + `visual-critic.mjs`.
 
 ## 2. Blender Headless CLI / MCP Adapter (`engines.blender.available`)
 - **Best for:** Photorealistic Cycles/Eevee path-traced product shots, glass caustics, metallic hardware hero renders, and 3D turntables.

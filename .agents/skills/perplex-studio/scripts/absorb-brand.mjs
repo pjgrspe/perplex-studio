@@ -745,7 +745,6 @@ export function buildAbsorbedProposals(report) {
         name: "Keep Existing Brand (Detected)",
         recommended: true,
         nicheFit: "existing-brand-preserve",
-        stylePack: isDark ? "technical-spec" : "editorial-lookbook",
         energyDial: report.suggestedEnergyDial,
         rationale: `100% faithful to your existing repo (${report.sources.slice(0, 3).join(", ") || "detected tokens"}). Preserves exact hexes (${pal.paper} / ${pal.ink} / ${pal.accent}) and fonts (${fontSummary}) — zero rebranding. Just confirm your Energy Dial for motion, 3D & audio.`,
         format: "5-7-slide-carousel",
@@ -771,7 +770,6 @@ export function buildAbsorbedProposals(report) {
         name: "Existing Brand + 3% Campaign Polish",
         recommended: false,
         nicheFit: "existing-brand-campaign",
-        stylePack: "technical-spec",
         energyDial: report.suggestedEnergyDial === "editorial" ? "commercial" : "kinetic",
         rationale: `Keeps your exact brand accent (${pal.accent}) and typography (${fontSummary}), while dialing up editorial contrast and kinetic pacing for high-converting launch trailers and social drops.`,
         format: "5-7-slide-carousel",
@@ -801,7 +799,6 @@ export function buildAbsorbedProposals(report) {
         name: isDark ? "Light Print Edition (Inverted)" : "Dark Launch Film Edition (Inverted)",
         recommended: false,
         nicheFit: "existing-brand-inverted",
-        stylePack: isDark ? "editorial-lookbook" : "technical-spec",
         energyDial: isDark ? "editorial" : "hardware",
         rationale: isDark
           ? `Flips your dark-mode repo into an archival light-paper edition for print posters & lookbooks while keeping your exact accent (${pal.accent}) and fonts.`
@@ -861,7 +858,6 @@ export function lockAbsorbedBrand(report, outDir, options = {}) {
     dmKeyword: proposals.dmKeyword,
     directionId: keepDir.id,
     directionName: keepDir.name,
-    stylePack: keepDir.stylePack,
     energyDial,
     format: keepDir.format,
     typographyPreset: keepDir.typographyPreset,

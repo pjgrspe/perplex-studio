@@ -4,7 +4,7 @@
  *
  * Enforces brand & copy quality mechanically before any film render runs:
  *  - Valid brand.tokens.json palette & rules (campaign-local or project brand)
- *  - Valid 01_brief.json, 02_storyboard.json (1+ slides), 03_copy.json, caption.txt
+ *  - Valid 01_brief.json, 02_storyboard.json (1+ slides, optional `film` list), 03_copy.json, caption.txt
  *  - Zero em-dashes / en-dashes (— / –)
  *  - Zero banned AI cliché words
  *  - Strict word budgets per headline & slide body
@@ -16,28 +16,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const VALID_TEMPLATES = new Set([
-  "cover-hook",
-  "step-card",
-  "terminal-proof",
-  "before-after",
-  "cta-closer",
-  "arthouse-cover",
-  "arthouse-gallery-plate",
-  "arthouse-split-editorial",
-  "arthouse-ink-poster",
-  "arthouse-manuscript",
-  "arthouse-cinema-bleed",
-  "arthouse-monolith",
-  "arthouse-cta",
-  "promo-hero",
-  "promo-menu",
-  "promo-order",
-  "riso-poster",
-  "brutalist-poster",
-  "swiss-zine-poster",
-  "launch-video-16x9",
-]);
+/** Composition ids look like React component names: letters, digits, dashes. */
+const COMP_ID_RE = /^[A-Za-z][A-Za-z0-9-]*$/;
 
 const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
 const EM_EN_DASH_RE = /[—–]/;
@@ -92,6 +72,49 @@ function readJson(filePath, errors) {
   }
 }
 
+/**
+ * Shape errors in a storyboard's `film` object: the campaign's own compositions, one per format.
+ * { posts: [id per slide], cards: [id per slide], reel: id, video: id, stillFrame: n | [n per post], entry: path }
+ */
+export function filmSpecErrors(film, slideCount) {
+  const errors = [];
+  const at = "02_storyboard.json: film";
+  if (!film || typeof film !== "object" || Array.isArray(film)) return [`${at} must be an object like { "posts": [...], "reel": "..." }`];
+  if (!["posts", "cards", "reel", "video"].some((k) => film[k] !== undefined)) {
+    errors.push(`${at} must name at least one of posts, cards, reel or video`);
+  }
+  for (const key of ["posts", "cards"]) {
+    if (film[key] === undefined) continue;
+    if (!Array.isArray(film[key])) {
+      errors.push(`${at}.${key} must be a list of composition ids, one per slide`);
+      continue;
+    }
+    if (film[key].length !== slideCount) {
+      errors.push(`${at}.${key} has ${film[key].length} ids but the storyboard has ${slideCount} slides (one id per slide, in slide order)`);
+    }
+    film[key].forEach((id, i) => {
+      if (typeof id !== "string" || !COMP_ID_RE.test(id)) errors.push(`${at}.${key}[${i}] is not a composition id (got ${JSON.stringify(id)})`);
+    });
+  }
+  for (const key of ["reel", "video"]) {
+    if (film[key] !== undefined && (typeof film[key] !== "string" || !COMP_ID_RE.test(film[key]))) {
+      errors.push(`${at}.${key} is not a composition id (got ${JSON.stringify(film[key])})`);
+    }
+  }
+  const frameOk = (n) => Number.isInteger(n) && n >= 0;
+  if (film.stillFrame !== undefined) {
+    const list = Array.isArray(film.stillFrame) ? film.stillFrame : [film.stillFrame];
+    if (!list.every(frameOk)) errors.push(`${at}.stillFrame must be a frame number (0 or more) or a list of them, one per post`);
+    else if (Array.isArray(film.stillFrame) && Array.isArray(film.posts) && film.stillFrame.length !== film.posts.length) {
+      errors.push(`${at}.stillFrame has ${film.stillFrame.length} frames but posts has ${film.posts.length}`);
+    }
+  }
+  if (film.entry !== undefined && (typeof film.entry !== "string" || !film.entry.trim())) {
+    errors.push(`${at}.entry must be a path inside film/, such as "src/index.ts"`);
+  }
+  return errors;
+}
+
 /** BOM-tolerant JSON read (Windows editors / PowerShell 5 write a UTF-8 BOM). Throws a path-qualified error. */
 export function readJsonFile(filePath) {
   const raw = fs.readFileSync(filePath, "utf8");
@@ -114,7 +137,6 @@ function collectStrings(value, prefix = "", out = []) {
         k === "id" ||
         k === "asset" ||
         k === "secondaryAsset" ||
-        k === "template" ||
         k === "theme" ||
         k === "widgetType" ||
         k === "slashedWords"
@@ -196,8 +218,8 @@ export function validateCampaign({ campaignDir, brandTokensPath, strictAssets = 
         if (s.index !== idx + 1) {
           errors.push(`02_storyboard.json: slide at position ${idx} must have index ${idx + 1}`);
         }
-        if (!VALID_TEMPLATES.has(s.template)) {
-          errors.push(`02_storyboard.json: slide "${s.id}" has unknown template "${s.template}"`);
+        if (s.layout !== undefined && typeof s.layout !== "string") {
+          errors.push(`02_storyboard.json: slide "${s.id}" layout must be a short text note`);
         }
         if (storyboardIds.has(s.id)) {
           errors.push(`02_storyboard.json: duplicate slide id "${s.id}"`);
@@ -215,6 +237,7 @@ export function validateCampaign({ campaignDir, brandTokensPath, strictAssets = 
           }
         }
       });
+      if (storyboard.film !== undefined) errors.push(...filmSpecErrors(storyboard.film, storyboard.slides.length));
     }
   }
 

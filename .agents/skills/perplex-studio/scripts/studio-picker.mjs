@@ -179,7 +179,6 @@ export const DEFAULT_PROPOSALS = {
       name: "Warm Artisanal Promo",
       recommended: true,
       nicheFit: "food-commerce",
-      stylePack: "commerce-promo",
       energyDial: "tactile",
       rationale:
         "Warm cream, antique gold framing, bold price badge, and full-color appetizing photography built to convert local food & retail buyers fast.",
@@ -210,7 +209,6 @@ export const DEFAULT_PROPOSALS = {
       name: "High-Fashion Monochrome",
       recommended: false,
       nicheFit: "fashion-streetwear",
-      stylePack: "editorial-lookbook",
       energyDial: "editorial",
       rationale:
         "Stark off-white & obsidian lookbook rhythm, oversized serif/grotesque display titles, surgical single-color accent, and cohesive 35mm B&W photography.",
@@ -241,7 +239,6 @@ export const DEFAULT_PROPOSALS = {
       name: "Sharp Builder / SaaS",
       recommended: false,
       nicheFit: "saas-tech",
-      stylePack: "technical-spec",
       energyDial: "commercial",
       rationale:
         "High-contrast clean typography, crisp cobalt/signal accents, real artifact proof framing, and fast 2-second scroll clarity for tech & creator audiences.",
@@ -272,7 +269,6 @@ export const DEFAULT_PROPOSALS = {
       name: "Bold Street / Gen Z Pop",
       recommended: false,
       nicheFit: "cpg-streetfood",
-      stylePack: "commerce-promo",
       energyDial: "kinetic",
       rationale:
         "Punchy saturated contrast, expressive poster typography, and immediate price/drop energy built for fast TikTok & IG Reels thumb-stops.",
@@ -504,7 +500,6 @@ export function buildBrandArtifacts(selection) {
     handle,
     aesthetic: String(selection.directionId || "custom-direction"),
     energyDial: energyKey,
-    stylePack: String(selection.stylePack || "commerce-promo"),
     ...(sanitizeLogo(selection.logo) ? { logo: sanitizeLogo(selection.logo) } : {}),
     ghostLines: ghostParts.length ? ghostParts : ["BRAND", "DROP"],
     palette: {
@@ -578,7 +573,7 @@ export function buildBrandArtifacts(selection) {
     "## Core Offer & Identity",
     `- **Brand Name:** ${brandName} (${handle})`,
     `- **Product / Offer:** ${product || "TBD"}${price ? ` (${price})` : ""}`,
-    `- **Chosen Direction:** ${selection.directionName || selection.directionId || "Custom"} (\`${tokens.stylePack}\`)`,
+    `- **Chosen Direction:** ${selection.directionName || selection.directionId || "Custom"}`,
     ...(selection.idea ? [`- **Idea:** ${String(selection.idea).trim()}`] : []),
     ...(selection.music ? [`- **Music:** ${String(selection.music).trim()}`] : []),
     `- **Creative Energy Dial:** \`${energyKey}\` — ${energyInfo.label} (${energyInfo.bpm} BPM)`,
@@ -1031,7 +1026,6 @@ document.getElementById("lock-btn").addEventListener("click", async () => {
     directionName: d.name,
     idea: d.idea || "",
     music: d.music || "",
-    stylePack: d.stylePack,
     brandName,
     handle: PROPOSALS.handle || "",
     product: PROPOSALS.product || "",
@@ -2035,7 +2029,6 @@ let selectedDir = directions.find((d) => d.recommended) || directions[0];
 const state = {
   directionId: selectedDir.id,
   directionName: selectedDir.name,
-  stylePack: selectedDir.stylePack,
   // Never invent a brand name: an empty name blocks locking so the user must type their own.
   // projectTitle is a page heading ("New Brand / Campaign", "X — Existing Brand Absorbed"), never a brand name.
   brandName: PROPOSALS.brandName || "",
@@ -2094,11 +2087,11 @@ function inferArchetype(dir, idx, usedSet) {
   const valid = ["editorial", "hardware", "commercial", "kinetic", "tactile"];
   let pick = valid.includes(dir.energyDial) ? dir.energyDial : "";
   if (!pick) {
-    const blob = ((dir.name || "") + " " + (dir.rationale || "") + " " + (dir.stylePack || "")).toLowerCase();
+    const blob = ((dir.name || "") + " " + (dir.rationale || "")).toLowerCase();
     if (/(board|firmware|hardware|pcb|bench|cnc|synth|relay|machined)/.test(blob)) pick = "hardware";
     else if (/(control|app|dashboard|screen|saas|sync|cloud|software)/.test(blob)) pick = "commercial";
     else if (/(loud|dumb|smart|poster|hard cut|kinetic|viral|punch|contrast)/.test(blob)) pick = "kinetic";
-    else if (/(riso|craft|food|warm|paper|artisan|print|cafe|matcha|commerce-promo)/.test(blob)) pick = "tactile";
+    else if (/(riso|craft|food|warm|paper|artisan|print|cafe|matcha)/.test(blob)) pick = "tactile";
     else pick = "editorial";
   }
   // If multiple cards share the exact same archetype, differentiate visually using keywords or fallback order
@@ -2122,11 +2115,11 @@ function inferArchetype(dir, idx, usedSet) {
   return pick;
 }
 
-function getCardPolarity(archetype, pal, stylePack) {
+function getCardPolarity(archetype, pal) {
   const paperLum = hexLum(pal.paper);
   const inkLum = hexLum(pal.ink);
   // Tactile / light print cards render on the light canvas; dark brands render on dark canvas
-  const lightCanvas = (archetype === "tactile" || stylePack === "editorial-lookbook") && paperLum > 0.45 && inkLum < 0.25;
+  const lightCanvas = archetype === "tactile" && paperLum > 0.45 && inkLum < 0.25;
   const bgColor = lightCanvas ? pal.paper : (paperLum < inkLum ? pal.paper : pal.ink);
   const fgColor = lightCanvas ? pal.ink : (paperLum < inkLum ? pal.ink : pal.paper);
   const btnText = hexLum(pal.accent) > 0.42 ? "#0A0A0A" : "#FFFFFF";
@@ -2237,7 +2230,7 @@ function getPosterBackground(archetype, pal, pol) {
 
 function buildPosterHtml(dir, pal, opts) {
   const archetype = opts.archetype || "commercial";
-  const pol = getCardPolarity(archetype, pal, opts.stylePack || dir.stylePack);
+  const pol = getCardPolarity(archetype, pal);
   const dialInfo = DIAL_META[archetype] || DIAL_META.commercial;
   // Mirror the film templates: headlines use typography.display, the accent word uses typography.editorial.
   const preset = TYPO_PRESETS[opts.typographyPreset] || TYPO_PRESETS["heritage-editorial"];
@@ -2311,7 +2304,6 @@ function renderCards() {
     card.tabIndex = isSelected || (!state.directionId && idx === 0) ? 0 : -1;
     const built = buildPosterHtml(dir, dir.palette, {
       archetype,
-      stylePack: dir.stylePack,
       typographyPreset: dir.typographyPreset,
       customTypography: dir.customTypography,
       quoteAccent: dir.quoteAccent,
@@ -2371,7 +2363,6 @@ function renderLivePreview(replay = false) {
   const archetype = state.energyDial || "commercial";
   const built = buildPosterHtml(dir, state.palette, {
     archetype,
-    stylePack: state.stylePack,
     typographyPreset: state.typographyPreset,
     customTypography: state.customTypography,
     quoteAccent: state.quoteAccent,
@@ -2406,12 +2397,6 @@ function renderLivePreview(replay = false) {
     sugs.push('<li class="sug-ok">Strong Canvas/Ink readability (' + cRatio + ':1 WCAG AA+ pass).</li>');
   }
 
-  if (state.stylePack === "commerce-promo" && state.quoteAccent) {
-    sugs.push('<li class="sug-warn">Tip: Turning OFF streetwear quotation accents keeps food &amp; retail promos warmer and less fashion-editorial.</li>');
-  }
-  if (state.stylePack === "commerce-promo" && state.photoGrade === "monochrome-35mm") {
-    sugs.push('<li class="sug-warn">Tip: Food &amp; seasonal products usually convert better in Rich Full Color or Warm Analog Film than B&amp;W.</li>');
-  }
   if (state.price && !state.showPriceSeal) {
     sugs.push('<li>You entered a price (' + escHtml(state.price) + ') — enabling the bold Price Seal on Slide 1 boosts scroll-stop conversion.</li>');
   }
@@ -2453,7 +2438,6 @@ function syncInputs() {
 function selectDirection(dir, resolvedArchetype, keepFocus = false) {
   state.directionId = dir.id;
   state.directionName = dir.name;
-  state.stylePack = dir.stylePack;
   state.palette = { ...dir.palette };
   state.typographyPreset = dir.typographyPreset;
   state.customTypography = dir.customTypography ? { ...dir.customTypography } : null;

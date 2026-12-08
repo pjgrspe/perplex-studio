@@ -13,6 +13,6 @@ edit content-studio/brand/brand.tokens.json
 # 2. Check the campaign copy
 node content-studio/scripts/validate-campaign.mjs content-studio/campaigns/001-example-content-team
 
-# 3. Render PNG slides, MP4 cards, and the 9:16 reel
+# 3. Build the compositions named in 02_storyboard.json film (film kit), then render them
 node content-studio/scripts/render-campaign.mjs content-studio/campaigns/001-example-content-team
 ```

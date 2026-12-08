@@ -30,7 +30,7 @@ description: >-
 | `plan <campaign>` | 2 Creative Director | [role-creative](./references/role-creative.md), [campaign-schema](./references/campaign-schema.md), [lessons](./references/lessons.md) | `02_storyboard.json` |
 | `write <campaign>` | 3 Copywriter | [role-copywriter](./references/role-copywriter.md), [campaign-schema](./references/campaign-schema.md) | `03_copy.json`, `caption.txt` → `validate-campaign.mjs` |
 | `assets <campaign>` | 4 Visual Director | [role-visuals](./references/role-visuals.md), [layout-craft](./references/layout-craft.md), [motion-choreography](./references/motion-choreography.md) (audio) | `04_assets/` (+ `studio-sfx.mjs --out 04_assets/soundtrack.wav`) |
-| `render <campaign>` | 5A Motion & Video | [role-editor](./references/role-editor.md), [motion-choreography](./references/motion-choreography.md), [motion-craft](./references/motion-craft.md), [layout-craft](./references/layout-craft.md) | `render-campaign.mjs` → `05_out/`; then `visual-critic.mjs audit` + `bake-poster` |
+| `render <campaign>` | 5A Motion & Video | [role-editor](./references/role-editor.md), [film-kit](./references/film-kit.md), [motion-choreography](./references/motion-choreography.md), [motion-craft](./references/motion-craft.md), [layout-craft](./references/layout-craft.md) | build the campaign's own compositions in `film/src/films/<slug>/`, list them in storyboard `film`, `render-campaign.mjs` → `05_out/`; then `visual-critic.mjs audit` + `bake-poster` |
 | `film <idea>` | 5A Directed film, Reel, poster or ad | [film-kit](./references/film-kit.md), [motion-craft](./references/motion-craft.md), [layout-craft](./references/layout-craft.md), [lessons](./references/lessons.md) | `studio-film.mjs start`, then `preview`, `check` and `render` (PERPLEX Render, our own engine; every render ends with the film checks) |
 | `3d <target>` | 5C 3D & Spatial | [spatial-3d](./references/spatial-3d.md) | `templates/threejs-studio` (or Blender if `engines` finds it) |
 | `cinema <campaign>` | 5D AI Cinema | [ai-cinema](./references/ai-cinema.md) | `cinema-shots.json` |
@@ -67,12 +67,12 @@ description: >-
 ```text
 brand.tokens.json      # Optional per-campaign override (else content-studio/brand/brand.tokens.json)
 01_brief.json          # Strategist: angle, offer, proofArtifacts[], dmKeyword
-02_storyboard.json     # Creative Director: slides[], fps, cardDurationSec, reelFramesPerSlide, soundtrack
+02_storyboard.json     # Creative Director: idea, slides[] (picture and motion in words); Editor adds film {posts, cards, reel, video}
 03_copy.json           # Copywriter: one entry per storyboard slide id (see campaign-schema.md)
 caption.txt            # Post caption
 audio-cues.json        # Optional studio-sfx.mjs cue sheet
 cinema-shots.json      # Optional AI cinema shot sheet
 04_assets/             # Stills, soundtrack.wav (+ audio-energy.json), 3D renders, clips
-05_out/                # slides/*.png, cards/*.mp4, reel-9x16.mp4, video-16x9/{scene-NN.mp4,launch-16x9.mp4}, poster.jpg
+05_out/                # slides/slide-NN.png, cards/card-NN.mp4, reel-9x16.mp4, launch-16x9.mp4, poster.jpg
 06_funnel/             # dm_reply.md, launch-kit.md, offer_copy.md
 ```

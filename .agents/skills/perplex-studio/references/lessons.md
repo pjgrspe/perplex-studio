@@ -64,3 +64,6 @@ Read this before planning and again before delivering. Each line is a rule learn
 - A clip or picture the film asks for and can't get is an error, never an empty tile. *One frame from every scene that plays a clip shows footage.*
 - Anything the agent must know before its first message (the questions, the music choice, never recommending "you decide") lives in SKILL.md, not in a reference it reads after asking. *The first message's questions match SKILL.md rule 1.*
 - A Reel is composed for 9:16, never the carousel's 4:5 layout stretched; the pieces of a set tell different angles. *No Reel frame has a headline on top, a small picture mid-frame and empty ground below.*
+- A product hand-drawn as flat vector shapes looks cheap even when the idea is good: use the client's photo, a Stage3D render with real materials, or a marked placeholder. *No hero product is built from SVG paths and gradients.*
+- A 1.5 fps contact sheet hides animation bugs: check every transition and action at 6 fps for flicker, pops, props leaving frame and uncaused crop jumps. *A 6 fps strip of each transition was looked at before delivery.*
+- One example score anchors every original score to its genre: pick genre, tempo and instruments from the brand first and read the example for file format only. *The score's genre is named in the plan with a reason from the brand.*

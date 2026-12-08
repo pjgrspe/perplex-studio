@@ -37,6 +37,8 @@ In this order:
 
 **A brand device gets its real material.** When an object carries the film (a plate, a ticket, a bag), draw it as the object: a shaded rim, a contact shadow, the surface it sits on. A round crop of a photo with a thin ring is a template, not a plate.
 
+**Never draw the product as vector clip art.** Flat shapes with a gradient and an outline read as cheap, however good the idea. Show the real thing: the client's photo, a `<Stage3D>` render with real materials (leather grain, stitching, light, a contact shadow), or a clearly marked placeholder plus a one-line ask for photos. Illustration is fine only when it is the chosen look and drawn with craft: texture, a light source, a line with weight that varies.
+
 **Research costs the user's tokens.** Look at 3 or 4 of the client's posts to learn their look; don't download every one.
 
 ## Start from what they need, not from a finished film
@@ -69,7 +71,7 @@ Methods that make work look directed, whatever the brief:
    - Fit each one: `studio-beat.mjs fit <track.mp3> --length <film s> --bpm <the library's BPM> --film-bpm <film's BPM> --out <name>.wav`. It starts the cut on a downbeat with energy from the first second, nudges the tempo up to 8% so the beats land on the film's bar lines, and fades the last 1.6 s. Pass `--bpm` when the library lists it; the measured tempo is a guess on tracks without drums.
    - Put each under the picture (`ffmpeg -i film.mp4 -i <name>.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest pick-<name>.mp4`), run `studio-film.mjs qa` on each, and let the user pick by ear.
    - Write a `music-licence.md` in the delivery folder (title, artist, source page, licence link, credit line, the edit made) and put the credit in every caption that uses it.
-   **An original score** ([motion-choreography](./motion-choreography.md) §4), when they ask for one or no track fits. With the sample kit installed, write `public/films/<name>/score.mjs` (start from `$SKILL/templates/beat/example-trap.mjs`, pick a genre that fits the brand, and run `studio-beat.mjs check` on it). Otherwise write `audio-cues.json` for the built-in synth and run `studio-film.mjs key <name>` so it does not sound like your last film. Either way the kit turns it into `soundtrack.wav` by itself. Play it with `<Audio src={staticFile("films/<name>/soundtrack.wav")} />`.
+   **An original score** ([motion-choreography](./motion-choreography.md) §4), when they ask for one or no track fits. With the sample kit installed, write `public/films/<name>/score.mjs` (pick the genre, tempo and instruments from the brand and the film first; read `$SKILL/templates/beat/example-trap.mjs` only for the file format, never copy its trap pattern; then run `studio-beat.mjs check` on it). Otherwise write `audio-cues.json` for the built-in synth and run `studio-film.mjs key <name>` so it does not sound like your last film. Either way the kit turns it into `soundtrack.wav` by itself. Play it with `<Audio src={staticFile("films/<name>/soundtrack.wav")} />`.
 6. **Check** it, fix it, check again (below).
 7. **Render.** Add `--voice` for a narrated copy when there is a `voiceover.json` beside the score ([engine-adapters](./engine-adapters.md) §4).
 
@@ -82,7 +84,7 @@ node "$SKILL/scripts/studio-film.mjs" still <Id> --frame 240      # full size
 node "$SKILL/scripts/studio-film.mjs" render <Id>                 # heavy 3D: add --concurrency 2; ends with the film checks
 node "$SKILL/scripts/studio-film.mjs" qa out/<Id>.mp4             # the film checks on any video, e.g. a re-cut or a delivered copy
 ```
-Open the sheet and look at it. Then look at one full-size frame per scene, and at every frame of each fast move. Go through [lessons](./lessons.md). Expect two or three rounds: the first version always has text touching something, a label over the picture, or a claim the picture does not support.
+Open the sheet and look at it. Then look at one full-size frame per scene, and at every frame of each fast move. Go through [lessons](./lessons.md). **Check motion in motion, not in a sheet:** pull 6 frames a second across every transition and every action (`ffmpeg -ss <t> -t 2 -vf "fps=6,tile=6x2"`) and look for: a part that flickers or repeats faster than the eye can read it, an object that vanishes or pops between two states, a line or prop leaving the frame by accident, a hard cut to a new crop with no cause on screen, and a frame with no words between scenes. Any one of these reads as a bug. Expect two or three rounds: the first version always has text touching something, a label over the picture, or a claim the picture does not support.
 
 **The film checks** (`film-qa.mjs`, run by every render) measure what a contact sheet hides: the length and any length in the file name, a still opening, empty dark frames, smeared stretches, frozen holds, the end card's length, a quiet first second, the sound dropping out, and an ending louder than the drop. A FAIL means fix and render again; never deliver over one. A WARN is a taste call: change it or tell the user why this film breaks the rule (a teaser that opens in silence: `--skip quiet-start`). The LOOK lines (watermarks, text on a phone, a frame any brand could own) are yours to check by eye.
 

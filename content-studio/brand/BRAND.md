@@ -1,10 +1,10 @@
 # Example Studio — Brand Project File (Demo)
 
-> Fictional demo brand that ships with the repo so `npm run verify` and `npm run render:example` have something real to check and render. It is never installed into user projects (installers leave `content-studio/brand/` empty). Replace it by running `/perplex-studio absorb` or `/perplex-studio init` in your own project.
+> Fictional demo brand that ships with the repo so `npm run verify` has something real to check. It is never installed into user projects (installers leave `content-studio/brand/` empty). Replace it by running `/perplex-studio absorb` or `/perplex-studio init` in your own project.
 
 ## 1. Identity
 - **Brand Name:** Example Studio
-- **Wordmark:** `EXAMPLE STUDIO` (typographic; no logo file, so templates render the wordmark)
+- **Wordmark:** `EXAMPLE STUDIO` (typographic; no logo file)
 - **Handle:** `@examplestudio`
 - **Offer:** A free starter kit that runs a five-role content team from one brand file.
 - **Creative Energy Dial:** `editorial` (92 BPM, calm gallery pacing, 35mm cuts)

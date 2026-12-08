@@ -23,7 +23,6 @@ test("buildBrandArtifacts outputs valid white-label brand tokens and BRAND.md", 
   const { tokens, brandMarkdown, selectionRecord } = buildBrandArtifacts({
     directionId: "warm-artisanal-food",
     directionName: "Warm Artisanal Promo",
-    stylePack: "commerce-promo",
     brandName: "Harbor Bakery",
     handle: "harborbakery",
     product: "Weekend Sourdough Box",
@@ -75,7 +74,6 @@ test("studio-picker HTTP server serves UI and locks art direction to disk", asyn
       body: JSON.stringify({
         directionId: "warm-artisanal-food",
         directionName: "Warm Artisanal Promo",
-        stylePack: "commerce-promo",
         brandName: "Holiday Kakanin",
         product: "Sourdough Box",
         price: "$7",
@@ -103,7 +101,7 @@ test("studio-picker HTTP server serves UI and locks art direction to disk", asyn
       fs.readFileSync(path.join(tmpDir, "brand.tokens.json"), "utf8")
     );
     assert.equal(savedTokens.brandName, "Holiday Kakanin");
-    assert.equal(savedTokens.stylePack, "commerce-promo");
+    assert.ok(!Object.keys(savedTokens).some((k) => /^style/i.test(k)), "brand tokens no longer name a preset style");
   } finally {
     await new Promise((resolve) => server.close(resolve));
     fs.rmSync(tmpDir, { recursive: true, force: true });

@@ -136,7 +136,7 @@ test("install.ps1 project install works into a path with spaces", { skip: !PWSH 
 });
 
 function assertFilmPreservation(runInstall, target) {
-  const tpl = path.join(target, "film", "src", "studio", "SlideRenderer.tsx");
+  const tpl = path.join(target, "film", "src", "studio", "motion.tsx");
   let res = runInstall(["film"]);
   assert.equal(res.status, 0, `install --with-film failed: ${res.stderr}${res.stdout}`);
   fs.appendFileSync(tpl, "\n// MY BESPOKE TEMPLATE\n");

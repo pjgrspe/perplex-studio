@@ -108,7 +108,7 @@ function readJsonIfExists(filePath) {
 }
 
 const DEFAULT_CARD_SEC = 5;
-const DEFAULT_REEL_FRAMES = 110; // keep in sync with render-campaign.mjs
+const DEFAULT_REEL_FRAMES = 110; // reading window per slide in a reel when the storyboard gives none
 const REQUIRED_PALETTE_KEYS = ["paper", "ink", "accent"];
 const OPTIONAL_PALETTE_KEYS = ["surface", "darkSurface", "muted", "line"];
 

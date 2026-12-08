@@ -13,7 +13,7 @@ const BRAND_TOKENS = path.resolve(
   "brand.tokens.json"
 );
 
-function makeTempCampaign({ copyOverride = {}, captionOverride = null } = {}) {
+function makeTempCampaign({ copyOverride = {}, captionOverride = null, storyboardOverride = {} } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "perplex-studio-test-"));
   fs.writeFileSync(
     path.join(dir, "01_brief.json"),
@@ -28,10 +28,12 @@ function makeTempCampaign({ copyOverride = {}, captionOverride = null } = {}) {
     JSON.stringify({
       campaignId: "999-test",
       slides: [
-        { index: 1, id: "cover", template: "cover-hook" },
-        { index: 2, id: "step-1", template: "step-card" },
-        { index: 3, id: "cta", template: "cta-closer" },
+        { index: 1, id: "cover", layout: "Folder tab headline on charcoal" },
+        { index: 2, id: "step-1" },
+        { index: 3, id: "cta" },
       ],
+      film: { posts: ["TestPost1", "TestPost2", "TestPost3"], reel: "TestReel" },
+      ...storyboardOverride,
     })
   );
   const baseCopy = {
@@ -130,7 +132,7 @@ test("passes a 1-slide poster campaign without dmKeyword", () => {
     path.join(dir, "02_storyboard.json"),
     JSON.stringify({
       campaignId: "998-poster",
-      slides: [{ index: 1, id: "poster", template: "riso-poster" }],
+      slides: [{ index: 1, id: "poster" }],
     })
   );
   fs.writeFileSync(
@@ -162,4 +164,25 @@ test("still enforces dmKeyword in caption.txt when declared in 01_brief.json", (
   const res = validateCampaign({ campaignDir: dir, brandTokensPath: BRAND_TOKENS });
   assert.equal(res.ok, false);
   assert.ok(res.errors.some((e) => e.includes('DM trigger keyword "STUDIO"')));
+});
+
+test("film: the campaign's own composition ids are checked for shape", () => {
+  const bad = (film) => validateCampaign({ campaignDir: makeTempCampaign({ storyboardOverride: { film } }), brandTokensPath: BRAND_TOKENS });
+  let res = bad({});
+  assert.equal(res.ok, false);
+  assert.ok(res.errors.some((e) => e.includes("at least one of posts, cards, reel or video")));
+  res = bad({ posts: ["OnlyOne"] });
+  assert.ok(res.errors.some((e) => e.includes("has 1 ids but the storyboard has 3 slides")));
+  res = bad({ reel: "not an id" });
+  assert.ok(res.errors.some((e) => e.includes("film.reel is not a composition id")));
+  res = bad({ posts: ["A", "B", "C"], stillFrame: [1, 2] });
+  assert.ok(res.errors.some((e) => e.includes("stillFrame has 2 frames but posts has 3")));
+  res = bad({ video: "Launch", stillFrame: 40 });
+  assert.equal(res.ok, true, res.errors.join("; "));
+});
+
+test("slides need no template; an unknown old template field is ignored", () => {
+  const dir = makeTempCampaign({ storyboardOverride: { slides: [{ index: 1, id: "cover", template: "anything" }, { index: 2, id: "step-1" }, { index: 3, id: "cta" }] } });
+  const res = validateCampaign({ campaignDir: dir, brandTokensPath: BRAND_TOKENS });
+  assert.equal(res.ok, true, res.errors.join("; "));
 });

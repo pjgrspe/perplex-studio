@@ -22,7 +22,7 @@ import { analyzeRepoBrand, getPositional, lockAbsorbedBrand, parseCssColor } fro
 import { auditCampaignVisuals, bakePosterFrame, checkVerticalSafeZone, slideWordCount } from "./visual-critic.mjs";
 import { probeCommand, probePython } from "./detect-engines.mjs";
 import { CUE_TYPES, composeMotif, encodeStereoWav, lintRisers, mixExternalBgmWithFfmpeg, renderCueSheetToPcm, validateCueSheet } from "./studio-sfx.mjs";
-import { buildConcatList, cardTiming, parseSlideArg, resolveSoundtrack, stageBrandLogos, stillFrameFor } from "./render-campaign.mjs";
+import { NO_FILM_MESSAGE, parseCompositionList, parseSlideArg, planRenders, postStillFrame, resolveSoundtrack, stageBrandLogos, stillFrameFor } from "./render-campaign.mjs";
 
 const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
 const HAS_FFMPEG =spawnSync("ffmpeg", ["-version"]).status === 0 && spawnSync("ffprobe", ["-version"]).status === 0;
@@ -547,14 +547,29 @@ test("C5: brand logos are staged into film/public and the token rewritten (publi
   }
 });
 
-test("cards honor cardDurationSec / durationSec instead of a fixed 150 frames", () => {
-  assert.deepEqual(cardTiming({}, {}), { fps: 30, durationInFrames: 150 });
-  assert.deepEqual(cardTiming({ cardDurationSec: 3 }, {}), { fps: 30, durationInFrames: 90 });
-  assert.deepEqual(cardTiming({ cardDurationSec: 3, fps: 24 }, { durationSec: 7 }), { fps: 24, durationInFrames: 168 });
-  assert.equal(stillFrameFor(90, 125), 89, "the PNG still frame must exist inside a short card");
-  assert.equal(stillFrameFor(150, 125), 125);
+test("render-campaign renders the campaign's own compositions to the standard 05_out names", () => {
+  const film = { posts: ["P1", "P2"], cards: ["C1", "C2"], reel: "R", video: "V" };
+  const outs = (opts) => planRenders(film, opts).jobs.map((j) => `${j.comp}>${j.out}`);
+  assert.deepEqual(outs({}), ["P1>slides/slide-01.png", "P2>slides/slide-02.png", "C1>cards/card-01.mp4", "C2>cards/card-02.mp4", "R>reel-9x16.mp4", "V>launch-16x9.mp4"]);
+  assert.deepEqual(outs({ slide: 2 }), ["P2>slides/slide-02.png", "C2>cards/card-02.mp4"]);
+  assert.deepEqual(outs({ reelOnly: true }), ["R>reel-9x16.mp4"]);
+  assert.deepEqual(outs({ videoOnly: true }), ["V>launch-16x9.mp4"]);
+  assert.match(planRenders({ posts: ["P1"] }, { reelOnly: true }).error, /film has no reel/);
+  assert.match(NO_FILM_MESSAGE, /film-kit\.md/);
+  assert.match(NO_FILM_MESSAGE, /"film": \{ "posts"/);
+  // stills: film.stillFrame (number or per post), else the last frame, always inside the composition
+  assert.equal(postStillFrame({}, 1, 90), 89);
+  assert.equal(postStillFrame({ stillFrame: 40 }, 2, 90), 40);
+  assert.equal(postStillFrame({ stillFrame: [10, 200] }, 2, 90), 89);
+  assert.equal(stillFrameFor(1, 0), 0);
+  // no preset layouts left: the root starts empty and each campaign registers its own compositions
   const root = fs.readFileSync(path.join(scriptsDir, "../../film/src/Root.tsx"), "utf8");
-  assert.equal((root.match(/calculateMetadata=\{cardMetadata\}/g) || []).length, 2, "both card compositions need calculateMetadata");
+  assert.ok(!/<Composition\s/.test(root.replace(/\/\/.*$/gm, "")), "film/src/Root.tsx should ship with no compositions");
+  // film/src/studio holds shared tools only; a layout every brand is pushed through does not belong there
+  const tools = ["Stage3D.tsx", "contact-sheet.tsx", "fonts.tsx", "motion.tsx"];
+  for (const file of fs.readdirSync(path.join(scriptsDir, "../../film/src/studio"))) {
+    assert.ok(tools.includes(file), file + " in film/src/studio is not a shared tool (add it to this list if it is)");
+  }
 });
 
 test("--slide is validated (missing/invalid values used to render nothing and exit 0)", () => {
@@ -565,28 +580,24 @@ test("--slide is validated (missing/invalid values used to render nothing and ex
   assert.match(parseSlideArg(["camp", "--slide", "--cards-only"]).error, /needs a slide number/);
 });
 
-test("reel picks up 04_assets/soundtrack.wav (reels used to render silent)", () => {
+test("render-campaign finds 04_assets/soundtrack.wav for the reel's <Audio>", () => {
   const dir = tmpDir("perplex-soundtrack-");
   try {
     assert.deepEqual(resolveSoundtrack({}, dir, "c1"), {});
     fs.writeFileSync(path.join(dir, "soundtrack.wav"), "RIFF");
     assert.deepEqual(resolveSoundtrack({}, dir, "c1"), { audioSrc: "studio-assets/c1/soundtrack.wav" });
     assert.match(resolveSoundtrack({ soundtrack: "custom.wav" }, dir, "c1").warning, /custom\.wav" not found/);
-    const comp = fs.readFileSync(path.join(scriptsDir, "../../film/src/studio/StudioCompositions.tsx"), "utf8");
-    assert.match(comp, /<Audio src=\{staticFile\(/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test("16:9 scene concat list survives Windows paths and quotes", () => {
-  assert.equal(buildConcatList(["C:\\a b\\scene-01.mp4", "/x/it's.mp4"]), "file 'C:/a b/scene-01.mp4'\nfile '/x/it'\\''s.mp4'\n");
-});
-
-test("Film logo mark never falls back to a bundled third-party logo and strips public/", () => {
-  const chrome = fs.readFileSync(path.join(scriptsDir, "../../film/src/studio/EditorialChrome.tsx"), "utf8");
-  assert.ok(!chrome.includes("perplex-logo"), "white-label renders must not reference bundled PERPLEX logos");
-  assert.ok(chrome.includes(String.raw`.replace(/^public\//, "")`));
+test("render-campaign reads composition sizes and lengths from the engine's list output", () => {
+  const text = "TahiPost1                1080x1350 30fps    90 frames  3.00s\r\nTahiReel                 1080x1920 30fps   600 frames  20.00s\n";
+  assert.deepEqual(parseCompositionList(text), {
+    TahiPost1: { width: 1080, height: 1350, fps: 30, durationInFrames: 90 },
+    TahiReel: { width: 1080, height: 1920, fps: 30, durationInFrames: 600 },
+  });
 });
 
 // ---------------------------------------------------------------------------------------------

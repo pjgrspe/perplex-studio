@@ -1,6 +1,6 @@
 # Campaign File Schemas (`01_brief.json`, `02_storyboard.json`, `03_copy.json`)
 
-What the scripts actually read and enforce. `validate-campaign.mjs` = **V**, `visual-critic.mjs` = **C**, `render-campaign.mjs` = **R**. Unlisted fields are passed through to the film templates untouched.
+What the scripts actually read and enforce. `validate-campaign.mjs` = **V**, `visual-critic.mjs` = **C**, `render-campaign.mjs` = **R**. Other fields are notes for the people and agents on the campaign; the scripts ignore them.
 
 ## `01_brief.json` (Role 1)
 | Field | Type | Rule |
@@ -8,34 +8,43 @@ What the scripts actually read and enforce. `validate-campaign.mjs` = **V**, `vi
 | `proofArtifacts` | string[] | **Required, ≥ 1** (V). Real, showable proof: screenshots, product, receipts. |
 | `dmKeyword` | string | Optional. Single uppercase token `^[A-Z0-9]+$` (V); when set, `caption.txt` must contain it (V). |
 
-## `02_storyboard.json` (Role 2)
+## `02_storyboard.json` (Role 2, then Role 5 adds `film`)
 ```json
 {
   "campaignId": "002-spring-drop",
+  "idea": "Linen that stays cool: the shirt drying on a line in full sun, then worn at noon.",
   "aspectRatio": "4:5",
   "fps": 30,
   "cardDurationSec": 5,
   "reelFramesPerSlide": 150,
-  "soundtrack": "soundtrack.wav",
-  "navTabs": ["Drop", "Fabric", "Fit", "Price", "Order"],
+  "film": { "posts": ["DropPost1", "DropPost2"], "reel": "DropReel", "video": "DropLaunch" },
   "slides": [
-    { "index": 1, "id": "cover", "template": "cover-hook", "theme": "dark", "asset": "cover.jpg",
-      "durationSec": 6, "reelTextBox": { "yTop": 300, "yBottom": 1400, "xRight": 900 } }
+    { "index": 1, "id": "cover", "asset": "cover.jpg", "layout": "Shirt on a line against white sky; headline on the clothes peg tag.",
+      "durationSec": 6, "reelTextBox": { "yTop": 300, "yBottom": 1400, "xRight": 900 } },
+    { "index": 2, "id": "price", "asset": "fold.jpg", "layout": "Folded shirt on a table; the price is the shop's paper tag." }
   ]
 }
 ```
 | Field | Default | Rule |
 |---|---|---|
 | `slides[].index` | | **Required**, 1-based and sequential (V). |
-| `slides[].id` | | **Required**, unique; the join key to `03_copy.json` (V, C, R). |
-| `slides[].template` | | **Required**, one of the templates in `validate-campaign.mjs` `VALID_TEMPLATES` (V). Add bespoke templates there + in `src/studio/types.ts` in the film folder. |
-| `slides[].asset`, `secondaryAsset`, `avatar` | | File names inside `04_assets/`; missing = warning, error with `--strict-assets` (V). |
-| `fps` | 30 | Card, reel and reading-time math (C, R). |
-| `cardDurationSec` / `slides[].durationSec` | 5 | Card MP4 length; per-slide value wins (C, R). |
-| `reelFramesPerSlide` | 110 | Frames per 9:16 reel beat (C, R). |
-| `soundtrack` | `soundtrack.wav` | File in `04_assets/` mixed into the reel (R). |
-| `aspectRatio` | | `"16:9"` (or every slide `launch-video-16x9`) renders scenes + `launch-16x9.mp4` (R). |
+| `slides[].id` | | **Required**, unique; the join key to `03_copy.json` (V, C). |
+| `slides[].layout` | | Optional text note: the picture and the motion in words (V checks it is text). |
+| `slides[].asset`, `secondaryAsset` | | File names inside `04_assets/`; missing = warning, error with `--strict-assets` (V). |
+| `film` | | The campaign's own composition ids, built with the [film kit](./film-kit.md) and registered in `film/src/Root.tsx` (V checks the shape, **R requires it**). |
+| `film.posts` | | One id per slide, in slide order. Each renders to `05_out/slides/slide-NN.png` (R). |
+| `film.cards` | | One id per slide. Each renders to `05_out/cards/card-NN.mp4` (R). |
+| `film.reel` | | One id. Renders to `05_out/reel-9x16.mp4` (R). |
+| `film.video` | | One id. Renders to `05_out/launch-16x9.mp4` (R). |
+| `film.stillFrame` | last frame | Frame for the post PNGs: one number, or one per post (R). |
+| `film.entry` | `src/index.ts` | Entry file inside `film/` (R). |
+| `fps` | 30 | Reading-time math (C). |
+| `cardDurationSec` / `slides[].durationSec` | 5 | How long each card shows its copy, for the reading-time check (C). |
+| `reelFramesPerSlide` | 110 | How long each Reel beat shows its copy, for the reading-time check (C). |
+| `soundtrack` | `soundtrack.wav` | File in `04_assets/`; staged for the compositions to play with `<Audio>` (R). |
 | `slides[].reelTextBox` | | Optional `{ yTop, yBottom, xRight }` px at 1080x1920; checked against the 9:16 safe zone (C). |
+
+At least one of `posts`, `cards`, `reel` or `video` is required. Name the timing fields to match what the compositions really do, so the reading-time check measures the real film.
 
 ## `03_copy.json` (Role 3)
 ```json

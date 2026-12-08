@@ -1,6 +1,6 @@
 # Brand Project File Schema (`BRAND.md` + `brand.tokens.json`)
 
-Every role, motion template, 3D stage, and web builder in `/perplex-studio` reads these files before generating anything. They live globally at `content-studio/brand/` OR per-campaign at `content-studio/campaigns/<NNN>-<slug>/brand.tokens.json` (which automatically overrides global tokens for multi-brand client work).
+Every role, film, 3D stage, and web builder in `/perplex-studio` reads these files before generating anything. They live globally at `content-studio/brand/` OR per-campaign at `content-studio/campaigns/<NNN>-<slug>/brand.tokens.json` (which automatically overrides global tokens for multi-brand client work).
 
 ## Already Have an Existing Brand / Codebase? (`/perplex-studio absorb`)
 Never rebrand a repo that already has colors, fonts, and logos. Run the zero-dependency read-only repo absorber first:
@@ -73,7 +73,6 @@ Enforced by `validate-campaign.mjs` + `visual-critic.mjs` and read dynamically b
   "handle": "@yourbrand",
   "aesthetic": "your-chosen-direction",
   "energyDial": "commercial",
-  "stylePack": "commerce-promo",
   "logo": {
     "ink": "brand/your-logo-ink.png",
     "light": "brand/your-logo-light.png"
@@ -126,4 +125,4 @@ Enforced by `validate-campaign.mjs` + `visual-critic.mjs` and read dynamically b
   }
 }
 ```
-*(Omit `logo` if you don't have PNG logos yet — templates automatically render your clean typographic `wordmark` instead.)*
+*(Omit `logo` if you don't have logo files yet. The campaign's compositions then set the typographic `wordmark` instead.)*
