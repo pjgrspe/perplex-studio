@@ -68,8 +68,8 @@ export function detectEngines(cwd = process.cwd()) {
     findLocalBinary(cwd, "node_modules/.bin/hyperframes.cmd");
   const python = probePython();
 
-  // the film kit lives in film/ (remotion/ in projects made before the rename); PERPLEX Render needs esbuild + React there
-  const filmDir = path.resolve(cwd, ["film", "remotion"].find((n) => fs.existsSync(path.resolve(cwd, n, "package.json"))) ?? "film");
+  // the film kit lives in film/; PERPLEX Render needs esbuild + React there
+  const filmDir = path.resolve(cwd, "film");
   const filmPkgPath = path.join(filmDir, "package.json");
   const filmInstalled = fs.existsSync(filmPkgPath) && ["esbuild", "react", "react-dom"].every((m) => fs.existsSync(path.join(filmDir, "node_modules", m, "package.json")));
 

@@ -8,15 +8,15 @@ $ErrorActionPreference = "Stop"
 
 $Scope = if ($env:PERPLEX_SCOPE) { $env:PERPLEX_SCOPE } else { "Project" }
 $TargetDir = (Get-Location).Path
-$WithFilm = ($env:PERPLEX_WITH_FILM -eq "1" -or $env:PERPLEX_WITH_FILM -eq "true" -or $env:PERPLEX_WITH_REMOTION -eq "1")
+$WithFilm = ($env:PERPLEX_WITH_FILM -eq "1" -or $env:PERPLEX_WITH_FILM -eq "true")
 $ForceFilm = $false
 
 for ($i = 0; $i -lt $args.Count; $i++) {
     switch -Regex ([string]$args[$i]) {
         '^-Scope$'         { if ($i + 1 -lt $args.Count) { $Scope = [string]$args[++$i] } }
         '^-TargetDir$'     { if ($i + 1 -lt $args.Count) { $TargetDir = [string]$args[++$i] } }
-        '^-(WithFilm|WithRemotion)$'  { $WithFilm = $true }
-        '^-(ForceFilm|ForceRemotion)$' { $WithFilm = $true; $ForceFilm = $true }
+        '^-WithFilm$'  { $WithFilm = $true }
+        '^-ForceFilm$' { $WithFilm = $true; $ForceFilm = $true }
         '^-h$|^--help$' {
             Write-Host "Usage: install.ps1 [-Scope Project|Global] [-TargetDir PATH] [-WithFilm] [-ForceFilm]"
             return
@@ -111,37 +111,6 @@ $SkillFiles = @(
     "templates/film/src/studio/Stage3D.tsx",
     "templates/film/src/studio/StudioCompositions.tsx",
     "templates/film/src/studio/types.ts",
-    "templates/film/src/showcase/examples.ts",
-    "templates/film/src/showcase/ExamplesRoot.tsx",
-    "templates/film/src/showcase/shared.tsx",
-    "templates/film/src/showcase/Tessel.tsx",
-    "templates/film/src/showcase/Pelloway.tsx",
-    "templates/film/src/showcase/Sandlark.tsx",
-    "templates/film/src/showcase/Spokewell.tsx",
-    "templates/film/src/showcase/Oro.tsx",
-    "templates/film/src/showcase/Ferro.tsx",
-    "templates/film/src/showcase/Veyra.tsx",
-    "templates/film/public/showcase/tessel/audio-cues.json",
-    "templates/film/public/showcase/tessel/layer.mjs",
-    "templates/film/public/showcase/pelloway/audio-cues.json",
-    "templates/film/public/showcase/pelloway/voiceover.json",
-    "templates/film/public/showcase/sandlark/audio-cues.json",
-    "templates/film/public/showcase/sandlark/bricolage-800.woff2",
-    "templates/film/public/showcase/sandlark/voiceover.json",
-    "templates/film/public/showcase/spokewell/audio-cues.json",
-    "templates/film/public/showcase/spokewell/bike.js",
-    "templates/film/public/showcase/spokewell/film.js",
-    "templates/film/public/showcase/spokewell/layer.mjs",
-    "templates/film/public/showcase/spokewell/set.html",
-    "templates/film/public/showcase/spokewell/street.js",
-    "templates/film/public/showcase/spokewell/tilt-warp.woff2",
-    "templates/film/public/showcase/ferro/audio-cues.json",
-    "templates/film/public/showcase/ferro/layer.mjs",
-    "templates/film/public/showcase/veyra/drop.jpg",
-    "templates/film/public/showcase/veyra/low.jpg",
-    "templates/film/public/showcase/veyra/macro.jpg",
-    "templates/film/public/showcase/veyra/shop.jpg",
-    "templates/film/public/showcase/veyra/turntable.mp4",
     "templates/threejs-studio/index.html",
     "templates/threejs-studio/glass-bottle.html",
     "templates/threejs-studio/vendor/three.js",

@@ -12,7 +12,6 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const KIT = ".agents/skills/perplex-studio/templates/film";
 const ENGINE = ".agents/skills/perplex-studio/scripts/engine";
-const EXAMPLES = ["Tessel", "Pelloway", "Sandlark", "Spokewell", "Oro", "Ferro", "Veyra"];
 const walk = (d) => fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
 
 export function kitFiles() {
@@ -24,9 +23,7 @@ export function kitFiles() {
     "film/src/index.ts",
     "film/src/Root.tsx",
     ...walk("film/src/studio"),
-    ...["examples.ts", "ExamplesRoot.tsx", "shared.tsx", ...EXAMPLES.map((n) => `${n}.tsx`)].map((f) => `film/src/showcase/${f}`),
-    // example media: scores, scripts, fonts and pictures. Generated audio and recorded clips stay out.
-    ...EXAMPLES.map((n) => `film/public/showcase/${n.toLowerCase()}`).filter((d) => fs.existsSync(path.join(root, d))).flatMap(walk).filter((f) => !/\.wav$|timing\.json$|voice\.json$/.test(f)),
+    // no showcase films: the agent designs from the client's need, not from the closest finished example
   ].map((f) => f.slice("film/".length));
 }
 

@@ -120,7 +120,7 @@ node tools/site.mjs publish       # put docs/ online at perplextheworld.com
 node tools/sync-film-kit.mjs      # copy film/ changes into the skill's film kit
 ```
 
-The showcase source is in `film/src/showcase`. The seven example pieces that ship with the skill live in `.agents/skills/perplex-studio/templates/film`.
+The showcase source is in `film/src/showcase`. It stays in this repo: the skill ships the film kit without the showcase films, so the agent designs from what the client needs rather than from the closest example.
 </details>
 
 ## License

@@ -1,12 +1,12 @@
 # Film Kit (`studio-film.mjs`)
 
-Use this for any film, Reel, explainer, animated ad, poster or carousel that should look directed rather than filled in. It is the way the studio's own showcase was made.
+Use this for any film, Reel, explainer, animated ad, poster or carousel that should look directed rather than filled in.
 
 Films are React components rendered by **PERPLEX Render**, the studio's own engine (in `$SKILL/scripts/engine`). They import their tools from `@perplex/frames` (`Composition`, `Sequence`, `AbsoluteFill`, `Img`, `Audio`, `OffthreadVideo`, `useCurrentFrame`, `interpolate`, `spring` and the rest).
 
 ## Set up (once per project)
 ```bash
-node "$SKILL/scripts/studio-film.mjs" start    # adds film/ with the kit (keeps using an older remotion/ one); never overwrites existing files
+node "$SKILL/scripts/studio-film.mjs" start    # adds film/ with the kit; never overwrites existing files
 ```
 It installs React, esbuild and TypeScript (about 40 MB). Rendering also needs FFmpeg and a Chrome, Chromium or Edge already on the machine. If `start` reports that no browser was found, tell the user the size it prints (about 130 MB) and ask; on a yes, run `studio-film.mjs start --yes` to download Google's Chrome for Testing headless shell into `~/.perplex-studio/chrome`. If it reports FFmpeg missing, tell the user in one line why it's needed (it encodes the video) and the size, and ask. On a yes, `studio-film.mjs start --yes` installs it for them: a ready-made build into `~/.perplex-studio/ffmpeg` (checked against its published SHA-256 on Windows and Linux), or `brew install ffmpeg` on a Mac with Homebrew. No admin rights needed. One `--yes` covers both Chrome and FFmpeg, so ask about both in one message.
 
@@ -39,20 +39,19 @@ In this order:
 
 **Research costs the user's tokens.** Look at 3 or 4 of the client's posts to learn their look; don't download every one.
 
-## Study one example before designing
-Pick the closest one and read **only its shot plan**, the comment at the top of the file (about 40 lines). Don't read the whole file. Take one *method* from it (one idea, every seam caused by something on screen, real data). **Never take its main object or reskin it:** if your film would be carried by the same kind of object (a ticket, a phone, a van), pick a different one. Each new brand gets its own idea, palette, type and motion.
+## Start from what they need, not from a finished film
+There are no example films to copy. Before choosing a format, answer four things from the brief and the client's own material:
+- **Who buys, and where they will see it** (a Reel on a phone, a poster on a wall, an app store page).
+- **What they need it to do:** get a booking, sell out a date, explain a price, launch a product.
+- **The one picture that proves the claim,** taken from this business: its product, its place, its numbers, its customers.
+- **The format that follows:** sometimes a film, often a poster, a carousel or one still. Don't make a film because the kit makes films.
 
-| Work | Read | What it teaches |
-|---|---|---|
-| Product launch film | `Tessel.tsx` | A believable app UI, a drag that moves everything after it |
-| Explainer with charts | `Pelloway.tsx` | One chart from start to finish; every frame is a real calculation |
-| Event or promo Reel, ticket | `Sandlark.tsx` | Folding paper with real geometry and light; one object carries the film |
-| Local service, 3D set | `Spokewell.tsx` | A whole street in 3D, one continuous shot, every word painted on something real |
-| Posters and menus | `Oro.tsx` | Print texture and illustration from code |
-| App Store video and screenshots | `Ferro.tsx` | Phone UI that tells a story |
-| Product ads and carousel | `Veyra.tsx` | 3D product pictures used across a set |
-
-They are in `src/showcase/` inside the film folder. `studio-film.mjs list` shows their names and sizes.
+Methods that make work look directed, whatever the brief:
+- One object or idea carries the whole piece; each scene shows it from a new side.
+- Every cut is caused by something on screen (a hand, a turn, a fold, a number landing), never a fade between unrelated scenes.
+- Real data and real geometry: every number on a chart is calculated, paper folds like paper, light comes from one place.
+- Words live on real surfaces in the scene (a wall, a sign, a screen), not floating on top.
+- One continuous camera beats a stack of slides when the place is the product.
 
 ## Make the film
 1. **Idea.** Write one sentence: what is sold, to whom, and the single picture that proves it. If the picture would suit any other brand, find another. A list ("5 reasons", "1/5") is a fallback, not an idea.
@@ -62,7 +61,7 @@ They are in `src/showcase/` inside the film folder. `studio-film.mjs list` shows
    **Same brand, different layouts.** A film and a set of posts share the palette and type, not one template. If the headline sits in the same place over the same ground with a centred picture in scene after scene (or post after post), it reads as a template ad. Change the composition: full-bleed close-up, a wide from above, the person big with type beside them, type alone, a grid. Every scene keeps moving after it settles (a slow push, a spin, something arriving on the beat), and the call-to-action frame is filled to the bottom, not half empty.
    **Text on a phone:** subtitles and small print sit on a soft dark band or a scrim, never straight on a busy picture; small print is 30 px or more at 1080 wide. Place logo art by where its ink ends, not by its box, and match the sky behind a logo to the logo file's own background colour. Pick a BPM whose beat is a whole number of frames: `bpm = 1800 / framesPerBeat` at 30 fps.
 3. **Build** with `src/studio/motion.tsx` and `withFonts` from `src/studio/fonts`. For 3D use `<Stage3D>`: any three.js page in `public/` (load `3d/vendor/three.js`; no network needed). Real sets define `window.draw(seconds)` so the page stays open. Put the words on real surfaces in the scene (a wall, a van, a sign) rather than floating over it.
-   **Fonts:** every brand gets its own. Download an open-licence `.woff2` (Google Fonts or `@fontsource` on npm) into `public/films/<name>/` and load it the way `Sandlark.tsx` does with `DisplayFont`.
+   **Fonts:** every brand gets its own. Download an open-licence `.woff2` (Google Fonts or `@fontsource` on npm) into `public/films/<name>/` and load it with an `@font-face` rule plus `delayRender` until `document.fonts.load` resolves, so no frame renders in a fallback font.
 4. **Register** it in `src/Root.tsx` with a `<Composition>`.
 5. **Music.** For a finished track (the default):
    - Find 2 to 4 that fit the brand in a library whose licence allows commercial use, and read the licence. Kevin MacLeod's incompetech (CC BY 4.0: a credit line in every caption) lists each track's BPM in `https://incompetech.com/music/royalty-free/pieces.json`. Never a commercial song: the platforms mute it.

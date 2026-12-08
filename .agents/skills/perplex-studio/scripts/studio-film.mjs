@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * PERPLEX Studio: the film kit, rendered by PERPLEX Render (our own engine, in scripts/engine). Sets up a
- * film workspace with the motion tools, fonts and finished example pieces, then previews, checks and
+ * film workspace with the motion tools and fonts, then previews, checks and
  * renders films in it.
  *
  *   studio-film.mjs start [--dir film] [--yes]          copy the kit into film/ and install it (never overwrites your files);
@@ -144,7 +144,7 @@ async function start(dir, yes) {
   console.log("PASS: film kit ready. Next: studio-film.mjs list");
 }
 
-/** Your own films first, then the bundled examples. One renderer for the whole command. */
+/** The project's films. One renderer for the whole command. */
 async function open(dir) {
   if (!kitInstalled(dir)) throw new UsageError(`no film kit in ${dir}. Run: studio-film.mjs start`);
   scores(dir);
@@ -156,7 +156,7 @@ async function open(dir) {
   } catch {
     throw new UsageError(NO_CHROME);
   }
-  const entries = ["src/index.ts", "src/showcase/examples.ts"].filter((e) => fs.existsSync(path.join(dir, e)));
+  const entries = ["src/index.ts"].filter((e) => fs.existsSync(path.join(dir, e)));
   const list = (entry) => r.list(path.join(dir, entry));
   const find = async (id) => {
     const seen = [];
@@ -300,13 +300,12 @@ function key(dir, name) {
   console.log(`Use rootHz ${rows[0].rootHz}. Lower means more different: above about 0.6 the two will sound related. A different "energy" also helps.`);
 }
 
-/** Folder names of a film project: film/ now, remotion/ in projects made before the rename. */
-export const FILM_DIRS = ["film", "remotion"];
+/** Folder name of a film project. */
+export const FILM_DIRS = ["film"];
 
 /**
  * The film project folder. Works from the project root, from inside the folder or from any folder below it,
- * so running a command from the wrong folder never reads as "no composition". A new project gets film/,
- * unless the project already has an older remotion/ one.
+ * so running a command from the wrong folder never reads as "no composition". A new project gets film/.
  */
 export function findFilmDir(cwd, starting = false) {
   for (let d = cwd; ; d = path.dirname(d)) {
@@ -348,7 +347,6 @@ export async function runCli(argv = process.argv.slice(2)) {
     };
     if (cmd === "list") {
       for (const e of s.entries) {
-        console.log(e.includes("examples") ? "\nExamples (read the source in src/showcase):" : "Yours:");
         for (const c of await s.list(e)) console.log(`  ${c.id.padEnd(22)} ${c.width}x${c.height}  ${c.durationInFrames === 1 ? "still" : `${(c.durationInFrames / c.fps).toFixed(1)}s`}`);
       }
     } else if (cmd === "preview") await preview(s, dir, id, opt("port") ? Number(opt("port")) : 0);

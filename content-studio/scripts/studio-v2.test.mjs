@@ -447,14 +447,14 @@ test("studio-beat downloads nothing without consent", () => {
 });
 
 test("studio-film finds the film project from the root, from inside it or from below it", () => {
-  for (const name of ["film", "remotion"]) {
+  for (const name of ["film"]) {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "filmdir-"));
     fs.mkdirSync(path.join(root, name, "src", "films"), { recursive: true });
     const want = path.join(root, name);
     assert.equal(findFilmDir(root), want);
     assert.equal(findFilmDir(want), want);
     assert.equal(findFilmDir(path.join(want, "src", "films")), want);
-    // start reuses an older remotion/ project instead of making a second one
+    // start reuses the existing project instead of making a second one
     assert.equal(findFilmDir(root, true), want);
     fs.rmSync(root, { recursive: true, force: true });
   }
