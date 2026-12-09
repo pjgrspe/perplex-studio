@@ -138,7 +138,7 @@ export function runCli(argv = process.argv.slice(2)) {
   console.log("Optional Pluggable Adapters:");
   console.log(`  [${report.optionalAdapters.hyperframes.available ? "OK" : "--"}] Hyperframes CLI:   ${report.optionalAdapters.hyperframes.version || "Not installed (uses PERPLEX Render fallback)"}`);
   console.log(`  [${report.optionalAdapters.blender.available ? "OK" : "--"}] Blender CLI:       ${report.optionalAdapters.blender.version || "Not installed (uses Three.js PBR fallback)"}`);
-  console.log(`  [${report.optionalAdapters.geminiApi.configured ? "OK" : "--"}] Gemini API Key:    ${report.optionalAdapters.geminiApi.configured ? "Configured" : "Not set (uses PERPLEX Render/3D fallback)"}`);
+  console.log(`  [${report.optionalAdapters.geminiApi.configured ? "OK" : "--"}] Gemini API Key:    ${report.optionalAdapters.geminiApi.configured ? "Key found. Images and video need billing on its project (the free tier makes none); not checked here. No billing: hand the user a prompt pack (quality-budget.md)" : "Not set (uses PERPLEX Render/3D fallback, or a prompt pack the user runs in Gemini or Google Flow)"}`);
   console.log(`  [${report.optionalAdapters.elevenLabsApi.configured ? "OK" : "--"}] ElevenLabs Key:    ${report.optionalAdapters.elevenLabsApi.configured ? "Configured" : "Not set (optional voiceover)"}`);
 }
 

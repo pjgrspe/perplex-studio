@@ -34,6 +34,7 @@ It probes local binaries and configured env availability (booleans only — neve
   2. Lock `startFrame` (and optional `endFrame`) using cohesive brand-matched stills first.
   3. **Gemini Omni 1.2 Flash:** Run via installed `gemini-omni-flash-api` skill scripts with `--first-frame`, `--last-frame`, `--image`, and `--strip-audio`.
   4. **Higgsfield Cinema Studio / Kling / Veo:** Export `04_assets/cinema_pack/` containing locked keyframes + copy-paste Director Panel JSON/prompts; assemble returned MP4 clips inside PERPLEX Render/FFmpeg with our unified beat-synced audio mix.
+- **A key is not enough:** `configured` only means a Gemini key is set. Image and video generation needs billing on the key's project (the free tier makes none). If a call fails with `RESOURCE_EXHAUSTED` or a zero limit, stop retrying: tell the user billing is off and switch to a prompt pack ([quality-budget](./quality-budget.md)).
 - **Zero-Install Fallback:** PERPLEX Render 2.5D camera physics (damped Ken Burns, optical blur, film grain, light sweeps) or Three.js camera rigs.
 
 ## 4. Optional Voiceover (`studio-voice.mjs`)
