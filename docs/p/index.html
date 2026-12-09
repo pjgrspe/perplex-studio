@@ -402,9 +402,9 @@ function render(j) {
       const go = el("button", "btn", "Reply in the chat"); go.type = "button";
       go.onclick = () => { $("chat").scrollIntoView({ behavior: "smooth", block: "center" }); $("events").scrollTop = $("events").scrollHeight; msg.focus({ preventScroll: true }); };
       now.append(go);
-    } else if (n.kind === "logo" || n.kind === "logo-refine") head(n.kind === "logo" ? "We're sketching your logo" : "We're refining your logo", n.kind === "logo" ? "Five or six different directions, in black and white, for you to pick from. Then the look around it, then the ideas." : `Two or three finished versions of “${n.logo}”, in colour. Then the look around it, then the ideas.`);
+    } else if (n.kind === "logo") head("We're sketching your logo", "Five or six different directions, in black and white, for you to pick from. Then your looks, each finishing the one you pick, then the ideas.");
     else if (n.kind === "logos-sent") { head("Your logos are here", "Open them and pick the one to develop."); const see = el("button", "btn", "See the logos"); see.type = "button"; see.onclick = () => openBoard("logos"); now.append(see); }
-    else if (n.kind === "looks") head("We're designing your new look", "Three or four looks for your brand, each shown on your own product, for you to pick from. Then the ideas. We'll email you when they're here.");
+    else if (n.kind === "looks") head(n.logo ? "We're designing your looks" : "We're designing your new look", n.logo ? `“${n.logo}” finished three ways, each as a full look on your own product, for you to pick from. Then the ideas. We'll email you when they're here.` : "Three or four looks for your brand, each shown on your own product, for you to pick from. Then the ideas. We'll email you when they're here.");
     else head("We're writing your ideas", `Two or three of them${n.look ? `, in the ${n.look} look` : ""}, each with the moment people will replay. We'll email you when they're here.`);
   }
   else if (j.stage === "pick" && j.ideas) {
@@ -604,9 +604,8 @@ function liveState(j) {
     if (n.kind === "asked") return turn("Your turn: we asked you something", "Reply below. Your answer shapes what we make next.", [{ label: "Reply", fn: () => msg.focus() }]);
     if (n.kind === "logos-sent") return turn(n.round > 1 ? "Your turn: pick your logo" : "Your turn: pick a logo direction", n.round > 1 ? "Open the refined versions and pick the one we finish." : "Open the sketches, then pick the one to develop, or tell us what to combine.", [{ label: "See the logos", fn: () => openBoard("logos") }]);
     if (n.kind === "logo") return make("Sketching your logo", "Five or six different directions, in black and white, for you to pick from.", "logo");
-    if (n.kind === "logo-refine") return make("Refining your logo", `Two or three finished versions of “${n.logo}”, in colour, for you to pick from.`, "logo");
     if (n.kind === "looks-sent" && !j.lookPick) return turn("Your turn: pick your look", "Open the looks, then pick the one you like.", [{ label: "See the looks", fn: () => openBoard("looks") }]);
-    if (n.kind === "looks") return make("Designing your new look", n.logo ? `Type, colours and patterns built around your new logo. Then the ideas.` : "Three or four looks for your brand, on your own product. Then the ideas.", "look");
+    if (n.kind === "looks") return make("Designing your new look", n.logo ? `“${n.logo}” finished three ways, each as a full look with its colours, type and patterns. Then the ideas.` : "Three or four looks for your brand, on your own product. Then the ideas.", "look");
     return make("Writing your ideas", `Two or three of them${n.look ? `, in the ${n.look} look` : ""}, for you to pick from.`, "ideas");
   }
   if (j.stage === "pick") {

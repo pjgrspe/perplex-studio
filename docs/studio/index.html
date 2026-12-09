@@ -798,7 +798,7 @@ function looksCard(j) {
 }
 
 function logosCard(j) {
-  // logo concepts in rounds: sketches (round 1), then refinements of the pick (round 2), on the same board
+  // logo concepts: sketches (round 1); the pick is then refined inside the looks. Another round only if the client asks
   const ideas = j.logoDrafts ?? { list: [], sent: null };
   const sent = !!ideas.sent;
   const card = el("div", "card"); card.id = "logos"; const round = (ideas.rounds?.length ?? 0) + 1;
@@ -817,7 +817,7 @@ function logosCard(j) {
     }
     r.append(acts); list.append(r);
   }
-  if (!ideas.list.length) list.append(el("p", "status", round === 1 ? "No sketches yet. For a brand from scratch: five or six concepts from different routes, black on white, made with the skill's logo method." : "Round 2: two or three refined versions of their pick, in colour."));
+  if (!ideas.list.length) list.append(el("p", "status", round === 1 ? "No sketches yet. For a brand from scratch: five or six concepts from different routes, black on white, made with the skill's logo method." : "An extra round, only because they asked: what they asked for, in colour."));
   card.append(list);
   const slot = el("div"); card.append(slot);
 
@@ -843,7 +843,7 @@ function logosCard(j) {
     row.append(back);
   }
   if (sent && j.logoPick?.kind === "pick" && round === 1) {
-    const nx = el("button", "btn small lime", "Start round 2: refinements"); nx.type = "button";
+    const nx = el("button", "btn small lime", "Extra logo round (only if they asked)"); nx.type = "button";
     nx.onclick = async () => { renderJob(await post("logos/round"), true); };
     row.append(nx);
   }

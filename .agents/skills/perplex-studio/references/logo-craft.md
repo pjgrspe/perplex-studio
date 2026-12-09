@@ -34,10 +34,9 @@ Run `node "$SKILL/scripts/logo-check.mjs" <mark.svg …> --photo <their product 
 
 ## 5. Rounds the client picks from
 1. **Sketches:** the five or six concepts, black on white, each with its name, the one-line reason and a 32 px preview. Send them on the logo board in the client's chat. The client picks one, or asks to mix (e.g. "the letter of 2 with the shape of 4").
-2. **Refinements:** two or three versions of the chosen route: proportion and detail variations, in colour, with the horizontal and stacked lockups. The client picks one.
-3. **The look around it:** type, colours and patterns built from the chosen mark, sent on the looks board.
+2. **The looks, each with its own refinement:** three looks, each finishing the chosen mark its own way (proportion and detail, colour, the horizontal and stacked lockups) with the type, colours and patterns built from it, shown on the client's product and sent on the looks board. Picking a look picks the finished mark. There is no separate refinement round: colour, weight and detail are look decisions, so they are shown inside the looks.
 
-Two rounds of logo refinement are included; more are the director's call.
+An extra logo round happens only when the client asks for one (e.g. "none of these" on the sketches, or a mix); then send it on the logo board as round 2.
 
 ## 6. The hand-over (the logo suite)
 - **Versions:** primary, horizontal, stacked, symbol alone, favicon (simplified for 16 px if needed).

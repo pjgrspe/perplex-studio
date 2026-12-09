@@ -363,7 +363,7 @@ const SETS = {
       ? `${list.length} logo directions for ${job.brand} are ready on your order page: ${list.map((i) => `"${i.title}"`).join(", ")}. They're in black and white on purpose, so you judge the shape first. Pick the one to develop, or tell us what to combine.`
       : `The refined versions of your logo are ready on your order page. Pick the one we finish; colour, type and the rest of the look come next.`,
     pickedText: (t, note) => `Develop the "${t}" logo.${note ? ` ${note}` : ""}`,
-    afterPick: (t, job) => (job.logos?.rounds?.length ? `Great: we'll finish the "${t}" logo and build the rest of your look around it. That comes next, here in the chat.` : `Great: we'll refine "${t}" into two or three finished versions, in colour. They come next, here in the chat.`),
+    afterPick: (t) => `Great: we'll finish "${t}" three ways, each as a full look: the mark refined, with its colours, type and patterns, on your own product. You pick one, here in the chat.`,
   },
 };
 
@@ -390,7 +390,7 @@ function todo(job) {
     if (n.kind === "asked") return them("Waiting for their answer to your question.");
     if (n.kind === "logos-sent") return them("Waiting for their logo pick.");
     if (n.kind === "looks-sent") return them("Waiting for their look pick.");
-    const work = { logo: "Sketch their logo concepts.", "logo-refine": `Refine the logo they picked ("${n.logo}").`, looks: "Design their looks.", ideas: `Write their ideas${n.look ? ` in the "${n.look}" look` : ""}.` }[n.kind] ?? "Write their ideas.";
+    const work = { logo: "Sketch their logo concepts.", looks: n.logo ? `Design their looks, each with its own refined version of "${n.logo}".` : "Design their looks.", ideas: `Write their ideas${n.look ? ` in the "${n.look}" look` : ""}.` }[n.kind] ?? "Write their ideas.";
     return you(newWord + work);
   }
   if (job.stage === "pick") {
@@ -409,7 +409,7 @@ function nextUp(job) {
   const lastStudio = job.events.findLast((e) => e.who === "studio" && e.asks);
   const lastClient = job.events.findLast((e) => e.who === "client" && e.kind !== "stage");
   if (lastStudio && (!lastClient || lastClient.at < lastStudio.at)) return { kind: "asked" };
-  // a brand from scratch: the logo first (sketches, then refinements), then the look built around it
+  // a brand from scratch: logo sketches first, then the looks, each one finishing the picked mark its own way
   const brand = job.interview?.answers?.brand?.a ?? "";
   const scratch = job.addon === "starter" || /^Not yet/.test(brand) || job.have === "idea" || !!job.logos;
   const rounds = job.logos?.rounds?.length ?? 0;
@@ -417,8 +417,7 @@ function nextUp(job) {
     const picked = job.logoPick?.kind === "pick" ? job.logoPick : null;
     if (job.logos?.sent && !picked) return { kind: "logos-sent", round: rounds + 1 }; // their turn: pick from this round
     if (!picked) return { kind: "logo" };                                                // sketching the concepts
-    if (picked.round === 1) return { kind: "logo-refine", logo: picked.title };          // refining the one they picked
-    // round 2 (or later) picked: the logo is settled, the look comes next
+    // picked: the refinement happens inside the looks (an extra logo round only if the client asks for one)
   }
   if (job.lookPick?.kind === "pick") return { kind: "ideas", look: job.lookPick.title };
   if (job.looks?.sent) return { kind: "looks-sent" };
@@ -1127,7 +1126,7 @@ Or press the button to sign in straight away. If you didn't ask for this, ignore
         const noBrand = /^Not yet/.test(job.interview.answers?.brand?.a ?? "");
         if (noBrand && job.price > 0 && job.addon !== "starter") {
           const a = (await prices(env)).addons.starter;
-          job.events.push({ at: now + 2, who: "studio", kind: "message", text: `You said you don't have a brand yet. We can design it first, before anything else: the ${ADDONS.starter.name}, with your logo (sketches you pick from, then refinements), the look around it and a one-page guide. It's ${money(a.price)} and adds ${ADDONS.starter.days} working days. Want it? Reply yes and we'll add it to your order. If not, we'll use a simple launch look with your name, as included.` });
+          job.events.push({ at: now + 2, who: "studio", kind: "message", text: `You said you don't have a brand yet. We can design it first, before anything else: the ${ADDONS.starter.name}, with your logo (sketches you pick from, then the one you pick finished inside each look you're shown) and a one-page guide. It's ${money(a.price)} and adds ${ADDONS.starter.days} working days. Want it? Reply yes and we'll add it to your order. If not, we'll use a simple launch look with your name, as included.` });
           notify(`${job.name} has no brand yet and didn't add the ${ADDONS.starter.name}. They've been offered it in the chat; if they say yes, press "Offer the ${ADDONS.starter.name}" on their order.`);
         }
         const lines = Object.values(job.interview.answers).filter((x) => x.a || x.note).map((x) => `${x.q}\n${[x.a, x.note].filter(Boolean).join(". ")}`);
@@ -1491,7 +1490,7 @@ async function admin({ request, env, waitUntil }, path, url) {
       custom: { name: `${ADDONS.starter.name} for ${job.brand}`, price: a.price, days: ADDONS.starter.days }, price: a.price, days: ADDONS.starter.days, status: "sent", created: now, expires: now + 7 * DAY, note: "" };
     await saveOffer(env, offer);
     const link = `/hire/?offer=${offer.token}#book`;
-    job.events.push({ at: now, who: "studio", kind: "addon", text: `Here's the ${ADDONS.starter.name} for ${job.brand}: your logo (sketches and refinements you pick from), the look around it and a one-page brand guide. ${money(a.price)}, and it adds ${ADDONS.starter.days} working days to your order.`, link, price: a.price });
+    job.events.push({ at: now, who: "studio", kind: "addon", text: `Here's the ${ADDONS.starter.name} for ${job.brand}: your logo (sketches you pick from, then finished inside the looks), the look around it and a one-page brand guide. ${money(a.price)}, and it adds ${ADDONS.starter.days} working days to your order.`, link, price: a.price });
     await saveJob(env, job);
     tell(`${job.brand}: add the ${ADDONS.starter.name}`, `Hi ${job.name},\n\nAs you asked, here's the ${ADDONS.starter.name} for ${job.brand}: your logo, the look around it and a one-page guide, for ${money(a.price)}. It adds ${ADDONS.starter.days} working days. Add it from your order page.`, `Add the ${ADDONS.starter.name}.`);
     return full();
@@ -1637,7 +1636,7 @@ async function admin({ request, env, waitUntil }, path, url) {
     return full();
   }
   if (path === "logos/round") {
-    // after a pick: keep that round as history and start the next (refinements of the picked concept)
+    // only when the client asks for more logo work: keep that round as history and start another
     const set = job.logos;
     if (!set?.sent) return fail(409, "Send this round first.");
     set.rounds = [...(set.rounds ?? []), { list: set.list, sent: set.sent, pick: job.logoPick }];

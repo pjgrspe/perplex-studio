@@ -24,9 +24,9 @@
     const round = o.ideas.round ?? 1;
     const L = o.kind === "logos"
       ? { many: "logos", one: "logo", Name: "Logo", forWho: round > 1 ? `Your logo, round ${round}` : `Logo sketches for ${o.brand}`, fields: [["The route", "length"], ["Built from", "look"], ["Colours", "line"]], strip: "At every size, and in use", go: round > 1 ? "Finish this one" : "Develop this one",
-          sure: (t) => (round > 1 ? { title: `Finish “${t}”?`, body: "We'll finish this version: every lockup and colourway, and the rest of your look built around it.", go: "Yes, finish it" } : { title: `Develop “${t}”?`, body: "We'll refine this direction into two or three finished versions, in colour, for you to pick from.", go: "Yes, develop it" }),
+          sure: (t) => (round > 1 ? { title: `Finish “${t}”?`, body: "We'll finish this version: every lockup and colourway, and the rest of your look built around it.", go: "Yes, finish it" } : { title: `Develop “${t}”?`, body: "We'll finish this direction three ways, each as a full look: the mark refined, with its colours, type and patterns, on your own product. You pick one.", go: "Yes, develop it" }),
           mix: { title: "Combine two?", eg: "e.g. the letter of Logo 02 with the shape of Logo 04" },
-          after: (t) => `You picked "${t}". ${round > 1 ? "The rest of your look comes next" : "The refined versions come next"}, in Messages.`, wait: "",
+          after: (t) => `You picked "${t}". ${round > 1 ? "The rest of your look comes next" : "Your looks come next, each finishing it its own way"}, in Messages.`, wait: "",
           none: { link: "None of these feel right? Tell us what's missing.", title: "None of these feel right?", body: "Tell us what's missing or what you'd like instead, and we'll sketch new ones.", field: "What's missing? (optional)", go: "Send to the studio", danger: false } }
       : o.kind === "looks"
       ? { many: "looks", one: "look", Name: "Look", forWho: `Looks for ${o.brand}`, fields: [["Type", "length"], ["Colour", "look"], ["The mark", "line"]], strip: "The look up close", go: "Pick this look",
