@@ -93,12 +93,14 @@ install_skill_to_dir() {
     "scripts/visual-critic.mjs" \
     "scripts/film-qa.mjs" \
     "scripts/light-lint.mjs" \
+    "scripts/logo-check.mjs" \
     "references/design-philosophy.md" \
     "references/motion-choreography.md" \
     "references/film-kit.md" \
     "references/motion-craft.md" \
     "references/layout-craft.md" \
     "references/type-craft.md" \
+    "references/logo-craft.md" \
     "references/lessons.md" \
     "references/lessons-archive.md" \
     "references/spatial-3d.md" \
