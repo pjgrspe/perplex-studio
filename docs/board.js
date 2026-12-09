@@ -76,7 +76,7 @@
     root.append(head, tabs, track, foot);
 
     function card(idea, i) {
-      const c = el("article", "ib-card" + (o.kind === "logos" ? " logo" : "") + (picked && picked !== idea.id ? " dim" : "") + (picked === idea.id ? " chosen" : ""));
+      const c = el("article", "ib-card" + (o.kind === "logos" ? " ib-logo" : "") + (picked && picked !== idea.id ? " dim" : "") + (picked === idea.id ? " chosen" : ""));
       c.setAttribute("aria-label", `${L.Name} ${i + 1}: ${idea.title}`);
       const fig = el("div", "ib-key");
       if (idea.key) { const im = el("img"); im.src = o.fileUrl(idea.key.key); im.alt = `Key frame for ${idea.title}`; im.loading = i ? "lazy" : "eager"; fig.append(im); }
