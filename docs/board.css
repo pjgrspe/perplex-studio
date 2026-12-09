@@ -1,5 +1,5 @@
 /* The idea board: a full-screen dark room, one idea per page, the key frame first. */
-.ib { position: fixed; inset: 0; z-index: 80; display: grid; grid-template-rows: auto 1fr auto; background: #0b0b0b; color: #f5f4ef; opacity: 0; transition: opacity 0.3s; font-family: Archivo, "Helvetica Neue", Arial, sans-serif; }
+.ib { position: fixed; inset: 0; z-index: 80; display: grid; grid-template-rows: auto auto 1fr auto; background: #0b0b0b; color: #f5f4ef; opacity: 0; transition: opacity 0.3s; font-family: Archivo, "Helvetica Neue", Arial, sans-serif; }
 .ib.in { opacity: 1; }
 .ib button { font: inherit; color: inherit; cursor: pointer; }
 .ib-head { display: flex; align-items: center; gap: 18px; padding: 18px clamp(18px, 3vw, 40px); }
@@ -9,9 +9,10 @@
 .ib-count { font-size: 14px; font-weight: 700; color: #9a978d; font-variant-numeric: tabular-nums; }
 .ib-x { background: none; border: 0; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; padding: 8px 0; }
 
-.ib-track { display: flex; gap: 24px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; padding: 4px clamp(18px, 4vw, 64px) 12px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.ib-track { display: flex; gap: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; padding: 4px 0 12px; scrollbar-width: none; overscroll-behavior-x: contain; }
 .ib-track::-webkit-scrollbar { display: none; }
-.ib-card { flex: none; width: min(1180px, 100%); scroll-snap-align: center; display: flex; flex-direction: column; gap: 26px; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: #3a3935 transparent; transform: translateY(12px); opacity: 0; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s; }
+/* one idea fills the screen at a time: the slide is full width, its content centred, so no neighbour peeks in */
+.ib-card { flex: none; width: 100%; box-sizing: border-box; padding: 0 max(clamp(18px, 4vw, 64px), calc((100% - 1180px) / 2)); scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; gap: 26px; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: #3a3935 transparent; transform: translateY(12px); opacity: 0; transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s; }
 .ib.in .ib-card { transform: none; opacity: 1; }
 .ib.in .ib-card:nth-child(2) { transition-delay: 0.06s; }
 .ib.in .ib-card:nth-child(3) { transition-delay: 0.12s; }
@@ -70,12 +71,27 @@
 .ib-err:empty { display: none; }
 
 @media (max-width: 820px) {
-  .ib-card { width: calc(100vw - 36px); }
+  .ib-card { padding: 0 18px; }
   .ib-top { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .ib-track { padding: 4px 18px 12px; gap: 14px; }
+  .ib-track { padding: 4px 0 12px; }
   .ib-key { aspect-ratio: 4 / 3; }
   .ib-foot { flex-direction: column-reverse; align-items: stretch; }
   .ib-nav { justify-content: center; }
   .ib-btn { flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .ib, .ib-card, .ib-sheet, .ib-sheet-box { transition: none; } }
+
+/* tabs: every idea by name, where you are, and which one you picked */
+.ib-tabs { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 clamp(18px, 3vw, 40px) 14px; }
+.ib-tab { border: 0; border-radius: 99px; padding: 7px 14px; background: #1f1e1c; color: #c9c5ba; font-size: 14px; font-weight: 650; }
+.ib-tab b { font-weight: 800; color: #6f6c64; margin-right: 6px; }
+.ib-tab:hover { background: #2a2926; color: #f5f4ef; }
+.ib-tab[aria-current="true"] { background: #f5f4ef; color: #0b0b0b; }
+.ib-tab[aria-current="true"] b { color: #0b0b0b; }
+.ib-tab.picked::after { content: " ✓"; color: #d4ff3a; }
+.ib-tab[aria-current="true"].picked::after { color: #0b0b0b; }
+
+/* logo concepts: the mark shown whole, on white, with room around it */
+.ib-card.logo .ib-key { background: #fff; }
+.ib-card.logo .ib-key img { object-fit: contain; padding: 12%; box-sizing: border-box; }
+.ib-card.logo .ib-frames img { object-fit: contain; background: #fff; }

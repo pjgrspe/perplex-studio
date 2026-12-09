@@ -8,8 +8,8 @@
 <title>Your order: PERPLEX Studio</title>
 <meta name="theme-color" content="#0b0b0b">
 <link rel="icon" href="../icon.png">
-<link rel="stylesheet" href="../board.css?v=a748ad62">
-<script src="../board.js?v=f97a073d" defer></script>
+<link rel="stylesheet" href="../board.css?v=2724a076">
+<script src="../board.js?v=1de9f65f" defer></script>
 <link rel="preload" href="../archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face { font-family: Archivo; src: url(../archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
@@ -362,7 +362,9 @@ function render(j) {
       const go = el("button", "btn", "Reply in the chat"); go.type = "button";
       go.onclick = () => { $("chat").scrollIntoView({ behavior: "smooth", block: "center" }); $("events").scrollTop = $("events").scrollHeight; msg.focus({ preventScroll: true }); };
       now.append(go);
-    } else if (n.kind === "looks") head("We're designing your new look", "Three or four looks for your brand, each shown on your own product, for you to pick from. Then the ideas. We'll email you when they're here.");
+    } else if (n.kind === "logo" || n.kind === "logo-refine") head(n.kind === "logo" ? "We're sketching your logo" : "We're refining your logo", n.kind === "logo" ? "Five or six different directions, in black and white, for you to pick from. Then the look around it, then the ideas." : `Two or three finished versions of “${n.logo}”, in colour. Then the look around it, then the ideas.`);
+    else if (n.kind === "logos-sent") { head("Your logos are here", "Open them and pick the one to develop."); const see = el("button", "btn", "See the logos"); see.type = "button"; see.onclick = () => openBoard("logos"); now.append(see); }
+    else if (n.kind === "looks") head("We're designing your new look", "Three or four looks for your brand, each shown on your own product, for you to pick from. Then the ideas. We'll email you when they're here.");
     else head("We're writing your ideas", `Two or three of them${n.look ? `, in the ${n.look} look` : ""}, each with the moment people will replay. We'll email you when they're here.`);
   }
   else if (j.stage === "pick" && j.ideas) {
@@ -420,15 +422,20 @@ function render(j) {
     const b = el("div", `bubble${e.files.length ? " media" : ""}`);
     if (e.kind === "stage" && !mine) b.append(el("span", "tag", "Order update"));
     if (botFirst) b.append(el("span", "tag bot", "Studio assistant"));
-    if ((e.kind === "ideas" && j.ideas) || (e.kind === "looks" && j.looks)) {
-      const set = e.kind === "looks" ? j.looks : j.ideas;
+    if ((e.kind === "ideas" && j.ideas) || (e.kind === "looks" && j.looks) || (e.kind === "logos" && j.logos && e === evs.findLast((x) => x.kind === "logos"))) {
+      const set = e.kind === "logos" ? j.logos : e.kind === "looks" ? j.looks : j.ideas;
       b.classList.add("ideas");
       const peek = el("div", "idea-peek");
       for (const i of set.list) { if (!i.key) continue; const im = el("img"); im.src = fileUrl(i.key.key); im.alt = i.title; peek.append(im); }
-      const go = el("button", "btn small", e.kind === "looks" ? "See the looks" : "See the ideas"); go.type = "button"; go.onclick = () => openBoard(e.kind);
+      const go = el("button", "btn small", e.kind === "logos" ? "See the logos" : e.kind === "looks" ? "See the looks" : "See the ideas"); go.type = "button"; go.onclick = () => openBoard(e.kind);
       b.append(peek); queueMicrotask(() => b.append(go));
     }
     if (e.kind === "pick") b.append(el("span", "tag", "Your pick"));
+    if (e.kind === "addon" && e.link && j.addon !== "starter") queueMicrotask(() => {
+      const acts = el("div", "bubble-acts");
+      const go = el("a", "btn small", `Add it: $${(e.price / 100).toLocaleString("en-US")}`); go.href = e.link;
+      acts.append(go); b.append(acts);
+    });
     let files = null;
     if (e.files.length) { files = el("div", "files"); for (const f of e.files) files.append(fileEl(f)); b.append(files); }
     if (e.text) b.append(el("div", "text", e.text));
@@ -463,8 +470,11 @@ function liveState(j) {
   if (j.stage === "ideas") {
     const n = j.nextUp ?? { kind: "ideas" };
     if (n.kind === "asked") return turn("Your turn: we asked you something", "Reply below. Your answer shapes what we make next.", [{ label: "Reply", fn: () => msg.focus() }]);
+    if (n.kind === "logos-sent") return turn(n.round > 1 ? "Your turn: pick your logo" : "Your turn: pick a logo direction", n.round > 1 ? "Open the refined versions and pick the one we finish." : "Open the sketches, then pick the one to develop, or tell us what to combine.", [{ label: "See the logos", fn: () => openBoard("logos") }]);
+    if (n.kind === "logo") return make("Sketching your logo", "Five or six different directions, in black and white, for you to pick from.", "logo");
+    if (n.kind === "logo-refine") return make("Refining your logo", `Two or three finished versions of “${n.logo}”, in colour, for you to pick from.`, "logo");
     if (n.kind === "looks-sent" && !j.lookPick) return turn("Your turn: pick your look", "Open the looks, then pick the one you like.", [{ label: "See the looks", fn: () => openBoard("looks") }]);
-    if (n.kind === "looks") return make("Designing your new look", "Three or four looks for your brand, on your own product. Then the ideas.", "look");
+    if (n.kind === "looks") return make("Designing your new look", n.logo ? `Type, colours and patterns built around your new logo. Then the ideas.` : "Three or four looks for your brand, on your own product. Then the ideas.", "look");
     return make("Writing your ideas", `Two or three of them${n.look ? `, in the ${n.look} look` : ""}, for you to pick from.`, "ideas");
   }
   if (j.stage === "pick") {
@@ -491,9 +501,9 @@ function drawLive(list, j) {
     if (L.since) bits.push(`Started ${new Date(L.since).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })}`);
     if (j.clock?.started && !j.clock.delivered) bits.push(`your finished work is due ${new Date(j.clock.due).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}`);
     if (bits.length) card.append(el("small", "", bits.join(" · ")));
-    const order = ["look", "ideas", "draft", "files"].filter((s) => s !== "look" || L.step === "look" || j.looks);
+    const order = ["logo", "look", "ideas", "draft", "files"].filter((s) => (s !== "logo" || L.step === "logo" || j.logos || j.logoPick) && (s !== "look" || ["logo", "look"].includes(L.step) || j.looks || j.logos));
     const steps = el("ol", "live-steps");
-    order.forEach((s, i) => steps.append(el("li", i < order.indexOf(L.step) ? "done" : s === L.step ? "now" : "", { look: "Look", ideas: "Ideas", draft: "Draft", files: "Files" }[s])));
+    order.forEach((s, i) => steps.append(el("li", i < order.indexOf(L.step) ? "done" : s === L.step ? "now" : "", { logo: "Logo", look: "Look", ideas: "Ideas", draft: "Draft", files: "Files" }[s])));
     card.append(steps);
   }
   if (L.act) { const row = el("div", "live-acts"); for (const a of L.act) { const b = el("button", "btn small" + (a.ghost ? " ghost" : ""), a.label); b.type = "button"; b.onclick = () => a.fn(b); row.append(b); } card.append(row); }
@@ -583,11 +593,11 @@ async function answer(Q, { a = "", note = "" }) {
 }
 
 function openBoard(kind = "ideas") {
-  const looks = kind === "looks", set = looks ? job?.looks : job?.ideas;
+  const looks = kind === "looks" || kind === "logos", set = kind === "logos" ? job?.logos : kind === "looks" ? job?.looks : job?.ideas;
   if (!set || !window.IdeaBoard) return;
-  const pick = (body) => api(looks ? "job/pick-look" : "job/pick", { method: "POST", body: JSON.stringify(body) }).then((d) => { render(d); $("events").scrollTop = $("events").scrollHeight; });
+  const pick = (body) => api(looks ? "job/pick-look" : "job/pick", { method: "POST", body: JSON.stringify(looks ? { ...body, set: kind } : body) }).then((d) => { render(d); $("events").scrollTop = $("events").scrollHeight; });
   IdeaBoard.open({
-    kind, brand: job.brand, ideas: set, pick: looks ? job.lookPick : job.pick, fileUrl: (k) => fileUrl(k),
+    kind, brand: job.brand, ideas: set, pick: kind === "logos" ? job.logoPick : looks ? job.lookPick : job.pick, fileUrl: (k) => fileUrl(k),
     onPick: (idea, note) => pick({ kind: "pick", id: idea.id, note }),
     onMix: (note) => pick({ kind: "mix", note }),
     onNone: (note) => pick({ kind: "none", note }),
@@ -733,7 +743,7 @@ load();
 // New messages show up on their own: every 5 seconds while someone is using the page, every 30 when it's been quiet
 // for two minutes, and straight away when they come back to the tab. It only redraws when something changed.
 let lastActive = Date.now(), pollTimer = null;
-const sig = (j) => j ? `${j.events.length}:${j.events.at(-1)?.at ?? 0}:${j.stage}:${j.status}:${j.ideas?.sent ?? 0}:${j.pick?.at ?? 0}:${j.looks?.sent ?? 0}:${j.lookPick?.at ?? 0}:${j.working?.at ?? 0}:${j.nextUp?.kind ?? ""}` : "";
+const sig = (j) => j ? `${j.events.length}:${j.events.at(-1)?.at ?? 0}:${j.stage}:${j.status}:${j.ideas?.sent ?? 0}:${j.pick?.at ?? 0}:${j.looks?.sent ?? 0}:${j.lookPick?.at ?? 0}:${j.logos?.sent ?? 0}:${j.logoPick?.at ?? 0}:${j.working?.at ?? 0}:${j.nextUp?.kind ?? ""}` : "";
 for (const ev of ["pointerdown", "keydown", "scroll", "focus"]) addEventListener(ev, () => { lastActive = Date.now(); }, { passive: true, capture: true });
 async function poll() {
   clearTimeout(pollTimer);

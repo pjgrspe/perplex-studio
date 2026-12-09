@@ -310,16 +310,50 @@ async function serveFile(env, request, key) {
   return new Response(obj.body, { headers });
 }
 
+// The two pick-one boards before the ideas: logo concepts (in rounds) and looks. Same code, their own words.
+const SETS = {
+  looks: {
+    key: "looks", pick: "lookPick", one: "look", many: "looks", max: 5,
+    sentText: (job, n) => `Your ${n === 1 ? "look is" : `${n} looks are`} here: ${n === 1 ? "a new look" : "new looks"} for ${job.brand}, each shown on your own product. Open ${n === 1 ? "it" : "them"}, then pick the one you like.`,
+    mailSubject: () => "your looks are here", mailHeading: () => "Your looks are here.",
+    mailText: (job, list) => `${list.length === 1 ? "Your new look is" : `${list.length} new looks are`} ready: ${list.map((i) => `"${i.title}"`).join(", ")}. Open your order page, look through them and pick the one you like. Want parts of two? Say so there.`,
+    pickedText: (t, note) => `Go with the "${t}" look.${note ? ` ${note}` : ""}`,
+    afterPick: (t) => `Great: everything from here is built in the "${t}" look. Your ideas come next, here in the chat.`,
+  },
+  logos: {
+    key: "logos", pick: "logoPick", one: "logo", many: "logos", max: 8,
+    sentText: (job, n, round) => round === 1
+      ? `Your logo sketches are here: ${n} different directions for ${job.brand}, in black and white so you judge the shape first. Open them and pick the one to develop, or tell us what to combine.`
+      : `Round ${round} of your logo is here: ${n} refined version${n > 1 ? "s" : ""} of the direction you picked, now in colour. Pick the one we finish.`,
+    mailSubject: (round) => (round === 1 ? "your logo sketches are here" : `your logo, round ${round}`), mailHeading: (round) => (round === 1 ? "Your logo sketches are here." : `Your logo, round ${round}.`),
+    mailText: (job, list, round) => round === 1
+      ? `${list.length} logo directions for ${job.brand} are ready on your order page: ${list.map((i) => `"${i.title}"`).join(", ")}. They're in black and white on purpose, so you judge the shape first. Pick the one to develop, or tell us what to combine.`
+      : `The refined versions of your logo are ready on your order page. Pick the one we finish; colour, type and the rest of the look come next.`,
+    pickedText: (t, note) => `Develop the "${t}" logo.${note ? ` ${note}` : ""}`,
+    afterPick: (t, job) => (job.logos?.rounds?.length ? `Great: we'll finish the "${t}" logo and build the rest of your look around it. That comes next, here in the chat.` : `Great: we'll refine "${t}" into two or three finished versions, in colour. They come next, here in the chat.`),
+  },
+};
+
 // While the studio works before the ideas: asked them something, designing their look, or writing the ideas.
 function nextUp(job) {
   if (job.stage !== "ideas") return null;
   const lastStudio = job.events.findLast((e) => e.who === "studio" && (e.kind === "message" || e.kind === "file") && e.text?.includes("?"));
   const lastClient = job.events.findLast((e) => e.who === "client" && e.kind !== "stage");
   if (lastStudio && (!lastClient || lastClient.at < lastStudio.at)) return { kind: "asked" };
+  // a brand from scratch: the logo first (sketches, then refinements), then the look built around it
+  const brand = job.interview?.answers?.brand?.a ?? "";
+  const scratch = job.addon === "starter" || /^Not yet/.test(brand) || job.have === "idea" || !!job.logos;
+  const rounds = job.logos?.rounds?.length ?? 0;
+  if (scratch) {
+    const picked = job.logoPick?.kind === "pick" ? job.logoPick : null;
+    if (job.logos?.sent && !picked) return { kind: "logos-sent", round: rounds + 1 }; // their turn: pick from this round
+    if (!picked) return { kind: "logo" };                                                // sketching the concepts
+    if (picked.round === 1) return { kind: "logo-refine", logo: picked.title };          // refining the one they picked
+    // round 2 (or later) picked: the logo is settled, the look comes next
+  }
   if (job.lookPick?.kind === "pick") return { kind: "ideas", look: job.lookPick.title };
   if (job.looks?.sent) return { kind: "looks-sent" };
-  const brand = job.interview?.answers?.brand?.a ?? "";
-  if (job.looks?.list?.length || /^Not yet/.test(brand) || job.have === "idea") return { kind: "looks" };
+  if (job.looks?.list?.length || scratch) return { kind: "looks", logo: job.logoPick?.title };
   return { kind: "ideas" };
 }
 
@@ -328,10 +362,12 @@ function clientView(job) {
   return {
     id: job.id, orderNo: job.orderNo ?? null, brand: job.brand, name: job.name, pack: job.pack, packName: orderName(job), have: job.have ?? null, addon: job.addon || null, price: job.price, slot: job.slot,
     stage: job.stage, stages: STAGES, status: job.status, rounds: job.rounds, clock: clockView(job),
-    events: job.events.map((e) => ({ at: e.at, who: e.who, kind: e.kind, text: e.text, files: e.files ?? [] })),
+    events: job.events.map((e) => ({ at: e.at, who: e.who, kind: e.kind, text: e.text, files: e.files ?? [], ...(e.link ? { link: e.link, price: e.price } : {}) })),
     // the client sees the ideas once they're sent, never the drafts
     ideas: job.ideas?.sent ? { sent: job.ideas.sent, list: job.ideas.list } : null,
     looks: job.looks?.sent ? { sent: job.looks.sent, list: job.looks.list } : null,
+    logos: job.logos?.sent ? { sent: job.logos.sent, list: job.logos.list, round: (job.logos.rounds?.length ?? 0) + 1 } : null,
+    logoPick: job.logoPick ?? null,
     nextUp: nextUp(job), // what the studio is doing now, for the side card (never shows unsent drafts)
     working: job.working ?? null, // what the studio says it's making right now, and roughly when it's ready
     lookPick: job.lookPick ?? null,
@@ -426,6 +462,7 @@ function orderFacts(job, now = Date.now()) {
   ];
   const ans = Object.values(job.interview?.answers ?? {}).filter((x) => x.a || x.note);
   if (ans.length) lines.push(`Their answers to the first questions: ${ans.map((x) => `${x.q} ${[x.a, x.note].filter(Boolean).join(". ")}`).join(" | ")}`);
+  if (job.logos?.sent || job.logos?.rounds?.length) lines.push(`Logo: round ${(job.logos.rounds?.length ?? 0) + (job.logos.sent ? 1 : 0)}${job.logoPick?.kind === "pick" ? `, they picked "${job.logoPick.title}"` : job.logos.sent ? ", waiting for their pick" : ""}.`);
   if (job.looks?.sent) lines.push(`Looks sent (brand directions): ${job.looks.list.map((i, n) => `${n + 1}. "${i.title}": ${i.pitch}`).join(" ")}${job.lookPick?.kind === "pick" ? ` They picked "${job.lookPick.title}".` : " Not picked yet."}`);
   if (job.ideas?.sent) lines.push(`Ideas sent: ${job.ideas.list.map((i, n) => `${n + 1}. "${i.title}": ${i.pitch}`).join(" ")}`);
   if (job.pick?.kind === "pick") lines.push(`They picked "${job.pick.title}".`);
@@ -569,6 +606,8 @@ async function writeBrief(env, job) {
 Their order notes: ${job.notes || "none"}
 ${job.ideas?.list?.length ? `Ideas${job.ideas.sent ? " (sent)" : " (drafts, not sent)"}: ${job.ideas.list.map((i, n) => `${n + 1}. "${i.title}": ${i.pitch}`).join(" ")}` : "No ideas yet."}
 ${job.looks?.list?.length ? `Looks${job.looks.sent ? " (sent)" : " (not sent)"}: ${job.looks.list.map((i, n) => `${n + 1}. "${i.title}": ${i.pitch}`).join(" ")}` : ""}
+${job.logos?.list?.length || job.logos?.rounds?.length ? `Logo rounds: ${[...(job.logos.rounds ?? []).map((r, n) => `round ${n + 1}: ${r.list.map((i) => `"${i.title}"`).join(", ")}${r.pick?.title ? ` (picked "${r.pick.title}")` : ""}`), job.logos.list.length ? `current${job.logos.sent ? " (sent)" : " (not sent)"}: ${job.logos.list.map((i) => `"${i.title}": ${i.pitch}`).join(" ")}` : ""].filter(Boolean).join("; ")}` : ""}
+${job.logoPick ? `Their logo pick: ${JSON.stringify(job.logoPick)}` : ""}
 ${job.lookPick ? `Their look: ${JSON.stringify(job.lookPick)}` : ""}
 ${job.pick ? `Their pick: ${JSON.stringify(job.pick)}` : ""}
 ${job.handoff ? `Handed to the studio by the assistant: ${job.handoff.reason}` : ""}`;
@@ -840,6 +879,17 @@ Or press the button to sign in straight away. If you didn't ask for this, ignore
       if (!offer || offer.status === "cancelled") return fail(404, "This order link isn't valid any more. Write to studio@perplextheworld.com.");
       if (offer.status === "paid") return fail(409, "This order link has already been paid.");
       if (!offerLive(offer, now)) return fail(410, "This order link has expired. Write to the studio and we'll send a new one.");
+      if (offer.forJob) {
+        // an add-on for an order they already have: pay for it here, and it joins that order
+        const parent = await getJob(env, offer.forJob);
+        if (!parent || !isPaid(parent.status)) return fail(404, "That order isn't open any more. Write to the studio.");
+        if (parent.addon === offer.addon) return fail(409, "It's already on your order.");
+        job = { ...f, name: parent.name, email: parent.email, brand: parent.brand, pack: parent.pack, slot: parent.slot, addon: "", custom: offer.custom, offerId: offer.id, addonFor: parent.id, addonKey: offer.addon,
+          id: newId(), token: random(24), created: now, status: "pending", price: offer.price, founding: false, stage: "photos", rounds: 0, clock: { days: 0, start: null, paused: 0, pauseSince: null, done: null }, events: [] };
+        job.orderId = await createOrder(env, job);
+        await saveJob(env, job);
+        return json({ jobId: job.id, orderId: job.orderId });
+      }
       if (!(await openSlots(env, offer.id)).includes(offer.slot)) return fail(409, "That start date is no longer free. Write to the studio and we'll send a new link.");
       job = {
         ...f, pack: offer.pack, slot: offer.slot, addon: "", custom: offer.custom ?? null, offerId: offer.id,
@@ -869,6 +919,23 @@ Or press the button to sign in straight away. If you didn't ask for this, ignore
     if (!job || job.orderId !== String(b.orderId ?? "")) return fail(404, "no such booking");
     if (job.status !== "pending") return json({ url: `/p/#${job.token}` }); // already paid: a double click
     const pay = job.price === 0 ? { amount: 0, captureId: "FREE" } : await captureOrder(env, job, job.orderId);
+    if (job.addonFor) {
+      // the add-on joins the order it was for: price, days and the add-on itself; this payment is kept as a record
+      const parent = await getJob(env, job.addonFor), a = ADDONS[job.addonKey], now = Date.now();
+      job.status = "merged"; job.pay = { ...pay, at: now };
+      await saveJob(env, job);
+      parent.addon = job.addonKey;
+      parent.price += job.price;
+      parent.extraPays = [...(parent.extraPays ?? []), { amount: job.price, captureId: pay.captureId, at: now, what: a?.name }];
+      parent.clock.days += a?.days ?? 0;
+      parent.events.push({ at: now, who: "studio", kind: "stage", text: `${a?.name ?? "Add-on"} added to your order: ${money(job.price)} paid, and your finished work is due ${a?.days ?? 0} days later to make room for it. We start with your logo.` });
+      await saveJob(env, parent);
+      const ref = (await getOffers(env)).find((o) => o.id === job.offerId);
+      const offer = ref && (await getJSON(env, `offer:${ref.token}`, null));
+      if (offer) { Object.assign(offer, { status: "paid", jobId: parent.id, paidAt: now }); await saveOffer(env, offer); }
+      email(env, waitUntil, { to: STUDIO, subject: `${parent.orderNo ?? parent.brand}: ${a?.name} added (${money(job.price)})`, text: `${parent.name} added the ${a?.name} to ${parent.brand}'s order and paid ${money(job.price)}.`, button: { text: "Open in the studio", href: studioLink(request, parent) } });
+      return json({ url: `/p/#${parent.token}` });
+    }
     job.status = "paid";
     job.pay = { ...pay, at: Date.now() };
     const count = Number((await kv(env).get("studio:orders")) || 0) + 1;
@@ -982,6 +1049,12 @@ Or press the button to sign in straight away. If you didn't ask for this, ignore
         job.events.push({ at: now + 1, who: "studio", kind: "send", text: idea
           ? "Thanks, that's what we need to start. Nothing else is needed: your order includes a launch look, and we work from your answers. If you have a sketch, a mood picture or a link you like, send it here. Then press Ready, and the clock starts."
           : "Thanks, that's what we need to start. Now send what you have: product photos (a phone is fine), your logo and fonts, a sketch, footage. Missing pieces are fine. Tap the paperclip or drag files here, and press Ready when that's everything. The clock starts then." });
+        const noBrand = /^Not yet/.test(job.interview.answers?.brand?.a ?? "");
+        if (noBrand && job.price > 0 && job.addon !== "starter") {
+          const a = (await prices(env)).addons.starter;
+          job.events.push({ at: now + 2, who: "studio", kind: "message", text: `You said you don't have a brand yet. We can design it first, before anything else: the ${ADDONS.starter.name}, with your logo (sketches you pick from, then refinements), the look around it and a one-page guide. It's ${money(a.price)} and adds ${ADDONS.starter.days} days. Want it? Reply yes and we'll add it to your order. If not, we'll use a simple launch look with your name, as included.` });
+          notify(`${job.name} has no brand yet and didn't add the ${ADDONS.starter.name}. They've been offered it in the chat; if they say yes, press "Offer the ${ADDONS.starter.name}" on their order.`);
+        }
         const lines = Object.values(job.interview.answers).filter((x) => x.a || x.note).map((x) => `${x.q}\n${[x.a, x.note].filter(Boolean).join(". ")}`);
         notify(lines.length ? `${job.name} answered the first questions:\n\n${lines.join("\n\n")}` : `${job.name} skipped the first questions.`);
       }
@@ -990,27 +1063,28 @@ Or press the button to sign in straight away. If you didn't ask for this, ignore
       return json(clientView(job));
     }
     if (path === "job/pick-look") {
-      // picking a look: it becomes their brand; the job carries on (no stage change, the clock keeps running)
+      // picking a look or a logo: it shapes their brand; the job carries on (no stage change, the clock keeps running)
       const b = await request.json().catch(() => ({}));
-      if (!job.looks?.sent) return fail(400, "The looks aren't here yet.");
-      if (job.lookPick?.kind === "pick") return fail(409, "You've already picked a look. Write to us in Messages to change it.");
+      const S = SETS[b.set === "logos" ? "logos" : "looks"], set = job[S.key];
+      if (!set?.sent) return fail(400, `The ${S.many} aren't here yet.`);
+      if (job[S.pick]?.kind === "pick") return fail(409, `You've already picked. Write to us in Messages to change it.`);
       const note = String(b.note ?? "").trim().slice(0, 2000), now = Date.now();
       if (b.kind === "pick") {
-        const look = job.looks.list.find((i) => i.id === b.id);
-        if (!look) return fail(404, "That look isn't on the board.");
-        job.lookPick = { kind: "pick", id: look.id, title: look.title, at: now };
-        job.events.push({ at: now, who: "client", kind: "pick", text: `Go with the "${look.title}" look.${note ? ` ${note}` : ""}` });
-        job.events.push({ at: now + 1, who: "studio", kind: "stage", text: `Great: everything from here is built in the "${look.title}" look. Your ideas come next, here in the chat.` });
+        const item = set.list.find((i) => i.id === b.id);
+        if (!item) return fail(404, `That ${S.one} isn't on the board.`);
+        job[S.pick] = { kind: "pick", id: item.id, title: item.title, at: now, round: (set.rounds?.length ?? 0) + 1 };
+        job.events.push({ at: now, who: "client", kind: "pick", text: S.pickedText(item.title, note) });
+        job.events.push({ at: now + 1, who: "studio", kind: "stage", text: S.afterPick(item.title, job) });
         await saveJob(env, job);
-        notify(`${job.name} picked the "${look.title}" look.${note ? `\n\n${note}` : ""}`);
+        notify(`${job.name} picked ${S.one} "${item.title}".${note ? `\n\n${note}` : ""}`);
         return json(clientView(job));
       }
       if (b.kind === "mix" || b.kind === "none") {
         if (b.kind === "mix" && !note) return fail(400, "Tell us which parts to mix.");
-        job.lookPick = { kind: b.kind, note, at: now };
-        job.events.push({ at: now, who: "client", kind: "message", text: b.kind === "mix" ? `Can you mix the looks? ${note}` : `None of these looks feels right.${note ? ` ${note}` : ""}` });
+        job[S.pick] = { kind: b.kind, note, at: now };
+        job.events.push({ at: now, who: "client", kind: "message", text: b.kind === "mix" ? `Can you mix the ${S.many}? ${note}` : `None of these ${S.many} feels right.${note ? ` ${note}` : ""}` });
         await saveJob(env, job);
-        notify(b.kind === "mix" ? `${job.name} wants a mix of the looks:\n\n${note}` : `${job.name} said none of the looks feels right.${note ? `\n\n${note}` : ""}\n\nMake new ones, or reply to find out more.`);
+        notify(b.kind === "mix" ? `${job.name} wants a mix of the ${S.many}:\n\n${note}` : `${job.name} said none of the ${S.many} feels right.${note ? `\n\n${note}` : ""}\n\nMake new ones, or reply to find out more.`);
         return json(clientView(job));
       }
       return fail(400, "no");
@@ -1260,7 +1334,7 @@ async function admin({ request, env, waitUntil }, path, url) {
   const id = m === "GET" ? url.searchParams.get("id") : request.headers.get("x-job-id");
   const job = id && (await getJob(env, id));
   if (!job) return fail(404, "no such job");
-  const full = () => json({ ...clientView(job), sample: !!job.sample, claudeBrief: job.claudeBrief ?? null, drafts: job.ideas ?? { list: [], sent: null }, lookDrafts: job.looks ?? { list: [], sent: null }, handoff: job.handoff ?? null, assistantOff: !!job.assistantOff, email: job.email, link: job.link, notes: job.notes, pay: job.pay ?? null, founding: job.founding, token: job.token, created: job.created });
+  const full = () => json({ ...clientView(job), sample: !!job.sample, claudeBrief: job.claudeBrief ?? null, drafts: job.ideas ?? { list: [], sent: null }, lookDrafts: job.looks ?? { list: [], sent: null }, logoDrafts: job.logos ?? { list: [], sent: null, rounds: [] }, handoff: job.handoff ?? null, assistantOff: !!job.assistantOff, email: job.email, link: job.link, notes: job.notes, pay: job.pay ?? null, founding: job.founding, token: job.token, created: job.created });
   if (path === "job" && m === "GET") {
     await kv(env).put(`seen:${job.id}`, String(Date.now())); // opening a job marks it read
     return full();
@@ -1284,6 +1358,19 @@ async function admin({ request, env, waitUntil }, path, url) {
     // a working brief for the director and Claude Code: the whole order read for what the client really wants
     job.claudeBrief = { text: await writeBrief(env, job), at: Date.now() };
     await saveJob(env, job);
+    return full();
+  }
+  if (path === "addon/offer") {
+    // offer the Brand starter on an order that doesn't have it: a payment link in their chat, at its current price
+    if (!isPaid(job.status) || job.addon === "starter") return fail(409, "This order already has it, or isn't open.");
+    const a = (await prices(env)).addons.starter, now = Date.now();
+    const offer = { id: newId(), token: random(18), forJob: job.id, addon: "starter", name: job.name, email: job.email, brand: job.brand, link: job.link ?? "", notes: "", pack: "custom", slot: job.slot,
+      custom: { name: `${ADDONS.starter.name} for ${job.brand}`, price: a.price, days: ADDONS.starter.days }, price: a.price, days: ADDONS.starter.days, status: "sent", created: now, expires: now + 7 * DAY, note: "" };
+    await saveOffer(env, offer);
+    const link = `/hire/?offer=${offer.token}#book`;
+    job.events.push({ at: now, who: "studio", kind: "addon", text: `Here's the ${ADDONS.starter.name} for ${job.brand}: your logo (sketches and refinements you pick from), the look around it and a one-page brand guide. ${money(a.price)}, and it adds ${ADDONS.starter.days} days to your order.`, link, price: a.price });
+    await saveJob(env, job);
+    tell(`${job.brand}: add the ${ADDONS.starter.name}`, `Hi ${job.name},\n\nAs you asked, here's the ${ADDONS.starter.name} for ${job.brand}: your logo, the look around it and a one-page guide, for ${money(a.price)}. It adds ${ADDONS.starter.days} days. Add it from your order page.`, `Add the ${ADDONS.starter.name}.`);
     return full();
   }
   if (path === "working") {
@@ -1369,14 +1456,16 @@ async function admin({ request, env, waitUntil }, path, url) {
   // a key frame (the opening frame on their product) and frames (the mark, type and colour sheets, with captions).
   if (path === "look") {
     const form = await request.formData();
-    job.looks ??= { list: [], sent: null };
-    if (job.looks.sent) return fail(409, "These looks are with the client already. Take them back to edit first.");
+    const S = SETS[form.get("set") === "logos" ? "logos" : "looks"];
+    job[S.key] ??= { list: [], sent: null };
+    const set = job[S.key];
+    if (set.sent) return fail(409, `These ${S.many} are with the client already. Take them back to edit first.`);
     const id = String(form.get("lookId") ?? "");
-    let look = id && job.looks.list.find((i) => i.id === id);
-    if (id && !look) return fail(404, "no such look");
+    let look = id && set.list.find((i) => i.id === id);
+    if (id && !look) return fail(404, `no such ${S.one}`);
     const title = String(form.get("title") ?? "").trim().slice(0, 80);
-    if (!title) return fail(400, "Give the look a name.");
-    if (!look) { if (job.looks.list.length >= 5) return fail(400, "Five looks at most."); look = { id: newId(), frames: [], key: null, music: null }; job.looks.list.push(look); }
+    if (!title) return fail(400, `Give the ${S.one} a name.`);
+    if (!look) { if (set.list.length >= S.max) return fail(400, `${S.max} ${S.many} at most.`); look = { id: newId(), frames: [], key: null, music: null }; set.list.push(look); }
     Object.assign(look, {
       title,
       pitch: String(form.get("pitch") ?? "").trim().slice(0, 300),
@@ -1394,28 +1483,42 @@ async function admin({ request, env, waitUntil }, path, url) {
   }
   if (path === "look/delete") {
     const b = await request.json().catch(() => ({}));
-    if (job.looks?.sent) return fail(409, "These looks are with the client already.");
-    if (job.looks) job.looks.list = job.looks.list.filter((i) => i.id !== b.id);
+    const S = SETS[b.set === "logos" ? "logos" : "looks"], set = job[S.key];
+    if (set?.sent) return fail(409, `These ${S.many} are with the client already.`);
+    if (set) set.list = set.list.filter((i) => i.id !== b.id);
     await saveJob(env, job);
     return full();
   }
   if (path === "looks/send") {
+    const b = await request.json().catch(() => ({}));
+    const S = SETS[b.set === "logos" ? "logos" : "looks"], set = job[S.key];
     job.working = null;
-    const list = job.looks?.list ?? [];
-    if (!list.length) return fail(400, "Add a look first.");
-    if (list.some((i) => !i.key)) return fail(400, "Every look needs a key frame.");
-    if (job.looks.sent) return fail(409, "Already sent.");
-    const now = Date.now(), n = list.length;
-    job.looks.sent = now;
-    job.lookPick = null;
-    job.events.push({ at: now, who: "studio", kind: "looks", text: `Your ${n === 1 ? "look is" : `${n} looks are`} here: ${n === 1 ? "a new look" : "new looks"} for ${job.brand}, each shown on your own product. Open ${n === 1 ? "it" : "them"}, then pick the one you like.` });
+    const list = set?.list ?? [];
+    if (!list.length) return fail(400, `Add a ${S.one} first.`);
+    if (list.some((i) => !i.key)) return fail(400, `Every ${S.one} needs a key image.`);
+    if (set.sent) return fail(409, "Already sent.");
+    const now = Date.now(), n = list.length, round = (set.rounds?.length ?? 0) + 1;
+    set.sent = now;
+    job[S.pick] = null;
+    job.events.push({ at: now, who: "studio", kind: S.key, text: S.sentText(job, n, round) });
     await saveJob(env, job);
-    tell(`${job.brand}: your looks are here`, `Hi ${job.name},\n\n${n === 1 ? "Your new look is" : `${n} new looks are`} ready: ${list.map((i) => `"${i.title}"`).join(", ")}. Open your order page, look through them and pick the one you like. Want parts of two? Say so there.`, "Your looks are here.");
+    tell(`${job.brand}: ${S.mailSubject(round)}`, `Hi ${job.name},\n\n${S.mailText(job, list, round)}`, S.mailHeading(round));
     return full();
   }
   if (path === "looks/recall") {
-    if (!job.looks?.sent || job.lookPick?.kind === "pick") return fail(409, "Can't take them back now.");
-    job.looks.sent = null;
+    const b = await request.json().catch(() => ({}));
+    const S = SETS[b.set === "logos" ? "logos" : "looks"], set = job[S.key];
+    if (!set?.sent || job[S.pick]?.kind === "pick") return fail(409, "Can't take them back now.");
+    set.sent = null;
+    await saveJob(env, job);
+    return full();
+  }
+  if (path === "logos/round") {
+    // after a pick: keep that round as history and start the next (refinements of the picked concept)
+    const set = job.logos;
+    if (!set?.sent) return fail(409, "Send this round first.");
+    set.rounds = [...(set.rounds ?? []), { list: set.list, sent: set.sent, pick: job.logoPick }];
+    set.list = []; set.sent = null;
     await saveJob(env, job);
     return full();
   }

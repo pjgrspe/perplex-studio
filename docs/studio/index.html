@@ -8,8 +8,8 @@
 <title>Studio: PERPLEX</title>
 <meta name="theme-color" content="#0b0b0b">
 <link rel="icon" href="../icon.png">
-<link rel="stylesheet" href="../board.css?v=a748ad62">
-<script src="../board.js?v=f97a073d" defer></script>
+<link rel="stylesheet" href="../board.css?v=2724a076">
+<script src="../board.js?v=1de9f65f" defer></script>
 <style>
 @font-face { font-family: Archivo; src: url(../archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 :root { --black: #0b0b0b; --paper: #f5f4ef; --grey: #66645d; --line: #d9d6cc; --soft: #ecebe4; --lime: #d4ff3a; --red: #b3261e; }
@@ -399,6 +399,8 @@ function renderJob(j, keepScroll) {
     const b = el("div", `bubble${e.files.length ? " media" : ""}`);
     if (e.kind === "ideas") b.append(el("span", "kind", "Ideas sent"));
     if (e.kind === "looks") b.append(el("span", "kind", "Looks sent"));
+    if (e.kind === "logos") b.append(el("span", "kind", "Logos sent"));
+    if (e.kind === "addon") b.append(el("span", "kind", "Brand starter offered"));
     if (bot && isFirst) b.append(el("span", "kind", "Assistant, while you were away"));
     if (e.kind === "pick") b.append(el("span", "kind", "Their pick"));
     if (e.kind === "brief") b.append(el("span", "kind", "Their answers to the first questions"));
@@ -506,7 +508,14 @@ function renderSide(j, side) {
   const dl = el("dl");
   const due = c.started ? (c.delivered ? `Delivered ${day(c.delivered)}` : `${day(c.due)}${c.paused ? " (paused, on client)" : ""}${c.late ? " · LATE" : ""}`) : "Clock not started";
   for (const [k, v] of [["Order", j.orderNo ?? "-"], ["Package", j.packName], ["Paid", `${money(j.price)}${j.founding ? " (founding)" : ""}`], ["Starts", day(Date.parse(j.slot + "T12:00:00+08:00"))], ["Due", due], ["Changes", j.rounds ? "Round used" : "One round left"], ["They have", { all: "Photos and a logo", some: "Some of it", idea: "Just the idea" }[j.have] ?? "-"]]) dl.append(el("dt", "", k), el("dd", "", v));
-  o.append(dl); side.append(o);
+  o.append(dl);
+  if (open && !j.addon && j.price > 0 && !j.sample) {
+    const offer = el("button", "btn small ghost", "Offer the Brand starter"); offer.type = "button";
+    offer.title = "Posts a payment link in their chat: logo, look and a one-page guide, at its current price, added to this order.";
+    offer.onclick = async () => { if (!confirm(`Post a Brand starter payment link in ${j.name}'s chat? It's added to this order when they pay.`)) return; try { renderJob(await post("addon/offer"), true); } catch (e) { alert(e.message); } };
+    o.append(offer);
+  }
+  side.append(o);
 
   // what the client sees the studio doing right now (the live card at the end of their chat)
   if (open && ["ideas", "pick", "making", "changes"].includes(j.stage)) {
@@ -546,6 +555,7 @@ function renderSide(j, side) {
   side.append(cb);
 
   // looks (optional, before the ideas) and ideas
+  if ((open && ["photos", "ideas"].includes(j.stage)) || j.logoDrafts?.list.length || j.logoDrafts?.rounds?.length) side.append(logosCard(j));
   if ((open && ["photos", "ideas"].includes(j.stage)) || j.lookDrafts?.list.length) side.append(looksCard(j));
   // ideas
   if (open || j.drafts?.list.length) side.append(ideasCard(j));
@@ -750,6 +760,93 @@ function looksCard(j) {
     f.onsubmit = async (e) => {
       e.preventDefault();
       const fd = new FormData(f); if (idea) fd.append("lookId", idea.id);
+      for (const [k, v] of [...fd]) if (v instanceof File && !v.size) fd.delete(k);
+      save.disabled = true; st.textContent = "Saving…";
+      try { renderJob(await post("look", fd), true); } catch (err) { st.textContent = err.message; save.disabled = false; }
+    };
+    slot.append(f); title.focus();
+  }
+  return card;
+}
+
+function logosCard(j) {
+  // logo concepts in rounds: sketches (round 1), then refinements of the pick (round 2), on the same board
+  const ideas = j.logoDrafts ?? { list: [], sent: null };
+  const sent = !!ideas.sent;
+  const card = el("div", "card"); card.id = "logos"; const round = (ideas.rounds?.length ?? 0) + 1;
+  card.append(el("h2", "", `Logo · round ${round}${sent ? ` · sent ${day(ideas.sent)}` : ""}`));
+  const list = el("div", "ideas-list");
+  for (const i of ideas.list) {
+    const mine = j.logoPick?.kind === "pick" && j.logoPick.id === i.id;
+    const r = el("div", "idea" + (mine ? " picked" : ""));
+    if (i.key) { const im = el("img"); im.src = fileUrl(i.key.key); im.alt = ""; r.append(im); } else r.append(el("span", "ph", "No key frame"));
+    r.append(el("b", "", (mine ? "Picked: " : "") + i.title), el("small", "", [i.length, i.frames?.length ? `${i.frames.length} tests` : "no size tests"].filter(Boolean).join(" · ")));
+    const acts = el("span", "acts");
+    if (!sent) {
+      const ed = el("button", "", "Edit"); ed.type = "button"; ed.onclick = () => form(i);
+      const del = el("button", "", "Delete"); del.type = "button"; del.onclick = async () => { if (!confirm(`Delete “${i.title}”?`)) return; renderJob(await post("look/delete", { id: i.id, set: "logos" }), true); };
+      acts.append(ed, del);
+    }
+    r.append(acts); list.append(r);
+  }
+  if (!ideas.list.length) list.append(el("p", "status", round === 1 ? "No sketches yet. For a brand from scratch: five or six concepts from different routes, black on white, made with the skill's logo method." : "Round 2: two or three refined versions of their pick, in colour."));
+  card.append(list);
+  const slot = el("div"); card.append(slot);
+
+  const row = el("div", "row2");
+  if (!sent && ideas.list.length < 5) { const addB = el("button", "btn small ghost", "+ Add a logo"); addB.type = "button";  addB.onclick = () => form(null); row.append(addB); }
+  if (ideas.list.length) {
+    const pv = el("button", "btn small ghost", "Preview as client"); pv.type = "button";
+    pv.onclick = () => IdeaBoard.open({ kind: "logos", brand: j.brand, ideas: { list: ideas.list, round }, pick: j.logoPick, preview: true, fileUrl: (k) => fileUrl(k) });
+    row.append(pv);
+  }
+  if (!sent && ideas.list.length && j.status === "paid") {
+    const go = el("button", "btn small lime", `Send round ${round} to ${j.name.split(" ")[0]}`); go.type = "button";
+    go.onclick = async () => {
+      if (ideas.list.some((i) => !i.key)) return alert("Every logo needs its main image first.");
+      if (!confirm(`Send logo round ${round} to ${j.name}? They get it in the chat and an email. The clock keeps running.`)) return;
+      go.disabled = true; try { renderJob(await post("looks/send", { set: "logos" })); loadJobs(); } catch (e) { alert(e.message); go.disabled = false; }
+    };
+    row.append(go);
+  }
+  if (sent && j.logoPick?.kind !== "pick") {
+    const back = el("button", "btn small ghost", "Take them back to edit"); back.type = "button";
+    back.onclick = async () => { if (!confirm("Take this round back? The client won't see it until you send again.")) return; try { renderJob(await post("looks/recall", { set: "logos" })); loadJobs(); } catch (e) { alert(e.message); } };
+    row.append(back);
+  }
+  if (sent && j.logoPick?.kind === "pick" && round === 1) {
+    const nx = el("button", "btn small lime", "Start round 2: refinements"); nx.type = "button";
+    nx.onclick = async () => { renderJob(await post("logos/round"), true); };
+    row.append(nx);
+  }
+  if (row.children.length) card.append(row);
+
+  function form(idea) {
+    slot.innerHTML = "";
+    const f = el("form", "ideaform");
+    const field = (label, name, val, hint, tag = "input", into = f) => { const l = el("label"); l.append(label); if (hint) l.append(el("small", "", hint)); const i = el(tag); i.name = name; i.value = val ?? ""; if (tag === "textarea") i.rows = name === "caps" ? 4 : 2; l.append(i); into.append(l); return i; };
+    const title = field("Name", "title", idea?.title); title.required = true; title.maxLength = 80; title.placeholder = "The Jumper";
+    field("Why it fits", "pitch", idea?.pitch, "One or two lines: the idea behind it, tied to what's true about them.", "textarea").maxLength = 300;
+    const two = el("div", "two"); f.append(two);
+    field("The route", "length", idea?.length, "", "input", two).placeholder = "Lettermark, Symbol, Wordmark…";
+    field("Built from", "look", idea?.look, "", "input", two).placeholder = "The jumper wire on every board";
+    field("Colours", "line", idea?.line, "Round 1: black on white. Round 2: the colours.").maxLength = 200;
+    const fileField = (label, name, hint, multi, accept, current) => {
+      const l = el("label"); l.append(label, el("small", "", hint));
+      if (current?.length) { const c = el("span", "cur"); current.forEach((x) => { const im = el("img"); im.src = fileUrl(x.key); im.alt = ""; c.append(im); }); l.append(c); }
+      const i = el("input"); i.type = "file"; i.name = name; i.multiple = multi; i.accept = accept; l.append(i); f.append(l); return i;
+    };
+    fileField("Key frame", "key", idea?.key ? "Choose a new one to replace it." : "The mark itself, on white (PNG from the SVG).", false, "image/*", idea?.key ? [idea.key] : []);
+    fileField("Frames", "frames", idea?.frames?.length ? "Choosing new frames replaces all of them." : "From the logo check: at 16/32 px, reversed, on their photo, in a Reel corner.", true, "image/*", idea?.frames);
+    field("Captions", "caps", (idea?.frames ?? []).map((x) => x.cap).join("\n"), "One line per frame, in order.", "textarea");
+    const st = el("p", "status");
+    const row = el("div", "row2");
+    const save = el("button", "btn small", idea ? "Save logo" : "Add logo"); save.type = "submit";
+    const cancel = el("button", "btn small ghost", "Cancel"); cancel.type = "button"; cancel.onclick = () => (slot.innerHTML = "");
+    row.append(save, cancel); f.append(st, row);
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(f); fd.append("set", "logos"); if (idea) fd.append("lookId", idea.id);
       for (const [k, v] of [...fd]) if (v instanceof File && !v.size) fd.delete(k);
       save.disabled = true; st.textContent = "Saving…";
       try { renderJob(await post("look", fd), true); } catch (err) { st.textContent = err.message; save.disabled = false; }

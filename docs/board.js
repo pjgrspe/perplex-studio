@@ -21,7 +21,14 @@
     lastFocus = document.activeElement;
     const list = o.ideas.list, picked = o.pick?.kind === "pick" ? o.pick.id : null, done = !!picked;
     // the same board shows ideas (pick the one to make) or looks (pick the brand direction)
-    const L = o.kind === "looks"
+    const round = o.ideas.round ?? 1;
+    const L = o.kind === "logos"
+      ? { many: "logos", one: "logo", Name: "Logo", forWho: round > 1 ? `Your logo, round ${round}` : `Logo sketches for ${o.brand}`, fields: [["The route", "length"], ["Built from", "look"], ["Colours", "line"]], strip: "At every size, and in use", go: round > 1 ? "Finish this one" : "Develop this one",
+          sure: (t) => (round > 1 ? { title: `Finish “${t}”?`, body: "We'll finish this version: every lockup and colourway, and the rest of your look built around it.", go: "Yes, finish it" } : { title: `Develop “${t}”?`, body: "We'll refine this direction into two or three finished versions, in colour, for you to pick from.", go: "Yes, develop it" }),
+          mix: { title: "Combine two?", eg: "e.g. the letter of Logo 02 with the shape of Logo 04" },
+          after: (t) => `You picked "${t}". ${round > 1 ? "The rest of your look comes next" : "The refined versions come next"}, in Messages.`, wait: "",
+          none: { link: "None of these feel right? Tell us what's missing.", title: "None of these feel right?", body: "Tell us what's missing or what you'd like instead, and we'll sketch new ones.", field: "What's missing? (optional)", go: "Send to the studio", danger: false } }
+      : o.kind === "looks"
       ? { many: "looks", one: "look", Name: "Look", forWho: `Looks for ${o.brand}`, fields: [["Type", "length"], ["Colour", "look"], ["The mark", "line"]], strip: "The look up close", go: "Pick this look",
           sure: (t) => ({ title: `Go with “${t}”?`, body: "Everything from here is built in this look: your new brand, then the ideas and the work. Small changes are still fine later.", go: "Yes, this look" }),
           mix: { title: "Mix two looks?", eg: "e.g. the type of Look 01 with the colours of Look 02" },
@@ -41,6 +48,12 @@
     const count = el("span", "ib-count", `1 / ${list.length}`);
     const x = el("button", "ib-x", "Close"); x.type = "button"; x.onclick = close;
     head.append(ttl, count, x);
+    const tabs = el("div", "ib-tabs"); tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", `The ${L.many}`);
+    list.forEach((idea, i) => {
+      const t = el("button", "ib-tab" + (picked === idea.id ? " picked" : "")); t.type = "button"; t.setAttribute("role", "tab");
+      t.append(el("b", "", String(i + 1)), idea.title); t.setAttribute("aria-current", i === 0); t.onclick = () => go(i);
+      tabs.append(t);
+    });
 
     const track = el("div", "ib-track");
     list.forEach((idea, i) => track.append(card(idea, i)));
@@ -59,10 +72,11 @@
       fine.append(none);
     }
     foot.append(fine, list.length > 1 ? nav : el("span"));
-    root.append(head, track, foot);
+    if (list.length < 2) { tabs.innerHTML = ""; tabs.style.padding = "0"; } // one item: no tabs, but the row stays so the layout holds
+    root.append(head, tabs, track, foot);
 
     function card(idea, i) {
-      const c = el("article", "ib-card" + (picked && picked !== idea.id ? " dim" : "") + (picked === idea.id ? " chosen" : ""));
+      const c = el("article", "ib-card" + (o.kind === "logos" ? " logo" : "") + (picked && picked !== idea.id ? " dim" : "") + (picked === idea.id ? " chosen" : ""));
       c.setAttribute("aria-label", `${L.Name} ${i + 1}: ${idea.title}`);
       const fig = el("div", "ib-key");
       if (idea.key) { const im = el("img"); im.src = o.fileUrl(idea.key.key); im.alt = `Key frame for ${idea.title}`; im.loading = i ? "lazy" : "eager"; fig.append(im); }
@@ -144,10 +158,10 @@
     }
 
     // paging
-    const at = () => Math.round(track.scrollLeft / (track.firstChild?.offsetWidth + 24 || 1));
-    const go = (n) => { const c = track.children[Math.max(0, Math.min(list.length - 1, n))]; c?.scrollIntoView({ behavior: calm ? "auto" : "smooth", inline: "center", block: "nearest" }); };
+    const at = () => Math.round(track.scrollLeft / (track.firstChild?.offsetWidth || 1));
+    const go = (n) => { n = Math.max(0, Math.min(list.length - 1, n)); track.scrollTo({ left: n * track.clientWidth, behavior: calm ? "auto" : "smooth" }); };
     prev.onclick = () => go(at() - 1); next.onclick = () => go(at() + 1);
-    track.addEventListener("scroll", () => { const n = at(); count.textContent = `${n + 1} / ${list.length}`; prev.disabled = n === 0; next.disabled = n === list.length - 1; }, { passive: true });
+    track.addEventListener("scroll", () => { const n = at(); count.textContent = `${n + 1} / ${list.length}`; prev.disabled = n === 0; next.disabled = n === list.length - 1; tabs.querySelectorAll(".ib-tab").forEach((t, i) => t.setAttribute("aria-current", i === n)); }, { passive: true });
     prev.disabled = true; next.disabled = list.length < 2;
     root.addEventListener("keydown", (e) => {
       if (e.target.closest("textarea")) return;
