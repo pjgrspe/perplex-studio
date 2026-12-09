@@ -61,6 +61,7 @@ $SkillFiles = @(
     "scripts/logo-check.mjs",
     "references/design-philosophy.md",
     "references/ideation-craft.md",
+    "references/quality-budget.md",
     "references/motion-choreography.md",
     "references/film-kit.md",
     "references/motion-craft.md",

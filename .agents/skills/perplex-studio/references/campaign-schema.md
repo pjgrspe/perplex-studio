@@ -31,6 +31,7 @@ What the scripts actually read and enforce. `validate-campaign.mjs` = **V**, `vi
 | `slides[].index` | | **Required**, 1-based and sequential (V). |
 | `slides[].id` | | **Required**, unique; the join key to `03_copy.json` (V, C). |
 | `slides[].layout` | | Optional text note: the picture and the motion in words (V checks it is text). |
+| `qualityBudget` | | Optional object: the spend the user approved (`level`, `approvedBy`, `upgrades`, `limit`); see [quality-budget](./quality-budget.md). Missing = warning (V). |
 | `conceptEngine`, `replayMoment`, `worldRules`, `slides[].shotScale`, `slides[].theTurn`, `slides[].audioEvent` | | Optional creative-direction notes read by Roles 3–5 (see [role-creative](./role-creative.md)). |
 | `slides[].asset`, `secondaryAsset` | | File names inside `04_assets/`; missing = warning, error with `--strict-assets` (V). |
 | `film` | | The campaign's own composition ids, built with the [film kit](./film-kit.md) and registered in `film/src/Root.tsx` (V checks the shape, **R requires it**). |

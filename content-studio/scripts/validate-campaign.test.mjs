@@ -212,4 +212,5 @@ test("warns when the brief and storyboard skip the ideation method", () => {
   assert.ok(res.warnings.some((w) => w.includes("clichesKilled")));
   assert.ok(res.warnings.some((w) => w.includes("conceptEngine")));
   assert.ok(res.warnings.some((w) => w.includes("replayMoment")));
+  assert.ok(res.warnings.some((w) => w.includes("qualityBudget")));
 });

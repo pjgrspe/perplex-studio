@@ -216,6 +216,7 @@ export function validateCampaign({ campaignDir, brandTokensPath, strictAssets = 
   const said = (v) => (Array.isArray(v) ? v.some((x) => String(x).trim()) : typeof v === "string" ? v.trim().length > 0 : !!v);
   if (brief && !said(brief.clichesKilled)) warnings.push("01_brief.json: no clichesKilled. List the 2 or 3 obvious ideas this campaign rejects (ideation-craft.md, step one)");
   if (storyboard && !said(storyboard.conceptEngine)) warnings.push("02_storyboard.json: no conceptEngine. Name which of the 8 engines the idea uses (ideation-craft.md, step three)");
+  if (storyboard && !storyboard.qualityBudget?.level) warnings.push("02_storyboard.json: no qualityBudget. Offer Free, Smart or Max upgrades and record the user's choice before spending credits (quality-budget.md)");
   if (storyboard && !said(storyboard.replayMoment)) warnings.push("02_storyboard.json: no replayMoment. Name the one moment a viewer would replay; without one it isn't an idea yet");
 
   // 3. Validate storyboard (1+ slides allowed for single posters, promos, carousels, and 16:9 videos)
