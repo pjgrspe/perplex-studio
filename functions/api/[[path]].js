@@ -335,6 +335,41 @@ const SETS = {
 };
 
 // While the studio works before the ideas: asked them something, designing their look, or writing the ideas.
+// For the director: one plain sentence on what this order needs now, and whose move it is ("you" or "them").
+function todo(job) {
+  const you = (text) => ({ text, you: true }), them = (text) => ({ text, you: false });
+  const lastClient = job.events.findLast((e) => e.who === "client");
+  const lastStudio = job.events.findLast((e) => e.who === "studio" && e.kind !== "stage");
+  const newWord = lastClient && (!lastStudio || lastClient.at > lastStudio.at) && lastClient.kind === "message" ? `${job.name.split(" ")[0]} wrote: "${(lastClient.text || "").slice(0, 70)}${(lastClient.text || "").length > 70 ? "…" : ""}" ` : "";
+  if (job.status === "refunded" || job.stage === "cancelled") return them("Cancelled.");
+  if (job.stage === "final") return newWord ? you(`${newWord}Reply.`) : them("Delivered.");
+  if (job.stage === "photos") return newWord ? you(`${newWord}Reply.`) : them(job.interview?.done ? "Waiting for their photos and Ready." : "Waiting for their first answers.");
+  if (job.stage === "review") {
+    const choice = job.review?.choice ? ` (${job.review.choice})` : "";
+    if (job.review?.kind === "approve") return you(`They approved the draft${choice}: make the final files.`);
+    if (job.review) return you(`They asked for changes${choice}: make them.`);
+    const draft = job.events.findLast((e) => e.kind === "draft" || (e.who === "studio" && e.kind === "file"));
+    if (draft && lastClient?.at > draft.at) return you(`${newWord || "They replied to the draft. "}Read it, then make the finals or the changes.`);
+    return them("Waiting for their review of the draft.");
+  }
+  if (job.stage === "ideas") {
+    const n = nextUp(job) ?? { kind: "ideas" };
+    if (n.kind === "asked") return them("Waiting for their answer to your question.");
+    if (n.kind === "logos-sent") return them("Waiting for their logo pick.");
+    if (n.kind === "looks-sent") return them("Waiting for their look pick.");
+    const work = { logo: "Sketch their logo concepts.", "logo-refine": `Refine the logo they picked ("${n.logo}").`, looks: "Design their looks.", ideas: `Write their ideas${n.look ? ` in the "${n.look}" look` : ""}.` }[n.kind] ?? "Write their ideas.";
+    return you(newWord + work);
+  }
+  if (job.stage === "pick") {
+    if (job.pick?.kind === "mix") return you(`They want a mix of the ideas: reply, then make it.`);
+    if (job.pick?.kind === "none") return you("They passed on every idea: refund them.");
+    return newWord ? you(`${newWord}Reply.`) : them("Waiting for their idea pick.");
+  }
+  if (job.stage === "making") return you(newWord + (job.pick?.title ? `Make "${job.pick.title}", then send the draft.` : "Make the work, then send the draft."));
+  if (job.stage === "changes") return you(newWord + "Make their changes, then send the new draft.");
+  return them("");
+}
+
 function nextUp(job) {
   if (job.stage !== "ideas") return null;
   const lastStudio = job.events.findLast((e) => e.who === "studio" && (e.kind === "message" || e.kind === "file") && e.text?.includes("?"));
@@ -1212,7 +1247,7 @@ async function admin({ request, env, waitUntil }, path, url) {
       if (!job) return null;
       const seen = Number(await kv(env).get(`seen:${r.id}`)) || 0;
       const unread = job.events.filter((e) => e.who === "client" && e.at > seen).length;
-      return job && { ...r, name: job.name, waiting: STAGES[job.stage].waiting, clock: clockView(job), last: job.events.at(-1) ?? null, unread, pick: job.pick ?? null, handoff: job.handoff ?? null };
+      return job && { ...r, name: job.name, waiting: STAGES[job.stage].waiting, clock: clockView(job), last: job.events.at(-1) ?? null, unread, pick: job.pick ?? null, handoff: job.handoff ?? null, todo: todo(job) };
     }));
     return json({ jobs: jobs.filter(Boolean).sort((a, b) => b.updated - a.updated), ...(await prices(env)) });
   }
@@ -1369,7 +1404,7 @@ async function admin({ request, env, waitUntil }, path, url) {
   const id = m === "GET" ? url.searchParams.get("id") : request.headers.get("x-job-id");
   const job = id && (await getJob(env, id));
   if (!job) return fail(404, "no such job");
-  const full = () => json({ ...clientView(job), sample: !!job.sample, claudeBrief: job.claudeBrief ?? null, drafts: job.ideas ?? { list: [], sent: null }, lookDrafts: job.looks ?? { list: [], sent: null }, logoDrafts: job.logos ?? { list: [], sent: null, rounds: [] }, handoff: job.handoff ?? null, assistantOff: !!job.assistantOff, email: job.email, link: job.link, notes: job.notes, pay: job.pay ?? null, founding: job.founding, token: job.token, created: job.created });
+  const full = () => json({ ...clientView(job), todo: todo(job), sample: !!job.sample, claudeBrief: job.claudeBrief ?? null, drafts: job.ideas ?? { list: [], sent: null }, lookDrafts: job.looks ?? { list: [], sent: null }, logoDrafts: job.logos ?? { list: [], sent: null, rounds: [] }, handoff: job.handoff ?? null, assistantOff: !!job.assistantOff, email: job.email, link: job.link, notes: job.notes, pay: job.pay ?? null, founding: job.founding, token: job.token, created: job.created });
   if (path === "job" && m === "GET") {
     await kv(env).put(`seen:${job.id}`, String(Date.now())); // opening a job marks it read
     return full();

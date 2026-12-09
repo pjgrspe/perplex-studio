@@ -180,6 +180,11 @@ details.card[open] summary::after { content: "–"; }
 .ideaform .cur { display: flex; gap: 4px; flex-wrap: wrap; }
 .ideaform .cur img { width: 48px; height: 36px; object-fit: cover; border-radius: 4px; }
 .row2 { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.card.claude h3 { margin: 10px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--grey); }
+.todo { margin: 0; padding: 10px 12px; border-radius: 10px; background: #f1efe8; font-size: 14px; line-height: 1.45; }
+.todo.you { background: var(--lime); box-shadow: inset 0 0 0 1.5px var(--black); }
+.todo b { font-weight: 800; }
+.card.claude a.btn { text-decoration: none; }
 
 /* the client's answers and the brief */
 dl.answers { grid-template-columns: minmax(0, 1fr); gap: 2px; }
@@ -312,7 +317,7 @@ $("logout").onclick = async () => { await fetch("/api/admin/logout"); showLogin(
 
 // ---------- the order list ----------
 const isOpen = (j) => j.status === "paid";
-const onYou = (j) => isOpen(j) && (j.waiting === "studio" || j.unread > 0 || !!j.handoff || j.pick?.kind === "mix" || j.pick?.kind === "none");
+const onYou = (j) => isOpen(j) && (j.todo ? j.todo.you : j.waiting === "studio") || (isOpen(j) && (j.unread > 0 || !!j.handoff));
 function renderList() {
   const q = $("q").value.trim().toLowerCase();
   const match = (j) => !q || [j.brand, j.name, j.orderNo].some((v) => String(v || "").toLowerCase().includes(q));
@@ -333,7 +338,7 @@ function renderList() {
     const tags = el("span", "tags");
     tags.append(el("span", "tag", `${j.orderNo ? j.orderNo + " · " : ""}${j.status === "pending" ? "Paying now" : STAGE_NAME[j.stage] ?? j.stage}`));
     if (j.sample) tags.append(el("span", "tag pick", "Sample"));
-    if (isOpen(j) && j.waiting === "studio") tags.append(el("span", "tag you", "On you"));
+    if (isOpen(j) && (j.todo ? j.todo.you : j.waiting === "studio")) tags.append(el("span", "tag you", "On you"));
     if (j.pick?.kind === "pick" && j.stage === "making") tags.append(el("span", "tag pick", `Picked: ${j.pick.title}`));
     if (j.pick?.kind === "mix" && j.stage === "pick") tags.append(el("span", "tag pick", "Wants a mix"));
     if (j.pick?.kind === "none" && isOpen(j)) tags.append(el("span", "tag refund", "Asked for refund"));
@@ -543,7 +548,17 @@ function renderSide(j, side) {
   side.append(iv);
 
   // the brief for Claude: the whole order read for intent, ready to paste into Claude Code in their client folder
-  const cb = el("div", "card"); cb.append(el("h2", "", "Brief for Claude"));
+  const cb = el("div", "card claude"); cb.append(el("h2", "", "Work on it in Claude"));
+  if (j.todo?.text) { const nx = el("p", "todo" + (j.todo.you ? " you" : ""), ""); nx.append(el("b", "", j.todo.you ? "Next, on you: " : "Waiting on them: "), j.todo.text); cb.append(nx); }
+  const ref = j.orderNo ?? j.id, openRow = el("div", "row2");
+  const openBtn = el("a", "btn", "Open in Claude"); openBtn.href = `perplex://open/${encodeURIComponent(ref)}`;
+  openBtn.title = "Pulls the latest chat and files into their folder and opens Claude Code there (on your studio computer).";
+  const cmd = `node tools/job.mjs ${ref}`;
+  const cpc = el("button", "btn small ghost", "Copy the command"); cpc.type = "button";
+  cpc.onclick = () => navigator.clipboard.writeText(cmd).then(() => { cpc.textContent = "Copied"; setTimeout(() => (cpc.textContent = "Copy the command"), 1500); });
+  openRow.append(openBtn, cpc); cb.append(openRow);
+  cb.append(el("p", "status", "Opens Claude Code in their folder with the latest chat and files, on your studio computer. Then just tell it what you want in plain words. Nothing happens? Run the desktop setup once (PERPLEX CLIENTS README), or use the command in the PERPLEX CLIENTS folder."));
+  cb.append(el("h3", "", "Brief for Claude"));
   cb.append(el("p", "status", j.claudeBrief ? `Written ${day(j.claudeBrief.at)}, ${clock(j.claudeBrief.at)}. Write it again after new messages or files.` : "Claude reads the order, their answers, the whole chat and their photos, and writes the working brief: what they want (in their words), the brand, each file, decisions, feedback to act on, open questions and the next step."));
   const out = el("textarea", "brief-out"); out.readOnly = true; out.rows = 10; out.value = j.claudeBrief?.text ?? ""; out.hidden = !j.claudeBrief;
   const row = el("div", "row2");
@@ -552,8 +567,6 @@ function renderSide(j, side) {
   row.append(gen);
   if (j.claudeBrief) { const cp = el("button", "btn small ghost", "Copy"); cp.type = "button"; cp.onclick = () => navigator.clipboard.writeText(j.claudeBrief.text).then(() => { cp.textContent = "Copied"; setTimeout(() => (cp.textContent = "Copy"), 1500); }); row.append(cp); }
   cb.append(out, row);
-  const pull = el("p", "status"); pull.append("Files and the brief into the job folder: ", el("code", "", `node tools/pull-order.mjs ${j.orderNo ?? j.id}`));
-  cb.append(pull);
   side.append(cb);
 
   // looks (optional, before the ideas) and ideas
