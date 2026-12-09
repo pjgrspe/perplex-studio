@@ -1,0 +1,165 @@
+/* The idea board. One full-screen view of the ideas for an order, shared by the client's order page
+   and the studio's "Preview as client". IdeaBoard.open({ brand, ideas, pick, fileUrl, preview, onPick, onMix, onNone, onAsk }).
+   onPick/onMix/onNone return a promise; the board closes when it resolves. */
+(() => {
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let root = null, lastFocus = null;
+
+  function close() {
+    if (!root) return;
+    root.querySelectorAll("audio").forEach((a) => a.pause());
+    const r = root; root = null;
+    r.classList.remove("in");
+    setTimeout(() => r.remove(), calm ? 0 : 300);
+    document.documentElement.style.overflow = "";
+    lastFocus?.focus?.();
+  }
+
+  function open(o) {
+    close();
+    lastFocus = document.activeElement;
+    const list = o.ideas.list, picked = o.pick?.kind === "pick" ? o.pick.id : null, done = !!picked;
+    root = el("div", "ib");
+    root.setAttribute("role", "dialog"); root.setAttribute("aria-modal", "true"); root.setAttribute("aria-label", `Ideas for ${o.brand}`);
+
+    const head = el("div", "ib-head");
+    const ttl = el("div", "ib-ttl");
+    ttl.append(el("small", "", o.preview ? "Preview: what the client sees" : `Ideas for ${o.brand}`), el("b", "", done ? "Your pick" : list.length > 1 ? `${list.length} ideas. Pick one.` : "Your idea"));
+    const count = el("span", "ib-count", `1 / ${list.length}`);
+    const x = el("button", "ib-x", "Close"); x.type = "button"; x.onclick = close;
+    head.append(ttl, count, x);
+
+    const track = el("div", "ib-track");
+    list.forEach((idea, i) => track.append(card(idea, i)));
+
+    const foot = el("div", "ib-foot");
+    const nav = el("div", "ib-nav");
+    const prev = el("button", "ib-arrow", "←"), next = el("button", "ib-arrow", "→");
+    prev.type = next.type = "button"; prev.setAttribute("aria-label", "Previous idea"); next.setAttribute("aria-label", "Next idea");
+    nav.append(prev, next);
+    const fine = el("p", "ib-fine");
+    if (done) fine.textContent = `You picked "${o.pick.title}". Your draft comes next, in Messages.`;
+    else {
+      fine.append("Your draft date is on hold until you pick. ");
+      const none = el("button", "ib-link", "None of these right? Tell us, and you get all your money back."); none.type = "button";
+      none.onclick = () => sheet({
+        title: "None of these right?",
+        body: "That's what the promise is for: you get all your money back. If you'd like, tell us what was missing. It helps us.",
+        field: "What was missing? (optional)", go: "Ask for my refund", danger: true,
+        send: (note) => o.onNone?.(note),
+      });
+      fine.append(none);
+    }
+    foot.append(fine, list.length > 1 ? nav : el("span"));
+    root.append(head, track, foot);
+
+    function card(idea, i) {
+      const c = el("article", "ib-card" + (picked && picked !== idea.id ? " dim" : "") + (picked === idea.id ? " chosen" : ""));
+      c.setAttribute("aria-label", `Idea ${i + 1}: ${idea.title}`);
+      const fig = el("div", "ib-key");
+      if (idea.key) { const im = el("img"); im.src = o.fileUrl(idea.key.key); im.alt = `Key frame for ${idea.title}`; im.loading = i ? "lazy" : "eager"; fig.append(im); }
+      if (picked === idea.id) fig.append(el("span", "ib-badge", "Your pick"));
+      const txt = el("div", "ib-txt");
+      txt.append(el("span", "ib-n", `Idea ${String(i + 1).padStart(2, "0")}`), el("h2", "", idea.title));
+      if (idea.pitch) txt.append(el("p", "ib-pitch", idea.pitch));
+      const dl = el("dl");
+      for (const [k, v] of [["Length", idea.length], ["The look", idea.look], ["A line from it", idea.line ? `“${idea.line}”` : ""]]) if (v) dl.append(el("dt", "", k), el("dd", "", v));
+      if (dl.children.length) txt.append(dl);
+      if (idea.music) txt.append(player(o.fileUrl(idea.music.key)));
+      if (!done) {
+        const acts = el("div", "ib-acts");
+        const make = el("button", "ib-btn", "Make this one"); make.type = "button";
+        make.onclick = () => sheet({
+          title: `Make “${idea.title}”?`,
+          body: "We start making it straight away, and the clock runs again. Picking means this idea is the one, so the money-back for ideas ends here. The on-time promise stays: if we miss the date, you still get all your money back and keep the work.",
+          field: "Anything to add for us? (optional)", go: "Yes, make it",
+          send: (note) => o.onPick?.(idea, note),
+        });
+        const ask = el("button", "ib-btn ghost", "Ask about it"); ask.type = "button";
+        ask.onclick = () => { close(); o.onAsk?.(idea); };
+        acts.append(make, ask);
+        if (list.length > 1) {
+          const mix = el("button", "ib-btn ghost", "Mix them"); mix.type = "button";
+          mix.onclick = () => sheet({
+            title: "Mix two ideas?",
+            body: "Tell us which parts you like from each. We'll reply in Messages before we start.",
+            field: "e.g. the opening of Idea 01 with the ending of Idea 02", required: true, go: "Send to the studio",
+            send: (note) => o.onMix?.(note),
+          });
+          acts.append(mix);
+        }
+        txt.append(acts);
+      }
+      const top = el("div", "ib-top"); top.append(fig, txt); c.append(top);
+      if (idea.frames?.length) {
+        const strip = el("ol", "ib-frames");
+        strip.setAttribute("aria-label", "How it plays, frame by frame");
+        idea.frames.forEach((f, n) => {
+          const li = el("li"); const im = el("img"); im.src = o.fileUrl(f.key); im.alt = f.cap || `Frame ${n + 1}`; im.loading = "lazy";
+          li.append(im, el("span", "", f.cap || ""));
+          strip.append(li);
+        });
+        const wrap = el("div", "ib-strip"); wrap.append(el("h3", "", "How it plays"), strip); c.append(wrap);
+      }
+      return c;
+    }
+
+    function player(src) {
+      const box = el("div", "ib-music"); const a = el("audio"); a.src = src; a.preload = "none";
+      const b = el("button", "ib-play"); b.type = "button"; b.setAttribute("aria-label", "Play the music");
+      const lab = el("span", "", "Hear the music");
+      const bar = el("span", "ib-prog"); const fill = el("i"); bar.append(fill);
+      b.onclick = () => { root.querySelectorAll("audio").forEach((x) => x !== a && x.pause()); a.paused ? a.play() : a.pause(); };
+      a.onplay = () => { box.classList.add("on"); b.setAttribute("aria-label", "Pause the music"); };
+      a.onpause = () => { box.classList.remove("on"); b.setAttribute("aria-label", "Play the music"); };
+      a.ontimeupdate = () => { fill.style.width = `${(100 * a.currentTime) / (a.duration || 1)}%`; };
+      box.append(b, lab, bar, a);
+      return box;
+    }
+
+    // a small confirm sheet over the board
+    function sheet({ title, body, field, go, send, required, danger }) {
+      const s = el("div", "ib-sheet"); const box = el("form", "ib-sheet-box");
+      box.append(el("h3", "", title), el("p", "", body));
+      const ta = el("textarea"); ta.placeholder = field; ta.rows = 3; ta.maxLength = 2000; box.append(ta);
+      const err = el("p", "ib-err"); err.setAttribute("role", "alert");
+      const row = el("div", "ib-acts");
+      const yes = el("button", "ib-btn" + (danger ? " danger" : ""), go); yes.type = "submit";
+      const no = el("button", "ib-btn ghost", "Back"); no.type = "button"; no.onclick = () => s.remove();
+      row.append(yes, no); box.append(err, row); s.append(box); root.append(s);
+      requestAnimationFrame(() => s.classList.add("in"));
+      ta.focus();
+      box.onsubmit = async (e) => {
+        e.preventDefault();
+        if (required && !ta.value.trim()) { err.textContent = "Write a line first, so we know what to mix."; ta.focus(); return; }
+        if (o.preview) { err.textContent = "Preview: the client's answer would go to you here."; return; }
+        yes.disabled = true; yes.textContent = "Sending…";
+        try { await send(ta.value.trim()); close(); }
+        catch (x) { err.textContent = x.message || "That didn't send. Try again."; yes.disabled = false; yes.textContent = go; }
+      };
+      s.onkeydown = (e) => { if (e.key === "Escape") { e.stopPropagation(); s.remove(); } };
+    }
+
+    // paging
+    const at = () => Math.round(track.scrollLeft / (track.firstChild?.offsetWidth + 24 || 1));
+    const go = (n) => { const c = track.children[Math.max(0, Math.min(list.length - 1, n))]; c?.scrollIntoView({ behavior: calm ? "auto" : "smooth", inline: "center", block: "nearest" }); };
+    prev.onclick = () => go(at() - 1); next.onclick = () => go(at() + 1);
+    track.addEventListener("scroll", () => { const n = at(); count.textContent = `${n + 1} / ${list.length}`; prev.disabled = n === 0; next.disabled = n === list.length - 1; }, { passive: true });
+    prev.disabled = true; next.disabled = list.length < 2;
+    root.addEventListener("keydown", (e) => {
+      if (e.target.closest("textarea")) return;
+      if (e.key === "Escape") close();
+      if (e.key === "ArrowRight") go(at() + 1);
+      if (e.key === "ArrowLeft") go(at() - 1);
+    });
+
+    document.body.append(root);
+    document.documentElement.style.overflow = "hidden";
+    root.tabIndex = -1; root.style.outline = "none";
+    requestAnimationFrame(() => { root.classList.add("in"); root.focus({ preventScroll: true }); });
+    if (picked) requestAnimationFrame(() => go(list.findIndex((i) => i.id === picked)));
+  }
+
+  window.IdeaBoard = { open, close };
+})();

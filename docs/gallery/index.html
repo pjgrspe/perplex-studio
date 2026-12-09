@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gallery: PERPLEX Studio</title>
-<meta name="description" content="Reels, launch films, posters, carousels, explainers and a website for fictional businesses, each made by an AI agent with PERPLEX Studio. Free.">
+<meta name="description" content="Launch films, Reels, posters, carousels, an explainer and a website for brands we invented, each made the way a client's job would be. Book a slot, or take our toolkit free.">
 <meta property="og:title" content="The PERPLEX Studio gallery">
-<meta property="og:description" content="Real jobs for made-up businesses, each made by an AI agent with PERPLEX Studio.">
+<meta property="og:description" content="Real work for made-up businesses, by PERPLEX Studio.">
 <meta property="og:image" content="https://perplextheworld.com/gallery/media/circle-share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0b0b">
@@ -15,7 +15,7 @@
 <style>
 /* Same system as the main site (docs/index.html): ink, paper, lime, Archivo. */
 @font-face { font-family: Archivo; src: url(../archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
-:root { --black: #0b0b0b; --paper: #f5f4ef; --grey: #66645d; --dim: #a5a297; --pad: clamp(20px, 5vw, 96px); --h: clamp(340px, 64vh, 620px); }
+:root { --black: #0b0b0b; --paper: #f5f4ef; --grey: #66645d; --dim: #a5a297; --pad: max(clamp(20px, 5vw, 96px), calc((100vw - 1440px) / 2)); --h: clamp(340px, 64vh, 620px); }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 html, body { overflow-x: clip; }
@@ -25,10 +25,9 @@ button, input { font: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 h1, h2 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.045em; line-height: 0.9; text-wrap: balance; }
-h2 { font-size: clamp(min(44px, 10.8vw), 7vw, 128px); }
+h2 { font-size: clamp(min(44px, 10.8vw), 5.2vw, 88px); }
 h3 { font-weight: 700; font-size: clamp(24px, 2.1vw, 34px); letter-spacing: -0.02em; line-height: 1.12; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 60px; padding: 0 32px; border-radius: 30px; border: 0; font-weight: 650; font-size: 19px; text-decoration: none; background: var(--black); color: var(--paper); }
-.kick { font-weight: 800; font-size: clamp(15px, 1.1vw, 19px); letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 1.1em; }
 [hidden] { display: none !important; }
 
 /* opening: same header as the main site, on ink */
@@ -39,13 +38,13 @@ header a:hover { text-decoration: underline; }
 .logo { margin-right: 14px; display: block; width: 92px; height: 39px; background: currentColor; -webkit-mask: url(../logo.webp) center / contain no-repeat; mask: url(../logo.webp) center / contain no-repeat; }
 .say { padding: clamp(40px, 6vw, 110px) var(--pad) clamp(72px, 8vw, 140px); display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(40px, 5vw, 96px); align-items: center; }
 .say > * { min-width: 0; }
-h1 { font-size: min(4.6vw, 11vh); margin-left: -0.05em; text-transform: uppercase; font-stretch: 100%; letter-spacing: -0.035em; line-height: 0.88; }
+h1 { font-size: min(4.6vw, 11vh, 88px); margin-left: -0.05em; text-transform: uppercase; font-stretch: 100%; letter-spacing: -0.035em; line-height: 0.88; }
 h1 > span { display: block; white-space: nowrap; }
 .say p { font-size: clamp(18px, 1.35vw, 24px); line-height: 1.38; font-weight: 550; max-width: 27em; margin: 1.3em 0 1.4em; }
 .top .btn { background: var(--paper); color: var(--black); }
 .honest { color: var(--dim); font-weight: 600; font-size: 16px; margin-top: 18px; }
 
-section { padding: clamp(84px, 10vw, 180px) var(--pad); }
+section { padding: clamp(72px, 7.5vw, 132px) var(--pad); }
 
 /* the work */
 .work { background: var(--black); color: var(--paper); padding-top: 0; }
@@ -67,7 +66,6 @@ section { padding: clamp(84px, 10vw, 180px) var(--pad); }
 .case.wide .brief > :not(.head) { grid-column: 2; }
 .case.wide .brief > .job { margin-top: 0; }
 .case.wide .media { max-width: none; }
-.brief .kick { color: #d4ff3a; margin-bottom: 0.9em; }
 .brief h3 { font-size: clamp(34px, 3.4vw, 56px); font-weight: 800; font-stretch: 112%; letter-spacing: -0.04em; line-height: 0.95; }
 .brief .biz { margin-top: 10px; font-weight: 600; font-size: clamp(18px, 1.35vw, 22px); }
 .brief .job { margin-top: 18px; color: var(--dim); max-width: 30em; }
@@ -77,6 +75,15 @@ section { padding: clamp(84px, 10vw, 180px) var(--pad); }
 .brief li span { color: var(--dim); font-weight: 500; text-align: right; }
 .credit { margin-top: 22px; color: var(--dim); font-size: 15px; max-width: 32em; }
 .credit b { color: var(--paper); font-weight: 650; }
+.brief .kind { color: var(--dim); font-weight: 650; margin-top: 4px; }
+.book-this { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.book-this span { font-weight: 650; }
+.book-this .btn { margin-top: 0; min-height: 48px; padding: 0 22px; font-size: 16px; }
+.btn.ghost { background: none; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+header .acct { margin-left: auto; }
+header .acct + .book-top { margin-left: 0; }
+header .book-top { margin-left: auto; padding: 10px 20px; border-radius: 24px; background: var(--paper); color: var(--black, #0b0b0b); text-decoration: none; }
+.last .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 8px; }
 .brief .btn { margin-top: 26px; min-height: 52px; padding: 0 26px; font-size: 17px; background: var(--paper); color: var(--black); }
 .prompt { flex: var(--r) 1 0; min-width: 0; margin: 0; align-self: flex-start; display: flex; flex-direction: column; }
 .prompt > div, .prompt > p { background: #141414; border: 1px solid rgb(245 244 239 / 0.14); }
@@ -92,9 +99,16 @@ section { padding: clamp(84px, 10vw, 180px) var(--pad); }
 .piece video, .piece img { width: 100%; height: auto; aspect-ratio: var(--r); object-fit: cover; display: block; border-radius: 10px; background: #1a1a1a; }
 .piece .cap { display: block; margin-top: 10px; font-size: 15px; line-height: 1.3; color: var(--dim); }
 .piece .cap b { color: var(--paper); font-weight: 650; }
-.piece .tap { position: absolute; left: 12px; top: 12px; z-index: 1; display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 20px; background: rgb(10 10 10 / 0.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgb(255 255 255 / 0.22); color: #fff; font-weight: 650; font-size: 14px; white-space: nowrap; }
+.piece .tap { position: absolute; right: 12px; top: 12px; z-index: 1; display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 20px; background: rgb(10 10 10 / 0.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgb(255 255 255 / 0.22); color: #fff; font-weight: 650; font-size: 14px; white-space: nowrap; }
 button.piece:hover .cap b, a.piece:hover .cap b { text-decoration: underline; text-underline-offset: 4px; }
 button.piece:hover .tap, a.piece:hover .tap { background: rgb(10 10 10 / 0.72); }
+/* on narrow pieces (Reels, previews) the label would cover the work, so it shrinks to a speaker icon; the button's aria-label still says what it does */
+button.piece { container-type: inline-size; }
+@container (max-width: 400px) {
+  button.piece .tap { font-size: 0; gap: 0; width: 34px; height: 34px; padding: 0; justify-content: center; }
+  button.piece .tap::before { content: ""; width: 17px; height: 17px; background: #fff; -webkit-mask: var(--speaker) center / contain no-repeat; mask: var(--speaker) center / contain no-repeat; }
+}
+:root { --speaker: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9v6h4l5 4V5L7 9H3z'/%3E%3Cpath d='M16 8.5a5 5 0 0 1 0 7M18.8 5.7a9 9 0 0 1 0 12.6' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
 
 /* more work: plain cards, main-site style */
 .more-work h2 { max-width: 9em; margin-bottom: clamp(44px, 5vw, 90px); }
@@ -149,50 +163,54 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   .case { row-gap: 0; }
   .brief, .case.wide .brief { display: contents; }
   .media { order: 1; margin-top: 24px; }
-  .brief > :not(.kick, h3, .biz, .head) { order: 2; }
+  .brief > :not(.kind, h3, .biz, .head) { order: 2; }
   .case .brief > .job { margin-top: 26px; }
   .say { padding-top: 32px; gap: 44px; }
   .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .row .prompt { grid-column: 1 / -1; order: 2; }
   .piece[data-wide] { grid-column: 1 / -1; }
-  .piece .tap { font-size: 13px; padding: 6px 11px; left: 8px; top: 8px; }
+  .piece .tap { font-size: 13px; padding: 6px 11px; right: 8px; top: 8px; }
   .kinds { gap: 8px 18px; font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
+<link rel="stylesheet" href="/order.css?v=8ff69752">
+<script src="/order.js?v=047714ea" defer></script>
+<link rel="stylesheet" href="/motion.css?v=d3ab7875">
+<script src="/motion.js?v=35241b96" defer></script>
 </head>
 <body>
 <div class="top">
   <header>
     <a class="logo" href="../" aria-label="PERPLEX Studio home"></a>
-    <a href="../">Home</a>
     <a class="more" href="#work">Work</a>
-    <a class="more" href="#made">How it was made</a>
-    <a href="#start">Get the studio</a>
-    <a class="more" href="https://github.com/pjgrspe/perplex-studio">GitHub</a>
+    <a class="more" href="../hire/#how">How it works</a>
+    <a class="more" href="../#toolkit">Free toolkit</a>
+    <a class="acct" href="../orders/">Your orders</a>
+    <a class="book-top" href="../hire/#book">Start an order</a>
   </header>
   <div class="say">
    <div>
-    <div class="kick">The gallery</div>
     <h1 aria-label="Real work for made-up businesses."><span aria-hidden="true">Real work</span><span aria-hidden="true">for made-up</span><span aria-hidden="true">businesses.</span></h1>
-    <p>Reels, launch films, posters, carousels, an explainer and a website. Each one is a job a real business pays for, made by an AI agent with PERPLEX Studio.</p>
-    <a class="btn" href="#start">Get the studio</a>
+    <p>Launch films, Reels, posters, carousels, an explainer and a website, each made the way your job would be: one idea first, then every frame directed. Each piece says which package it is.</p>
+    <a class="btn" href="../hire/#book">Start an order</a>
     <p class="honest">Every business here is fictional. No stock footage, and no picture from an image model.</p>
    </div>
     <!-- FEATURED: the top slot. Its film is set by FEATURED in the script at the bottom (one line).
-         To swap in the Product Hunt film, change FEATURED from "perplex-launch" to "perplex-ph".
+         It holds a client-style film (Halden); any film with a -strip.webp works.
          It reads media/<name>.mp4, media/<name>.webp and media/<name>-strip.webp. -->
     <div class="feature">
-      <button class="piece film" type="button" style="--r:1.778" data-v="" aria-label="Play our launch film with sound">
+      <button class="piece film" type="button" style="--r:1.778" data-v="" aria-label="Play the Halden launch film with sound">
         <span class="tap"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0l12 7-12 7z" fill="currentColor"/></svg>Watch with sound</span>
-        <span class="cap"><b>PERPLEX Studio, our launch film.</b> 16:9. Made by an AI agent with PERPLEX Studio, rendered on PERPLEX Render, our own engine.</span>
+        <span class="cap"><b>Halden, a launch film for a synth.</b> 16:9. Directed by PERPLEX. The idea behind it is further down.</span>
       </button>
-      <img class="strip" alt="Frames from our launch film, left to right" loading="lazy" decoding="async">
+      <img class="strip" src="media/halden-film-strip.webp" alt="Frames from the Halden launch film, left to right" loading="lazy" decoding="async">
     </div>
     </div>
 </div>
 
 <section class="work" id="work">
+  <h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">The work, by package</h2>
   <nav class="kinds" aria-label="Kinds of work">
     <span>Jump to</span>
     <a href="#tessel">Launch films</a>
@@ -210,12 +228,13 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   <!-- LAUNCH FILM -->
   <article class="case" id="tessel" style="--sum:2.58">
     <div class="brief">
-      <div class="kick">Launch film</div>
       <h3>Tessel</h3>
+      <p class="kind">Launch film</p>
       <p class="biz">A project planning app.</p>
       <p class="job"><b>The job:</b> launch a new feature, Ripple. Drag one task and every task that depends on it, the launch date and the owners' notifications follow.</p>
       <ul><li>Launch film <span>16:9, 20 s</span></li><li>Announcement card <span>4:5</span></li></ul>
-      <p class="credit"><b>Made by an AI agent with PERPLEX Studio.</b> Rendered on PERPLEX Render, our own engine. Real recorded drums under the score. For the changelog, X and LinkedIn.</p>
+      <p class="credit"><b>Directed by PERPLEX.</b> Rendered on PERPLEX Render, our own engine. Real recorded drums under the score. For the changelog, X and LinkedIn.</p>
+      <p class="book-this"><span>A launch film, $250</span><a class="btn" href="../hire/?pack=film#book">Book the film</a></p>
     </div>
     <div class="media"><div class="row">
       <button class="piece" type="button" style="--r:1.778" data-wide data-v="tessel-launch" aria-label="Play the Tessel launch film with sound"><span class="tap">Tap for sound</span><span class="cap"><b>Launch film</b>, 16:9</span></button>
@@ -226,12 +245,13 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   <!-- EXPLAINER -->
   <article class="case" id="pelloway" style="--sum:2.58">
     <div class="brief">
-      <div class="kick">Explainer with a narrator</div>
       <h3>Pelloway</h3>
+      <p class="kind">Explainer with a narrator</p>
       <p class="biz">An app that keeps your credit card payment steady.</p>
       <p class="job"><b>The job:</b> show why paying only the minimum keeps you in debt for years. One chart carries the whole film, and every frame of it is a real loan calculation.</p>
       <ul><li>Explainer film <span>16:9, 31 s</span></li><li>Chart ad <span>4:5</span></li></ul>
-      <p class="credit"><b>Made by an AI agent with PERPLEX Studio.</b> Rendered on PERPLEX Render, our own engine. The narrator is a generated voice. For the landing page and LinkedIn.</p>
+      <p class="credit"><b>Directed by PERPLEX.</b> Rendered on PERPLEX Render, our own engine. The narrator is a generated voice. For the landing page and LinkedIn.</p>
+      <p class="book-this"><span>A launch film, $250</span><a class="btn" href="../hire/?pack=film#book">Book the film</a></p>
       <button class="btn" type="button" data-play="pelloway-explainer-voice">Hear the narrator</button>
     </div>
     <div class="media"><div class="row">
@@ -243,13 +263,14 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   <!-- REELS -->
   <article class="case" id="spokewell" style="--sum:1.5">
     <div class="brief">
-      <div class="kick">Instagram Reel</div>
       <h3>Spokewell</h3>
+      <p class="kind">Instagram Reel</p>
       <p class="biz">A bike repair van in Leeds that comes to your door.</p>
-      <p class="job"><b>The job:</b> a 15 second Reel with music, from a business with no brand and no photos. The whole brief the agent got is on the right.</p>
+      <p class="job"><b>The job:</b> a 15 second Reel with music, from a business with no brand and no photos. This one shows our free toolkit: the whole brief an AI agent got is on the right.</p>
       <p class="said">Made from that one prompt in about 40 minutes. We touched up the music afterwards.</p>
       <ul><li>Instagram Reel <span>9:16, 16 s</span></li></ul>
-      <p class="credit"><b>Made by an AI agent with PERPLEX Studio.</b> Rendered on PERPLEX Render, our own engine. Real recorded drums under the score.</p>
+      <p class="credit"><b>Made by an AI agent with our free toolkit,</b> from one message. Rendered on PERPLEX Render, our own engine. Real recorded drums under the score.</p>
+      <p class="book-this"><span>As a studio job: a launch film, $250</span><a class="btn" href="../hire/?pack=film#book">Book the film</a></p>
     </div>
     <div class="media"><div class="row">
       <figure class="prompt" style="--r:.9"><div class="cmd-line">&gt; /perplex-studio film</div><p>I run Spokewell, a bike repair van in Leeds. I come to your door and fix your bike while you get on with your day. A full service is £45, and you book online at the link in bio. Make me a Reel for Instagram, about 15 seconds, vertical, with music. I have no brand yet and no photos. Make it look like a proper studio did it. You decide everything, I'm busy.</p><figcaption class="cap"><b>The prompt</b>, typed to the agent</figcaption></figure>
@@ -259,12 +280,13 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
 
   <article class="case" id="sandlark" style="--sum:1.5625">
     <div class="brief">
-      <div class="kick">Event promo Reel</div>
       <h3>Sandlark Kite Festival</h3>
+      <p class="kind">Event promo Reel</p>
       <p class="biz">A beach kite festival. Saturday 17 April, $12 with a kite included.</p>
       <p class="job"><b>The job:</b> sell tickets. The idea: the ticket is the kite. Fold the printed ticket twice along its lines and it flies.</p>
       <ul><li>Event Reel <span>9:16, 17 s</span></li><li>Printed ticket <span>1:1</span></li></ul>
-      <p class="credit"><b>Made by an AI agent with PERPLEX Studio.</b> Rendered on PERPLEX Render, our own engine. The narrator is a generated voice.</p>
+      <p class="credit"><b>Directed by PERPLEX.</b> Rendered on PERPLEX Render, our own engine. The narrator is a generated voice.</p>
+      <p class="book-this"><span>Part of a launch kit, $650</span><a class="btn" href="../hire/?pack=kit#book">Book the kit</a></p>
       <button class="btn" type="button" data-play="sandlark-reel-voice">Hear the narrator</button>
     </div>
     <div class="media"><div class="row">
@@ -276,12 +298,13 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   <!-- 3D -->
   <article class="case" id="linden" style="--sum:2.16">
     <div class="brief">
-      <div class="kick">3D listing Reel</div>
       <h3>8 Linden Row</h3>
+      <p class="kind">3D listing Reel</p>
       <p class="biz">A house for sale, listed by the estate agent Alder Vane.</p>
       <p class="job"><b>The job:</b> a listing that sells the light. The film is one day in the house: a 3D model lit by a real sun path, and the clock on screen reads that same sun.</p>
       <ul><li>Listing Reel <span>9:16, 20 s</span></li><li>Carousel cover and floor plan <span>4:5</span></li></ul>
-      <p class="credit"><b>Made by an AI agent with PERPLEX Studio.</b> 3D rendered with Three.js, film rendered on PERPLEX Render, our own engine.</p>
+      <p class="credit"><b>Directed by PERPLEX.</b> 3D rendered with Three.js, film rendered on PERPLEX Render, our own engine.</p>
+      <p class="book-this"><span>A bigger job: ask us</span><a class="btn" href="../hire/?pack=ask#book">Ask us</a></p>
     </div>
     <div class="media"><div class="row">
       <button class="piece" type="button" style="--r:.5625" data-v="linden-reel" aria-label="Play the 8 Linden Row Reel with sound"><span class="tap">Tap for sound</span><span class="cap"><b>Reel</b>, 9:16</span></button>
@@ -293,12 +316,13 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   <!-- POSTERS -->
   <article class="case" id="oro" style="--sum:2.4">
     <div class="brief">
-      <div class="kick">Poster and carousel</div>
       <h3>Oro Bakehouse</h3>
+      <p class="kind">Poster and carousel</p>
       <p class="biz">A neighbourhood bakery. Croissants $4.50, open 7 AM, gone by 11.</p>
       <p class="job"><b>The job:</b> a social kit that gets pre-orders, printed in two-ink risograph style. The poster's inks slide into place as it loads.</p>
       <ul><li>Animated poster <span>4:5</span></li><li>Menu and order cards <span>4:5</span></li></ul>
-      <p class="credit"><b>Made by an AI agent with PERPLEX Studio.</b> Drawn in code, down to the halftone dots.</p>
+      <p class="credit"><b>Directed by PERPLEX.</b> Drawn in code, down to the halftone dots.</p>
+      <p class="book-this"><span>Part of a launch kit, $650</span><a class="btn" href="../hire/?pack=kit#book">Book the kit</a></p>
     </div>
     <div class="media"><div class="row">
       <figure class="piece" style="--r:.8" data-wide data-v="oro-poster"><figcaption class="cap"><b>Poster</b>, animated</figcaption></figure>
@@ -309,12 +333,14 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
 
   <article class="case wide" id="ninth" style="--sum:2.96">
     <div class="brief">
-      <div class="head"><div class="kick">Poster series and Story</div>
+      <div class="head">
       <h3>Ninth Room</h3>
+      <p class="kind">Poster series and Story</p>
       <p class="biz">A contemporary art gallery. "Quiet Structures", new work by Mara Ilves, 12 Feb to 28 Mar, free entry.</p></div>
       <p class="job"><b>The job:</b> art direction for the show: three posters on one grid for print and the feed, and a Story teaser that turns each poster into the next.</p>
       <ul><li>Story teaser <span>9:16, 10 s</span></li><li>Three posters <span>4:5</span></li></ul>
-      <p class="credit"><b>Made by an AI agent with PERPLEX Studio.</b> Rendered on PERPLEX Render, our own engine.</p>
+      <p class="credit"><b>Directed by PERPLEX.</b> Rendered on PERPLEX Render, our own engine.</p>
+      <p class="book-this"><span>A month of the monthly studio, $490</span><a class="btn" href="../hire/?pack=monthly#book">Start monthly</a></p>
     </div>
     <div class="media"><div class="row">
       <button class="piece" type="button" style="--r:.5625" data-v="ninth-room-teaser" aria-label="Play the Ninth Room teaser with sound"><span class="tap">Tap for sound</span><span class="cap"><b>Story</b>, 9:16</span></button>
@@ -327,12 +353,14 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   <!-- ADS -->
   <article class="case wide" id="veyra" style="--sum:4">
     <div class="brief">
-      <div class="head"><div class="kick">Instagram carousel</div>
+      <div class="head">
       <h3>Veyra</h3>
+      <p class="kind">Instagram carousel</p>
       <p class="biz">A skincare brand. Daily Barrier Serum, 30 ml, $38.</p></div>
       <p class="job"><b>The job:</b> a five-slide carousel that sells one serum: the bottle, what's in it, how to use it, results, and where to buy. Slide one moves.</p>
       <ul><li>Carousel, 5 slides <span>4:5, slide 1 is a 5 s video</span></li></ul>
-      <p class="credit"><b>Made by an AI agent with PERPLEX Studio.</b> The bottle is a 3D model rendered with Three.js.</p>
+      <p class="credit"><b>Directed by PERPLEX.</b> The bottle is a 3D model rendered with Three.js.</p>
+      <p class="book-this"><span>Part of a launch kit, $650</span><a class="btn" href="../hire/?pack=kit#book">Book the kit</a></p>
     </div>
     <div class="media"><div class="row">
       <figure class="piece" style="--r:.8" data-wide data-v="veyra-01-hero"><figcaption class="cap"><b>1</b> The serum</figcaption></figure>
@@ -346,12 +374,13 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   <!-- APP STORE -->
   <article class="case" id="ferro" style="--sum:1.85">
     <div class="brief">
-      <div class="kick">App Store preview</div>
       <h3>Ferro</h3>
+      <p class="kind">App Store preview</p>
       <p class="biz">A strength training app.</p>
       <p class="job"><b>The job:</b> show the one thing the app does in under 20 seconds. Log how a set felt, and the next set's weight adjusts.</p>
       <ul><li>App preview video <span>iPhone size, 20 s</span></li><li>Three App Store screenshots <span>cut from the same frames</span></li></ul>
-      <p class="credit"><b>Made by an AI agent with PERPLEX Studio.</b> Rendered on PERPLEX Render, our own engine. Real recorded drums under the score.</p>
+      <p class="credit"><b>Directed by PERPLEX.</b> Rendered on PERPLEX Render, our own engine. Real recorded drums under the score.</p>
+      <p class="book-this"><span>A bigger job: ask us</span><a class="btn" href="../hire/?pack=ask#book">Ask us</a></p>
     </div>
     <div class="media"><div class="row">
       <button class="piece" type="button" style="--r:.4615" data-v="ferro-preview" aria-label="Play the Ferro App Store preview with sound"><span class="tap">Tap for sound</span><span class="cap"><b>Preview</b></span></button>
@@ -364,12 +393,13 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   <!-- WEBSITE -->
   <article class="case" id="orrolo" style="--sum:2.06">
     <div class="brief">
-      <div class="kick">Website</div>
       <h3>Orrolo</h3>
+      <p class="kind">Website</p>
       <p class="biz">A table lamp you brighten by lifting its glass globe. 300 lamps, $240.</p>
       <p class="job"><b>The job:</b> a drop page that sells the lamp. Scroll and the globe lifts and the light comes up, the way the real lamp works.</p>
       <ul><li>Website <span>desktop and phone</span></li></ul>
-      <p class="credit"><b>Made by an AI agent with PERPLEX Studio.</b> A real page you can use, not a picture of one.</p>
+      <p class="credit"><b>Directed by PERPLEX.</b> A real page you can use, not a picture of one.</p>
+      <p class="book-this"><span>A bigger job: ask us</span><a class="btn" href="../hire/?pack=ask#book">Ask us</a></p>
       <a class="btn" href="orrolo/">Try the live page</a>
     </div>
     <div class="media"><div class="row">
@@ -381,12 +411,14 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   <!-- PRODUCT FILM -->
   <article class="case wide" id="halden" style="--sum:3.378">
     <div class="brief">
-      <div class="head"><div class="kick">Product film</div>
+      <div class="head">
       <h3>Halden Audio</h3>
+      <p class="kind">Product film</p>
       <p class="biz">The H-1 Field Synth, a pocket synth and sampler. $449, on preorder.</p></div>
       <p class="job"><b>The job:</b> launch a product that has no photos yet. The synth is a 3D model, lit like a studio shoot, and each spec lights the part of the device it talks about.</p>
       <ul><li>Launch film <span>16:9, 15 s</span></li><li>Two preorder posters <span>4:5</span></li></ul>
-      <p class="credit"><b>Made by an AI agent with PERPLEX Studio.</b> 3D rendered with Three.js, film rendered on PERPLEX Render, our own engine.</p>
+      <p class="credit"><b>Directed by PERPLEX.</b> 3D rendered with Three.js, film rendered on PERPLEX Render, our own engine.</p>
+      <p class="book-this"><span>A launch film, $250</span><a class="btn" href="../hire/?pack=film#book">Book the film</a></p>
     </div>
     <div class="media">
       <div class="row">
@@ -401,49 +433,47 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   <div class="more-work" id="more">
     <h2>More jobs, same studio.</h2>
     <div class="row">
-      <button class="piece" type="button" style="--r:.5625" data-v="volt-reel" aria-label="Play the Volt Run Club Reel with sound"><span class="tap">Tap for sound</span><b>Volt Run Club</b><span class="what">Instagram Reel, 9:16. Recruiting for a free 10K run club, Thursdays at 5:40 AM.</span><small>Made by an AI agent with PERPLEX Studio. Real drums.</small></button>
-      <button class="piece" type="button" style="--r:.5625" data-v="halo-reel" aria-label="Play the Halo Reel with sound"><span class="tap">Tap for sound</span><b>Halo</b><span class="what">Launch Reel, 9:16, for a $149 smart radio with one dial.</span><small>Made by an AI agent with PERPLEX Studio. Real drums.</small></button>
-      <figure class="piece" style="--r:.8"><img src="media/halo-ad.webp" width="1080" height="1350" alt="Halo 4:5 feed ad" loading="lazy" decoding="async"><b>Halo</b><span class="what">The 4:5 feed ad that runs with it.</span><small>Made by an AI agent with PERPLEX Studio.</small></figure>
-      <button class="piece" type="button" style="--r:.5625" data-v="brask-reel" aria-label="Play the Brask Coffee Reel with sound"><span class="tap">Tap for sound</span><b>Brask Coffee</b><span class="what">Instagram Reel, 9:16. A coffee bar&#39;s winter menu: drinks, prices, hours.</span><small>Made by an AI agent with PERPLEX Studio.</small></button>
+      <button class="piece" type="button" style="--r:.5625" data-v="volt-reel" aria-label="Play the Volt Run Club Reel with sound"><span class="tap">Tap for sound</span><b>Volt Run Club</b><span class="what">Instagram Reel, 9:16. Recruiting for a free 10K run club, Thursdays at 5:40 AM.</span><small>Directed by PERPLEX. Real drums.</small></button>
+      <button class="piece" type="button" style="--r:.5625" data-v="halo-reel" aria-label="Play the Halo Reel with sound"><span class="tap">Tap for sound</span><b>Halo</b><span class="what">Launch Reel, 9:16, for a $149 smart radio with one dial.</span><small>Directed by PERPLEX. Real drums.</small></button>
+      <figure class="piece" style="--r:.8"><img src="media/halo-ad.webp" width="1080" height="1350" alt="Halo 4:5 feed ad" loading="lazy" decoding="async"><b>Halo</b><span class="what">The 4:5 feed ad that runs with it.</span><small>Directed by PERPLEX.</small></figure>
+      <button class="piece" type="button" style="--r:.5625" data-v="brask-reel" aria-label="Play the Brask Coffee Reel with sound"><span class="tap">Tap for sound</span><b>Brask Coffee</b><span class="what">Instagram Reel, 9:16. A coffee bar&#39;s winter menu: drinks, prices, hours.</span><small>Directed by PERPLEX.</small></button>
     </div>
     <div class="row">
-      <button class="piece" type="button" style="--r:1.778" data-wide data-v="ledgerly-trailer" aria-label="Play the Ledgerly trailer with sound"><span class="tap">Tap for sound</span><b>Ledgerly</b><span class="what">Product trailer, 16:9, for a bookkeeping app: 1,284 transactions to review, down to zero.</span><small>Made by an AI agent with PERPLEX Studio.</small></button>
-      <figure class="piece" style="--r:.8"><img src="media/ledgerly-ad.webp" width="1080" height="1350" alt="Ledgerly 4:5 ad" loading="lazy" decoding="async"><b>Ledgerly</b><span class="what">Paid social ad, 4:5.</span><small>Made by an AI agent with PERPLEX Studio.</small></figure>
-      <figure class="piece" style="--r:.8"><img src="media/brask-poster.webp" width="1080" height="1350" alt="Brask Coffee winter menu poster" loading="lazy" decoding="async"><b>Brask Coffee</b><span class="what">Menu poster, 4:5.</span><small>Made by an AI agent with PERPLEX Studio.</small></figure>
+      <button class="piece" type="button" style="--r:1.778" data-wide data-v="ledgerly-trailer" aria-label="Play the Ledgerly trailer with sound"><span class="tap">Tap for sound</span><b>Ledgerly</b><span class="what">Product trailer, 16:9, for a bookkeeping app: 1,284 transactions to review, down to zero.</span><small>Directed by PERPLEX.</small></button>
+      <figure class="piece" style="--r:.8"><img src="media/ledgerly-ad.webp" width="1080" height="1350" alt="Ledgerly 4:5 ad" loading="lazy" decoding="async"><b>Ledgerly</b><span class="what">Paid social ad, 4:5.</span><small>Directed by PERPLEX.</small></figure>
+      <figure class="piece" style="--r:.8"><img src="media/brask-poster.webp" width="1080" height="1350" alt="Brask Coffee winter menu poster" loading="lazy" decoding="async"><b>Brask Coffee</b><span class="what">Menu poster, 4:5.</span><small>Directed by PERPLEX.</small></figure>
     </div>
   </div>
 </section>
 
 <section class="think" id="made">
-  <h2>How it was made.</h2>
-  <div><h3>An AI agent did the work</h3><p>Every piece here was made by an AI agent with PERPLEX Studio installed. The agent found the idea, designed the brand, built each frame and checked its own work. The businesses are made up, so no real brand is borrowed.</p></div>
-  <div><h3>Our own engine</h3><p>The films are rendered on PERPLEX Render, our own engine. The 3D scenes are rendered with Three.js. Nothing here is stock footage, and no picture came from an image model.</p></div>
-  <div><h3>Music on the beat</h3><p>The studio scores each film on the same clock as the picture, so cuts land on the beat. Tessel, Spokewell, Ferro, Volt and Halo also have real recorded drums under their score.</p></div>
+  <h2>How we make it.</h2>
+  <div><h3>One idea first</h3><p>Every piece starts from an idea only that brand could use: a ticket that folds into a kite, a chart where every frame is a real loan. For a client, we pitch two or three before anything is made, and you pick.</p></div>
+  <div><h3>Our own toolkit</h3><p>The films are rendered on PERPLEX Render, our own engine, and the 3D scenes with Three.js. Nothing here is stock footage, and no picture came from an image model. The toolkit is free; <a href="../#toolkit">you can use it too</a>.</p></div>
+  <div><h3>Music on the beat</h3><p>Each film is scored on the same clock as the picture, so cuts land on the beat. Tessel, Spokewell, Ferro, Volt and Halo also have real recorded drums under their score.</p></div>
   <div><h3>Voices, when they help</h3><p>Pelloway and Sandlark have a narrated version. The narrator is a generated voice. Tap either film to hear it.</p></div>
 </section>
 
 <section class="last" id="start">
-  <h2>Your studio is ready.</h2>
-  <p>It's free, and it's yours to keep. Paste this in a terminal, in the folder for your project.</p>
-  <p class="need">You need <a href="https://claude.com/claude-code">Claude Code</a> or another AI coding agent, and <a href="https://nodejs.org">Node.js</a>. Films also use <a href="https://ffmpeg.org">FFmpeg</a>; if you don't have it, your agent asks and installs it for you.</p>
-  <div class="cmd"><code>npx skills add pjgrspe/perplex-studio</code><button type="button" id="copy">Copy</button></div>
-  <button class="btn phone send" type="button">Send it to my computer</button>
+  <h2>Let's make yours.</h2>
+  <p>A launch film in 3 days, from $250. Or the toolkit we make it with, free.</p>
+  <div class="ctas"><a class="btn" href="../hire/#book">Start an order</a><a class="btn ghost" href="../#toolkit">Get the free toolkit</a></div>
   <div class="signup packs" hidden>
-    <p>Ready-made packs for restaurants, launches and more are coming. Want to hear first?</p>
+    <p>New work and the next free slots, about once a month.</p>
     <form>
       <label for="email" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Email</label>
       <input id="email" name="email" type="email" required placeholder="you@example.com" autocomplete="email">
-      <button class="btn">Tell me first</button>
+      <button class="btn">Keep me posted</button>
     </form>
   </div>
   <p class="status" role="status"></p>
 </section>
-<footer><span>PERPLEX Studio. Every brand in the work is fictional.</span><a href="../">Home</a><a href="https://www.instagram.com/perplextheworld/">Instagram</a><a href="https://www.tiktok.com/@perplextheworld">TikTok</a><a href="https://www.facebook.com/perplextheworld">Facebook</a><a href="https://github.com/pjgrspe/perplex-studio">GitHub</a><a href="mailto:studio@perplextheworld.com">studio@perplextheworld.com</a></footer>
+<footer><span>PERPLEX Studio. Every brand in the work is fictional.</span><a href="../orders/">Your orders</a><a href="../">Home</a><a href="https://www.instagram.com/perplextheworld/">Instagram</a><a href="https://www.tiktok.com/@perplextheworld">TikTok</a><a href="https://www.facebook.com/perplextheworld">Facebook</a><a href="https://github.com/pjgrspe/perplex-studio">GitHub</a><a href="mailto:studio@perplextheworld.com">studio@perplextheworld.com</a></footer>
 
 <dialog aria-label="Film"><button type="button">Close</button><video controls playsinline></video></dialog>
 
 <script>
-const FEATURED = "perplex-ph"; // the top slot: the Product Hunt film
+const FEATURED = "halden-film"; // the top slot: a launch film, the way a client's would look
 
 const $ = (s, e = document) => e.querySelector(s);
 const M = "media/";
@@ -482,7 +512,7 @@ async function copy(text, btn, done) {
   try { await navigator.clipboard.writeText(text); btn.textContent = done; } catch { btn.textContent = "Select and copy"; }
   setTimeout(() => (btn.textContent = old), 2200);
 }
-$("#copy").addEventListener("click", (e) => copy($(".cmd code").textContent, e.currentTarget, "Copied"));
+$("#copy")?.addEventListener("click", (e) => copy($(".cmd code").textContent, e.currentTarget, "Copied"));
 for (const b of document.querySelectorAll(".send")) b.addEventListener("click", async (e) => {
   const btn = e.currentTarget, url = `${location.origin}${location.pathname}#start`;
   if (!navigator.share) return copy(url, btn, "Link copied");

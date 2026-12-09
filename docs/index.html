@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PERPLEX Studio: perplex the world</title>
-<meta name="description" content="Your own design studio, inside your AI agent. Films, Reels, posters, ads and websites from one message. Free.">
-<meta property="og:title" content="Perplex the world.">
-<meta property="og:description" content="Your own design studio, inside your AI agent. Free.">
+<meta name="description" content="A design studio for founders: launch films, Reels and posts, made in days at fixed prices. Or take the toolkit we use, free.">
+<meta property="og:title" content="We build worlds for brands. PERPLEX Studio.">
+<meta property="og:description" content="Launch films, Reels and posts for founders, at fixed prices. Short on tools? Take ours, free.">
 <meta property="og:image" content="https://perplextheworld.com/gallery/media/circle-share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0b0b">
@@ -14,7 +14,7 @@
 <link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face { font-family: Archivo; src: url(archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
-:root { --black: #0b0b0b; --paper: #f5f4ef; --grey: #66645d; --pad: clamp(20px, 5vw, 96px); }
+:root { --black: #0b0b0b; --paper: #f5f4ef; --grey: #66645d; --pad: max(clamp(20px, 5vw, 96px), calc((100vw - 1440px) / 2)); }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 html, body { overflow-x: clip; overflow-anchor: none; }
@@ -24,7 +24,7 @@ button, input { font: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 h1, h2 { font-weight: 800; font-stretch: 112%; letter-spacing: -0.045em; line-height: 0.9; text-wrap: balance; }
-h2 { font-size: clamp(min(44px, 10.8vw), 7vw, 128px); }
+h2 { font-size: clamp(min(44px, 10.8vw), 5.2vw, 88px); }
 h3 { font-weight: 700; font-size: clamp(24px, 2.1vw, 34px); letter-spacing: -0.02em; line-height: 1.12; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 60px; padding: 0 32px; border-radius: 30px; border: 0; font-weight: 650; font-size: 19px; text-decoration: none; background: var(--black); color: var(--paper); }
 
@@ -46,8 +46,7 @@ header a { text-decoration: none; }
 header a:hover { text-decoration: underline; }
 .logo { margin-right: 14px; display: block; width: 92px; height: 39px; background: currentColor; -webkit-mask: url(logo.webp) center / contain no-repeat; mask: url(logo.webp) center / contain no-repeat; }
 .say { margin: auto 0; padding: 0 var(--pad) 3vh; }
-h1 { font-size: min(5.5vw, 13.5vh); margin-left: -0.05em; white-space: nowrap; text-transform: uppercase; font-stretch: 100%; letter-spacing: -0.035em; line-height: 0.88; }
-.kick { font-weight: 800; font-size: clamp(15px, 1.1vw, 19px); letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 1.1em; }
+h1 { font-size: min(5.5vw, 13.5vh, 96px); margin-left: -0.05em; white-space: nowrap; text-transform: uppercase; font-stretch: 100%; letter-spacing: -0.035em; line-height: 0.88; }
 h1 > span { display: block; }
 h1 i { font-style: normal; display: inline-block; }
 .say p { font-size: clamp(18px, 1.35vw, 24px); line-height: 1.38; font-weight: 550; max-width: 25em; margin: 1.3em 0 1.4em; }
@@ -71,12 +70,126 @@ h1 i { font-style: normal; display: inline-block; }
 @media (prefers-reduced-motion: reduce) { .what path { animation: none; } }
 [hidden] { display: none !important; }
 .now:hover { text-decoration: underline; }
+header .acct { margin-left: auto; }
+header .acct + .book-top { margin-left: 0; }
+header .book-top { margin-left: auto; padding: 10px 20px; border-radius: 24px; background: var(--ink, #fff3df); color: var(--on, #0b0b0b); }
+header .book-top:hover { text-decoration: none; filter: brightness(0.94); }
+.say p a { font-weight: 700; }
 
-section { padding: clamp(84px, 10vw, 180px) var(--pad); }
+/* the booking desk: package, next free start, book */
+.bd { width: min(600px, 100%, 44vw); background: var(--paper); color: var(--black); border-radius: 22px; padding: 10px; box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.55); cursor: auto; }
+.bd-packs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.bd label { cursor: pointer; position: relative; }
+.bd input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.bd label > span { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; border: 2px solid #d9d6cc; transition: background-color 0.2s, border-color 0.2s, color 0.2s; height: 100%; }
+.bd label b { font-weight: 750; font-size: 16px; letter-spacing: -0.01em; }
+.bd label em { font-style: normal; color: var(--grey); font-size: 15px; font-variant-numeric: tabular-nums; }
+.bd label em span { color: var(--black); font-weight: 700; }
+.bd label:hover > span { border-color: var(--black); }
+.bd input:checked + span { background: var(--black); color: var(--paper); border-color: var(--black); }
+.bd input:checked + span em, .bd input:checked + span em span { color: #c9c5ba; }
+.bd input:checked + span::after { content: ""; position: absolute; top: 12px; right: 12px; width: 8px; height: 8px; border-radius: 50%; background: #d4ff3a; }
+.last .bd { margin: 8px 0 4px; }
+.last .tk-door { font-size: clamp(17px, 1.2vw, 20px); margin-top: 1.2em; }
+.last .tk-door a { font-weight: 700; }
+.how .tk-both { grid-column: 1 / -1; color: var(--grey); max-width: 40em; font-size: clamp(18px, 1.3vw, 21px); }
+.bd input:checked + span em span { color: var(--paper); }
+.bd input:focus-visible + span { outline: 3px solid var(--black); outline-offset: 2px; }
+.bd-go { display: flex; align-items: center; gap: 14px; padding: 10px 4px 2px 12px; }
+.bd-next { margin: 0 auto 0 0 !important; display: flex; flex-direction: column; font-size: 14px !important; line-height: 1.25 !important; font-weight: 500 !important; color: var(--grey); }
+.bd-next b { font-size: 19px; color: var(--black); font-weight: 750; }
+.bd-next b::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #d4ff3a; box-shadow: 0 0 0 1.5px var(--black); margin-right: 8px; vertical-align: 2px; }
+.open .bd .btn { background: var(--black); color: var(--paper); min-height: 56px; }
+.open .bd .btn:hover { background: #2a2926; }
+
+section { padding: clamp(72px, 7.5vw, 132px) var(--pad); }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn.ghost { background: none; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+.open .btn.ghost { background: none; color: var(--ink, #fff3df); }
+.intro { font-size: clamp(19px, 1.5vw, 25px); line-height: 1.4; max-width: 27em; margin-top: 0.9em; }
+
+/* the offer */
+.offer h2 { max-width: 8em; }
+.offer .ctas { margin-top: 30px; }
+.work .next { margin-top: clamp(44px, 5vw, 80px); font-size: clamp(19px, 1.5vw, 25px); color: #a5a297; }
+.work .intro { color: #c9c5ba; }
+.piece .pk { display: inline-block; margin-top: 8px; font-style: normal; font-size: 14px; font-weight: 650; padding: 3px 10px; border-radius: 99px; border: 1px solid #4a4843; color: #d8d5cb; }
+.piece[data-pack="ask"] .pk { border-style: dashed; color: #a5a297; }
+
+/* how a job runs */
+.run { background: var(--black); color: var(--paper); }
+.run-steps { list-style: none; padding: 0; margin: clamp(40px, 5vw, 76px) 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; counter-reset: r; }
+.run-steps li { counter-increment: r; border-top: 4px solid #3a3935; padding: 18px 22px 0 0; display: grid; gap: 8px; }
+.run-steps li:first-child { border-color: var(--paper); }
+.run-steps li::before { content: counter(r); font-weight: 800; font-stretch: 112%; font-size: clamp(40px, 3.6vw, 60px); line-height: 1; letter-spacing: -0.04em; }
+.run-steps b { font-size: clamp(20px, 1.6vw, 26px); font-weight: 750; letter-spacing: -0.015em; }
+.run-steps span { color: #a9a59a; }
+.run .promise { margin-top: clamp(44px, 5vw, 80px); max-width: 44em; font-size: clamp(19px, 1.5vw, 24px); line-height: 1.45; padding: 24px 28px; border-radius: 20px; background: var(--paper); color: var(--black); }
+.run .promise a { display: inline-block; margin-top: 6px; font-weight: 650; }
+.work .next a { color: var(--paper); font-weight: 650; }
+
+/* the rate card: each package shows how much you get */
+.rate { list-style: none; padding: 0; margin: clamp(40px, 5vw, 80px) 0 0; display: grid; gap: clamp(14px, 1.6vw, 26px); }
+.rc { display: grid; grid-template-columns: minmax(250px, 0.6fr) minmax(0, 1.4fr); gap: clamp(28px, 4vw, 72px); padding: clamp(24px, 3vw, 48px); border-radius: 28px; background: #ebe9e1; color: var(--black); }
+.rc.lead { background: var(--black); color: var(--paper); }
+.rc-say { display: flex; flex-direction: column; }
+.rc.lead .rc-what, .rc.lead .rc-days, .rc.lead figcaption { color: #a9a59a; }
+.rc h3 { font-weight: 800; font-stretch: 112%; font-size: clamp(32px, 3vw, 52px); letter-spacing: -0.035em; line-height: 0.95; }
+.rc-what { margin-top: 14px; color: var(--grey); max-width: 22em; }
+.rc-price { margin-top: auto; padding-top: 34px; font-weight: 800; font-stretch: 112%; font-size: clamp(48px, 4.6vw, 80px); letter-spacing: -0.045em; line-height: 0.9; white-space: nowrap; }
+.rc-price s { font-size: 0.3em; font-weight: 600; color: var(--grey); letter-spacing: -0.01em; vertical-align: 1.5em; margin-right: 0.1em; text-decoration-thickness: 2px; }
+.rc.lead .rc-price s { color: #8f8b81; }
+.rc-price small { font-size: 0.3em; font-weight: 600; letter-spacing: 0; color: var(--grey); }
+.rc-days { margin-top: 12px; font-weight: 650; }
+.sheet { display: grid; gap: 12px; align-content: center; min-width: 0; }
+.srow { display: flex; gap: 10px; align-items: flex-start; }
+.srow figure { flex: var(--r) 1 0; min-width: 0; margin: 0; position: relative; }
+.srow img, .srow video { width: 100%; aspect-ratio: var(--r); object-fit: cover; display: block; border-radius: 8px; background: rgb(127 127 127 / 0.2); }
+.sheet figcaption { margin-top: 6px; font: 600 11px/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: 0.04em; text-transform: uppercase; color: var(--grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.srow figure.r::after, .month .r::after { content: ""; position: absolute; left: 50%; top: calc(50% - 9px); transform: translate(-30%, -50%); border-style: solid; border-width: 9px 0 9px 15px; border-color: transparent transparent transparent rgb(255 255 255 / 0.92); filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.4)); }
+.month .r::after { top: 50%; border-width: 6px 0 6px 10px; }
+.strip { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px; margin-top: 4px; }
+.strip span { border: 1px solid rgb(127 127 127 / 0.35); border-radius: 6px; padding: 6px 6px 8px; min-height: 56px; display: flex; flex-direction: column; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; }
+.strip span.on { background: #d4ff3a; color: var(--black); border-color: #d4ff3a; }
+.strip i, .month i { font-style: normal; font: 600 10px/1 ui-monospace, Consolas, monospace; opacity: 0.65; }
+.month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.month b { font: 700 11px/1 ui-monospace, Consolas, monospace; color: var(--grey); padding-bottom: 2px; }
+.month span { position: relative; aspect-ratio: 1; border-radius: 8px; border: 1px solid rgb(127 127 127 / 0.3); overflow: hidden; }
+.month span img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.month span i { position: absolute; left: 6px; top: 6px; }
+.month span:has(img) i { color: #fff; opacity: 1; text-shadow: 0 1px 3px rgb(0 0 0 / 0.6); }
+.rate-note { color: var(--grey); margin-top: 22px; max-width: 52em; }
+.rc-book { margin-top: 22px; align-self: flex-start; }
+.rc.lead .rc-book { background: var(--paper); color: var(--black); }
+@media (max-width: 900px) {
+  .rc { grid-template-columns: minmax(0, 1fr); }
+  .rc-price { padding-top: 22px; }
+  .strip { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .srow { gap: 6px; }
+  .sheet figcaption { font-size: 9px; letter-spacing: 0; }
+  .month { gap: 4px; }
+  .month i { font-size: 9px; }
+}
+@media (max-width: 560px) { .sheet figcaption { display: none; } }
+.think .both { grid-column: 1 / -1; color: var(--grey); max-width: 40em; font-size: clamp(18px, 1.3vw, 21px); }
+
+/* who */
+/* the photo beside the words: heading, story and signature read as one block, centred on the portrait */
+.who { background: #ebe9e1; display: grid; grid-template-columns: minmax(220px, 380px) minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "pic head" "pic text"; column-gap: clamp(40px, 6vw, 112px); row-gap: clamp(22px, 2.4vw, 34px); align-items: start; }
+.who h2 { margin-top: -0.08em; } /* the cap line meets the top of the photo */
+.who h2 { grid-area: head; max-width: 8em; }
+.who-pic { grid-area: pic; margin: 0; width: 100%; aspect-ratio: 3 / 4; border-radius: 22px; overflow: hidden; background: #d9d6cc; }
+.who-pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
+.who-text p.sign { margin-top: 1.8em; }
+.who-text { grid-area: text; }
+.who-text p { font-size: clamp(18px, 1.3vw, 22px); line-height: 1.5; max-width: 34em; }
+.who-text p + p { margin-top: 1em; color: var(--grey); }
+.who-text p.sign { font-size: 16px; color: inherit; margin-top: 1.6em; letter-spacing: 0.01em; }
+@media (max-width: 800px) { .who { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "head" "pic" "text"; } .who-pic { width: min(100%, 320px); } }
 
 /* how to */
 .how { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 30vw); gap: clamp(40px, 7vw, 130px); align-items: start; }
-.how h2 { grid-column: 1 / -1; }
+.how > .head { grid-column: 1 / -1; }
 .steps { list-style: none; padding: 0; display: grid; min-width: 0; gap: clamp(44px, 4.6vw, 80px); }
 .steps > li { min-width: 0; }
 .steps p { margin-top: 10px; color: var(--grey); max-width: 34em; }
@@ -120,6 +233,8 @@ dialog { border: 0; padding: 0; background: none; margin: auto; max-width: none;
 dialog::backdrop { background: rgb(5 5 5 / 0.94); }
 dialog video { display: block; max-width: 94vw; max-height: 84vh; border-radius: 10px; }
 dialog button { background: none; border: 0; color: inherit; min-height: 52px; padding: 0 4px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.dlg-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+.dlg-bar .btn { background: var(--paper); color: var(--black); min-height: 48px; font-size: 17px; padding: 0 24px; }
 
 .phone { display: none; }
 @media (max-aspect-ratio: 4/5), (max-width: 760px) {
@@ -129,7 +244,6 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   .open { height: auto; min-height: 0; }
   .say { margin: 0; padding-top: calc(var(--scene, 60svh) - var(--head, 64px) + 40px); padding-bottom: 48px; }   /* + the dots' row under the label */
   h1 { font-size: min(11.4vw, 7.4svh); }
-  .kick { margin-bottom: 0.8em; }
   .say p { margin: 0.8em 0 1em; }
   .now { bottom: 20px; font-size: 16px; }
   .what { font-size: 15px; padding: 9px 15px; }
@@ -144,7 +258,19 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   .open { background: var(--bg, #000); transition: background-color 0.45s; }
   .phone { display: inline-flex; }
   .desk { display: none; }
-  .how, .think { grid-template-columns: minmax(0, 1fr); }
+  .how, .think, .who { grid-template-columns: minmax(0, 1fr); }
+  header .book-top { padding: 8px 16px; font-size: 15px; }
+  .bd { width: 100%; border-radius: 18px; padding: 8px; }
+  .bd-packs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .bd label > span { padding: 10px; border-radius: 12px; }
+  .bd label b { font-size: 14px; line-height: 1.15; }
+  .bd label em { font-size: 13px; }
+  .bd-go { flex-wrap: wrap; padding: 8px 4px 2px; }
+  .open .bd .btn { flex: 1 1 100%; }
+  .run-steps { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .run-steps li { grid-template-columns: auto 1fr; column-gap: 16px; padding-right: 0; }
+  .run-steps li::before { grid-row: span 2; }
+  .how .send { margin-top: 14px; }
   .cmd { padding-left: 18px; gap: 12px; }
   .cmd code { white-space: normal; overflow-wrap: anywhere; }
   .result { position: static; max-width: 420px; }
@@ -153,22 +279,26 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
+<link rel="stylesheet" href="/order.css?v=8ff69752">
+<script src="/order.js?v=047714ea" defer></script>
+<link rel="stylesheet" href="/motion.css?v=d3ab7875">
+<script src="/motion.js?v=35241b96" defer></script>
 </head>
 <body>
 <div class="open">
   <div class="worlds" aria-hidden="true"><canvas></canvas></div>
   <header>
-    <a class="logo" href="#" aria-label="PERPLEX Studio"></a>
-    <a class="more" href="#how">How it works</a>
+    <a class="logo" href="./" aria-label="PERPLEX Studio home"></a>
     <a class="more" href="#work">Work</a>
-    <a class="more" href="https://github.com/pjgrspe/perplex-studio">GitHub</a>
+    <a class="more" href="#steps">How it works</a>
+    <a class="more" href="#toolkit">Free toolkit</a>
+    <a class="acct" href="orders/">Your orders</a>
+    <a class="book-top" href="hire/#book">Start an order</a>
   </header>
   <div class="say">
-    <div class="kick">PERPLEX Design Studio</div>
-    <h1 aria-label="World-class design, for everyone."><span aria-hidden="true">World-class</span><span aria-hidden="true">design, for</span><span aria-hidden="true">everyone.</span></h1>
-    <p>Your own design studio inside your AI agent. Films, Reels, ads, posters and websites from one message. Free.</p>
-    <a class="btn desk" href="#how">Get the studio</a>
-    <button class="btn phone send" type="button">Send it to my computer</button>
+    <h1 aria-label="We build worlds for brands."><span aria-hidden="true">We build</span><span aria-hidden="true">worlds for</span><span aria-hidden="true">brands.</span></h1>
+    <p>Every film, Reel and post we make is a world built around your product. Made in days, at fixed prices. Short on tools? <a href="#toolkit">Take ours, free.</a></p>
+    <div class="ctas hero-ctas"><a class="btn" href="#work">See the worlds</a><a class="btn ghost" href="#steps">How it works</a></div>
   </div>
   <div class="dial">
     <a class="what" href="#work"><svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="l" d="M7 2 2 7l5 5M2 7h7"/><path class="r" d="m19 2 5 5-5 5M24 7h-7"/></svg><span>Swipe to see what the studio made</span></a>
@@ -176,13 +306,134 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   </div>
 </div>
 
-<section class="how" id="how">
-  <h2>One message. A finished film.</h2>
+
+<section class="work" id="work">
+  <h2>See what you'd get.</h2>
+  <p class="intro">Brands we invented, each made the way your job would be. Tap a piece to watch it with sound.</p>
+  <div class="row">
+    <button class="piece" data-wide style="--r:1.778" data-v="tessel-launch" data-pack="film"><b>Launch films</b><span>Tessel, project planning</span><em class="pk">Launch film</em></button>
+    <button class="piece" style="--r:.5625" data-v="sandlark-reel" data-pack="kit" data-full="sandlark-reel-voice"><b>Promos and Reels</b><span>Sandlark, a ticket that folds into a kite</span><em class="pk">Reel, in the launch kit</em></button>
+    <button class="piece" style="--r:.4615" data-v="ferro-preview" data-pack="ask"><b>App Store</b><span>Ferro, strength training</span><em class="pk">Bigger job, ask us</em></button>
+  </div>
+  <div class="row">
+    <button class="piece" style="--r:.5625" data-v="linden-reel" data-pack="ask"><b>3D</b><span>8 Linden Row, a house lit by a real sun</span><em class="pk">Bigger job, ask us</em></button>
+    <button class="piece" style="--r:.8" data-v="oro-poster" data-pack="kit"><b>Posters and print</b><span>Oro, a bakery</span><em class="pk">Posts, in the launch kit</em></button>
+    <button class="piece" style="--r:.8" data-v="veyra-01-hero" data-pack="kit"><b>Ads and carousels</b><span>Veyra, skincare</span><em class="pk">Posts, in the launch kit</em></button>
+    <button class="piece" style="--r:.5625" data-v="ninth-room-teaser" data-pack="monthly"><b>Art direction</b><span>Ninth Room, a gallery</span><em class="pk">Monthly studio</em></button>
+  </div>
+  <div class="row">
+    <button class="piece" data-wide style="--r:1.778" data-v="pelloway-explainer" data-pack="film" data-full="pelloway-explainer-voice"><b>Explainers with a narrator</b><span>Pelloway, credit cards. Press play for the voice</span><em class="pk">Launch film</em></button>
+    <a class="piece" data-wide style="--r:1.6" href="gallery/orrolo/" data-v="orrolo-shop" data-pack="ask"><b>Websites</b><span>Orrolo, a lamp you lift. Try the live page</span><em class="pk">Bigger job, ask us</em></a>
+  </div>
+  <div class="row">
+    <button class="piece" data-wide style="--r:1.778" data-v="halden-film" data-pack="film"><b>Product films</b><span>Halden, a synth</span><em class="pk">Launch film</em></button>
+  </div>
+  <p class="next">Websites, 3D and app store pages are bigger jobs: <a href="hire/?pack=ask#book">ask us</a>. Or see <a href="gallery/">the full gallery</a>, with the idea behind each piece.</p>
+</section>
+
+<section class="offer" id="hire">
+  <h2>Three ways to&nbsp;book.</h2>
+  <p class="intro">Fixed prices, no calls. Send your product photos, or just the idea, and a person directs every frame.</p>
+  <ol class="rate">
+    <li class="rc">
+      <div class="rc-say">
+        <h3>Launch film</h3>
+        <p class="rc-what">15 to 30 seconds, cut for 9:16 and 16:9, with the idea, the script and licensed music.</p>
+        <p class="rc-price"><s>$400</s> $250</p>
+        <p class="rc-days">Ready in 3 days</p>
+        <a class="btn rc-book" href="hire/?pack=film#book">Book the film</a>
+      </div>
+      <div class="sheet" aria-hidden="true">
+        <div class="srow"><figure style="--r:1.778"><video src="gallery/media/tessel-launch.mp4" poster="hire/sheet/tessel-launch.webp" muted loop playsinline autoplay preload="none"></video><figcaption>01 &middot; Launch film</figcaption></figure></div>
+      </div>
+    </li>
+    <li class="rc lead">
+      <div class="rc-say">
+        <h3>Launch kit</h3>
+        <p class="rc-what">A launch film, 3 Reels and 6 posts and carousels, all from one world, with a 2-week calendar and every caption written.</p>
+        <p class="rc-price"><s>$1,200</s> $650</p>
+        <p class="rc-days">Ready in 7 days</p>
+        <a class="btn rc-book" href="hire/?pack=kit#book">Book the kit</a>
+      </div>
+      <div class="sheet" aria-hidden="true">
+        <div class="srow"><figure style="--r:1.778"><img src="hire/sheet/tessel-launch.webp" alt="" loading="lazy"><figcaption>01 &middot; Film</figcaption></figure><figure class="r" style="--r:.5625"><img src="hire/sheet/sandlark-reel.webp" alt="" loading="lazy"><figcaption>02 &middot; Reel</figcaption></figure><figure class="r" style="--r:.5625"><img src="hire/sheet/halo-reel.webp" alt="" loading="lazy"><figcaption>03 &middot; Reel</figcaption></figure><figure class="r" style="--r:.5625"><img src="hire/sheet/brask-reel.webp" alt="" loading="lazy"><figcaption>04 &middot; Reel</figcaption></figure></div>
+        <div class="srow"><figure style="--r:.8"><img src="hire/sheet/veyra-01-hero.webp" alt="" loading="lazy"><figcaption>05 &middot; Post</figcaption></figure><figure style="--r:.8"><img src="hire/sheet/veyra-02-ingredients.webp" alt="" loading="lazy"><figcaption>06 &middot; Post</figcaption></figure><figure style="--r:.8"><img src="hire/sheet/veyra-03-ritual.webp" alt="" loading="lazy"><figcaption>07 &middot; Post</figcaption></figure><figure style="--r:.8"><img src="hire/sheet/veyra-04-results.webp" alt="" loading="lazy"><figcaption>08 &middot; Post</figcaption></figure><figure style="--r:.8"><img src="hire/sheet/veyra-05-shop.webp" alt="" loading="lazy"><figcaption>09 &middot; Post</figcaption></figure><figure style="--r:.8"><img src="hire/sheet/ninth-room-01.webp" alt="" loading="lazy"><figcaption>10 &middot; Post</figcaption></figure></div>
+        <div class="strip"><span class="on"><i>1</i>Film</span><span class="on"><i>2</i>Post</span><span class="on"><i>3</i>Reel</span><span class="on"><i>4</i>Post</span><span><i>5</i></span><span class="on"><i>6</i>Post</span><span class="on"><i>7</i>Reel</span><span><i>8</i></span><span class="on"><i>9</i>Post</span><span class="on"><i>10</i>Post</span><span class="on"><i>11</i>Reel</span><span><i>12</i></span><span class="on"><i>13</i>Post</span><span><i>14</i></span></div>
+      </div>
+    </li>
+    <li class="rc">
+      <div class="rc-say">
+        <h3>Monthly studio</h3>
+        <p class="rc-what">4 Reels and 12 posts a month, made in one batch, with the calendar and captions. We take two clients at a time.</p>
+        <p class="rc-price"><s>$900</s> $490<small>/mo</small></p>
+        <p class="rc-days">Delivered at the start of each month</p>
+        <a class="btn rc-book" href="hire/?pack=monthly#book">Start monthly</a>
+      </div>
+      <div class="sheet" aria-hidden="true">
+        <div class="month"><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><b>S</b><span><img src="hire/sheet/oro-poster-sq.webp" alt="" loading="lazy"><i>1</i></span><span class="r"><img src="hire/sheet/linden-reel-sq.webp" alt="" loading="lazy"><i>2</i></span><span><i>3</i></span><span><img src="hire/sheet/oro-menu-sq.webp" alt="" loading="lazy"><i>4</i></span><span><i>5</i></span><span><img src="hire/sheet/oro-order-sq.webp" alt="" loading="lazy"><i>6</i></span><span><i>7</i></span><span><img src="hire/sheet/halden-poster-dark-sq.webp" alt="" loading="lazy"><i>8</i></span><span class="r"><img src="hire/sheet/ninth-room-teaser-sq.webp" alt="" loading="lazy"><i>9</i></span><span><i>10</i></span><span><img src="hire/sheet/halden-poster-light-sq.webp" alt="" loading="lazy"><i>11</i></span><span><i>12</i></span><span><img src="hire/sheet/ninth-room-02-sq.webp" alt="" loading="lazy"><i>13</i></span><span><i>14</i></span><span><img src="hire/sheet/ninth-room-03-sq.webp" alt="" loading="lazy"><i>15</i></span><span class="r"><img src="hire/sheet/volt-reel-sq.webp" alt="" loading="lazy"><i>16</i></span><span><i>17</i></span><span><img src="hire/sheet/linden-cover-sq.webp" alt="" loading="lazy"><i>18</i></span><span><i>19</i></span><span><img src="hire/sheet/brask-poster-sq.webp" alt="" loading="lazy"><i>20</i></span><span><i>21</i></span><span><img src="hire/sheet/pelloway-ad-sq.webp" alt="" loading="lazy"><i>22</i></span><span class="r"><img src="hire/sheet/halo-reel-sq.webp" alt="" loading="lazy"><i>23</i></span><span><i>24</i></span><span><img src="hire/sheet/ledgerly-ad-sq.webp" alt="" loading="lazy"><i>25</i></span><span><i>26</i></span><span><img src="hire/sheet/tessel-card-sq.webp" alt="" loading="lazy"><i>27</i></span><span><i>28</i></span></div>
+      </div>
+    </li>
+  </ol>
+  <p class="rate-note">Founding prices for our first five clients. One round of changes on every package, and the clock starts when you press Ready on your order page. The sheets use brands we invented, to show the size; yours all come from one world, yours.</p>
+  <div class="ctas"><a class="btn" href="hire/#book">Start an order</a><a class="btn ghost" href="#steps">How a job runs</a></div>
+</section>
+
+<section class="run" id="steps">
+  <h2>How a job runs.</h2>
+  <ol class="run-steps">
+    <li><b>Order</b><span>Pick a package and a start date, and pay. Your order page opens straight away.</span></li>
+    <li><b>Send what you have</b><span>Photos, a logo, a sketch, or nothing at all if it's just the idea. Press Ready and the clock starts.</span></li>
+    <li><b>Pick an idea</b><span>We pitch two or three. Nothing is made until you pick one.</span></li>
+    <li><b>Review the draft</b><span>Watch it on your page and tell us what to change, once.</span></li>
+    <li><b>Get the files</b><span>Every format, the captions and the music credit. Yours to keep.</span></li>
+  </ol>
+  <p class="promise"><b>Our promise:</b> if none of our ideas is right for you, you get all your money back. If we miss the date, you get all your money back and keep the work. <a href="hire/">Every detail of how we work</a></p>
+</section>
+
+<section class="who" id="who">
+  <figure class="who-pic"><img src="founder.webp" alt="Patrick Jason Gorospe, founder of PERPLEX Studio" width="720" height="960" loading="lazy" decoding="async"></figure>
+  <h2>Directed by a&nbsp;person.</h2>
+  <div class="who-text">
+    <p>I started PERPLEX at 16 in Pampanga as a clothing brand. Our motto was "PERPLEX THE WORLD", and even then the plan was bigger than shirts: a studio, where ideas get made. College and work put it on hold. PERPLEX Studio is that plan, finally built, with tools of our own.</p>
+    <p>The belief hasn't changed. Everyone has ideas; most people never had the time or the tools to show them. I direct and sign off every piece myself, and our tools do the making, which is why it takes days, not weeks.</p>
+    <p class="sign"><b>Patrick Jason Gorospe</b>, founder</p>
+  </div>
+</section>
+
+<section class="last" id="start">
+  <h2>Let's make yours.</h2>
+  <p>Pick a package. Your project page opens as soon as you book.</p>
+  <div class="bd" role="group" aria-label="Start an order">
+      <div class="bd-packs" role="radiogroup" aria-label="Package">
+        <label><input type="radio" name="desk2" value="film"><span><b>Launch film</b><em><span data-p="film">$250</span> · 3 days</em></span></label>
+        <label><input type="radio" name="desk2" value="kit" checked><span><b>Launch kit</b><em><span data-p="kit">$650</span> · 7 days</em></span></label>
+        <label><input type="radio" name="desk2" value="monthly"><span><b>Monthly studio</b><em><span data-p="monthly">$490</span>/mo</em></span></label>
+      </div>
+      <div class="bd-go">
+        <p class="bd-next" aria-live="polite"><span>Next free start</span><b class="next-start">See dates</b></p>
+        <a class="btn bd-book" href="hire/?pack=kit#book">Book the kit</a>
+      </div>
+    </div>
+  <p class="tk-door">Short on budget? <a href="#toolkit">Take the toolkit we make it with, free.</a></p>
+  <p class="packs ask" hidden>New work and the next free slots, about once a month.</p>
+  <form class="packs" hidden>
+    <label for="email" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Email</label>
+    <input id="email" name="email" type="email" required placeholder="you@example.com" autocomplete="email">
+    <button class="btn">Keep me posted</button>
+  </form>
+  <p class="status" role="status"></p>
+</section>
+<section class="how" id="toolkit">
+  <div class="head">
+    <h2>Short on tools? Take ours,&nbsp;free.</h2>
+    <p class="intro">One message, a finished film. The toolkit the studio runs on is free and open source: PERPLEX Render, our own video engine, and every rule we work by. Add it to your AI agent and brief it like a designer.</p>
+  </div>
   <ol class="steps">
     <li>
-      <h3>Add the studio</h3>
+      <h3>Add the toolkit</h3>
       <p>Paste this in a terminal, in the folder for your project. You need <a href="https://claude.com/claude-code">Claude Code</a> or another AI coding agent, and <a href="https://nodejs.org">Node.js</a>. Films also use <a href="https://ffmpeg.org">FFmpeg</a>; if you don't have it, your agent asks and installs it for you.</p>
       <div class="cmd"><code>npx skills add pjgrspe/perplex-studio</code><button type="button" id="copy">Copy</button></div>
+      <button class="btn phone send" type="button">Send it to my computer</button>
     </li>
     <li>
       <h3>Say what you need</h3>
@@ -191,67 +442,27 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
     </li>
     <li>
       <h3>Get it back, finished</h3>
-      <p>The studio finds the idea, designs the brand, builds the set, scores the music and checks its own work. Want a change? Say so.</p>
+      <p>Your agent finds the idea, designs the brand, builds the set, scores the music and checks its own work. Want a change? Say so.</p>
     </li>
   </ol>
   <div class="result">
     <video src="gallery/media/spokewell-reel.mp4#t=0.6" poster="gallery/media/spokewell-reel.webp" controls playsinline preload="none"></video>
     <p>Made from that message, with no photos, in about 40 minutes. We touched up the music afterwards.</p>
   </div>
+  <p class="both tk-both">Both run on the same rules. Every mistake we catch becomes one the toolkit checks next time, and <a href="https://github.com/pjgrspe/perplex-studio/blob/main/.agents/skills/perplex-studio/references/lessons.md">you can read them all</a>.</p>
 </section>
 
-<section class="work" id="work">
-  <h2>A whole team, on every job.</h2>
-  <div class="row">
-    <button class="piece" data-wide style="--r:1.778" data-v="tessel-launch"><b>Launch films</b><span>Tessel, project planning</span></button>
-    <button class="piece" style="--r:.5625" data-v="sandlark-reel" data-full="sandlark-reel-voice"><b>Promos and Reels</b><span>Sandlark, a ticket that folds into a kite</span></button>
-    <button class="piece" style="--r:.4615" data-v="ferro-preview"><b>App Store</b><span>Ferro, strength training</span></button>
-  </div>
-  <div class="row">
-    <button class="piece" style="--r:.5625" data-v="linden-reel"><b>3D</b><span>8 Linden Row, a house lit by a real sun</span></button>
-    <button class="piece" style="--r:.8" data-v="oro-poster"><b>Posters and print</b><span>Oro, a bakery</span></button>
-    <button class="piece" style="--r:.8" data-v="veyra-01-hero"><b>Ads and carousels</b><span>Veyra, skincare</span></button>
-    <button class="piece" style="--r:.5625" data-v="ninth-room-teaser"><b>Art direction</b><span>Ninth Room, a gallery</span></button>
-  </div>
-  <div class="row">
-    <button class="piece" data-wide style="--r:1.778" data-v="pelloway-explainer" data-full="pelloway-explainer-voice"><b>Explainers with a narrator</b><span>Pelloway, credit cards. Press play for the voice</span></button>
-    <a class="piece" data-wide style="--r:1.6" href="gallery/orrolo/" data-v="orrolo-shop"><b>Websites</b><span>Orrolo, a lamp you lift. Try the live page</span></a>
-  </div>
-  <div class="row">
-    <button class="piece" data-wide style="--r:1.778" data-v="halden-film"><b>Product films</b><span>Halden, a synth</span></button>
-  </div>
-</section>
+<footer><span>PERPLEX Studio. Every brand in the work is fictional. Coastlines: Natural Earth.</span><a href="orders/">Your orders</a><a href="gallery/">Full gallery</a><a href="https://www.instagram.com/perplextheworld/">Instagram</a><a href="https://www.tiktok.com/@perplextheworld">TikTok</a><a href="https://www.facebook.com/perplextheworld">Facebook</a><a href="https://github.com/pjgrspe/perplex-studio">GitHub</a><a href="mailto:studio@perplextheworld.com">studio@perplextheworld.com</a></footer>
 
-<section class="think">
-  <h2>You have the taste.<br>Now you have<br>the studio.</h2>
-  <div><h3>You already have the idea</h3><p>A business, a side project, a thing you love. Most people have one. What they're missing is the time and the tools to show it properly. That's what the studio is for.</p></div>
-  <div><h3>Presentation is the whole game</h3><p>The same idea can look homemade or world-class. What changes is how it's shown: the brand, the film, the posts, the site. That's the part the studio does for you.</p></div>
-  <div><h3>Made for you, not from a template</h3><p>A ticket that folds into a kite. A lamp you light by lifting. If an idea would suit any other brand just as well, the studio throws it out.</p></div>
-  <div><h3>It checks its own work</h3><p>Every mistake we've caught becomes a rule the studio checks before you see anything. There are <a href="https://github.com/pjgrspe/perplex-studio/blob/main/.agents/skills/perplex-studio/references/lessons.md">54 so far</a>, and you can read them all.</p></div>
-</section>
-
-<section class="last" id="start">
-  <h2>Your studio is ready.</h2>
-  <p>It's free, and it's yours to keep.</p>
-  <a class="btn desk" href="#how">Get the studio</a>
-  <button class="btn phone send" type="button">Send it to my computer</button>
-  <p class="packs ask" hidden>Ready-made packs for restaurants, launches and more are coming. Want to hear first?</p>
-  <form class="packs" hidden>
-    <label for="email" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Email</label>
-    <input id="email" name="email" type="email" required placeholder="you@example.com" autocomplete="email">
-    <button class="btn">Tell me first</button>
-  </form>
-  <p class="status" role="status"></p>
-</section>
-<footer><span>PERPLEX Studio. Every brand in the work is fictional. Coastlines: Natural Earth.</span><a href="gallery/">Full gallery</a><a href="https://www.instagram.com/perplextheworld/">Instagram</a><a href="https://www.tiktok.com/@perplextheworld">TikTok</a><a href="https://www.facebook.com/perplextheworld">Facebook</a><a href="https://github.com/pjgrspe/perplex-studio">GitHub</a><a href="mailto:studio@perplextheworld.com">studio@perplextheworld.com</a></footer>
-
-<dialog aria-label="Film"><button type="button">Close</button><video controls playsinline></video></dialog>
+<dialog aria-label="Film"><div class="dlg-bar"><a class="btn" id="dlg-book" href="hire/#book">Book this</a><button type="button" class="dlg-close">Close</button></div><video controls playsinline></video></dialog>
 
 <script>
 // always open at the top: phones otherwise restore an old scroll position, or an old #work, on refresh
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+const deep = /^#(work|hire|steps|toolkit|who)$/.test(location.hash) ? location.hash.slice(1) : "";
 if (location.hash) history.replaceState(null, "", location.pathname + location.search);
 scrollTo(0, 0);
+if (deep) addEventListener("load", () => document.getElementById(deep)?.scrollIntoView());
 addEventListener("pageshow", () => scrollTo(0, 0));
 // links inside the page scroll there without adding #work to the address
 document.addEventListener("click", (e) => {
@@ -267,6 +478,7 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* Opening. Earth, then six pieces we made, and round again. One swipe moves one world; each new world
    grows out of the circle. Pictures are stills from the opening film, so what you see always matches its name. */
+const WORLD_PACK = { Orrolo: "ask", Spokewell: "film", "Linden Row": "ask", Halo: "film", Volt: "film", "Ninth Room": "monthly" };
 const WORLDS = [
   ["#fff3df", "#33201a", "Orrolo", "website for a lamp shop", "gallery/orrolo/", "#fff3df", "#33201a"],
   ["#12352a", "#dff5e9", "Spokewell", "Reel for a bike repair van", "spokewell-reel"],
@@ -292,19 +504,38 @@ const tall = matchMedia("(max-aspect-ratio: 4/5), (max-width: 760px)");
 let globe = null, lon = -0.35, spin = 0, at = 0, layer = sky, anim = null, idle = 0, paused = 0, visible = true, bend = 0;
 import("./globe.js").then((m) => { globe = m.makeGlobe(sky); }).catch(() => {}).finally(() => { if (!globe) { sky.remove(); show(1, 0); } });
 
-/* On phones the pictures shrink so the circle fits between the logo and the headline,
-   and everything around it fades into the world's own colour. Returns where it ends up on screen. */
+/* On a tall screen the circle sits between the logo and the headline, and the picture fades into the world's own
+   colour below it. On a phone the pictures (made at 9:16) are scaled so their full width fits the screen, with their
+   top at the top of the screen: the whole picture shows, nothing is cropped or blurred, and every world's circle is
+   the same size. Returns where the circle ends up on screen. */
+let shift = 0; // how far the stage reaches past each side, so the globe draws in the stage's own coordinates
 function fit(c) {
-  if (!tall.matches) { stage.style.transform = stage.style.maskImage = stage.style.webkitMaskImage = ""; return c; }
-  const W = open.clientWidth, head = $("header").offsetHeight;
-  const scene = Math.round(Math.min(innerHeight * 0.6, W * 1.3, c.r * 2 + head + 120)); // circle, its label and a margin
+  const widen = (d) => { shift = d; stage.style.left = stage.style.right = d ? `${-d}px` : ""; };
+  if (!tall.matches) { widen(0); stage.style.transform = stage.style.maskImage = stage.style.webkitMaskImage = ""; return c; }
+  const W = open.clientWidth, H = open.clientHeight, head = $("header").offsetHeight;
+  let k = 1, y, scene;
+  if (W < 600) {
+    // the stage is widened to the picture's full width (nothing cropped at the sides), then scaled down to the screen
+    const cover = Math.max(W / 1080, H / 1920), top = (H - 1920 * cover) / 2, picW = 1080 * cover;
+    widen(Math.max(0, (picW - W) / 2));
+    k = Math.min(1, W / picW);                     // the whole picture's width on screen
+    y = (c.y - top) * k;                           // its top at the top of the screen
+    scene = Math.round(y + c.r * k + 118);         // the circle, its label, the dots and a margin
+  } else {
+    widen(0);
+    scene = Math.round(Math.min(innerHeight * 0.6, W * 1.3, c.r * 2 + head + 120));
+    y = head + (scene - head - 64) / 2;
+  }
   open.style.setProperty("--scene", `${scene}px`);
   open.style.setProperty("--head", `${head}px`);
-  const y = head + (scene - head - 64) / 2, ty = y - c.y;
-  stage.style.transform = `translateY(${ty.toFixed(1)}px)`;
-  const m = `linear-gradient(#000 ${(scene - 90 - ty).toFixed(0)}px, transparent ${(scene - 8 - ty).toFixed(0)}px)`;
+  const ty = y - c.y;
+  stage.style.transformOrigin = `${(c.x + shift).toFixed(1)}px ${c.y.toFixed(1)}px`;
+  stage.style.transform = k < 1 ? `translateY(${ty.toFixed(1)}px) scale(${k.toFixed(4)})` : `translateY(${ty.toFixed(1)}px)`;
+  // the fade under the circle, in the stage's own coordinates
+  const local = (screenY) => c.y + (screenY - c.y - ty) / k; // vertical only, so the side shift doesn't enter
+  const m = `linear-gradient(#000 ${local(scene - 90).toFixed(0)}px, transparent ${local(scene - 8).toFixed(0)}px)`;
   stage.style.maskImage = stage.style.webkitMaskImage = m;
-  return { x: c.x, y, r: c.r };
+  return { x: c.x, y, r: c.r * k };
 }
 
 /* where the circle sits, from the numbers the film was made with */
@@ -371,6 +602,7 @@ function dress(k) {
   what.toggleAttribute("href", Boolean(link));
   if (link) what.href = link.endsWith("/") ? link : "#work";
   what.dataset.play = link && !link.endsWith("/") ? link : "";
+  what.dataset.pack = WORLD_PACK[w[2]] || "kit";
   dots.forEach((b, i) => b.setAttribute("aria-current", String(i === k)));
 }
 const dots = ["Earth", ...WORLDS.map((w) => w[2])].map((n, k) => {
@@ -406,15 +638,15 @@ function frame(t) {
     if (anim) {
       anim.t += dt / RIP;
       const p = ease(Math.min(1, anim.t));
-      const far = Math.hypot(Math.max(c.x, open.clientWidth - c.x), Math.max(c.y, open.clientHeight - c.y));
-      anim.layer.style.clipPath = `circle(${(far * p).toFixed(1)}px at ${c.x.toFixed(1)}px ${c.y.toFixed(1)}px)`;
+      const cx = c.x + shift, far = Math.hypot(Math.max(cx, open.clientWidth + 2 * shift - cx), Math.max(c.y, open.clientHeight - c.y));
+      anim.layer.style.clipPath = `circle(${(far * p).toFixed(1)}px at ${cx.toFixed(1)}px ${c.y.toFixed(1)}px)`;
       if (!anim.swapped && p > 0.42) { anim.swapped = true; dress(at); } // as the edge passes behind the type
       bend = Math.sin(Math.PI * Math.min(1, anim.t)) * 0.75 * anim.dir;
       if (anim.t >= 1) { anim.layer.style.clipPath = ""; if (anim.old !== sky) anim.old.remove(); anim = null; }
     } else bend *= Math.exp(-dt * 8);
     lon += spin * dt - (held || calmMotion.matches ? 0 : TURN * dt); // west to east, like the real one; still if motion is reduced
     spin *= Math.exp(-dt * 2.5);
-    if (globe && (at === 0 || anim?.old === sky)) globe.draw({ ...c, lon, lat: 0.36, time: t / 1000 });
+    if (globe && (at === 0 || anim?.old === sky)) globe.draw({ ...c, x: c.x + shift, lon, lat: 0.36, time: t / 1000 });
     paused = Math.max(0, paused - dt);
     if (!held && !anim && !paused && !document.hidden) { idle += dt; if (done(at)) { idle = 0; show(at + 1, 1); } } else idle = 0;
     type(t);
@@ -442,7 +674,7 @@ let held = null;
 // Low Power Mode blocks autoplay: the first touch anywhere on the hero starts the world that is showing
 open.addEventListener("pointerdown", () => { const v = layer.clip || layer; if (v instanceof HTMLVideoElement && v.paused) v.play().catch(() => {}); });
 open.addEventListener("pointerdown", (e) => {
-  if (e.target.closest("a, button") || e.button > 0) return;
+  if (e.target.closest("a, button, .bd") || e.button > 0) return;
   held = { x: e.clientX, y: e.clientY, t: e.timeStamp, moved: 0, last: e.clientX, v: 0 };
 });
 open.addEventListener("pointermove", (e) => {
@@ -474,7 +706,12 @@ requestAnimationFrame(frame);
 
 /* work: films play while they are on screen, and open with sound */
 const dlg = $("dialog"), big = $("dialog video");
-function play(name) { big.src = `${M}${name}.mp4`; dlg.showModal(); big.play().catch(() => {}); }
+const BOOK = { film: ["Book the film", "film"], kit: ["Book the kit", "kit"], monthly: ["Start monthly", "monthly"], ask: ["Ask us about a job like this", "ask"] };
+function play(name, pack = "kit") {
+  const [label, p] = BOOK[pack] ?? BOOK.kit;
+  Object.assign($("#dlg-book"), { textContent: label, href: `hire/?pack=${p}#book` });
+  big.src = `${M}${name}.mp4`; dlg.showModal(); big.play().catch(() => {});
+}
 const see = new IntersectionObserver((es) => es.forEach((e) => {
   const v = e.target;
   if (!e.isIntersecting) return v.pause();
@@ -487,12 +724,27 @@ for (const p of document.querySelectorAll(".piece")) {
   v.setAttribute("aria-hidden", "true");
   p.prepend(v);
   see.observe(v);
-  if (p.tagName === "BUTTON") p.addEventListener("click", () => play(p.dataset.full || p.dataset.v));
+  if (p.tagName === "BUTTON") p.addEventListener("click", () => play(p.dataset.full || p.dataset.v, p.dataset.pack));
 }
-what.addEventListener("click", (e) => { if (what.dataset.play) { e.preventDefault(); play(what.dataset.play); } });
-$("button", dlg).addEventListener("click", () => dlg.close());
+what.addEventListener("click", (e) => { if (what.dataset.play) { e.preventDefault(); play(what.dataset.play, what.dataset.pack); } });
+$(".dlg-close", dlg).addEventListener("click", () => dlg.close());
 dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
 dlg.addEventListener("close", () => { big.pause(); big.removeAttribute("src"); big.load(); });
+
+/* the booking desk: the package picks the button, the studio's calendar fills in the next free start */
+const deskLabel = { film: "Book the film", kit: "Book the kit", monthly: "Start monthly" };
+for (const bd of document.querySelectorAll(".bd")) {
+  const btn = $(".bd-book", bd);
+  const pick = () => { const v = $("input:checked", bd).value; btn.textContent = deskLabel[v]; btn.href = `hire/?pack=${v}#book`; };
+  for (const r of bd.querySelectorAll("input")) r.addEventListener("change", pick);
+}
+fetch("/api/slots").then((r) => (r.ok ? r.json() : null)).then((d) => {
+  if (!d) return;
+  for (const [k, p] of Object.entries(d.packs)) for (const e of document.querySelectorAll(`[data-p="${k}"]`)) e.textContent = "$" + (p.price / 100).toLocaleString("en-US");
+  const next = d.pay && d.slots[0];
+  const when = next ? new Date(next + "T12:00:00+08:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Manila" }) : "Ask us";
+  for (const e of document.querySelectorAll(".next-start")) { e.textContent = when; if (!next) e.previousElementSibling.textContent = "Start dates"; }
+}).catch(() => {});
 
 /* get it */
 async function copy(text, btn, done) {
@@ -502,7 +754,7 @@ async function copy(text, btn, done) {
 }
 $("#copy").addEventListener("click", (e) => copy($(".cmd code").textContent, e.currentTarget, "Copied"));
 for (const b of document.querySelectorAll(".send")) b.addEventListener("click", async (e) => {
-  const btn = e.currentTarget, url = `${location.origin}${location.pathname}#how`;
+  const btn = e.currentTarget, url = `${location.origin}${location.pathname}#toolkit`;
   if (!navigator.share) return copy(url, btn, "Link copied");
   try { await navigator.share({ title: "PERPLEX Studio", text: "Open this on my computer to set up the studio.", url }); } catch {}
 });

@@ -11,7 +11,7 @@ What's coming:
 - 12 January: we launch on Product Hunt. We'll remind you before, and send the link on the day.
 - New work from the studio, as we make it.
 
-You don't have to wait for any of it. PERPLEX Studio is free right now. If you use Claude Code or another coding agent, add it from perplextheworld.com and ask for something: a launch film, a Reel, a poster, a website.
+You don't have to wait for any of it. The toolkit the studio runs on is free right now: if you use Claude Code or another coding agent, add it from perplextheworld.com and ask for something, like a launch film, a Reel, a poster or a website. Or hire the studio, and we'll make it for you.
 
 If you get stuck, or make something you're proud of, reply to this email. A real person reads every one.
 
@@ -33,7 +33,7 @@ const HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>@media (max-width:620px){.pad{padding-left:24px!important;padding-right:24px!important}.h1{font-size:40px!important}.hide{display:none!important}.card{width:100%!important}}</style></head>
 <body style="margin:0;padding:0;background:${PAPER}">
-<div style="display:none;max-height:0;overflow:hidden">You'll hear from us on launch day, 12 January. The studio is free right now.</div>
+<div style="display:none;max-height:0;overflow:hidden">You'll hear from us on launch day, 12 January. The toolkit is free right now.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${PAPER}"><tr><td align="center" style="padding:24px 10px">
 <table role="presentation" class="card" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:100%;background:${PAPER}">
 <tr><td style="background:${INK};border-radius:20px 20px 0 0;padding:22px 32px" class="pad">
@@ -55,9 +55,9 @@ const HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
   <td valign="top" style="padding:3px 0 14px;font-family:${SANS};font-size:16px;line-height:1.5;color:${INK}">New work from the studio, as we make it.</td></tr>
   </table></td></tr>
 <tr><td style="background:#ffffff;padding:18px 40px 8px" class="pad">
-  <p style="${P}">You don't have to wait for any of it. PERPLEX Studio is free right now. If you use Claude Code or another coding agent, add it and ask for something: a launch film, a Reel, a poster, a website.</p>
+  <p style="${P}">You don't have to wait for any of it. The toolkit the studio runs on is free right now: if you use Claude Code or another coding agent, add it and ask for something, like a launch film, a Reel, a poster or a website. Or hire the studio, and we'll make it for you.</p>
   <table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 26px"><tr><td style="background:${INK};border-radius:30px">
-  <a href="${SITE}/?ref=welcome" style="display:inline-block;padding:16px 30px;font-family:${SANS};font-size:17px;font-weight:700;color:${PAPER};text-decoration:none">Get the studio</a></td></tr></table>
+  <a href="${SITE}/?ref=welcome#toolkit" style="display:inline-block;padding:16px 30px;font-family:${SANS};font-size:17px;font-weight:700;color:${PAPER};text-decoration:none">Get the free toolkit</a></td></tr></table>
   <p style="${P}color:${GREY}">If you get stuck, or make something you're proud of, reply to this email. A real person reads every one.</p>
 </td></tr>
 <tr><td style="background:#ffffff;border-radius:0 0 20px 20px;padding:0 40px 40px" class="pad">

@@ -1,0 +1,19 @@
+/* Scroll motion. Each move shows something true about the work: pieces come out like prints, a job's
+   track fills step by step, a contact sheet fills tile by tile. Off without JS and with reduced motion. */
+html.mo .m-print { clip-path: inset(0 0 100% 0 round 12px); transform: translateY(18px); transition: clip-path 0.95s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.95s cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: calc(var(--i, 0) * 90ms); }
+html.mo .m-print.seen { clip-path: inset(0 0 0 0 round 0); transform: none; }
+html.mo .m-rise { opacity: 0; transform: translateY(28px); transition: opacity 0.8s ease, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: calc(var(--i, 0) * 110ms); }
+html.mo .m-rise.seen { opacity: 1; transform: none; }
+html.mo .m-tile { opacity: 0; transform: scale(0.92); transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); transition-delay: calc(var(--i, 0) * 28ms + 200ms); }
+html.mo .m-tile.seen { opacity: 1; transform: none; }
+/* the job track: each step's rule fills in order */
+html.mo .m-track { position: relative; }
+html.mo .m-track::after { content: ""; position: absolute; left: 0; right: 0; top: var(--rule-top, -4px); height: var(--rule, 4px); background: var(--fill, #f5f4ef); transform: scaleX(0); transform-origin: left; transition: transform 0.7s cubic-bezier(0.6, 0, 0.2, 1); transition-delay: calc(var(--i, 0) * 420ms + 150ms); }
+html.mo .m-track.seen::after { transform: none; }
+html.mo .m-track > * { opacity: 0; transform: translateY(10px); transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: calc(var(--i, 0) * 420ms + 350ms); }
+html.mo .m-track.seen > * { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html.mo .m-print, html.mo .m-rise, html.mo .m-tile, html.mo .m-track > * { opacity: 1; transform: none; clip-path: none; transition: none; }
+  html.mo .m-track::after { display: none; }
+}
+html.mo #how .steps li { border-top-color: #d9d6cc; }
