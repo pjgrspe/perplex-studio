@@ -325,7 +325,17 @@ function render(j) {
     for (const i of j.looks.list) { if (!i.key) continue; const im = el("img"); im.src = fileUrl(i.key.key); im.alt = ""; strip.append(im); }
     const see = el("button", "btn", n > 1 ? "See the looks" : "See the look"); see.type = "button"; see.onclick = () => openBoard("looks");
     now.append(strip, see);
-  } else if (j.stage === "ideas") head("We're writing your ideas", "Two or three of them, each with the moment people will replay. We'll email you when they're here.");
+  } else if (j.stage === "ideas") {
+    // what the studio is doing right now, before the ideas arrive
+    const n = j.nextUp ?? { kind: "ideas" };
+    if (n.kind === "asked") {
+      head("We asked you something", "There's a question for you in the chat. Your answer shapes what we make next.");
+      const go = el("button", "btn", "Reply in the chat"); go.type = "button";
+      go.onclick = () => { $("chat").scrollIntoView({ behavior: "smooth", block: "center" }); $("events").scrollTop = $("events").scrollHeight; msg.focus({ preventScroll: true }); };
+      now.append(go);
+    } else if (n.kind === "looks") head("We're designing your new look", "Three or four looks for your brand, each shown on your own product, for you to pick from. Then the ideas. We'll email you when they're here.");
+    else head("We're writing your ideas", `Two or three of them${n.look ? `, in the ${n.look} look` : ""}, each with the moment people will replay. We'll email you when they're here.`);
+  }
   else if (j.stage === "pick" && j.ideas) {
     const n = j.ideas.list.length;
     if (j.pick?.kind === "mix") head("We're looking at your mix", "We'll reply in Messages before we start. You can still pick one as it is.");

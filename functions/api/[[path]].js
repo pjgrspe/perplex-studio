@@ -310,6 +310,19 @@ async function serveFile(env, request, key) {
   return new Response(obj.body, { headers });
 }
 
+// While the studio works before the ideas: asked them something, designing their look, or writing the ideas.
+function nextUp(job) {
+  if (job.stage !== "ideas") return null;
+  const lastStudio = job.events.findLast((e) => e.who === "studio" && (e.kind === "message" || e.kind === "file") && e.text?.includes("?"));
+  const lastClient = job.events.findLast((e) => e.who === "client" && e.kind !== "stage");
+  if (lastStudio && (!lastClient || lastClient.at < lastStudio.at)) return { kind: "asked" };
+  if (job.lookPick?.kind === "pick") return { kind: "ideas", look: job.lookPick.title };
+  if (job.looks?.sent) return { kind: "looks-sent" };
+  const brand = job.interview?.answers?.brand?.a ?? "";
+  if (job.looks?.list?.length || /^Not yet/.test(brand) || job.have === "idea") return { kind: "looks" };
+  return { kind: "ideas" };
+}
+
 // ---------- what each side sees ----------
 function clientView(job) {
   return {
@@ -319,6 +332,7 @@ function clientView(job) {
     // the client sees the ideas once they're sent, never the drafts
     ideas: job.ideas?.sent ? { sent: job.ideas.sent, list: job.ideas.list } : null,
     looks: job.looks?.sent ? { sent: job.looks.sent, list: job.looks.list } : null,
+    nextUp: nextUp(job), // what the studio is doing now, for the side card (never shows unsent drafts)
     lookPick: job.lookPick ?? null,
     pick: job.pick ?? null,
     interview: job.interview ?? null,
