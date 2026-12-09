@@ -71,7 +71,7 @@ Default UI lighting (the same soft shadow straight down under every card, a roun
 `studio-film.mjs check` prints `WARN light:` lines for shadows with no direction, two light directions, black shadows and centred glows. Fix them, or tell the user why this film breaks the rule.
 
 ## Make the film
-1. **Idea, pitched before anything is built.** Draw on everything known: the brand, the real product and what is printed or written on it, the founder's story, the marketing plan and who buys. Write 2 or 3 ideas that are genuinely different. Each one gets:
+1. **Idea, pitched before anything is built.** Run [ideation-craft](./ideation-craft.md) first: dump 3 obvious category clichés, draw on concrete unfair facts (the real product, what is printed on it, real numbers, the founder's story, who buys), write 2 or 3 ideas from **different Concept Engines**, and score every one through the 5-point Kill Room. Each surviving idea gets:
    - a one-line story (a beginning, a turn and an end, not a list of shots);
    - the **moment a viewer would replay**, named;
    - why **only this brand** could make it (if it would suit any other brand, find another);

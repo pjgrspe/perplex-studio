@@ -33,6 +33,10 @@ const AI_TELLS = [
   [/\b(the secret|the result|the truth|the best part|the kicker|here'?s the thing|plot twist)\s*[:?]/i, 'a colon reveal ("The best part: ..."): say it plainly'],
   [/\bno [a-z]+, no [a-z]+,? (and )?no\b/i, 'a "no X, no Y, no Z" list: lead with what they get'],
   [/(\bagree\?|\bthoughts\?|\bwhat do you think\?|\btag (a friend|someone)\b|\bsmash that\b|\blet me know in the comments\b|\bwho else\b)/i, "an engagement-bait closer: end on one real action"],
+  [/^\s*(tired of|struggling with|sick of)\b[^.?!\n]{1,60}\?/im, 'an infomercial hook ("Tired of X?"): open on a concrete fact, action, or tension instead'],
+  [/^\s*(introducing|say hello to|meet the new)\b/im, 'a generic launch opener ("Introducing X"): lead with what it does or proves'],
+  [/\bin today'?s (fast-paced|digital|modern|busy|ever-changing|competitive)\b/i, 'throat-clearing ("In today\'s fast-paced world"): cut the wind-up and start on the point'],
+  [/\bready to (take your|transform your|level up|upgrade your|revolutionize)\b/i, 'generic CTA filler ("Ready to level up..."): name the exact action and outcome'],
 ];
 
 /** Reasons a piece of copy reads as AI-written. Empty when it reads as a person. */
@@ -207,6 +211,12 @@ export function validateCampaign({ campaignDir, brandTokensPath, strictAssets = 
       errors.push("01_brief.json: must list at least 1 concrete proofArtifact");
     }
   }
+
+  // 2b. The idea went through the ideation method (ideation-craft.md): warnings, so older campaigns still pass
+  const said = (v) => (Array.isArray(v) ? v.some((x) => String(x).trim()) : typeof v === "string" ? v.trim().length > 0 : !!v);
+  if (brief && !said(brief.clichesKilled)) warnings.push("01_brief.json: no clichesKilled. List the 2 or 3 obvious ideas this campaign rejects (ideation-craft.md, step one)");
+  if (storyboard && !said(storyboard.conceptEngine)) warnings.push("02_storyboard.json: no conceptEngine. Name which of the 8 engines the idea uses (ideation-craft.md, step three)");
+  if (storyboard && !said(storyboard.replayMoment)) warnings.push("02_storyboard.json: no replayMoment. Name the one moment a viewer would replay; without one it isn't an idea yet");
 
   // 3. Validate storyboard (1+ slides allowed for single posters, promos, carousels, and 16:9 videos)
   const storyboardIds = new Set();

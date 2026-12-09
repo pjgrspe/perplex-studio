@@ -7,6 +7,7 @@ What the scripts actually read and enforce. `validate-campaign.mjs` = **V**, `vi
 |---|---|---|
 | `proofArtifacts` | string[] | **Required, ≥ 1** (V). Real, showable proof: screenshots, product, receipts. |
 | `dmKeyword` | string | Optional. Single uppercase token `^[A-Z0-9]+$` (V); when set, `caption.txt` must contain it (V). |
+| `buyerAwareness`, `primaryFriction`, `contentRole`, `tensionTriangle`, `clichesKilled` | string / object / string[] | Optional strategy context read by Roles 2–3 (see [role-strategist](./role-strategist.md)). |
 
 ## `02_storyboard.json` (Role 2, then Role 5 adds `film`)
 ```json
@@ -30,6 +31,7 @@ What the scripts actually read and enforce. `validate-campaign.mjs` = **V**, `vi
 | `slides[].index` | | **Required**, 1-based and sequential (V). |
 | `slides[].id` | | **Required**, unique; the join key to `03_copy.json` (V, C). |
 | `slides[].layout` | | Optional text note: the picture and the motion in words (V checks it is text). |
+| `conceptEngine`, `replayMoment`, `worldRules`, `slides[].shotScale`, `slides[].theTurn`, `slides[].audioEvent` | | Optional creative-direction notes read by Roles 3–5 (see [role-creative](./role-creative.md)). |
 | `slides[].asset`, `secondaryAsset` | | File names inside `04_assets/`; missing = warning, error with `--strict-assets` (V). |
 | `film` | | The campaign's own composition ids, built with the [film kit](./film-kit.md) and registered in `film/src/Root.tsx` (V checks the shape, **R requires it**). |
 | `film.posts` | | One id per slide, in slide order. Each renders to `05_out/slides/slide-NN.png` (R). |

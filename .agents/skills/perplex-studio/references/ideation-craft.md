@@ -1,0 +1,98 @@
+# Ideation Engine: Killing Generic Content Before Anything Is Built
+
+Load this before `scout`, `plan`, or `film`. Most bad content fails at the **idea**, not the render. A gorgeous 3D camera move on a boring *"Problem -> Introducing X -> 3 Features -> Buy Now"* structure is still boring.
+
+Never accept your first idea. Your first idea is always the statistical average of what every competitor in the category already posts.
+
+**About the examples in this file and the role files:** they come from our own showcase (the kite ticket, the task cascade, the debt curve, the folded butter). They show the standard, never the answer. Don't reuse their moves for another brand: find the one that only this brand has.
+
+---
+
+## 1. Step One: The Cliché Dump (Outlaw the Obvious First)
+
+Before pitching a single concept, write down the **3 most obvious, generic ideas** a lazy marketer or default AI would make for this business, and ban them for this job.
+
+Examples of default slop to dump immediately:
+- *"Tired of X? Meet [Brand]. Feature 1, Feature 2, Feature 3. Link in bio."*
+- *"5 reasons why you need [Product]"* / *"3 things you didn't know about [Niche]"*
+- Montage of slow-motion lifestyle clips with upbeat music and abstract words (*"Crafted for excellence. Built for you."*)
+- A generic problem/solution split screen where both sides could belong to any brand in the industry
+
+If your pitched idea smells like anything on your Cliché Dump, throw it out and start again.
+
+---
+
+## 2. Step Two: Mine the Unfair Raw Material
+
+Great ideas aren't invented out of thin air: they are **found** inside what is specifically, stubbornly true about *this* business. Extract at least **three concrete facts** from the client's brief, product, photos, website, or numbers before ideating:
+
+1. **A Physical Mechanism or Gesture:** What happens when you actually touch, open, lift, fold, click, pour, or use it? (A lamp that brightens when lifted; a ticket that folds into a kite; a terminal block that snaps shut.)
+2. **A Real Number or Calculation:** What true math proves the value instantly? (Minimum payment debt curve calculated month by month; 27 layers of butter; 30-day battery reserve; £45 at your door.)
+3. **A Category Annoyance (The Enemy):** What dumb, frustrating ritual does the buyer put up with today that this product kills? (Dragging a broken bike across town; updating 14 task dates by hand; waiting 6 weeks for an agency quote.)
+4. **A Raw Material or Craft Proof:** What happens behind the curtain that proves quality without claiming "high quality"? (Laminating dough at 5 AM; bare PCB going into an IP65 housing; one-day sun path across a real floor plan.)
+5. **A Specific Place, Time, or Ritual:** When and where does the buyer actually experience the need? (5:40 AM run club; 11 AM sell-out; 2 AM launch crunch; a narrow Leeds terrace street.)
+
+An idea not anchored in at least one piece of unfair raw material is decoration, not creative direction.
+
+---
+
+## 3. Step Three: Generate 3 Concepts from 3 DIFFERENT Engines
+
+Never pitch three cosmetic variations of the same concept (e.g., "minimalist version, bold version, warm version"). Pick **3 different Concept Engines** from the 8 below so the user chooses between genuinely different creative bets:
+
+| # | Engine | Core Mechanism | When It Wins | Concrete Shape |
+|---|---|---|---|---|
+| 1 | **Physical Proof / Live Demo** | Show the product proving its single biggest claim in real time with zero hype. | SaaS, apps, tools, hardware, fintech, anything with a measurable or visual mechanism. | Drag one task -> 4 dependent tasks, dates, and notifications cascade automatically. Or run real loan math on one animated chart. |
+| 2 | **Object-Is-The-Message** | One physical object carries the whole piece; transforming or interacting with it *is* the pitch. | Physical products, events, F&B, packaging, tactile brands. | A printed festival ticket folds twice into a flying kite. A lamp's globe rises as you scroll to light the page. |
+| 3 | **Category Enemy / Tension Flip** | Name the ridiculous norm everyone tolerates, visually exaggerate or expose it, then drop the clean alternative. | Challengers, disruptors, services replacing clunky legacy habits. | Open on the absurd pain (hauling a flat-tire bike in the rain / 1,284 unreviewed transactions) -> hard cut to one effortless gesture. |
+| 4 | **Extreme Constraint / Single Take** | One continuous shot, one fixed camera, one object, or one strict rule that escalates from start to finish. | Local businesses, workshops, spaces, brand films with limited footage. | One continuous camera glides down a 3D street where every word lives on a wall, van, or shop sign. |
+| 5 | **Scale / Time Compression** | Compress a long real-world cycle (a day, a season, a year, a 72-hour build) into 15 seconds. | Real estate, fitness, craft/making-of, skincare, fermentation/baking. | Sunlight travels from 7 AM to dusk across a real floor plan. A year of weekly weight plates stacks into one PR. |
+| 6 | **Cultural Context Shift** | Stage an everyday product or service inside an unexpectedly elevated, dead-serious, or contrasting cultural world. | Everyday commodities, local F&B, streetwear, DTC staples. | Treat a $4.50 morning croissant with the reverence of a Swiss print edition, or an industrial PCB like an architectural blueprint. |
+| 7 | **Micro-Story with a Turn** | Start on a setup the viewer thinks they recognize; flip the meaning at second 5 to 9 so the whole frame reframes. | Brand awareness, launches, emotional or witty consumer brands. | Show 3 real hardware builds as technical figures, then measure out an empty "Fig. 04: yours." |
+| 8 | **Deadpan Anti-Ad** | Strip every ad trope away: raw utility, brutal honesty, real receipts, dry wit, zero hype adjectives. | Skeptical buyers (developers, B2B, founders, craft purists) who scroll past slick ads. | Plain spec sheet, unedited screen capture, or one blunt truth that stops the scroll precisely because it doesn't try to sell. |
+
+---
+
+## 4. Step Four: The Kill-Room Gate (5 Ruthless Filters)
+
+Before showing any idea to the user (or writing a storyboard), run every candidate through all 5 tests. A failure on any test means **kill or rewrite**, never excuse it:
+
+1. **The Swap Test:** Replace the brand name and logo with their #1 competitor. Does the idea still work? **If yes, kill it.** An idea must only belong to *this* brand.
+2. **The Mute 1.5s Test:** Imagine the viewer scrolling muted at midnight. What happens in the first **1.5 seconds** (frames 0 to 45) that breaks their thumb's momentum? If it opens on a logo fade, a slow title card, or a generic question (*"Want better X?"*), **kill the opening**.
+3. **The Replay / Share Trigger:** Name the **exact 1-second moment** someone rewatches or DMs to a friend (the fold, the cascade, the empty Fig. 04, the real number landing, the sudden match-cut). No named replay moment = **not an idea yet**.
+4. **Proof Over Claim:** Point to where the **picture** demonstrates the claim rather than text merely stating it. *"Fastest workflow"* in big type is a claim. Watching 1,284 items collapse to 0 in 4 seconds is proof.
+5. **The Noisy-Bar Test:** Pitch the whole concept in one plain sentence of **<= 15 words**. If it takes a paragraph of marketing theory to explain why it's clever, nobody scrolling will get it.
+
+---
+
+## 5. Step Five: Match the Content Format to What Actually Wins
+
+Best content does not mean "always make a 30s hype video." Choose the **sharpest vehicle** for the buyer's real friction:
+
+- **Need reach / discovery from strangers?** -> 15 to 20s vertical 9:16 Reel with an immediate visual anomaly (0.5s) and a shareable twist or utility payoff.
+- **Need to explain a complex mechanism or justify a higher price?** -> 20 to 30s narrated explainer or live UI/product demo (16:9 + 9:16 cut) built around one undeniable visual proof.
+- **Need saves & direct conversion (local offer, price-led retail, clear system)?** -> Single iconic poster or tight 3 to 5 slide carousel where Slide 1 stops the scroll with the visual + offer, middle slides prove it, and the last slide removes ordering friction.
+- **Need desire & brand authority (drop, launch, luxury/editorial)?** -> World-building hero film + cohesive still set that feels like a cultural object, not an ad.
+- **Building a multi-piece Launch Kit (film + Reels + posts)?** -> **Never repeat the same story 10 times.** Assign every deliverable a distinct job:
+  - *Hero Film:* The big idea + emotional/visual proof.
+  - *Reel 1:* Single sharpest pain/enemy interrupt.
+  - *Reel 2:* Tactile craft / how it's made / real mechanism close-up.
+  - *Reel 3:* Objection killer, comparison, or real-use scenario.
+  - *Posts / Carousels:* Saveable reference, specs/pricing clarity, founder/story note, social/use proof, direct offer.
+
+---
+
+## 6. Pitch Contract (What You Present Before Building)
+
+When pitching ideas to the user or client, show:
+1. **Killed clichés (internal or brief note):** the 2 to 3 obvious routes you deliberately threw out.
+2. **2 or 3 distinct concepts** (each from a different Engine), with:
+   - **Title** (memorable, 2 to 4 words)
+   - **Engine** (which of the 8)
+   - **The 1-line story** (setup -> turn -> payoff, <= 25 words)
+   - **The replay moment** (exact visual/audio beat)
+   - **Why only this brand** (passes Swap Test)
+   - **What it needs** (existing photos/assets vs. anything to shoot or generate)
+3. **Your recommendation** (pick ONE and state in one sentence why it beats the others for *this* buyer).
+
+Never build a storyboard, script, or render until the winning idea passes the Kill Room.

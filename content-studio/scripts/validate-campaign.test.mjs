@@ -186,3 +186,30 @@ test("slides need no template; an unknown old template field is ignored", () => 
   const res = validateCampaign({ campaignDir: dir, brandTokensPath: BRAND_TOKENS });
   assert.equal(res.ok, true, res.errors.join("; "));
 });
+
+test("warns on generic infomercial hooks, throat-clearing, and generic launch openers", () => {
+  const dir = makeTempCampaign({
+    copyOverride: {
+      slides: [
+        { id: "cover", headline: "Tired of slow design teams?", accentWord: "slow" },
+        { id: "step-1", headline: "Introducing Apex", body: "In today's digital landscape, speed wins." },
+        { id: "cta", headline: "STUDIO", subline: "Ready to level up your brand" },
+      ],
+    },
+  });
+  const res = validateCampaign({ campaignDir: dir, brandTokensPath: BRAND_TOKENS });
+  assert.equal(res.ok, true, `Warnings should not fail validation: ${res.errors.join("; ")}`);
+  assert.ok(res.warnings.some((w) => w.includes("infomercial hook")));
+  assert.ok(res.warnings.some((w) => w.includes("generic launch opener")));
+  assert.ok(res.warnings.some((w) => w.includes("throat-clearing")));
+  assert.ok(res.warnings.some((w) => w.includes("generic CTA filler")));
+});
+
+test("warns when the brief and storyboard skip the ideation method", () => {
+  const dir = makeTempCampaign({});
+  const res = validateCampaign({ campaignDir: dir, brandTokensPath: BRAND_TOKENS });
+  assert.equal(res.ok, true, res.errors.join("; "));
+  assert.ok(res.warnings.some((w) => w.includes("clichesKilled")));
+  assert.ok(res.warnings.some((w) => w.includes("conceptEngine")));
+  assert.ok(res.warnings.some((w) => w.includes("replayMoment")));
+});
