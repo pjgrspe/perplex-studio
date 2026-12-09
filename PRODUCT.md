@@ -30,11 +30,11 @@ PERPLEX Studio is a one-person design studio, directed by Patrick Jason Gorospe,
 
 ## Capabilities and Constraints
 - **Packages (locked 9 Dec 2026), founding prices for the first five clients, full price shown crossed out:**
-  - Launch film: $250 (full $400). 15 to 30 s, 9:16 and 16:9, idea, script, licensed music. 3 days.
-  - Launch kit: $650 (full $1,200). A film, 3 Reels and 6 posts from one world, a 2-week calendar with captions. 7 days.
-  - Monthly studio: $490/mo (full $900). 4 Reels and 12 posts a month, calendar and captions. Two clients at a time.
+  - Launch film: $250 (full $400). 15 to 30 s, 9:16 and 16:9, idea, script, licensed music. 3 working days.
+  - Launch kit: $650 (full $1,200). A film, 3 Reels and 6 posts from one world, a 2-week calendar with captions. 7 working days.
+  - Monthly studio: $490/mo (full $900). 4 Reels and 12 posts a month, calendar and captions. Two clients at a time. By request (no self-serve checkout) until monthly billing exists.
 - Terms: one round of changes; the clock starts when photos arrive; the client sends a clean high-res product photo, logo and fonts; no filming, posting or ad spend.
-- Promise: full refund if none of the ideas is right; full refund and keep the work if we miss the date. Drafts are watermarked until delivery. Monthly: each month stands alone.
+- Promise: full refund if none of the ideas is right; if late, 25% back for up to 2 working days, then a full refund and they keep the work. The clock counts working days (Mon to Fri, Philippine time). Drafts are watermarked until delivery. Monthly: each month stands alone.
 - Websites, 3D and app store pages appear in the work but are not packaged: "bigger jobs, ask us".
 - Static site in `docs/` on Cloudflare Pages, Pages Functions in `functions/` (booking, PayPal, project pages, signup). Published with `node tools/site.mjs publish`.
 - Payments via PayPal Business (setup pending); until then the hire page falls back to a request form.

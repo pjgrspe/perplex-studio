@@ -68,6 +68,8 @@
 .op-sum dd { margin: 0; font-weight: 650; }
 .op-sum .tot { border-top: 2px solid var(--ink); padding-top: 12px; font-size: 20px; }
 .op-promise { margin: 20px 0 0; font-size: 15px; color: var(--mut); }
+.op-terms { margin: 14px 0 0; font-size: 13px; color: var(--mut); }
+.op-terms a { color: inherit; }
 .op-pay { margin-top: 20px; }
 .op-foot { display: flex; align-items: center; gap: 14px; padding: 16px 28px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--ln); background: var(--pp); }
 .op-total { margin-right: auto; display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }

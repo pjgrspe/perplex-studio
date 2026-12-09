@@ -62,8 +62,9 @@
       <section class="op-step" data-s="pay" hidden>
         <h2 data-pay-h>Check and pay.</h2>
         <dl class="op-sum" data-sum></dl>
-        <p class="op-promise" data-promise>Paid upfront by card or PayPal. If none of our ideas is right for you, or we miss the date, you get all your money back.</p>
+        <p class="op-promise" data-promise>Paid upfront by card or PayPal. If none of our ideas is right for you, you get all your money back; if we're late, 25% or all of it.</p>
         <div class="op-pay" data-pay></div>
+        <p class="op-terms">By ordering you agree to our <a href="/terms/" target="_blank">Terms</a>. How we handle your information: <a href="/privacy/" target="_blank">Privacy</a>.</p>
       </section>
       <section class="op-step op-done" data-s="sent" hidden>
         <div class="tick" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#0b0b0b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
@@ -146,6 +147,10 @@
     drawOffer();
     q("[data-you-p]").textContent = st.offer
       ? "We've filled in what you told us. Check it, change anything that's wrong, then review and pay."
+      : st.ask && st.pack === "monthly"
+      ? "Monthly studio starts by request: tell us about your brand and what a month should cover, and we reply within a day with a start date and the first month's plan."
+      : st.ask && info && !info.pay
+      ? "Card payments open soon. Tell us what you're launching and when, and we'll take your order by email within a day."
       : st.ask
       ? (info && !info.slots?.length && info.pay ? "We're fully booked right now. Tell us what you're launching and when, and we'll email you the first free start date." : "Websites, App Store pages, 3D and anything bigger: tell us what you need, and we reply within a day with a price and a date.")
       : "Two minutes. This is the whole brief; we ask the rest on your order page.";
@@ -204,7 +209,7 @@
     q("[data-sum]").innerHTML = rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("") + (st.ask ? "" : `<dt class="tot">Total</dt><dd class="tot">${total() === 0 ? "Free" : money(total())}${st.pack === "monthly" && !st.offer ? " for the first month" : ""}</dd>`);
     const free = total() === 0;
     q("[data-pay-h]").textContent = st.ask ? "Check and send." : free ? "Check and confirm." : "Check and pay.";
-    q("[data-promise]").textContent = st.ask ? "Nothing is charged now. We reply within a day." : free ? "Nothing to pay: this one is on us. Your order page opens as soon as you confirm." : "Paid upfront by card or PayPal. If none of our ideas is right for you, or we miss the date, you get all your money back.";
+    q("[data-promise]").textContent = st.ask ? "Nothing is charged now. We reply within a day." : free ? "Nothing to pay: this one is on us. Your order page opens as soon as you confirm." : "Paid upfront by card or PayPal. If none of our ideas is right for you, you get all your money back; if we're late, 25% or all of it. Dates count working days.";
     if (!st.ask) showPay();
     else q("[data-pay]").innerHTML = "";
   }
@@ -224,7 +229,7 @@
   async function showPay() {
     const pp = q("[data-pay]");
     if (pp.dataset.ready) return;
-    if (info.pay.mode === "mock" || total() === 0) {
+    if (total() === 0 || info.pay?.mode === "mock") {
       pp.innerHTML = `<button class="op-btn" type="button" style="width:100%">${total() === 0 ? "Confirm order" : "Pay (test mode)"}</button>`;
       pp.querySelector("button").onclick = async (e) => { e.currentTarget.disabled = true; try { await paid(await book()); } catch (err) { e.currentTarget.disabled = false; failed(err); } };
       pp.dataset.ready = 1; return;
@@ -256,7 +261,7 @@
     const btn = q("[data-next]"); btn.disabled = true; say("Sending…");
     const d = fields();
     try {
-      await post("/hire", { ...d, pack: st.ask ? "Bigger job, or not sure" : PACK_INFO[st.pack].name, notes: [d.notes, st.have ? `Has: ${HAVE[st.have][0]}` : ""].filter(Boolean).join("\n\n") });
+      await post("/hire", { ...d, pack: st.ask ? (st.pack === "monthly" ? "Monthly studio" : "Bigger job, or not sure") : PACK_INFO[st.pack].name, notes: [d.notes, st.have ? `Has: ${HAVE[st.have][0]}` : ""].filter(Boolean).join("\n\n") });
       show(flow().length); // past the end: the thank-you
       for (const s of op.querySelectorAll(".op-step")) s.hidden = s.dataset.s !== "sent";
       q(".op-foot").hidden = true; q(".op-steps").innerHTML = ""; say("");
@@ -267,7 +272,7 @@
   // ---------- events ----------
   form.addEventListener("change", (e) => {
     const t = e.target;
-    if (t.name === "pack") st.pack = t.value;
+    if (t.name === "pack") { st.pack = t.value; if (!st.offer) st.ask = st.pack === "monthly" || !st.canPay; }
     if (t.name === "have") {
       st.have = t.value;
       // just the idea: bring the note and the Brand starter into view
@@ -305,7 +310,7 @@
     if (!st.offer) { box?.remove(); return; }
     if (!box) { box = document.createElement("div"); box.className = "op-offer"; box.dataset.offer = ""; q('.op-step[data-s="you"] .lede').before(box); }
     const o = st.offer, until = new Date(o.expires).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
-    box.innerHTML = `<p class="op-offer-k">From the studio</p><b>${esc(o.title)}</b><p>${money(o.price)} · starts ${esc(nice(o.slot))} · ready in ${o.days} day${o.days === 1 ? "" : "s"}</p>${o.note ? `<blockquote>${esc(o.note)}</blockquote>` : ""}<p class="op-offer-hold">We're holding this date for you until ${esc(until)}.</p>`;
+    box.innerHTML = `<p class="op-offer-k">From the studio</p><b>${esc(o.title)}</b><p>${money(o.price)} · starts ${esc(nice(o.slot))} · ready in ${o.days} working day${o.days === 1 ? "" : "s"}</p>${o.note ? `<blockquote>${esc(o.note)}</blockquote>` : ""}<p class="op-offer-hold">We're holding this date for you until ${esc(until)}.</p>`;
   }
   async function openOffer(token) {
     st.offerToken = token; st.ask = false;
@@ -320,7 +325,7 @@
       q(".op-form").hidden = true; q(".op-foot").hidden = true;
       return;
     }
-    if (!d.pay) { st.offer = null; st.ask = true; show(0); q("[data-you-h]").textContent = "Almost ready."; q("[data-you-p]").textContent = "Payments aren't switched on yet. Write to studio@perplextheworld.com and we'll take it from there."; q(".op-form").hidden = true; q(".op-foot").hidden = true; return; }
+    if (!d.pay && d.offer.price > 0) { st.offer = null; st.ask = true; show(0); q("[data-you-h]").textContent = "Almost ready."; q("[data-you-p]").textContent = "Payments aren't switched on yet. Write to studio@perplextheworld.com and we'll take it from there."; q(".op-form").hidden = true; q(".op-foot").hidden = true; return; }
     st.offer = d.offer; info = { ...(info || {}), pay: d.pay, slots: [d.offer.slot] }; st.slot = d.offer.slot; st.have = "some";
     q(".op-form").hidden = false;
     for (const k of ["name", "email", "brand", "link", "notes"]) if (form.elements[k] && d.offer[k]) form.elements[k].value = d.offer[k];
@@ -331,7 +336,7 @@
   // pack: the package a button was for, or nothing for a general "Start an order"
   async function open(pack) {
     st.offer = null; st.offerToken = ""; q("[data-offer]")?.remove(); q(".op-form").hidden = false;
-    st.ask = pack === "ask";
+    st.ask = pack === "ask" || pack === "monthly"; // monthly is by request for now
     if (PACK_INFO[pack]) st.pack = pack;
     if (!op.open) op.showModal();
     requestAnimationFrame(() => op.classList.add("in"));

@@ -361,6 +361,7 @@ async function openJob(id, keepScroll) {
   current = id; view = "orders"; setNav(); location.hash = id;
   $("app").classList.add("has-job");
   const j = await api("job?id=" + encodeURIComponent(id));
+  api("seen", { method: "POST", headers: { "x-job-id": id }, body: "{}" }).catch(() => {});
   const row = jobs.find((x) => x.id === id); if (row) row.unread = 0;
   renderList();
   renderJob(j, keepScroll);
@@ -435,8 +436,11 @@ function renderJob(j, keepScroll) {
   // the move that usually goes with a message at this stage
   const ALSO = { making: ["review", "This is the draft: ask them to review it"], changes: ["review", "This is the new draft: ask them to review it"], review: ["final", "These are the final files: mark the order delivered"] };
   let alsoBox = null;
+  const alsoFor = j.stage === "making" && j.review?.kind === "approve" ? ["final", "These are the final files: mark the order delivered"] : j.stage === "review" ? null : ALSO[j.stage];
   form.append(bar);
-  if (ALSO[j.stage] && j.status === "paid") { const also = el("label", "also"); alsoBox = el("input"); alsoBox.type = "checkbox"; also.append(alsoBox, ALSO[j.stage][1]); form.append(also); }
+  if (alsoFor && j.status === "paid") { const also = el("label", "also"); alsoBox = el("input"); alsoBox.type = "checkbox"; also.append(alsoBox, alsoFor[1]); form.append(also); }
+  const askL = el("label", "also"), askBox = el("input"); askBox.type = "checkbox"; askL.append(askBox, "They need to answer this (shows \"Your turn\" on their page)");
+  if (j.status === "paid") form.append(askL);
   const st = el("p", "status"); form.append(st);
   const grow = () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 3, 200) + "px"; send.disabled = !ta.value.trim() && !attach.length; };
   ta.oninput = grow;
@@ -450,12 +454,13 @@ function renderJob(j, keepScroll) {
   form.onsubmit = async (e) => {
     e.preventDefault();
     if (!ta.value.trim() && !attach.length) return;
-    if (alsoBox?.checked && ALSO[j.stage][0] === "final" && !confirm("Mark as delivered? This stops the clock.")) return;
+    if (alsoBox?.checked && alsoFor[0] === "final" && !confirm("Mark as delivered? This stops the clock.")) return;
     const fd = new FormData(); fd.append("text", ta.value); attach.forEach((f) => fd.append("file", f));
+    if (alsoBox?.checked) { fd.append("stage", alsoFor[0]); if (alsoFor[0] === "review" && attach.length) fd.append("kind", "draft"); }
+    if (askBox.checked) fd.append("ask", "1");
     send.disabled = true; st.textContent = attach.length ? `Sending ${attach.length} file${attach.length > 1 ? "s" : ""}…` : "";
     try {
-      let d = await post("message", fd);
-      if (alsoBox?.checked) d = await post("stage", { stage: ALSO[j.stage][0] });
+      const d = await post("message", fd);
       attach = []; ta.value = ""; renderJob(d); loadJobs();
     } catch (err) { st.textContent = err.message; send.disabled = false; }
   };
@@ -611,11 +616,19 @@ function renderSide(j, side) {
   // refund
   if ((open || j.status === "done") && !j.sample) {
     const rf = el("details", "card"); if (j.pick?.kind === "none") rf.open = true;
-    rf.append(el("summary", "", "Refund"), el("p", "status", "A full refund through PayPal. Use it to decline a job, when no idea is right, or when we miss the date."));
+    const c = j.clock ?? {};
+    rf.append(el("summary", "", c.late ? `Refund: late by ${c.lateDays} working day${c.lateDays > 1 ? "s" : ""}` : "Refund"), el("p", "status", c.late ? (c.owed === "quarter" ? "Late by up to 2 working days: the promise is 25% back. More than 2: everything back, and they keep the work." : "More than 2 working days late: the promise is a full refund, and they keep the work.") : "A full refund through PayPal: to decline a job, or when no idea is right. If we're late: 25% back for up to 2 working days, all of it after that."));
     const reason = el("textarea"); reason.placeholder = "A line for the client (optional)"; reason.rows = 2;
-    const b = el("button", "btn small danger", `Refund ${money(j.pay?.amount ?? j.price)} in full`); b.type = "button";
+    const b = el("button", "btn small danger", `Refund ${money(j.paidTotal ?? j.pay?.amount ?? j.price)} in full`); b.type = "button";
     b.onclick = async () => { if (!confirm(`Refund ${j.brand} in full? This can't be undone.`)) return; b.disabled = true; try { renderJob(await post("refund", { reason: reason.value })); loadJobs(); } catch (err) { alert(err.message); b.disabled = false; } };
-    rf.append(reason, b); side.append(rf);
+    rf.append(reason);
+    if (c.late && !j.partRefund && (j.paidTotal ?? 0) > 0) {
+      const q = el("button", "btn small", `Refund 25%: ${money(Math.round((j.paidTotal ?? 0) * 0.25))}`); q.type = "button";
+      q.onclick = async () => { if (!confirm(`Refund 25% to ${j.brand}? The order carries on.`)) return; q.disabled = true; try { renderJob(await post("refund", { part: "quarter", reason: reason.value })); } catch (err) { alert(err.message); q.disabled = false; } };
+      rf.append(q);
+    }
+    if (j.partRefund) rf.append(el("p", "status", `25% refunded: ${money(j.partRefund.amount)}.`));
+    rf.append(b); side.append(rf);
   }
 }
 async function stage(s) { try { renderJob(await post("stage", { stage: s })); loadJobs(); } catch (e) { alert(e.message); } }
@@ -809,7 +822,7 @@ function logosCard(j) {
   const slot = el("div"); card.append(slot);
 
   const row = el("div", "row2");
-  if (!sent && ideas.list.length < 5) { const addB = el("button", "btn small ghost", "+ Add a logo"); addB.type = "button";  addB.onclick = () => form(null); row.append(addB); }
+  if (!sent && ideas.list.length < 8) { const addB = el("button", "btn small ghost", "+ Add a logo"); addB.type = "button";  addB.onclick = () => form(null); row.append(addB); }
   if (ideas.list.length) {
     const pv = el("button", "btn small ghost", "Preview as client"); pv.type = "button";
     pv.onclick = () => IdeaBoard.open({ kind: "logos", brand: j.brand, ideas: { list: ideas.list, round }, pick: j.logoPick, preview: true, fileUrl: (k) => fileUrl(k) });

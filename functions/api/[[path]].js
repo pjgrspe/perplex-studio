@@ -22,7 +22,7 @@ const HOLD = 30 * 60000; // a slot is held this long while the client pays
 const FOUNDING = 5; // founding prices for this many paid clients
 const MAX_FILE = 95 * 1024 * 1024; // Pages Functions take request bodies up to 100 MB
 
-// Prices in US cents. The clock is in calendar days and starts when the client presses Ready.
+// Prices in US cents. The clock is in working days (Monday to Friday, Philippine time) and starts when the client presses Ready.
 export const PACKS = {
   film: { name: "Launch film", full: 40000, founding: 25000, days: 3 },
   kit: { name: "Launch kit", full: 120000, founding: 65000, days: 7 },
@@ -109,6 +109,15 @@ async function prices(env) {
 // start: when the client presses Ready (never before the slot date). It pauses while the job waits on the client.
 const dayName = (d) => new Date(d + "T12:00:00+08:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Manila" });
 
+// the studio moves the order on: the clock, the round count, the live card and a line in the chat
+function setStage(job, stage, now = Date.now()) {
+  if (stage === "changes" && job.stage === "review") job.rounds += 1;
+  moveStage(job, stage, now);
+  if (["review", "final", "pick"].includes(stage)) job.working = null;
+  if (stage === "review" && job.events.at(-1)?.kind !== "draft") job.review = null;
+  job.events.push({ at: now + 1, who: "studio", kind: "stage", text: STAGES[stage].label + "." });
+}
+
 function moveStage(job, stage, now = Date.now()) {
   const c = job.clock;
   if (stage !== "photos" && !c.start) c.start = Math.max(now, dayStart(job.slot));
@@ -124,12 +133,29 @@ function moveStage(job, stage, now = Date.now()) {
   job.stage = stage;
   if (stage === "final") job.status = "done";
 }
+// Working days: Saturdays and Sundays (in Manila) don't count. n working days after t, at the same time of day.
+const PH = 8 * 3600e3;
+const weekend = (t) => [0, 6].includes(new Date(t + PH).getUTCDay());
+function addWorkdays(t, n) {
+  while (weekend(t)) t += DAY; // a start on the weekend counts from Monday
+  for (let i = 0; i < n; ) { t += DAY; if (!weekend(t)) i++; }
+  return t;
+}
+function workdaysBetween(a, b) {
+  let n = 0;
+  for (let t = a + DAY; t <= b + DAY - 1; t += DAY) if (!weekend(t)) n++;
+  return n;
+}
 function clockView(job, now = Date.now()) {
   const c = job.clock;
   if (!c.start) return { started: false, slot: job.slot, days: c.days };
   const paused = c.paused + (c.pauseSince ? Math.max(0, (c.done ?? now) - c.pauseSince) : 0);
-  const due = c.start + c.days * DAY + paused;
-  return { started: true, start: c.start, due, paused: !!c.pauseSince && !c.done, delivered: c.done ?? null, late: (c.done ?? now) > due };
+  // orders started before working days keep the calendar-day date they were promised
+  const due = (c.work ? addWorkdays(c.start, c.days) : c.start + c.days * DAY) + paused;
+  const end = c.done ?? now, late = end > due;
+  // the promise: up to 2 working days late, 25% back; more than that, all of it back and keep the work
+  const lateDays = late ? Math.max(1, workdaysBetween(due, end)) : 0;
+  return { started: true, start: c.start, due, paused: !!c.pauseSince && !c.done, delivered: c.done ?? null, late, lateDays, owed: !late ? null : lateDays <= 2 ? "quarter" : "full" };
 }
 
 // ---------- email ----------
@@ -246,6 +272,9 @@ async function paypal(env, path, body, requestId) {
 }
 const mock = (env) => env.PAYPAL_ENV === "mock";
 const payReady = (env) => mock(env) || (env.PAYPAL_CLIENT_ID && env.PAYPAL_SECRET);
+const realSite = (request) => /(^|\.)perplextheworld\.com$/.test(new URL(request.url).hostname);
+const payOk = (env, request) => payReady(env) && (mock(env) || env.PAYPAL_ENV === "live" || !realSite(request));
+const payInfo = (env, request) => (payOk(env, request) ? { mode: mock(env) ? "mock" : env.PAYPAL_ENV === "live" ? "live" : "sandbox", clientId: env.PAYPAL_CLIENT_ID ?? "" } : null);
 
 async function createOrder(env, job) {
   if (mock(env)) return `MOCK-${job.id}`;
@@ -266,9 +295,13 @@ async function captureOrder(env, job, orderId) {
   if ((cap.custom_id ?? unit.custom_id) !== job.id || cap.amount.currency_code !== "USD" || cents !== job.price) throw new Error("payment does not match the booking");
   return { captureId: cap.id, amount: cents, payer: order.payer?.email_address ?? "" };
 }
+const paidTotal = (job) => (job.pay?.amount ?? 0) + (job.extraPays ?? []).reduce((n, x) => n + (x.amount ?? 0), 0);
 async function refund(env, job) {
-  if (mock(env) || !job.pay?.captureId) return { id: `MOCKREF-${job.id}` };
-  return paypal(env, `/v2/payments/captures/${encodeURIComponent(job.pay.captureId)}/refund`, {}, `refund-${job.id}`);
+  const caps = [job.pay, ...(job.extraPays ?? [])].filter((x) => x?.captureId && !["FREE", "SAMPLE"].includes(x.captureId) && x.amount > 0);
+  if (mock(env) || !caps.length) return { id: `MOCKREF-${job.id}`, ids: caps.map((x) => `MOCKREF-${x.captureId}`) };
+  const ids = [];
+  for (const c of caps) ids.push((await paypal(env, `/v2/payments/captures/${encodeURIComponent(c.captureId)}/refund`, {}, `refund-${job.id}-${c.captureId}`)).id);
+  return { id: ids[0], ids };
 }
 
 // ---------- files ----------
@@ -365,6 +398,7 @@ function todo(job) {
     if (job.pick?.kind === "none") return you("They passed on every idea: refund them.");
     return newWord ? you(`${newWord}Reply.`) : them("Waiting for their idea pick.");
   }
+  if (job.stage === "making" && job.review?.kind === "approve") return you(`${newWord}They approved the draft${job.review.choice ? ` (${job.review.choice})` : ""}: make the final files, or send the next part of the kit as a new draft.`);
   if (job.stage === "making") return you(newWord + (job.pick?.title ? `Make "${job.pick.title}", then send the draft.` : "Make the work, then send the draft."));
   if (job.stage === "changes") return you(newWord + "Make their changes, then send the new draft.");
   return them("");
@@ -372,7 +406,7 @@ function todo(job) {
 
 function nextUp(job) {
   if (job.stage !== "ideas") return null;
-  const lastStudio = job.events.findLast((e) => e.who === "studio" && (e.kind === "message" || e.kind === "file") && e.text?.includes("?"));
+  const lastStudio = job.events.findLast((e) => e.who === "studio" && e.asks);
   const lastClient = job.events.findLast((e) => e.who === "client" && e.kind !== "stage");
   if (lastStudio && (!lastClient || lastClient.at < lastStudio.at)) return { kind: "asked" };
   // a brand from scratch: the logo first (sketches, then refinements), then the look built around it
@@ -397,7 +431,7 @@ function clientView(job) {
   return {
     id: job.id, orderNo: job.orderNo ?? null, brand: job.brand, name: job.name, pack: job.pack, packName: orderName(job), have: job.have ?? null, addon: job.addon || null, price: job.price, slot: job.slot,
     stage: job.stage, stages: STAGES, status: job.status, rounds: job.rounds, clock: clockView(job),
-    events: job.events.map((e) => ({ at: e.at, who: e.who, kind: e.kind, text: e.text, files: e.files ?? [], ...(e.link ? { link: e.link, price: e.price } : {}), ...(e.kind === "draft" ? { options: e.options ?? [], checks: e.checks ?? [] } : {}) })),
+    events: job.events.map((e) => ({ at: e.at, who: e.who, kind: e.kind, text: e.text, files: e.files ?? [], ...(e.link ? { link: e.link, price: e.price } : {}), ...(e.asks ? { asks: true } : {}), ...(e.kind === "draft" ? { options: e.options ?? [], checks: e.checks ?? [] } : {}) })),
     review: job.review ?? null,
     // the client sees the ideas once they're sent, never the drafts
     ideas: job.ideas?.sent ? { sent: job.ideas.sent, list: job.ideas.list } : null,
@@ -430,9 +464,9 @@ function backAt(now = Date.now()) {
 }
 // Copied from the public pages (hire/ FAQ and the promise), so the assistant states only what the studio publishes.
 const STUDIO_FACTS = `The studio: PERPLEX Studio, a small design studio in Pampanga, Philippines. It makes launch films, Reels, posts and brand looks for founders. Studio hours are 9 am to 9 pm Philippine time.
-Packages: Launch film (one film, clock of 3 days), Launch kit (a film plus Reels and posts, 7 days), Monthly studio (each month is its own job, 10 days). Brand starter add-on: a wordmark, a mark, colours, type and a one-page guide, made first (adds 2 days).
+Packages: Launch film (one film, clock of 3 working days), Launch kit (a film plus Reels and posts, 7 working days), Monthly studio (by request for now: they write to the studio, and each month is its own job). The clock counts working days, Monday to Friday, Philippine time. Brand starter add-on: a wordmark, a mark, colours, type and a one-page guide, made first (adds 2 days).
 How an order runs: 1 Order and pay. 2 Send what you have (photos, logo, sketches, links; missing pieces are fine; press Ready and the clock starts). 3 The studio writes two or three ideas; the client picks one on the idea board (or asks for a mix, or says none is right). 4 The studio makes it; the client reviews the draft and writes changes with times, like "at 0:07, a bigger logo". 5 Final files.
-The promise: the client sees the ideas before anything is made. If none is right, they get all their money back. If the studio misses the date, they get all their money back and keep the work. The ideas promise ends when they pick an idea; the date promise lasts until delivery.
+The promise: the client sees the ideas before anything is made. If none is right, they get all their money back. If the studio is late, up to 2 working days, they get 25% back; more than 2 working days late, they get all their money back and keep the work. The ideas promise ends when they pick an idea; the date promise lasts until delivery.
 Changes: every package includes one round of changes; more rounds are quoted before the studio starts them.
 The clock pauses while the studio waits on the client (for a pick, or for changes) and the date moves by the same number of days.
 Ownership: once delivered and paid, the work is the client's to use anywhere. Music is licensed for their posts, with a credit line in the caption.
@@ -568,7 +602,7 @@ const IV_OPTS = {
   brand: ["Yes: match it (logo, colours, fonts)", "Some of it: a logo, no system yet", "Not yet: make one for us"],
   feel: ["Bold and loud", "Warm and handmade", "Clean and premium", "Playful", "Calm and quiet", "Raw and real"],
   say: ["An offer or a price", "A call to action (pre-order, sign up, visit)", "No offer: just awareness"],
-  where: ["Instagram", "TikTok", "Facebook", "Our website", "Ads", "App Store or Google Play", "Shopee or Lazada"],
+  where: ["Instagram", "TikTok", "Facebook", "Our website", "Ads", "App Store or Google Play", "Shopee or Lazada", "Online marketplaces"],
   lang: ["English", "Taglish", "Filipino", "Another language"],
 };
 // a short, plain-text read of their website (never their Instagram, which needs a login)
@@ -695,19 +729,25 @@ Rules: never invent facts, prices, dates or files. If something isn't known, say
 async function maybeAssist(env, job, notify) {
   const settings = await getSettings(env);
   const mode = settings.assistant ?? "always"; // answers at any hour unless the studio sets otherwise
-  if (mode === "off" || job.assistantOff || !["paid"].includes(job.status)) return;
+  if (mode === "off" || job.assistantOff || !["paid"].includes(job.status)) return job;
   const now = Date.now();
-  if (mode === "away" && !studioAway(now)) return;
+  if (mode === "away" && !studioAway(now)) return job;
   const lastStudio = [...job.events].reverse().find((e) => e.who === "studio" && (e.kind === "message" || e.kind === "file")); // a real message, not an automatic notice
-  if (lastStudio && now - lastStudio.at < 3 * 60e3 && lastStudio.who === "studio" && !lastStudio.viaTool) return; // the studio is replying live right now
+  if (lastStudio && now - lastStudio.at < 3 * 60e3 && lastStudio.who === "studio" && !lastStudio.viaTool) return job; // the studio is replying live right now
   let out = null;
   try { out = await askAssistant(env, job); } catch (e) { console.log(`assistant ${e}`); }
-  if (!out) { job.handoff = { at: now, reason: "A client message came in while you were away." }; return; }
-  if (out.reply) job.events.push({ at: Date.now(), who: "assistant", kind: "message", text: out.reply });
-  if (out.handoff) {
-    job.handoff = { at: now, reason: out.reason || "The assistant passed this to you." };
-    notify(`Needs you: ${job.handoff.reason}\n\nThe assistant told ${job.name} you'll reply when you're back.`);
+  // the answer took seconds: anything the client or studio did meanwhile is in the stored copy, so add to that one
+  const fresh = (await getJob(env, job.id)) ?? job;
+  if (!out) fresh.handoff = { at: now, reason: "A client message came in while you were away." };
+  else {
+    if (out.reply) fresh.events.push({ at: Date.now(), who: "assistant", kind: "message", text: out.reply });
+    if (out.handoff) {
+      fresh.handoff = { at: now, reason: out.reason || "The assistant passed this to you." };
+      notify(`Needs you: ${fresh.handoff.reason}\n\nThe assistant told ${fresh.name} you'll reply when you're back.`);
+    }
   }
+  await saveJob(env, fresh);
+  return fresh;
 }
 
 // ---------- admin auth: an HMAC-signed cookie ----------
@@ -798,7 +838,7 @@ async function jobFromToken(request, env, token) {
 async function publicRoute({ request, env, waitUntil }, path, url) {
   const m = request.method;
   if (path === "slots" && m === "GET") {
-    return json({ slots: await openSlots(env), ...(await prices(env)), pay: payReady(env) ? { mode: mock(env) ? "mock" : env.PAYPAL_ENV === "live" ? "live" : "sandbox", clientId: env.PAYPAL_CLIENT_ID ?? "" } : null });
+    return json({ slots: await openSlots(env), ...(await prices(env)), pay: payInfo(env, request) });
   }
 
   // a client who lost their link asks for it again; the answer never says whether the email booked
@@ -896,10 +936,10 @@ Or press the button to sign in straight away. If you didn't ask for this, ignore
     if (!offer || offer.status === "cancelled") return fail(404, "This order link isn't valid any more. Write to studio@perplextheworld.com and we'll sort it out.");
     if (offer.status === "paid") return fail(409, "This order link has already been paid. Your order page link is in your email, or sign in at Your orders.");
     if (!offerLive(offer)) return fail(410, "This order link has expired, and its date has gone back on the calendar. Write to the studio and we'll send a new one.");
-    return json({ offer: offerView(offer), pay: payReady(env) ? { mode: mock(env) ? "mock" : env.PAYPAL_ENV === "live" ? "live" : "sandbox", clientId: env.PAYPAL_CLIENT_ID ?? "" } : null });
+    return json({ offer: offerView(offer), pay: payInfo(env, request) });
   }
   if (path === "book" && m === "POST") {
-    if (!payReady(env)) return fail(503, "payments not set up");
+    const noPay = () => fail(503, "Card payments aren't open yet. Write to studio@perplextheworld.com and we'll take your order by email.");
     const b = await request.json().catch(() => ({}));
     if (String(b.website ?? "").trim()) return fail(400, "no");
     const f = {};
@@ -921,7 +961,8 @@ Or press the button to sign in straight away. If you didn't ask for this, ignore
         if (!parent || !isPaid(parent.status)) return fail(404, "That order isn't open any more. Write to the studio.");
         if (parent.addon === offer.addon) return fail(409, "It's already on your order.");
         job = { ...f, name: parent.name, email: parent.email, brand: parent.brand, pack: parent.pack, slot: parent.slot, addon: "", custom: offer.custom, offerId: offer.id, addonFor: parent.id, addonKey: offer.addon,
-          id: newId(), token: random(24), created: now, status: "pending", price: offer.price, founding: false, stage: "photos", rounds: 0, clock: { days: 0, start: null, paused: 0, pauseSince: null, done: null }, events: [] };
+          id: newId(), token: random(24), created: now, status: "pending", price: offer.price, founding: false, stage: "photos", rounds: 0, clock: { days: 0, start: null, paused: 0, pauseSince: null, done: null, work: true }, events: [] };
+        if (!payOk(env, request)) return noPay();
         job.orderId = await createOrder(env, job);
         await saveJob(env, job);
         return json({ jobId: job.id, orderId: job.orderId });
@@ -930,7 +971,7 @@ Or press the button to sign in straight away. If you didn't ask for this, ignore
       job = {
         ...f, pack: offer.pack, slot: offer.slot, addon: "", custom: offer.custom ?? null, offerId: offer.id,
         id: newId(), token: random(24), created: now, status: "pending", price: offer.price, founding: false,
-        stage: "photos", rounds: 0, clock: { days: offer.days, start: null, paused: 0, pauseSince: null, done: null }, events: [],
+        stage: "photos", rounds: 0, clock: { days: offer.days, start: null, paused: 0, pauseSince: null, done: null, work: true }, events: [],
       };
     } else {
       if (!PACKS[f.pack]) return fail(400, "Pick a package.");
@@ -940,10 +981,11 @@ Or press the button to sign in straight away. If you didn't ask for this, ignore
       const extra = f.addon ? addons[f.addon] : null;
       job = {
         ...f, id: newId(), token: random(24), created: now, status: "pending", price: packs[f.pack].price + (extra?.price ?? 0), founding: packs[f.pack].price < packs[f.pack].full,
-        stage: "photos", rounds: 0, clock: { days: PACKS[f.pack].days + (extra ? ADDONS[f.addon].days : 0), start: null, paused: 0, pauseSince: null, done: null }, events: [],
+        stage: "photos", rounds: 0, clock: { days: PACKS[f.pack].days + (extra ? ADDONS[f.addon].days : 0), start: null, paused: 0, pauseSince: null, done: null, work: true }, events: [],
       };
     }
     // a free order (an order link at $0) never goes to PayPal
+    if (job.price > 0 && !payOk(env, request)) return noPay();
     job.orderId = job.price === 0 ? `FREE-${random(6)}` : await createOrder(env, job);
     await saveJob(env, job);
     return json({ jobId: job.id, orderId: job.orderId, free: job.price === 0 });
@@ -964,7 +1006,7 @@ Or press the button to sign in straight away. If you didn't ask for this, ignore
       parent.price += job.price;
       parent.extraPays = [...(parent.extraPays ?? []), { amount: job.price, captureId: pay.captureId, at: now, what: a?.name }];
       parent.clock.days += a?.days ?? 0;
-      parent.events.push({ at: now, who: "studio", kind: "stage", text: `${a?.name ?? "Add-on"} added to your order: ${money(job.price)} paid, and your finished work is due ${a?.days ?? 0} days later to make room for it. We start with your logo.` });
+      parent.events.push({ at: now, who: "studio", kind: "stage", text: `${a?.name ?? "Add-on"} added to your order: ${money(job.price)} paid, and your finished work is due ${a?.days ?? 0} working days later to make room for it. We start with your logo.` });
       await saveJob(env, parent);
       const ref = (await getOffers(env)).find((o) => o.id === job.offerId);
       const offer = ref && (await getJSON(env, `offer:${ref.token}`, null));
@@ -1028,9 +1070,7 @@ Or press the button to sign in straight away. If you didn't ask for this, ignore
       job.events.push({ at: Date.now(), who: "client", kind: "message", text });
       await saveJob(env, job);
       notify(`${job.name} wrote:\n\n${text}`);
-      await maybeAssist(env, job, notify);
-      await saveJob(env, job);
-      return json(clientView(job));
+      return json(clientView(await maybeAssist(env, job, notify)));
     }
     if (path === "job/upload") {
       // several files at once, with an optional note, as one message
@@ -1042,8 +1082,7 @@ Or press the button to sign in straight away. If you didn't ask for this, ignore
       job.events.push({ at: Date.now(), who: "client", kind: "file", text, files });
       await saveJob(env, job);
       notify(`${job.name} sent ${files.length} file${files.length > 1 ? "s" : ""}: ${files.map((f) => f.name).join(", ")}${text ? `\n\n${text}` : ""}`);
-      if (text) { await maybeAssist(env, job, notify); await saveJob(env, job); }
-      return json(clientView(job));
+      return json(clientView(text ? await maybeAssist(env, job, notify) : job));
     }
     if (path === "job/suggest") {
       // made once per order: likely answers to the first questions, from what they already told us
@@ -1088,7 +1127,7 @@ Or press the button to sign in straight away. If you didn't ask for this, ignore
         const noBrand = /^Not yet/.test(job.interview.answers?.brand?.a ?? "");
         if (noBrand && job.price > 0 && job.addon !== "starter") {
           const a = (await prices(env)).addons.starter;
-          job.events.push({ at: now + 2, who: "studio", kind: "message", text: `You said you don't have a brand yet. We can design it first, before anything else: the ${ADDONS.starter.name}, with your logo (sketches you pick from, then refinements), the look around it and a one-page guide. It's ${money(a.price)} and adds ${ADDONS.starter.days} days. Want it? Reply yes and we'll add it to your order. If not, we'll use a simple launch look with your name, as included.` });
+          job.events.push({ at: now + 2, who: "studio", kind: "message", text: `You said you don't have a brand yet. We can design it first, before anything else: the ${ADDONS.starter.name}, with your logo (sketches you pick from, then refinements), the look around it and a one-page guide. It's ${money(a.price)} and adds ${ADDONS.starter.days} working days. Want it? Reply yes and we'll add it to your order. If not, we'll use a simple launch look with your name, as included.` });
           notify(`${job.name} has no brand yet and didn't add the ${ADDONS.starter.name}. They've been offered it in the chat; if they say yes, press "Offer the ${ADDONS.starter.name}" on their order.`);
         }
         const lines = Object.values(job.interview.answers).filter((x) => x.a || x.note).map((x) => `${x.q}\n${[x.a, x.note].filter(Boolean).join(". ")}`);
@@ -1164,7 +1203,7 @@ Or press the button to sign in straight away. If you didn't ask for this, ignore
     if (path === "job/review") {
       // their answer to a draft: the version they picked, each question answered, then approve or ask for changes
       const b = await request.json().catch(() => ({}));
-      if (job.stage !== "review") return fail(409, "There's no draft waiting for your review.");
+      if (job.stage !== "review" || job.review) return fail(409, "There's no draft waiting for your review.");
       // the latest draft; one sent before review cards existed is a studio message with videos, its versions named after the files
       const draft = job.events.findLast((e) => e.kind === "draft" || (e.who === "studio" && e.kind === "file" && e.files?.some((f) => /^video\//.test(f.type))));
       const opts = draft?.options?.length ? draft.options : draft?.files?.length > 1 ? draft.files.map((f) => f.name.replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim()) : [];
@@ -1186,6 +1225,8 @@ Or press the button to sign in straight away. If you didn't ask for this, ignore
         note,
       ].filter(Boolean).join("\n");
       job.events.push({ at: now, who: "client", kind: "review", text });
+      if (!approve) job.rounds += 1;
+      moveStage(job, approve ? "making" : "changes", now); // the studio's turn: the clock runs again
       job.events.push({ at: now + 1, who: "studio", kind: "stage", text: approve ? "Thanks! We're making your final files now: every format, no watermark. They come here, and we'll email you." : "Thanks: we've got your changes. We'll reply here if anything's unclear, then make them." });
       await saveJob(env, job);
       notify(`${job.name} ${approve ? "approved the draft" : "asked for changes"}${choice ? ` (${choice})` : ""}:
@@ -1203,7 +1244,7 @@ ${approve ? "Make the finals, then send them with send-final." : "Move the order
       // the studio answers straight away: what happens next, and by when
       const due = dueDay(job), first = job.name.split(" ")[0];
       const files = job.events.filter((e) => e.who === "client" && e.files?.length).reduce((n, e) => n + e.files.length, 0);
-      job.events.push({ at: Date.now() + 1, who: "studio", kind: "stage", text: `Thanks, ${first}. ${files ? `We have your ${files} file${files > 1 ? "s" : ""}, and the` : "The"} clock is running. ${nextUp(job)?.kind === "looks" ? "Next, we design your new look: three or four looks on your own product, for you to pick from. Then the ideas. They'll all be here in this chat, and we'll email you." : "Next, we write two or three ideas for you to pick from; they'll be here in this chat, and we'll email you."} ${due ? `Your finished work is due by ${due}.` : ""} You can still send anything else here in the meantime.`.replace(/\s+/g, " ").trim() });
+      job.events.push({ at: Date.now() + 1, who: "studio", kind: "stage", text: `Thanks, ${first}. ${files ? `We have your ${files} file${files > 1 ? "s" : ""}, and the` : "The"} clock is running. ${nextUp(job)?.kind === "logo" ? "Next, we sketch your logo: five or six different directions, in black and white, for you to pick from. Then the look around it, then the ideas. They'll all be here in this chat, and we'll email you when each is ready." : ""}${nextUp(job)?.kind === "logo" ? "" : nextUp(job)?.kind === "looks" ? "Next, we design your new look: three or four looks on your own product, for you to pick from. Then the ideas. They'll all be here in this chat, and we'll email you." : "Next, we write two or three ideas for you to pick from; they'll be here in this chat, and we'll email you."} ${due ? `Your finished work is due by ${due}.` : ""} You can still send anything else here in the meantime.`.replace(/\s+/g, " ").trim() });
       await saveJob(env, job);
       notify(`${job.name} is ready${sent ? "" : ", with no files: work from the brief"}. The clock is running.`);
       return json(clientView(job));
@@ -1404,12 +1445,14 @@ async function admin({ request, env, waitUntil }, path, url) {
   const id = m === "GET" ? url.searchParams.get("id") : request.headers.get("x-job-id");
   const job = id && (await getJob(env, id));
   if (!job) return fail(404, "no such job");
-  const full = () => json({ ...clientView(job), todo: todo(job), sample: !!job.sample, claudeBrief: job.claudeBrief ?? null, drafts: job.ideas ?? { list: [], sent: null }, lookDrafts: job.looks ?? { list: [], sent: null }, logoDrafts: job.logos ?? { list: [], sent: null, rounds: [] }, handoff: job.handoff ?? null, assistantOff: !!job.assistantOff, email: job.email, link: job.link, notes: job.notes, pay: job.pay ?? null, founding: job.founding, token: job.token, created: job.created });
-  if (path === "job" && m === "GET") {
-    await kv(env).put(`seen:${job.id}`, String(Date.now())); // opening a job marks it read
-    return full();
-  }
+  const full = async () => json({ ...clientView(job), todo: todo(job), sample: !!job.sample, claudeBrief: (await getJSON(env, `brief:${job.id}`, null)) ?? job.claudeBrief ?? null, drafts: job.ideas ?? { list: [], sent: null }, lookDrafts: job.looks ?? { list: [], sent: null }, logoDrafts: job.logos ?? { list: [], sent: null, rounds: [] }, handoff: job.handoff ?? null, assistantOff: !!job.assistantOff, email: job.email, link: job.link, notes: job.notes, pay: job.pay ?? null, paidTotal: paidTotal(job), partRefund: job.partRefund ?? null, founding: job.founding, token: job.token, created: job.created });
+  if (path === "job" && m === "GET") return full(); // a read: tools poll this, so it changes nothing
   if (m !== "POST") return fail(405, "no");
+  if (path === "seen") {
+    // the studio opened this order on its page: its messages are read
+    await kv(env).put(`seen:${job.id}`, String(Date.now()));
+    return json({ ok: true });
+  }
   const tell = (subject, text, heading) =>
     email(env, waitUntil, { to: { email: job.email, name: job.name }, subject, heading, text, button: { text: "Open your order page", href: projectLink(request, job) } });
 
@@ -1423,15 +1466,21 @@ async function admin({ request, env, waitUntil }, path, url) {
     const draft = form.get("kind") === "draft" && files.length;
     job.events.push({ at: Date.now(), who: "studio", kind: draft ? "draft" : files.length ? "file" : "message", text, files, ...(draft ? { options: lines("labels").map((x) => x.slice(0, 80)), checks: lines("checks").map((x) => x.slice(0, 200)) } : {}), ...(form.get("via") === "tool" ? { viaTool: true } : {}) });
     if (draft) job.review = null; // a new draft waits for a new answer
+    if (form.get("ask") === "1") job.events.at(-1).asks = true; // waiting on their answer
     job.handoff = null; // the studio has answered
+    // with a stage (a draft for review, the finals): one save, and the stage's own email instead of "a new message"
+    const stage = String(form.get("stage") ?? "");
+    if (stage && (!STAGES[stage] || stage === "cancelled")) return fail(400, "unknown stage");
+    if (stage) setStage(job, stage);
     await saveJob(env, job);
-    tell(`${job.brand}: a new message from the studio`, `Hi ${job.name},\n\nThere's something new on your order page.${text ? `\n\n"${text.slice(0, 600)}${text.length > 600 ? "…" : ""}"` : ""}`, "A new message from the studio.");
+    const sm = stage && stageMail(job, stage);
+    if (sm) tell(sm.subject, sm.text, sm.heading);
+    else if (!stage && form.get("quiet") !== "1") tell(`${job.brand}: a new message from the studio`, `Hi ${job.name},\n\nThere's something new on your order page.${text ? `\n\n"${text.slice(0, 600)}${text.length > 600 ? "…" : ""}"` : ""}`, "A new message from the studio.");
     return full();
   }
   if (path === "brief") {
     // a working brief for the director and Claude Code: the whole order read for what the client really wants
-    job.claudeBrief = { text: await writeBrief(env, job), at: Date.now() };
-    await saveJob(env, job);
+    await putJSON(env, `brief:${job.id}`, { text: await writeBrief(env, job), at: Date.now() });
     return full();
   }
   if (path === "addon/offer") {
@@ -1442,9 +1491,9 @@ async function admin({ request, env, waitUntil }, path, url) {
       custom: { name: `${ADDONS.starter.name} for ${job.brand}`, price: a.price, days: ADDONS.starter.days }, price: a.price, days: ADDONS.starter.days, status: "sent", created: now, expires: now + 7 * DAY, note: "" };
     await saveOffer(env, offer);
     const link = `/hire/?offer=${offer.token}#book`;
-    job.events.push({ at: now, who: "studio", kind: "addon", text: `Here's the ${ADDONS.starter.name} for ${job.brand}: your logo (sketches and refinements you pick from), the look around it and a one-page brand guide. ${money(a.price)}, and it adds ${ADDONS.starter.days} days to your order.`, link, price: a.price });
+    job.events.push({ at: now, who: "studio", kind: "addon", text: `Here's the ${ADDONS.starter.name} for ${job.brand}: your logo (sketches and refinements you pick from), the look around it and a one-page brand guide. ${money(a.price)}, and it adds ${ADDONS.starter.days} working days to your order.`, link, price: a.price });
     await saveJob(env, job);
-    tell(`${job.brand}: add the ${ADDONS.starter.name}`, `Hi ${job.name},\n\nAs you asked, here's the ${ADDONS.starter.name} for ${job.brand}: your logo, the look around it and a one-page guide, for ${money(a.price)}. It adds ${ADDONS.starter.days} days. Add it from your order page.`, `Add the ${ADDONS.starter.name}.`);
+    tell(`${job.brand}: add the ${ADDONS.starter.name}`, `Hi ${job.name},\n\nAs you asked, here's the ${ADDONS.starter.name} for ${job.brand}: your logo, the look around it and a one-page guide, for ${money(a.price)}. It adds ${ADDONS.starter.days} working days. Add it from your order page.`, `Add the ${ADDONS.starter.name}.`);
     return full();
   }
   if (path === "working") {
@@ -1600,11 +1649,7 @@ async function admin({ request, env, waitUntil }, path, url) {
     const b = await request.json().catch(() => ({}));
     const stage = String(b.stage ?? "");
     if (!STAGES[stage] || stage === "cancelled") return fail(400, "unknown stage");
-    if (stage === "changes" && job.stage === "review") job.rounds += 1;
-    moveStage(job, stage);
-    if (["review", "final", "pick"].includes(stage)) job.working = null;
-    if (stage === "review" && job.events.at(-1)?.kind !== "draft") job.review = null;
-    job.events.push({ at: Date.now(), who: "studio", kind: "stage", text: STAGES[stage].label + "." });
+    setStage(job, stage);
     await saveJob(env, job);
     const sm = stageMail(job, stage);
     if (sm) tell(sm.subject, sm.text, sm.heading);
@@ -1623,16 +1668,30 @@ async function admin({ request, env, waitUntil }, path, url) {
     const b = await request.json().catch(() => ({}));
     if (job.status === "refunded") return full();
     if (!isPaid(job.status)) return fail(400, "nothing was paid");
-    const free = !job.pay?.amount; // nothing was charged: cancel without PayPal
+    if (b.part === "quarter") {
+      // late by up to 2 working days: a quarter of what they paid comes back; the order carries on
+      if (job.partRefund) return fail(409, "The 25% is already refunded.");
+      const amount = Math.round(paidTotal(job) * 0.25);
+      if (!amount) return fail(400, "Nothing was paid on this order.");
+      if (!job.pay?.captureId || job.pay.amount < amount) return fail(400, "That payment can't take a partial refund here. Do it in PayPal.");
+      const r = mock(env) ? { id: `MOCKREF-Q-${job.id}` } : await paypal(env, `/v2/payments/captures/${encodeURIComponent(job.pay.captureId)}/refund`, { amount: { value: (amount / 100).toFixed(2), currency_code: "USD" } }, `refund-quarter-${job.id}`);
+      job.partRefund = { id: r.id, amount, at: Date.now() };
+      const why = String(b.reason ?? "").trim().slice(0, 1000);
+      job.events.push({ at: Date.now(), who: "studio", kind: "stage", text: `We were late, so ${money(amount)} (25%) is on its way back to you, as promised.${why ? ` ${why}` : ""}` });
+      await saveJob(env, job);
+      tell(`${job.brand}: 25% back`, `Hi ${job.name},\n\nWe missed your date, so as promised we've refunded ${money(amount)}, a quarter of what you paid. It can take a few days to show on your card.${why ? `\n\n${why}` : ""}`);
+      return full();
+    }
+    const free = !paidTotal(job); // nothing was charged: cancel without PayPal
     const r = free ? { id: "FREE" } : await refund(env, job);
     const reason = String(b.reason ?? "").trim().slice(0, 1000);
     job.status = "refunded";
-    job.refund = { id: r.id, at: Date.now(), reason };
+    job.refund = { id: r.id, ids: r.ids ?? [r.id], amount: paidTotal(job) - (job.partRefund?.amount ?? 0), at: Date.now(), reason };
     moveStage(job, "cancelled");
-    job.events.push({ at: Date.now(), who: "studio", kind: "stage", text: free ? `Order cancelled.${reason ? ` ${reason}` : ""}` : `Refunded in full: ${money(job.pay.amount)}.${reason ? ` ${reason}` : ""}` });
+    job.events.push({ at: Date.now(), who: "studio", kind: "stage", text: free ? `Order cancelled.${reason ? ` ${reason}` : ""}` : `Refunded in full: ${money(paidTotal(job))}${job.partRefund ? ` (${money(job.partRefund.amount)} of it earlier, ${money(job.refund.amount)} now)` : ""}.${reason ? ` ${reason}` : ""}` });
     await saveJob(env, job);
     if (free) { tell(`${job.brand}: order cancelled`, `Hi ${job.name},\n\nWe've cancelled your order.${reason ? `\n\n${reason}` : ""}`, "Your order is cancelled."); return full(); }
-    tell(`${job.brand}: refunded in full`, `Hi ${job.name},\n\nWe've refunded ${money(job.pay.amount)} in full. It can take a few days to show on your card.${reason ? `\n\n${reason}` : ""}`);
+    tell(`${job.brand}: refunded in full`, `Hi ${job.name},\n\nWe've refunded ${money(paidTotal(job))} in full${job.partRefund ? `: ${money(job.refund.amount)} now, on top of the ${money(job.partRefund.amount)} earlier` : ""}. It can take a few days to show on your card.${reason ? `\n\n${reason}` : ""}`);
     return full();
   }
   return fail(404, "no such page");

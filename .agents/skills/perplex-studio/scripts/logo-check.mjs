@@ -31,7 +31,8 @@ for (const f of files) {
   if (/<text[\s>]/i.test(svg) && !allowText) fail("has live <text>: outline the type so it looks the same everywhere");
   if (/<(linear|radial)Gradient/i.test(svg)) warn("uses a gradient: it won't reduce to one colour, so make sure a flat version exists");
   if (/<filter[\s>]|filter\s*=|blur/i.test(svg)) warn("uses filters or blur: these vanish or smear at small sizes and in print");
-  const colours = new Set((svg.match(COLOR) ?? []).map(norm).filter((c) => !/^#(?:ffffff|fff)(?:ff)?$/.test(c) || true));
+  // white and black are free: the limit is on the brand colours
+  const colours = new Set((svg.match(COLOR) ?? []).map(norm).filter((c) => !/^#(?:ffffff|000000)(?:ff)?$/.test(c)));
   if (colours.size > 5) fail(`${colours.size} colours: a logo needs two at most (plus white or black)`);
   else if (colours.size > 3) warn(`${colours.size} colours: aim for two at most`);
   // thin strokes: a stroke narrower than 1 px when the whole mark is drawn 32 px tall disappears in a browser tab

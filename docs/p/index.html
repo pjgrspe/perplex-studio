@@ -305,19 +305,22 @@ footer { padding: 30px var(--pad) 50px; color: var(--grey); font-size: 15px; }
       </div>
       <div class="card dark">
         <h2>Our promise</h2>
-        <p>If none of our ideas is right for you, you get all your money back. If we miss the date, you get all your money back and keep the work. The clock pauses while we're waiting on you.</p>
+        <p>If none of our ideas is right for you, you get all your money back. If we're late, you get 25% back; more than 2 working days late, all your money back, and you keep the work. The clock counts working days and pauses while we're waiting on you.</p>
       </div>
     </aside>
   </main>
 </div>
 <input type="file" id="picker" multiple hidden>
-<footer>PERPLEX Studio, Pampanga, PH. This page is private: anyone with its link can see it, so keep the link to yourself.</footer>
+<footer>PERPLEX Studio, Pampanga, PH. This page is private: anyone with its link can see it, so keep the link to yourself. <a href="../terms/">Terms</a> · <a href="../privacy/">Privacy</a></footer>
 
 <script>
 const token = location.hash.slice(1);
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const fmt = (ms, opts) => new Date(ms).toLocaleString("en-GB", { timeZone: "Asia/Manila", ...opts });
+// times show in the client's own time zone; a start day is a calendar day, so it reads the same everywhere
+const fmt = (ms, opts) => new Date(ms).toLocaleString("en-GB", opts);
+const slotDay = (d) => new Date(d + "T12:00:00Z").toLocaleString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
+const inPH = (Intl.DateTimeFormat().resolvedOptions().timeZone || "") === "Asia/Manila";
 const dateOnly = (ms) => fmt(ms, { weekday: "short", day: "numeric", month: "short" });
 const when = (ms) => fmt(ms, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 const money = (c) => "$" + (c / 100).toLocaleString("en-US");
@@ -337,7 +340,7 @@ async function api(path, opts = {}) {
 function render(j) {
   job = j;
   document.title = `${j.brand}: PERPLEX Studio`;
-  $("pack").textContent = `${j.orderNo ? `Order ${j.orderNo} · ` : ""}${j.packName} · starts ${dateOnly(Date.parse(j.slot + "T12:00:00+08:00"))}`;
+  $("pack").textContent = `${j.orderNo ? `Order ${j.orderNo} · ` : ""}${j.packName} · starts ${slotDay(j.slot)}`;
   $("brand").textContent = j.brand;
 
   const due = $("due"); due.innerHTML = "";
@@ -417,6 +420,7 @@ function render(j) {
     }
   }
   else if (j.stage === "pick") head("Pick an idea", "Read the ideas in Messages, then tell us which one to make. None of them right? Say so, and you get all your money back.");
+  else if (j.stage === "making" && j.review?.kind === "approve") head("Making your final files", "You approved the draft. Every format, no watermark, here in the chat.");
   else if (j.stage === "making") {
     head("We're making it", j.pick?.kind === "pick" ? `You picked “${j.pick.title}”. We'll email you when the draft is here to review.` : "We'll email you when the draft is here to review.");
     if (j.ideas) { const see = el("button", "btn ghost", "See the ideas again"); see.type = "button"; see.onclick = () => openBoard("ideas"); now.append(see); }
@@ -431,7 +435,7 @@ function render(j) {
   else head("Cancelled", "This job was cancelled and refunded in full.");
 
   const dl = $("booking"); dl.innerHTML = "";
-  for (const [k, v] of [...(j.orderNo ? [["Order", j.orderNo]] : []), ["Package", j.packName], ["Start", dateOnly(Date.parse(j.slot + "T12:00:00+08:00"))], ["Paid", money(j.price)], ["Changes", `${j.rounds ? "Used" : "One round"}`]]) dl.append(el("dt", "", k), el("dd", "", v));
+  for (const [k, v] of [...(j.orderNo ? [["Order", j.orderNo]] : []), ["Package", j.packName], ["Start", slotDay(j.slot)], ["Paid", money(j.price)], ["Changes", `${j.rounds ? "Used" : "One round"}`]]) dl.append(el("dt", "", k), el("dd", "", v));
 
   if (j.studio) {
     const ph = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" }).toLowerCase();
@@ -610,6 +614,7 @@ function liveState(j) {
     if (j.pick?.kind === "none") return { kind: "work", title: "We've got your answer", sub: "We'll confirm your refund here.", step: "ideas" };
     return turn("Your turn: pick an idea", "Open the ideas, play the music, then pick the one to make.", [{ label: "See the ideas", fn: () => openBoard("ideas") }]);
   }
+  if (j.stage === "making" && j.review?.kind === "approve") return make("Making your final files", "Every format, no watermark. They come here, and we'll email you.", "files");
   if (j.stage === "making") return make(pickName ? `Making “${pickName}”` : "Making your work", "Your draft comes here when it's ready, and we'll email you.", "draft");
   if (j.stage === "changes") return make("Making your changes", "The new draft comes here when it's ready, and we'll email you.", "draft");
   if (j.stage === "review") {
@@ -662,6 +667,12 @@ const IV = [
   { id: "date", q: "When does it go live?", note: "A date, or \"not decided yet\"", noteOnly: true, eg: "e.g. 15 January", starts: ["This month: ", "Next month: ", "In a few months"], sends: ["Not decided yet"] },
   { id: "avoid", q: "Anything to avoid, or a brand you love?", note: "Colours, words, competitors, references (optional)", noteOnly: true, eg: "e.g. no stock photos; we love how Aesop looks", starts: ["Avoid: ", "We love how ", "Like this: "], sends: ["Nothing in particular"] },
 ];
+// Philippine examples and options only for clients in the Philippines
+if (!inPH) for (const q of IV) {
+  if (q.id === "who") q.eg = "e.g. young professionals who cook at home";
+  if (q.id === "where") q.opts = q.opts.map((o) => (o === "Shopee or Lazada" ? "Online marketplaces" : o));
+  if (q.id === "lang") { q.opts = ["English", "Another language"]; q.hint = "Pick all that apply. Lines in another language come from you, and you read every one before it's final."; }
+}
 // asked in the chat: the next unanswered question shows as a studio message, its answers as buttons above the box
 let ivPick = [];
 const ivNext = (j) => (j && j.stage === "photos" && !j.interview?.done ? IV.find((q) => !(j.interview?.answers ?? {})[q.id]) ?? null : null);
@@ -683,7 +694,7 @@ function drawAsk(list, j) {
   row.append(el("span", "av"), b, el("time", "", ""));
   list.append(row);
   // the answers, above the message box
-  const guess = [].concat(sug.picks?.[Q.id] ?? []);
+  const guess = [].concat(sug.picks?.[Q.id] ?? []).filter((g) => !Q.opts || Q.opts.includes(g));
   if (guess.length || (Q.id === "who" && sug.who?.length) || (Q.id === "avoid" && sug.avoid?.length)) b.append(el("div", "qhint sugg", `Suggested from your ${sug.from ?? "order"}`));
   if (Q.opts) for (const o of Q.opts) {
     const on = ivPick.includes(o);
