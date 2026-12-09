@@ -121,7 +121,7 @@
     q('input[name="addon"]').checked = st.addon;
     const t = total();
     q("[data-line]").textContent = st.offer ? `${st.offer.title}, from ${nice(st.offer.slot)}` : st.ask ? "A bigger job" : PACK_INFO[st.pack].name + (st.addon ? " + Brand starter" : "") + (st.slot && flow().indexOf("date") < st.step ? `, from ${nice(st.slot)}` : "");
-    q("[data-total]").textContent = t == null ? "Quote by email" : money(t) + (st.pack === "monthly" && !st.offer ? "/mo" : "");
+    q("[data-total]").textContent = t == null ? "Quote by email" : t === 0 ? "Free" : money(t) + (st.pack === "monthly" && !st.offer ? "/mo" : "");
   }
 
   // ---------- steps ----------
@@ -201,9 +201,10 @@
       : st.ask
       ? [["Brand", d.brand], ["Email", d.email]]
       : [["Package", PACK_INFO[st.pack].name], ...(st.addon ? [["Add-on", "Brand starter"]] : []), ["You have", HAVE[st.have]?.[0] ?? ""], ["Starts", nice(st.slot)], ["For", `${d.brand} · ${d.email}`]];
-    q("[data-sum]").innerHTML = rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("") + (st.ask ? "" : `<dt class="tot">Total</dt><dd class="tot">${money(total())}${st.pack === "monthly" && !st.offer ? " for the first month" : ""}</dd>`);
-    q("[data-pay-h]").textContent = st.ask ? "Check and send." : "Check and pay.";
-    q("[data-promise]").textContent = st.ask ? "Nothing is charged now. We reply within a day." : "Paid upfront by card or PayPal. If none of our ideas is right for you, or we miss the date, you get all your money back.";
+    q("[data-sum]").innerHTML = rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("") + (st.ask ? "" : `<dt class="tot">Total</dt><dd class="tot">${total() === 0 ? "Free" : money(total())}${st.pack === "monthly" && !st.offer ? " for the first month" : ""}</dd>`);
+    const free = total() === 0;
+    q("[data-pay-h]").textContent = st.ask ? "Check and send." : free ? "Check and confirm." : "Check and pay.";
+    q("[data-promise]").textContent = st.ask ? "Nothing is charged now. We reply within a day." : free ? "Nothing to pay: this one is on us. Your order page opens as soon as you confirm." : "Paid upfront by card or PayPal. If none of our ideas is right for you, or we miss the date, you get all your money back.";
     if (!st.ask) showPay();
     else q("[data-pay]").innerHTML = "";
   }
@@ -217,30 +218,38 @@
   }
   const body = () => (st.offer ? { ...fields(), offer: st.offerToken, have: "some" } : { ...fields(), pack: st.pack, have: st.have, addon: st.addon ? "starter" : "", slot: st.slot });
   const book = async () => { const r = await post("/api/book", body()); jobId = r.jobId; return r.orderId; };
-  const paid = async (orderId) => { say("Payment received. Opening your order…"); const r = await post("/api/pay", { jobId, orderId }); location.href = r.url; };
+  const paid = async (orderId) => { say(total() === 0 ? "Confirmed. Opening your order…" : "Payment received. Opening your order…"); const r = await post("/api/pay", { jobId, orderId }); location.href = r.url; };
   const failed = (err) => { say(err.message, true); if (err.status === 409 && !st.offer) { ready = null; load().then(() => show(flow().indexOf("date"), true)); } };
 
   async function showPay() {
     const pp = q("[data-pay]");
     if (pp.dataset.ready) return;
-    if (info.pay.mode === "mock") {
-      pp.innerHTML = '<button class="op-btn" type="button" style="width:100%">Pay (test mode)</button>';
+    if (info.pay.mode === "mock" || total() === 0) {
+      pp.innerHTML = `<button class="op-btn" type="button" style="width:100%">${total() === 0 ? "Confirm order" : "Pay (test mode)"}</button>`;
       pp.querySelector("button").onclick = async (e) => { e.currentTarget.disabled = true; try { await paid(await book()); } catch (err) { e.currentTarget.disabled = false; failed(err); } };
       pp.dataset.ready = 1; return;
     }
-    paypalLoaded ??= new Promise((ok, no) => {
-      const s = document.createElement("script");
-      s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(info.pay.clientId)}&currency=USD&intent=capture&components=buttons&enable-funding=card`;
-      s.onload = ok; s.onerror = no; document.head.append(s);
-    });
-    try { await paypalLoaded; } catch { return say("The payment box didn't load. Try again, or email studio@perplextheworld.com.", true); }
+    if (!window.paypal) pp.innerHTML = '<p class="op-pay-wait"><i></i>Loading secure payment…</p>';
+    try { await loadPayPal(); } catch { return say("The payment box didn't load. Try again, or email studio@perplextheworld.com.", true); }
     paypal.Buttons({
       style: { layout: "vertical", color: "black", shape: "pill", label: "pay" },
       createOrder: () => book().catch((err) => { failed(err); throw err; }),
       onApprove: (data) => paid(data.orderID).catch((err) => say(err.message + " You weren't charged twice; email studio@perplextheworld.com and we'll sort it.", true)),
       onError: () => say("The payment didn't go through. Nothing was charged; try again.", true),
-    }).render(pp);
+    }).render(pp).then(() => pp.querySelector(".op-pay-wait")?.remove());
     pp.dataset.ready = 1;
+  }
+  // PayPal's code is large: fetch it in the background as soon as the panel knows payments are on,
+  // so the buttons are ready by the time someone reaches the last step
+  function loadPayPal() {
+    if (!info?.pay || info.pay.mode === "mock" || total() === 0) return Promise.resolve();
+    paypalLoaded ??= new Promise((ok, no) => {
+      for (const h of ["https://www.paypal.com", "https://www.paypalobjects.com"]) document.head.append(Object.assign(document.createElement("link"), { rel: "preconnect", href: h, crossOrigin: "" }));
+      const s = document.createElement("script");
+      s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(info.pay.clientId)}&currency=USD&intent=capture&components=buttons&enable-funding=card`;
+      s.async = true; s.onload = ok; s.onerror = () => { paypalLoaded = null; no(); }; document.head.append(s);
+    });
+    return paypalLoaded;
   }
 
   async function sendRequest() {
@@ -316,6 +325,7 @@
     q(".op-form").hidden = false;
     for (const k of ["name", "email", "brand", "link", "notes"]) if (form.elements[k] && d.offer[k]) form.elements[k].value = d.offer[k];
     show(0);
+    loadPayPal().catch(() => {});
   }
 
   // pack: the package a button was for, or nothing for a general "Start an order"
@@ -328,6 +338,7 @@
     show(0);
     const d = await load();
     if (!st.ask && !st.canPay) st.ask = true;          // no payments or no dates: a request instead
+    if (!st.ask) loadPayPal().catch(() => {});
     render();
     show(!st.ask && PACK_INFO[pack] ? 1 : 0);           // a button for one package: that question is answered
   }

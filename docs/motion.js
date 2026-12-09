@@ -11,9 +11,17 @@
     ["#how .steps li", "m-track"],                   // booking page: the same five steps
     [".think > div, .deal .cols > div, .who > *", "m-rise"],
   ];
+  // grids of work and contact-sheet tiles reveal as a group when their container comes into view, so a row never
+  // arrives piece by piece; everything else reveals on its own
+  const GROUPED = new Set(["m-print", "m-tile"]);
+  const members = new Map(); // container -> its tagged children
   const seen = new IntersectionObserver((list) => {
-    for (const e of list) if (e.isIntersecting) { e.target.classList.add("seen"); seen.unobserve(e.target); }
-  }, { rootMargin: "0px 0px -12% 0px", threshold: 0.05 });
+    for (const e of list) {
+      if (!e.isIntersecting) continue;
+      for (const el of members.get(e.target) ?? [e.target]) el.classList.add("seen");
+      seen.unobserve(e.target);
+    }
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.01 });
   const tagged = [];
   for (const [sel, cls] of GROUPS) {
     const els = [...document.querySelectorAll(sel)];
@@ -23,8 +31,9 @@
       const k = el.parentElement, n = byParent.get(k) ?? 0;
       byParent.set(k, n + 1);
       el.classList.add(cls);
-      el.style.setProperty("--i", Math.min(n, 12));
-      tagged.push(el);
+      el.style.setProperty("--i", Math.min(n, cls === "m-tile" ? 24 : 6));
+      if (GROUPED.has(cls)) { if (!members.has(k)) { members.set(k, []); tagged.push(k); } members.get(k).push(el); }
+      else tagged.push(el);
     }
   }
   // on the booking page the step rule is a 2px black line

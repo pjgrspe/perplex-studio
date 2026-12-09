@@ -20,12 +20,24 @@
     close();
     lastFocus = document.activeElement;
     const list = o.ideas.list, picked = o.pick?.kind === "pick" ? o.pick.id : null, done = !!picked;
+    // the same board shows ideas (pick the one to make) or looks (pick the brand direction)
+    const L = o.kind === "looks"
+      ? { many: "looks", one: "look", Name: "Look", forWho: `Looks for ${o.brand}`, fields: [["Type", "length"], ["Colour", "look"], ["The mark", "line"]], strip: "The look up close", go: "Pick this look",
+          sure: (t) => ({ title: `Go with “${t}”?`, body: "Everything from here is built in this look: your new brand, then the ideas and the work. Small changes are still fine later.", go: "Yes, this look" }),
+          mix: { title: "Mix two looks?", eg: "e.g. the type of Look 01 with the colours of Look 02" },
+          after: (t) => `You picked "${t}". Your ideas come next, in Messages.`, wait: "",
+          none: { link: "None of these feel right? Tell us what's missing.", title: "None of these feel right?", body: "Tell us what's missing or what you'd like instead, and we'll make new ones.", field: "What's missing? (optional)", go: "Send to the studio", danger: false } }
+      : { many: "ideas", one: "idea", Name: "Idea", forWho: `Ideas for ${o.brand}`, fields: [["Length", "length"], ["The look", "look"], ["A line from it", "line"]], strip: "How it plays", go: "Make this one",
+          sure: (t) => ({ title: `Make “${t}”?`, body: "We start making it straight away, and the clock runs again. Picking means this idea is the one, so the money-back for ideas ends here. The on-time promise stays: if we miss the date, you still get all your money back and keep the work.", go: "Yes, make it" }),
+          mix: { title: "Mix two ideas?", eg: "e.g. the opening of Idea 01 with the ending of Idea 02" },
+          after: (t) => `You picked "${t}". Your draft comes next, in Messages.`, wait: "Your draft date is on hold until you pick. ",
+          none: { link: "None of these right? Tell us, and you get all your money back.", title: "None of these right?", body: "That's what the promise is for: you get all your money back. If you'd like, tell us what was missing. It helps us.", field: "What was missing? (optional)", go: "Ask for my refund", danger: true } };
     root = el("div", "ib");
-    root.setAttribute("role", "dialog"); root.setAttribute("aria-modal", "true"); root.setAttribute("aria-label", `Ideas for ${o.brand}`);
+    root.setAttribute("role", "dialog"); root.setAttribute("aria-modal", "true"); root.setAttribute("aria-label", L.forWho);
 
     const head = el("div", "ib-head");
     const ttl = el("div", "ib-ttl");
-    ttl.append(el("small", "", o.preview ? "Preview: what the client sees" : `Ideas for ${o.brand}`), el("b", "", done ? "Your pick" : list.length > 1 ? `${list.length} ideas. Pick one.` : "Your idea"));
+    ttl.append(el("small", "", o.preview ? "Preview: what the client sees" : L.forWho), el("b", "", done ? "Your pick" : list.length > 1 ? `${list.length} ${L.many}. Pick one.` : `Your ${L.one}`));
     const count = el("span", "ib-count", `1 / ${list.length}`);
     const x = el("button", "ib-x", "Close"); x.type = "button"; x.onclick = close;
     head.append(ttl, count, x);
@@ -36,19 +48,14 @@
     const foot = el("div", "ib-foot");
     const nav = el("div", "ib-nav");
     const prev = el("button", "ib-arrow", "←"), next = el("button", "ib-arrow", "→");
-    prev.type = next.type = "button"; prev.setAttribute("aria-label", "Previous idea"); next.setAttribute("aria-label", "Next idea");
+    prev.type = next.type = "button"; prev.setAttribute("aria-label", `Previous ${L.one}`); next.setAttribute("aria-label", `Next ${L.one}`);
     nav.append(prev, next);
     const fine = el("p", "ib-fine");
-    if (done) fine.textContent = `You picked "${o.pick.title}". Your draft comes next, in Messages.`;
+    if (done) fine.textContent = L.after(o.pick.title);
     else {
-      fine.append("Your draft date is on hold until you pick. ");
-      const none = el("button", "ib-link", "None of these right? Tell us, and you get all your money back."); none.type = "button";
-      none.onclick = () => sheet({
-        title: "None of these right?",
-        body: "That's what the promise is for: you get all your money back. If you'd like, tell us what was missing. It helps us.",
-        field: "What was missing? (optional)", go: "Ask for my refund", danger: true,
-        send: (note) => o.onNone?.(note),
-      });
+      if (L.wait) fine.append(L.wait);
+      const none = el("button", "ib-link", L.none.link); none.type = "button";
+      none.onclick = () => sheet({ ...L.none, send: (note) => o.onNone?.(note) });
       fine.append(none);
     }
     foot.append(fine, list.length > 1 ? nav : el("span"));
@@ -56,35 +63,30 @@
 
     function card(idea, i) {
       const c = el("article", "ib-card" + (picked && picked !== idea.id ? " dim" : "") + (picked === idea.id ? " chosen" : ""));
-      c.setAttribute("aria-label", `Idea ${i + 1}: ${idea.title}`);
+      c.setAttribute("aria-label", `${L.Name} ${i + 1}: ${idea.title}`);
       const fig = el("div", "ib-key");
       if (idea.key) { const im = el("img"); im.src = o.fileUrl(idea.key.key); im.alt = `Key frame for ${idea.title}`; im.loading = i ? "lazy" : "eager"; fig.append(im); }
       if (picked === idea.id) fig.append(el("span", "ib-badge", "Your pick"));
       const txt = el("div", "ib-txt");
-      txt.append(el("span", "ib-n", `Idea ${String(i + 1).padStart(2, "0")}`), el("h2", "", idea.title));
+      txt.append(el("span", "ib-n", `${L.Name} ${String(i + 1).padStart(2, "0")}`), el("h2", "", idea.title));
       if (idea.pitch) txt.append(el("p", "ib-pitch", idea.pitch));
       const dl = el("dl");
-      for (const [k, v] of [["Length", idea.length], ["The look", idea.look], ["A line from it", idea.line ? `“${idea.line}”` : ""]]) if (v) dl.append(el("dt", "", k), el("dd", "", v));
+      for (const [k, f] of L.fields) { const v = f === "line" && idea.line && o.kind !== "looks" ? `“${idea.line}”` : idea[f]; if (v) dl.append(el("dt", "", k), el("dd", "", v)); }
       if (dl.children.length) txt.append(dl);
       if (idea.music) txt.append(player(o.fileUrl(idea.music.key)));
       if (!done) {
         const acts = el("div", "ib-acts");
-        const make = el("button", "ib-btn", "Make this one"); make.type = "button";
-        make.onclick = () => sheet({
-          title: `Make “${idea.title}”?`,
-          body: "We start making it straight away, and the clock runs again. Picking means this idea is the one, so the money-back for ideas ends here. The on-time promise stays: if we miss the date, you still get all your money back and keep the work.",
-          field: "Anything to add for us? (optional)", go: "Yes, make it",
-          send: (note) => o.onPick?.(idea, note),
-        });
+        const make = el("button", "ib-btn", L.go); make.type = "button";
+        make.onclick = () => sheet({ ...L.sure(idea.title), field: "Anything to add for us? (optional)", send: (note) => o.onPick?.(idea, note) });
         const ask = el("button", "ib-btn ghost", "Ask about it"); ask.type = "button";
         ask.onclick = () => { close(); o.onAsk?.(idea); };
         acts.append(make, ask);
         if (list.length > 1) {
           const mix = el("button", "ib-btn ghost", "Mix them"); mix.type = "button";
           mix.onclick = () => sheet({
-            title: "Mix two ideas?",
+            title: L.mix.title,
             body: "Tell us which parts you like from each. We'll reply in Messages before we start.",
-            field: "e.g. the opening of Idea 01 with the ending of Idea 02", required: true, go: "Send to the studio",
+            field: L.mix.eg, required: true, go: "Send to the studio",
             send: (note) => o.onMix?.(note),
           });
           acts.append(mix);
@@ -94,13 +96,13 @@
       const top = el("div", "ib-top"); top.append(fig, txt); c.append(top);
       if (idea.frames?.length) {
         const strip = el("ol", "ib-frames");
-        strip.setAttribute("aria-label", "How it plays, frame by frame");
+        strip.setAttribute("aria-label", L.strip);
         idea.frames.forEach((f, n) => {
           const li = el("li"); const im = el("img"); im.src = o.fileUrl(f.key); im.alt = f.cap || `Frame ${n + 1}`; im.loading = "lazy";
           li.append(im, el("span", "", f.cap || ""));
           strip.append(li);
         });
-        const wrap = el("div", "ib-strip"); wrap.append(el("h3", "", "How it plays"), strip); c.append(wrap);
+        const wrap = el("div", "ib-strip"); wrap.append(el("h3", "", L.strip), strip); c.append(wrap);
       }
       return c;
     }

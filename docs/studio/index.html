@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0b0b0b">
 <link rel="icon" href="../icon.png">
 <link rel="stylesheet" href="../board.css?v=a748ad62">
-<script src="../board.js?v=286b848f" defer></script>
+<script src="../board.js?v=f97a073d" defer></script>
 <style>
 @font-face { font-family: Archivo; src: url(../archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 :root { --black: #0b0b0b; --paper: #f5f4ef; --grey: #66645d; --line: #d9d6cc; --soft: #ecebe4; --lime: #d4ff3a; --red: #b3261e; }
@@ -180,6 +180,13 @@ details.card[open] summary::after { content: "–"; }
 .ideaform .cur { display: flex; gap: 4px; flex-wrap: wrap; }
 .ideaform .cur img { width: 48px; height: 36px; object-fit: cover; border-radius: 4px; }
 .row2 { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* the client's answers and the brief */
+dl.answers { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+dl.answers dt { margin-top: 8px; font-size: 12px; }
+dl.answers dd { font-weight: 600; }
+.brief-out { font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--paper); min-height: 200px; }
+.card code { font-size: 12.5px; background: var(--paper); padding: 2px 6px; border-radius: 6px; overflow-wrap: anywhere; }
 
 /* requests and order links */
 .top nav button i { font-style: normal; display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: var(--lime); color: var(--black); font-size: 11px; font-weight: 800; }
@@ -391,8 +398,10 @@ function renderJob(j, keepScroll) {
     const row = el("div", `msg${me ? " me" : ""}${bot ? " bot" : ""}${sys ? " sys" : ""}${isFirst ? " first" : ""}${tail ? " tail" : ""}`);
     const b = el("div", `bubble${e.files.length ? " media" : ""}`);
     if (e.kind === "ideas") b.append(el("span", "kind", "Ideas sent"));
+    if (e.kind === "looks") b.append(el("span", "kind", "Looks sent"));
     if (bot && isFirst) b.append(el("span", "kind", "Assistant, while you were away"));
     if (e.kind === "pick") b.append(el("span", "kind", "Their pick"));
+    if (e.kind === "brief") b.append(el("span", "kind", "Their answers to the first questions"));
     let files = null;
     if (e.files.length) { files = el("div", "files"); for (const f of e.files) files.append(fileEl(f)); b.append(files); }
     if (e.text) b.append(el("div", "text", sys ? `${e.text} · ${clock(e.at)}` : e.text));
@@ -499,6 +508,30 @@ function renderSide(j, side) {
   for (const [k, v] of [["Order", j.orderNo ?? "-"], ["Package", j.packName], ["Paid", `${money(j.price)}${j.founding ? " (founding)" : ""}`], ["Starts", day(Date.parse(j.slot + "T12:00:00+08:00"))], ["Due", due], ["Changes", j.rounds ? "Round used" : "One round left"], ["They have", { all: "Photos and a logo", some: "Some of it", idea: "Just the idea" }[j.have] ?? "-"]]) dl.append(el("dt", "", k), el("dd", "", v));
   o.append(dl); side.append(o);
 
+  // what the client told us at the start
+  const ans = Object.values(j.interview?.answers ?? {}).filter((x) => x.a || x.note);
+  const iv = el("details", "card"); iv.open = !!ans.length && ["photos", "ideas"].includes(j.stage);
+  iv.append(el("summary", "", j.interview?.done ? "Their answers" : "Their answers (not finished yet)"));
+  if (ans.length) { const dl = el("dl", "answers"); for (const x of ans) dl.append(el("dt", "", x.q), el("dd", "", [x.a, x.note].filter(Boolean).join(". "))); iv.append(dl); }
+  else iv.append(el("p", "status", "They haven't answered the first questions yet. They're asked on their order page before they send files."));
+  side.append(iv);
+
+  // the brief for Claude: the whole order read for intent, ready to paste into Claude Code in their client folder
+  const cb = el("div", "card"); cb.append(el("h2", "", "Brief for Claude"));
+  cb.append(el("p", "status", j.claudeBrief ? `Written ${day(j.claudeBrief.at)}, ${clock(j.claudeBrief.at)}. Write it again after new messages or files.` : "Claude reads the order, their answers, the whole chat and their photos, and writes the working brief: what they want (in their words), the brand, each file, decisions, feedback to act on, open questions and the next step."));
+  const out = el("textarea", "brief-out"); out.readOnly = true; out.rows = 10; out.value = j.claudeBrief?.text ?? ""; out.hidden = !j.claudeBrief;
+  const row = el("div", "row2");
+  const gen = el("button", "btn small", j.claudeBrief ? "Write it again" : "Write the brief"); gen.type = "button";
+  gen.onclick = async () => { gen.disabled = true; gen.textContent = "Reading the order…"; try { renderJob(await post("brief"), true); } catch (e) { alert(e.message); gen.disabled = false; gen.textContent = "Write the brief"; } };
+  row.append(gen);
+  if (j.claudeBrief) { const cp = el("button", "btn small ghost", "Copy"); cp.type = "button"; cp.onclick = () => navigator.clipboard.writeText(j.claudeBrief.text).then(() => { cp.textContent = "Copied"; setTimeout(() => (cp.textContent = "Copy"), 1500); }); row.append(cp); }
+  cb.append(out, row);
+  const pull = el("p", "status"); pull.append("Files and the brief into the job folder: ", el("code", "", `node tools/pull-order.mjs ${j.orderNo ?? j.id}`));
+  cb.append(pull);
+  side.append(cb);
+
+  // looks (optional, before the ideas) and ideas
+  if ((open && ["photos", "ideas"].includes(j.stage)) || j.lookDrafts?.list.length) side.append(looksCard(j));
   // ideas
   if (open || j.drafts?.list.length) side.append(ideasCard(j));
 
@@ -629,6 +662,88 @@ function ideasCard(j) {
   return card;
 }
 
+function looksCard(j) {
+  // the brand directions the client picks from: the same card as the ideas, on the same board
+  const ideas = j.lookDrafts ?? { list: [], sent: null };
+  const sent = !!ideas.sent;
+  const card = el("div", "card"); card.id = "looks";
+  card.append(el("h2", "", sent ? `Looks · sent ${day(ideas.sent)}` : "Looks"));
+  const list = el("div", "ideas-list");
+  for (const i of ideas.list) {
+    const mine = j.lookPick?.kind === "pick" && j.lookPick.id === i.id;
+    const r = el("div", "idea" + (mine ? " picked" : ""));
+    if (i.key) { const im = el("img"); im.src = fileUrl(i.key.key); im.alt = ""; r.append(im); } else r.append(el("span", "ph", "No key frame"));
+    r.append(el("b", "", (mine ? "Picked: " : "") + i.title), el("small", "", [i.frames?.length ? `${i.frames.length} sheets` : "no sheets", i.length, i.look].filter(Boolean).join(" · ")));
+    const acts = el("span", "acts");
+    if (!sent) {
+      const ed = el("button", "", "Edit"); ed.type = "button"; ed.onclick = () => form(i);
+      const del = el("button", "", "Delete"); del.type = "button"; del.onclick = async () => { if (!confirm(`Delete “${i.title}”?`)) return; renderJob(await post("look/delete", { id: i.id }), true); };
+      acts.append(ed, del);
+    }
+    r.append(acts); list.append(r);
+  }
+  if (!ideas.list.length) list.append(el("p", "status", "No looks yet. Optional: send three or four new looks for the client to pick from before the ideas."));
+  card.append(list);
+  const slot = el("div"); card.append(slot);
+
+  const row = el("div", "row2");
+  if (!sent && ideas.list.length < 5) { const addB = el("button", "btn small ghost", "+ Add a look"); addB.type = "button";  addB.onclick = () => form(null); row.append(addB); }
+  if (ideas.list.length) {
+    const pv = el("button", "btn small ghost", "Preview as client"); pv.type = "button";
+    pv.onclick = () => IdeaBoard.open({ kind: "looks", brand: j.brand, ideas: { list: ideas.list }, pick: j.lookPick, preview: true, fileUrl: (k) => fileUrl(k) });
+    row.append(pv);
+  }
+  if (!sent && ideas.list.length && j.status === "paid") {
+    const go = el("button", "btn small lime", `Send ${ideas.list.length > 1 ? `${ideas.list.length} looks` : "the look"} to ${j.name.split(" ")[0]}`); go.type = "button";
+    go.onclick = async () => {
+      if (ideas.list.some((i) => !i.key)) return alert("Every look needs a key frame first.");
+      if (!confirm(`Send the looks to ${j.name}? They get them in the chat and an email. The clock keeps running.`)) return;
+      go.disabled = true; try { renderJob(await post("looks/send")); loadJobs(); } catch (e) { alert(e.message); go.disabled = false; }
+    };
+    row.append(go);
+  }
+  if (sent && j.lookPick?.kind !== "pick") {
+    const back = el("button", "btn small ghost", "Take them back to edit"); back.type = "button";
+    back.onclick = async () => { if (!confirm("Take the looks back? The client won't see them until you send again.")) return; try { renderJob(await post("looks/recall")); loadJobs(); } catch (e) { alert(e.message); } };
+    row.append(back);
+  }
+  if (row.children.length) card.append(row);
+
+  function form(idea) {
+    slot.innerHTML = "";
+    const f = el("form", "ideaform");
+    const field = (label, name, val, hint, tag = "input", into = f) => { const l = el("label"); l.append(label); if (hint) l.append(el("small", "", hint)); const i = el(tag); i.name = name; i.value = val ?? ""; if (tag === "textarea") i.rows = name === "caps" ? 4 : 2; l.append(i); into.append(l); return i; };
+    const title = field("Name", "title", idea?.title); title.required = true; title.maxLength = 80; title.placeholder = "Datasheet";
+    field("The feel", "pitch", idea?.pitch, "One or two lines: how it feels and why it fits them.", "textarea").maxLength = 300;
+    const two = el("div", "two"); f.append(two);
+    field("Type", "length", idea?.length, "", "input", two).placeholder = "Michroma with Instrument Sans";
+    field("Colour", "look", idea?.look, "", "input", two).placeholder = "Terminal green on enclosure off-white";
+    field("The mark", "line", idea?.line, "What the mark is, in a line.").maxLength = 200;
+    const fileField = (label, name, hint, multi, accept, current) => {
+      const l = el("label"); l.append(label, el("small", "", hint));
+      if (current?.length) { const c = el("span", "cur"); current.forEach((x) => { const im = el("img"); im.src = fileUrl(x.key); im.alt = ""; c.append(im); }); l.append(c); }
+      const i = el("input"); i.type = "file"; i.name = name; i.multiple = multi; i.accept = accept; l.append(i); f.append(l); return i;
+    };
+    fileField("Key frame", "key", idea?.key ? "Choose a new one to replace it." : "The opening frame, on their own product.", false, "image/*", idea?.key ? [idea.key] : []);
+    fileField("Frames", "frames", idea?.frames?.length ? "Choosing new frames replaces all of them." : "The mark, the type, the colours: a sheet each.", true, "image/*", idea?.frames);
+    field("Sheet captions", "caps", (idea?.frames ?? []).map((x) => x.cap).join("\n"), "One line per frame, in order.", "textarea");
+    const st = el("p", "status");
+    const row = el("div", "row2");
+    const save = el("button", "btn small", idea ? "Save look" : "Add look"); save.type = "submit";
+    const cancel = el("button", "btn small ghost", "Cancel"); cancel.type = "button"; cancel.onclick = () => (slot.innerHTML = "");
+    row.append(save, cancel); f.append(st, row);
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(f); if (idea) fd.append("lookId", idea.id);
+      for (const [k, v] of [...fd]) if (v instanceof File && !v.size) fd.delete(k);
+      save.disabled = true; st.textContent = "Saving…";
+      try { renderJob(await post("look", fd), true); } catch (err) { st.textContent = err.message; save.disabled = false; }
+    };
+    slot.append(f); title.focus();
+  }
+  return card;
+}
+
 // ---------- requests and order links ----------
 let reqData = null;
 async function loadRequests() {
@@ -706,11 +821,11 @@ async function showRequests(prefill) {
     const oc = el("option", "", "Custom job (your price and days)"); oc.value = "custom"; sel.append(oc);
     sel.value = r.pack && /custom|bigger/i.test(r.pack) ? "custom" : Object.keys(d.packs).find((k) => d.packs[k].name === r.pack || d.packs[k].name === r.title) || (r.title && !Object.values(d.packs).some((p) => p.name === r.title) ? "custom" : "kit");
     pl.append(sel); f.append(pl);
-    const priceL = el("label"); priceL.append("Price for this client (US$)", el("small", "", "Leave it to charge the normal price."));
-    const priceI = el("input"); priceI.name = "price"; priceI.type = "number"; priceI.min = 10; priceI.step = "1"; priceL.append(priceI); f.append(priceL);
+    const priceL = el("label"); priceL.append("Price for this client (US$)", el("small", "", "Leave it empty for the normal price. 0 makes it free: no payment step."));
+    const priceI = el("input"); priceI.name = "price"; priceI.type = "number"; priceI.min = 0; priceI.step = "1"; priceL.append(priceI); f.append(priceL);
     const cust = el("div", "three"); f.append(cust);
     const cName = field("Job name", "customName", r.title && sel.value === "custom" ? r.title : "", { placeholder: "Ferro launch film + 6 posts" }, "input", cust);
-    const cPrice = field("Price (US$)", "customPrice", r.price && sel.value === "custom" ? r.price / 100 : "", { type: "number", min: 10, step: "1" }, "input", cust);
+    const cPrice = field("Price (US$, 0 = free)", "customPrice", r.price && sel.value === "custom" ? r.price / 100 : "", { type: "number", min: 0, step: "1" }, "input", cust);
     const cDays = field("Days", "customDays", r.days ?? "", { type: "number", min: 1, max: 90 }, "input", cust);
     const syncPack = () => { const c = sel.value === "custom"; cust.hidden = !c; priceL.hidden = c; priceI.placeholder = c ? "" : String(d.packs[sel.value].price / 100); };
     sel.onchange = syncPack; syncPack();
@@ -762,9 +877,9 @@ async function showDates() {
   const ac = el("div", "card"); ac.style.marginTop = "16px";
   ac.append(el("h2", "", "Assistant"), el("p", "status", `When it answers clients in the order chat. Studio hours are 9 am to 9 pm Philippine time; it's ${s.away ? "outside" : "inside"} them now.`));
   const modes = el("div", "stages");
-  for (const [k, label] of [["away", "Outside studio hours"], ["always", "Always"], ["off", "Never"]]) {
-    const b = el("button", "btn small ghost", label); b.type = "button"; b.setAttribute("aria-pressed", (s.assistant ?? "away") === k);
-    b.onclick = async () => { const r = await api("settings", { method: "POST", body: JSON.stringify({ assistant: k }) }); s.assistant = r.assistant; modes.querySelectorAll("button").forEach((x, i) => x.setAttribute("aria-pressed", ["away", "always", "off"][i] === r.assistant)); };
+  for (const [k, label] of [["always", "Always"], ["away", "Only outside studio hours"], ["off", "Never"]]) {
+    const b = el("button", "btn small ghost", label); b.type = "button"; b.setAttribute("aria-pressed", (s.assistant ?? "always") === k);
+    b.onclick = async () => { const r = await api("settings", { method: "POST", body: JSON.stringify({ assistant: k }) }); s.assistant = r.assistant; modes.querySelectorAll("button").forEach((x, i) => x.setAttribute("aria-pressed", ["always", "away", "off"][i] === r.assistant)); };
     modes.append(b);
   }
   ac.append(modes); page.append(ac);
@@ -824,15 +939,32 @@ async function start() {
 }
 start();
 // new messages and picks show up without a reload
-setInterval(async () => {
-  if (document.hidden || $("app").hidden) return;
-  const before = jobs.find((j) => j.id === current)?.updated;
-  await loadJobs().catch(() => {});
-  loadRequests().catch(() => {});
-  const after = jobs.find((j) => j.id === current)?.updated;
-  const busy = document.querySelector(".compose textarea")?.value || attach.length || document.querySelector(".ideaform") || document.querySelector(".ib");
-  if (current && view === "orders" && after !== before && !busy) openJob(current, true);
-}, 20000);
+// New messages and picks show up on their own. A one-read "anything new?" check runs every 5 seconds while you're using
+// the page (every 30 after two quiet minutes, and at once when you come back to the tab); orders reload only when it changes.
+let lastActive = Date.now(), pollTimer = null, pulseV = "", reqAt = 0;
+for (const ev of ["pointerdown", "keydown", "scroll", "focus"]) addEventListener(ev, () => { lastActive = Date.now(); }, { passive: true, capture: true });
+async function poll() {
+  clearTimeout(pollTimer);
+  if (!document.hidden && !$("app").hidden) {
+    try {
+      const { v } = await api("pulse");
+      if (v !== pulseV) {
+        const first = !pulseV; pulseV = v;
+        if (!first) {
+          const before = jobs.find((j) => j.id === current)?.updated;
+          await loadJobs();
+          const after = jobs.find((j) => j.id === current)?.updated;
+          const busy = document.querySelector(".compose textarea")?.value || attach.length || document.querySelector(".ideaform") || document.querySelector(".ib");
+          if (current && view === "orders" && after !== before && !busy) openJob(current, true);
+        }
+      }
+      if (Date.now() - reqAt > 60000) { reqAt = Date.now(); loadRequests().catch(() => {}); }
+    } catch {}
+  }
+  pollTimer = setTimeout(poll, Date.now() - lastActive < 120000 ? 5000 : 30000);
+}
+pollTimer = setTimeout(poll, 5000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { lastActive = Date.now(); poll(); } });
 </script>
 </body>
 </html>

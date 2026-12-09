@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0b0b0b">
 <link rel="icon" href="../icon.png">
 <link rel="stylesheet" href="../board.css?v=a748ad62">
-<script src="../board.js?v=286b848f" defer></script>
+<script src="../board.js?v=f97a073d" defer></script>
 <link rel="preload" href="../archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face { font-family: Archivo; src: url(../archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
@@ -146,6 +146,25 @@ dt { color: var(--grey); }
 .dots i:nth-child(2) { animation-delay: 0.15s; } .dots i:nth-child(3) { animation-delay: 0.3s; }
 @keyframes dot { 0%, 80%, 100% { transform: translateY(0); opacity: 0.4; } 40% { transform: translateY(-4px); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .dots i { animation: none; opacity: 0.7; } }
+/* the first questions, in the chat */
+.msg.asking .bubble { box-shadow: 0 0 0 1.5px var(--black); }
+.qhint { font-size: 14px; color: var(--grey); }
+.qr { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px 0; border-top: 1px solid var(--line); background: #fff; }
+.qr + .tray, .qr + .tray + .chat-bar { border-top: 0; }
+.qr-opt { border: 1.5px solid var(--black); background: #fff; border-radius: 99px; padding: 8px 14px; font-size: 14px; font-weight: 650; text-align: left; animation: msg-in 0.25s both; }
+.qr-opt:hover { background: #f1efe8; }
+.qr-opt.on { background: var(--black); color: var(--paper); }
+.qr-opt.start { border-style: dashed; }
+.qr-opt.guess:not(.on) { background: #f4ffd1; }
+.qr-opt.guess:not(.on)::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 1px var(--black); vertical-align: 1px; }
+.qhint.sugg::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 1px var(--black); vertical-align: 1px; }
+.qr-send { border: 0; background: var(--lime); color: var(--black); border-radius: 99px; padding: 8px 16px; font-size: 14px; font-weight: 800; box-shadow: 0 0 0 1.5px var(--black); }
+.qr-skip { border: 0; background: none; color: var(--grey); padding: 8px 6px; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.qr button:disabled { opacity: 0.5; }
+.bubble-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.bubble-acts .btn { min-height: 40px; padding: 0 16px; font-size: 15px; }
+.bubble-acts .btn.ghost { box-shadow: inset 0 0 0 1.5px var(--black); }
+.linkish { background: none; border: 0; padding: 4px 0; color: var(--grey); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; font-size: 14px; cursor: pointer; justify-self: start; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (prefers-reduced-motion: reduce) { .msg { animation: none; } }
 .chat-log { scrollbar-width: thin; scrollbar-color: #d9d6cc transparent; }
@@ -202,6 +221,7 @@ footer { padding: 30px var(--pad) 50px; color: var(--grey); font-size: 15px; }
       <div class="chat-log" id="events" role="log" aria-live="polite"></div>
       <div class="chat-drop" aria-hidden="true"><b>Drop to add</b></div>
       <p class="chat-status" id="msg-status" role="status"></p>
+      <div class="qr" id="qr" hidden></div>
       <div class="tray" id="tray" hidden></div>
       <form class="chat-bar" id="compose">
         <button type="button" class="chat-ic" id="attach" aria-label="Add files" title="Add files"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5l-8.1 8.1a5 5 0 01-7.1-7.1l8.5-8.5a3.3 3.3 0 014.7 4.7l-8.5 8.5a1.7 1.7 0 01-2.4-2.4l7.8-7.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -275,7 +295,13 @@ function render(j) {
 
   const now = $("now"); now.innerHTML = "";
   const head = (t, p) => { now.append(el("h2", "", t)); if (p) now.append(el("p", "", p)); };
-  if (j.stage === "photos") {
+  if (j.stage === "photos" && !j.interview?.done) {
+    const n = Object.keys(j.interview?.answers ?? {}).length;
+    head(n ? `${IV.length - n} questions to go` : "A few questions first", "They're in the chat: tap an answer, or type your own. About two minutes, and you can skip any.");
+    const go = el("button", "btn", n ? "Continue in the chat" : "Start in the chat"); go.type = "button";
+    go.onclick = () => { $("chat").scrollIntoView({ behavior: "smooth", block: "center" }); $("events").scrollTop = $("events").scrollHeight; };
+    now.append(go);
+  } else if (j.stage === "photos") {
     const idea = j.have === "idea";
     head(idea ? "Anything to add?" : "Send what you have", idea
       ? "Nothing is needed: we work from your brief, and your order includes a launch look. If you have a sketch, a mood picture or a link you like, drop it here. Then press Ready."
@@ -292,6 +318,13 @@ function render(j) {
     const ready = el("button", "btn", sent ? "That's everything. Ready" : "Ready, start with what you have"); ready.type = "button";
     ready.onclick = async () => { ready.disabled = true; try { render(await api("job/ready", { method: "POST" })); } catch (e) { alert(e.message); ready.disabled = false; } };
     now.append(drop, bar, ready, el("p", "status", "Press Ready when you're done, and the clock starts. You can still send things later in Messages."));
+  } else if (j.looks && !j.lookPick && ["photos", "ideas"].includes(j.stage)) {
+    const n = j.looks.list.length;
+    head(n > 1 ? `Your ${n} looks are here` : "Your look is here", "New looks for your brand, each on your own product. Pick the one you like; your ideas come after that.");
+    const strip = el("div", "idea-peek");
+    for (const i of j.looks.list) { if (!i.key) continue; const im = el("img"); im.src = fileUrl(i.key.key); im.alt = ""; strip.append(im); }
+    const see = el("button", "btn", n > 1 ? "See the looks" : "See the look"); see.type = "button"; see.onclick = () => openBoard("looks");
+    now.append(strip, see);
   } else if (j.stage === "ideas") head("We're writing your ideas", "Two or three of them, each with the moment people will replay. We'll email you when they're here.");
   else if (j.stage === "pick" && j.ideas) {
     const n = j.ideas.list.length;
@@ -301,14 +334,14 @@ function render(j) {
     if (j.pick?.kind !== "none") {
       const strip = el("div", "idea-peek");
       for (const i of j.ideas.list) { if (!i.key) continue; const im = el("img"); im.src = fileUrl(i.key.key); im.alt = ""; strip.append(im); }
-      const see = el("button", "btn", n > 1 ? "See the ideas" : "See the idea"); see.type = "button"; see.onclick = openBoard;
+      const see = el("button", "btn", n > 1 ? "See the ideas" : "See the idea"); see.type = "button"; see.onclick = () => openBoard("ideas");
       now.append(strip, see);
     }
   }
   else if (j.stage === "pick") head("Pick an idea", "Read the ideas in Messages, then tell us which one to make. None of them right? Say so, and you get all your money back.");
   else if (j.stage === "making") {
     head("We're making it", j.pick?.kind === "pick" ? `You picked “${j.pick.title}”. We'll email you when the draft is here to review.` : "We'll email you when the draft is here to review.");
-    if (j.ideas) { const see = el("button", "btn ghost", "See the ideas again"); see.type = "button"; see.onclick = openBoard; now.append(see); }
+    if (j.ideas) { const see = el("button", "btn ghost", "See the ideas again"); see.type = "button"; see.onclick = () => openBoard("ideas"); now.append(see); }
   }
   else if (j.stage === "review") head("Review the draft", `Watch it, then write what you'd change, with times like "at 0:07, a bigger logo". ${j.rounds ? "This is your final look before delivery." : "You have one round of changes."} Happy with it? Say so and we'll send the final files.`);
   else if (j.stage === "changes") head("We're making your changes", "We'll email you when they're done.");
@@ -348,14 +381,25 @@ function render(j) {
     const b = el("div", `bubble${e.files.length ? " media" : ""}`);
     if (e.kind === "stage" && !mine) b.append(el("span", "tag", "Order update"));
     if (botFirst) b.append(el("span", "tag bot", "Studio assistant"));
-    if (e.kind === "ideas" && j.ideas) {
+    if ((e.kind === "ideas" && j.ideas) || (e.kind === "looks" && j.looks)) {
+      const set = e.kind === "looks" ? j.looks : j.ideas;
       b.classList.add("ideas");
       const peek = el("div", "idea-peek");
-      for (const i of j.ideas.list) { if (!i.key) continue; const im = el("img"); im.src = fileUrl(i.key.key); im.alt = i.title; peek.append(im); }
-      const go = el("button", "btn small", "See the ideas"); go.type = "button"; go.onclick = openBoard;
+      for (const i of set.list) { if (!i.key) continue; const im = el("img"); im.src = fileUrl(i.key.key); im.alt = i.title; peek.append(im); }
+      const go = el("button", "btn small", e.kind === "looks" ? "See the looks" : "See the ideas"); go.type = "button"; go.onclick = () => openBoard(e.kind);
       b.append(peek); queueMicrotask(() => b.append(go));
     }
     if (e.kind === "pick") b.append(el("span", "tag", "Your pick"));
+    if (e.kind === "send" && j.stage === "photos" && e === evs.findLast((x) => x.kind === "send")) {
+      queueMicrotask(() => {
+        const acts = el("div", "bubble-acts");
+        const add = el("button", "btn small", "Add files"); add.type = "button"; add.onclick = () => $("picker").click();
+        const sent = j.events.some((x) => x.who === "client" && x.kind === "file");
+        const ready = el("button", "btn small ghost", sent ? "That's everything. Ready" : "Ready, start with what I have"); ready.type = "button";
+        ready.onclick = async () => { ready.disabled = true; try { render(await api("job/ready", { method: "POST" })); $("events").scrollTop = $("events").scrollHeight; } catch (x) { alert(x.message); ready.disabled = false; } };
+        acts.append(add, ready); b.append(acts);
+      });
+    }
     let files = null;
     if (e.files.length) { files = el("div", "files"); for (const f of e.files) files.append(fileEl(f)); b.append(files); }
     if (e.text) b.append(el("div", "text", e.text));
@@ -365,16 +409,98 @@ function render(j) {
     group = files ? { files, time } : null;
     prev = e;
   });
+  drawAsk(list, j);
   if (atEnd || !list.dataset.ready) requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; });
   list.dataset.ready = 1;
   $("app").hidden = false;
 }
 
-function openBoard() {
-  if (!job?.ideas || !window.IdeaBoard) return;
-  const pick = (body) => api("job/pick", { method: "POST", body: JSON.stringify(body) }).then((d) => { render(d); $("events").scrollTop = $("events").scrollHeight; });
+// ---------- the first questions: what they want, before anything is made ----------
+// The same things the studio's own process asks first: the goal, a brand to match, the look, what it must say,
+// where it runs, the language, the music. One at a time, mostly taps, every one can be skipped.
+const IV = [
+  { id: "goal", q: "What should this order do for you?", hint: "Pick all that apply.", pick: "many", opts: ["Launch something new", "Sell more of something", "Get sign-ups or a waitlist", "Get our name out there"], note: "Anything more about the goal? (optional)" },
+  { id: "who", q: "Who is it for?", note: "In a line: who buys it, and what they care about", noteOnly: true, eg: "e.g. young professionals in Manila who cook at home", starts: ["Young professionals", "Students", "Parents", "Small business owners", "People who ", "Everyone 18 to 35"] },
+  { id: "brand", q: "Do you already have a brand look?", pick: "one", opts: ["Yes: match it (logo, colours, fonts)", "Some of it: a logo, no system yet", "Not yet: make one for us"], note: "A link to it, or anything we should know (optional)" },
+  { id: "feel", q: "How should it feel?", hint: "Pick up to three.", pick: "many", max: 3, opts: ["Bold and loud", "Warm and handmade", "Clean and premium", "Playful", "Calm and quiet", "Raw and real", "You decide"] },
+  { id: "say", q: "What must it say?", hint: "Pick all that apply.", pick: "many", opts: ["An offer or a price", "A call to action (pre-order, sign up, visit)", "No offer: just awareness"], note: "The exact words, if you have them (optional)" },
+  { id: "where", q: "Where will it run?", hint: "Pick all that apply.", pick: "many", opts: ["Instagram", "TikTok", "Facebook", "Our website", "Ads", "App Store or Google Play", "Shopee or Lazada", "Somewhere else"] },
+  { id: "lang", q: "What language should it speak?", pick: "many", opts: ["English", "Taglish", "Filipino", "Another language"], hint: "Pick all that apply. Lines in Filipino or Taglish come from you, and you read every one before it's final." },
+  { id: "music", q: "What about music?", hint: "Pick all that apply.", pick: "many", opts: ["Pick a few tracks for us to choose from", "We'll send our own track", "We'll add music on Instagram or TikTok", "Make an original"] },
+  { id: "date", q: "When does it go live?", note: "A date, or \"not decided yet\"", noteOnly: true, eg: "e.g. 15 January", starts: ["This month: ", "Next month: ", "In a few months"], sends: ["Not decided yet"] },
+  { id: "avoid", q: "Anything to avoid, or a brand you love?", note: "Colours, words, competitors, references (optional)", noteOnly: true, eg: "e.g. no stock photos; we love how Aesop looks", starts: ["Avoid: ", "We love how ", "Like this: "], sends: ["Nothing in particular"] },
+];
+// asked in the chat: the next unanswered question shows as a studio message, its answers as buttons above the box
+let ivPick = [];
+const ivNext = (j) => (j && j.stage === "photos" && !j.interview?.done ? IV.find((q) => !(j.interview?.answers ?? {})[q.id]) ?? null : null);
+let suggestAsked = false;
+function drawAsk(list, j) {
+  const Q = ivNext(j), qr = $("qr");
+  // the first time the questions show, ask for suggested answers made from their order and website
+  if (Q && !j.interview?.suggest && !suggestAsked) { suggestAsked = true; api("job/suggest", { method: "POST" }).then((d) => { if (ivNext(d)) render(d); }).catch(() => {}); }
+  const sug = j.interview?.suggest ?? {};
+  qr.innerHTML = ""; qr.hidden = !Q;
+  msg.placeholder = Q ? (Q.eg || (Q.opts ? "Or type your own answer" : "Type your answer")) : "Write a message";
+  if (!Q) return;
+  const n = IV.indexOf(Q) + 1;
+  const row = el("div", "msg first tail asking");
+  const b = el("div", "bubble");
+  b.append(el("span", "tag", `Question ${n} of ${IV.length}`), el("div", "text", Q.q));
+  if (Q.hint) b.append(el("div", "qhint", Q.hint));
+  if (!Q.opts) b.append(el("div", "qhint", "Type your answer in the box below."));
+  row.append(el("span", "av"), b, el("time", "", ""));
+  list.append(row);
+  // the answers, above the message box
+  const guess = [].concat(sug.picks?.[Q.id] ?? []);
+  if (guess.length || (Q.id === "who" && sug.who?.length) || (Q.id === "avoid" && sug.avoid?.length)) b.append(el("div", "qhint sugg", `Suggested from your ${sug.from ?? "order"}`));
+  if (Q.opts) for (const o of Q.opts) {
+    const on = ivPick.includes(o);
+    const c = el("button", "qr-opt" + (on ? " on" : "") + (guess.includes(o) ? " guess" : ""), o); c.type = "button"; c.setAttribute("aria-pressed", on);
+    if (guess.includes(o)) c.title = "Suggested from what you've told us";
+    c.onclick = () => {
+      if (Q.pick === "many") { ivPick = on ? ivPick.filter((x) => x !== o) : (!Q.max || ivPick.length < Q.max) ? [...ivPick, o] : ivPick; drawAsk(list.querySelector(".asking") ? (list.querySelector(".asking").remove(), list) : list, job); }
+      else answer(Q, { a: o });
+    };
+    qr.append(c);
+  }
+  // text questions: starters fill the box to finish in your own words; a few answer straight away
+  const own = (Q.id === "who" ? sug.who : Q.id === "avoid" ? sug.avoid : null) ?? [];
+  for (const t of own.length ? [] : Q.starts ?? []) { // a suggestion made for them replaces the general starters
+    const c = el("button", "qr-opt start", t.trim()); c.type = "button";
+    c.onclick = () => { msg.value = t; grow(); msg.focus(); msg.setSelectionRange(msg.value.length, msg.value.length); };
+    qr.append(c);
+  }
+  for (const t of own) { const c = el("button", "qr-opt guess", t); c.type = "button"; c.title = "Suggested from what you've told us"; c.onclick = () => answer(Q, { note: t }); qr.append(c); }
+  for (const t of Q.sends ?? []) { const c = el("button", "qr-opt", t); c.type = "button"; c.onclick = () => answer(Q, { note: t }); qr.append(c); }
+  if (!Q.opts && matchMedia("(pointer: fine)").matches && document.activeElement !== msg) requestAnimationFrame(() => msg.focus({ preventScroll: true }));
+  if (Q.pick === "many" && ivPick.length) { const done = el("button", "qr-send", `Send ${ivPick.length === 1 ? "this" : `these ${ivPick.length}`}`); done.type = "button"; done.onclick = () => answer(Q, { a: ivPick }); qr.append(done); }
+  if (Object.keys(j.interview?.answers ?? {}).length) {
+    const back = el("button", "qr-skip", "Back"); back.type = "button";
+    back.onclick = async () => { back.disabled = true; ivPick = []; const d = await api("job/interview", { method: "POST", body: JSON.stringify({ undo: true }) }); render(d); $("events").scrollTop = $("events").scrollHeight; };
+    qr.append(back);
+  }
+  const skip = el("button", "qr-skip", "Skip"); skip.type = "button"; skip.onclick = () => answer(Q, {}); qr.append(skip);
+  const all = el("button", "qr-skip", "Skip the rest"); all.type = "button";
+  all.onclick = async () => { const d = await api("job/interview", { method: "POST", body: JSON.stringify({ done: true }) }); render(d); $("events").scrollTop = $("events").scrollHeight; };
+  qr.append(all);
+}
+async function answer(Q, { a = "", note = "" }) {
+  $("qr").querySelectorAll("button").forEach((b) => (b.disabled = true));
+  try {
+    let d = await api("job/interview", { method: "POST", body: JSON.stringify({ answer: { id: Q.id, q: Q.q, a, note } }) });
+    ivPick = [];
+    if (!ivNext(d)) d = await api("job/interview", { method: "POST", body: JSON.stringify({ done: true }) }); // that was the last one
+    render(d);
+    $("events").scrollTop = $("events").scrollHeight;
+  } catch (e) { $("qr").querySelectorAll("button").forEach((b) => (b.disabled = false)); $("msg-status").textContent = e.message; }
+}
+
+function openBoard(kind = "ideas") {
+  const looks = kind === "looks", set = looks ? job?.looks : job?.ideas;
+  if (!set || !window.IdeaBoard) return;
+  const pick = (body) => api(looks ? "job/pick-look" : "job/pick", { method: "POST", body: JSON.stringify(body) }).then((d) => { render(d); $("events").scrollTop = $("events").scrollHeight; });
   IdeaBoard.open({
-    brand: job.brand, ideas: job.ideas, pick: job.pick, fileUrl: (k) => fileUrl(k),
+    kind, brand: job.brand, ideas: set, pick: looks ? job.lookPick : job.pick, fileUrl: (k) => fileUrl(k),
     onPick: (idea, note) => pick({ kind: "pick", id: idea.id, note }),
     onMix: (note) => pick({ kind: "mix", note }),
     onNone: (note) => pick({ kind: "none", note }),
@@ -469,6 +595,8 @@ $("compose").onsubmit = async (e) => {
   e.preventDefault();
   const text = msg.value.trim();
   if (tray.length) { sendBtn.disabled = true; upload([...tray], text); return; }
+  const Q = ivNext(job);
+  if (Q && text) { msg.value = ""; grow(); return answer(Q, Q.opts ? { a: Q.pick === "many" && ivPick.length ? ivPick : "", note: text } : { note: text }); }
   if (!text) return;
   const st = $("msg-status");
   msg.value = ""; grow(); sendBtn.disabled = true;
@@ -515,7 +643,20 @@ async function load() {
 }
 load();
 // pick up studio replies while the page is open
-setInterval(() => { if (!document.hidden && job && !busy && !$("msg").value) api("job").then(render).catch(() => {}); }, 60000);
+// New messages show up on their own: every 5 seconds while someone is using the page, every 30 when it's been quiet
+// for two minutes, and straight away when they come back to the tab. It only redraws when something changed.
+let lastActive = Date.now(), pollTimer = null;
+const sig = (j) => j ? `${j.events.length}:${j.events.at(-1)?.at ?? 0}:${j.stage}:${j.status}:${j.ideas?.sent ?? 0}:${j.pick?.at ?? 0}` : "";
+for (const ev of ["pointerdown", "keydown", "scroll", "focus"]) addEventListener(ev, () => { lastActive = Date.now(); }, { passive: true, capture: true });
+async function poll() {
+  clearTimeout(pollTimer);
+  if (!document.hidden && job && !busy && !document.querySelector(".ib")) {
+    try { const d = await api("job"); if (sig(d) !== sig(job)) render(d); } catch {}
+  }
+  pollTimer = setTimeout(poll, Date.now() - lastActive < 120000 ? 5000 : 30000);
+}
+pollTimer = setTimeout(poll, 5000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { lastActive = Date.now(); poll(); } });
 </script>
 </body>
 </html>
