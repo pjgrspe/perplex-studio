@@ -333,6 +333,7 @@ function clientView(job) {
     ideas: job.ideas?.sent ? { sent: job.ideas.sent, list: job.ideas.list } : null,
     looks: job.looks?.sent ? { sent: job.looks.sent, list: job.looks.list } : null,
     nextUp: nextUp(job), // what the studio is doing now, for the side card (never shows unsent drafts)
+    working: job.working ?? null, // what the studio says it's making right now, and roughly when it's ready
     lookPick: job.lookPick ?? null,
     pick: job.pick ?? null,
     interview: job.interview ?? null,
@@ -1058,7 +1059,7 @@ Or press the button to sign in straight away. If you didn't ask for this, ignore
       // the studio answers straight away: what happens next, and by when
       const due = dueDay(job), first = job.name.split(" ")[0];
       const files = job.events.filter((e) => e.who === "client" && e.files?.length).reduce((n, e) => n + e.files.length, 0);
-      job.events.push({ at: Date.now() + 1, who: "studio", kind: "stage", text: `Thanks, ${first}. ${files ? `We have your ${files} file${files > 1 ? "s" : ""}, and the` : "The"} clock is running. Next, we write two or three ideas for you to pick from; they'll be here in this chat, and we'll email you. ${due ? `Your finished work is due by ${due}.` : ""} You can still send anything else here in the meantime.`.replace(/\s+/g, " ").trim() });
+      job.events.push({ at: Date.now() + 1, who: "studio", kind: "stage", text: `Thanks, ${first}. ${files ? `We have your ${files} file${files > 1 ? "s" : ""}, and the` : "The"} clock is running. ${nextUp(job)?.kind === "looks" ? "Next, we design your new look: three or four looks on your own product, for you to pick from. Then the ideas. They'll all be here in this chat, and we'll email you." : "Next, we write two or three ideas for you to pick from; they'll be here in this chat, and we'll email you."} ${due ? `Your finished work is due by ${due}.` : ""} You can still send anything else here in the meantime.`.replace(/\s+/g, " ").trim() });
       await saveJob(env, job);
       notify(`${job.name} is ready${sent ? "" : ", with no files: work from the brief"}. The clock is running.`);
       return json(clientView(job));
@@ -1285,6 +1286,18 @@ async function admin({ request, env, waitUntil }, path, url) {
     await saveJob(env, job);
     return full();
   }
+  if (path === "working") {
+    // what the client sees the studio doing right now: a short line and a rough "ready by"; clear it with { clear: true }
+    const b = await request.json().catch(() => ({}));
+    if (b.clear) job.working = null;
+    else {
+      const text = String(b.text ?? "").trim().slice(0, 90);
+      if (!text) return fail(400, "Say what you're working on, e.g. \"Designing your three new looks\".");
+      job.working = { text, eta: String(b.eta ?? "").trim().slice(0, 40), at: Date.now() };
+    }
+    await saveJob(env, job);
+    return full();
+  }
   if (path === "assistant") {
     // switch the assistant off or on for this order, or mark its hand-off as dealt with
     const b = await request.json().catch(() => ({}));
@@ -1328,6 +1341,7 @@ async function admin({ request, env, waitUntil }, path, url) {
     return full();
   }
   if (path === "ideas/send") {
+    job.working = null;
     const list = job.ideas?.list ?? [];
     if (!list.length) return fail(400, "Add an idea first.");
     if (list.some((i) => !i.key)) return fail(400, "Every idea needs a key frame.");
@@ -1386,6 +1400,7 @@ async function admin({ request, env, waitUntil }, path, url) {
     return full();
   }
   if (path === "looks/send") {
+    job.working = null;
     const list = job.looks?.list ?? [];
     if (!list.length) return fail(400, "Add a look first.");
     if (list.some((i) => !i.key)) return fail(400, "Every look needs a key frame.");
@@ -1410,6 +1425,7 @@ async function admin({ request, env, waitUntil }, path, url) {
     if (!STAGES[stage] || stage === "cancelled") return fail(400, "unknown stage");
     if (stage === "changes" && job.stage === "review") job.rounds += 1;
     moveStage(job, stage);
+    if (["review", "final", "pick"].includes(stage)) job.working = null;
     job.events.push({ at: Date.now(), who: "studio", kind: "stage", text: STAGES[stage].label + "." });
     await saveJob(env, job);
     const sm = stageMail(job, stage);

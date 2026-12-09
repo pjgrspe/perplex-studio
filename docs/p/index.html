@@ -165,6 +165,35 @@ dt { color: var(--grey); }
 .bubble-acts .btn { min-height: 40px; padding: 0 16px; font-size: 15px; }
 .bubble-acts .btn.ghost { box-shadow: inset 0 0 0 1.5px var(--black); }
 .linkish { background: none; border: 0; padding: 4px 0; color: var(--grey); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; font-size: 14px; cursor: pointer; justify-self: start; }
+/* the live card at the end of the chat */
+.live { margin: 16px 0 6px; padding: 16px 18px 18px; border-radius: 18px; display: grid; gap: 6px; animation: msg-in 0.35s both; }
+.live b { font-size: 19px; font-weight: 800; font-stretch: 108%; letter-spacing: -0.015em; line-height: 1.2; }
+.live p { margin: 0; font-size: 15px; line-height: 1.45; }
+.live small { font-size: 13px; }
+.live-top { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; }
+.live-dot { width: 9px; height: 9px; border-radius: 50%; }
+.live.work { background: var(--black); color: var(--paper); }
+.live.work p, .live.work small { color: #c9c5ba; }
+.live.work .live-k { color: #9a978d; }
+.live.work .live-dot { background: var(--lime); box-shadow: 0 0 0 0 rgb(212 255 58 / 0.6); animation: live-pulse 1.6s ease-out infinite; }
+.live-bar { height: 3px; margin: 8px 0 4px; border-radius: 2px; background: #2a2926; overflow: hidden; position: relative; }
+.live-bar i { position: absolute; top: 0; bottom: 0; width: 35%; border-radius: 2px; background: var(--lime); animation: live-run 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+.live-steps { list-style: none; padding: 0; margin: 6px 0 0; display: flex; gap: 6px; flex-wrap: wrap; }
+.live-steps li { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: #23221f; color: #9a978d; }
+.live-steps li.done { color: var(--paper); }
+.live-steps li.done::before { content: "✓ "; }
+.live-steps li.now { background: var(--lime); color: var(--black); }
+.live.turn { background: var(--lime); color: var(--black); box-shadow: 0 0 0 1.5px var(--black); }
+.live.turn .live-dot { background: var(--black); }
+.live.done { background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.live.done .live-dot { background: var(--lime); box-shadow: 0 0 0 1px var(--black); }
+.live-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.live-acts .btn { min-height: 40px; padding: 0 16px; font-size: 15px; }
+.live.turn .live-acts .btn { background: var(--black); color: var(--paper); }
+.live.turn .live-acts .btn.ghost { background: none; color: var(--black); box-shadow: inset 0 0 0 1.5px var(--black); }
+@keyframes live-run { from { left: -35%; } to { left: 100%; } }
+@keyframes live-pulse { 70% { box-shadow: 0 0 0 8px rgb(212 255 58 / 0); } 100% { box-shadow: 0 0 0 0 rgb(212 255 58 / 0); } }
+@media (prefers-reduced-motion: reduce) { .live-bar i { animation: none; left: 0; width: 100%; opacity: 0.5; } .live.work .live-dot { animation: none; } }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (prefers-reduced-motion: reduce) { .msg { animation: none; } }
 .chat-log { scrollbar-width: thin; scrollbar-color: #d9d6cc transparent; }
@@ -400,16 +429,6 @@ function render(j) {
       b.append(peek); queueMicrotask(() => b.append(go));
     }
     if (e.kind === "pick") b.append(el("span", "tag", "Your pick"));
-    if (e.kind === "send" && j.stage === "photos" && e === evs.findLast((x) => x.kind === "send")) {
-      queueMicrotask(() => {
-        const acts = el("div", "bubble-acts");
-        const add = el("button", "btn small", "Add files"); add.type = "button"; add.onclick = () => $("picker").click();
-        const sent = j.events.some((x) => x.who === "client" && x.kind === "file");
-        const ready = el("button", "btn small ghost", sent ? "That's everything. Ready" : "Ready, start with what I have"); ready.type = "button";
-        ready.onclick = async () => { ready.disabled = true; try { render(await api("job/ready", { method: "POST" })); $("events").scrollTop = $("events").scrollHeight; } catch (x) { alert(x.message); ready.disabled = false; } };
-        acts.append(add, ready); b.append(acts);
-      });
-    }
     let files = null;
     if (e.files.length) { files = el("div", "files"); for (const f of e.files) files.append(fileEl(f)); b.append(files); }
     if (e.text) b.append(el("div", "text", e.text));
@@ -420,9 +439,67 @@ function render(j) {
     prev = e;
   });
   drawAsk(list, j);
+  drawLive(list, j);
   if (atEnd || !list.dataset.ready) requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; });
   list.dataset.ready = 1;
   $("app").hidden = false;
+}
+
+// ---------- the live card: the last thing in the chat is always what's happening now ----------
+// Either the studio is making something (a moving line, what it is, when it's ready) or it's the client's turn
+// (what to do, with the button that does it). A finished order gets a quiet "delivered" card.
+function liveState(j) {
+  const w = j.working, pickName = j.pick?.title;
+  const make = (title, sub, step) => ({ kind: "work", title: w?.text || title, sub: w?.eta ? `Ready by ${w.eta}` : sub, step, since: w?.at });
+  const turn = (title, sub, act) => ({ kind: "turn", title, sub, act });
+  if (j.status === "refunded" || j.stage === "cancelled") return null;
+  if (j.stage === "photos") {
+    if (!j.interview?.done) return null; // the questions are on screen
+    return turn("Your turn: send what you have", "Add your photos, logo or anything else, then press Ready. The clock starts then.", [
+      { label: "Add files", fn: () => $("picker").click() },
+      { label: j.events.some((x) => x.who === "client" && x.kind === "file") ? "That's everything. Ready" : "Ready, start with what I have", ghost: true, fn: async (b) => { b.disabled = true; try { render(await api("job/ready", { method: "POST" })); $("events").scrollTop = $("events").scrollHeight; } catch (x) { alert(x.message); b.disabled = false; } } },
+    ]);
+  }
+  if (j.stage === "ideas") {
+    const n = j.nextUp ?? { kind: "ideas" };
+    if (n.kind === "asked") return turn("Your turn: we asked you something", "Reply below. Your answer shapes what we make next.", [{ label: "Reply", fn: () => msg.focus() }]);
+    if (n.kind === "looks-sent" && !j.lookPick) return turn("Your turn: pick your look", "Open the looks, then pick the one you like.", [{ label: "See the looks", fn: () => openBoard("looks") }]);
+    if (n.kind === "looks") return make("Designing your new look", "Three or four looks for your brand, on your own product. Then the ideas.", "look");
+    return make("Writing your ideas", `Two or three of them${n.look ? `, in the ${n.look} look` : ""}, for you to pick from.`, "ideas");
+  }
+  if (j.stage === "pick") {
+    if (j.pick?.kind === "mix") return make("Working on your mix", "We'll reply here before we start.", "ideas");
+    if (j.pick?.kind === "none") return { kind: "work", title: "We've got your answer", sub: "We'll confirm your refund here.", step: "ideas" };
+    return turn("Your turn: pick an idea", "Open the ideas, play the music, then pick the one to make.", [{ label: "See the ideas", fn: () => openBoard("ideas") }]);
+  }
+  if (j.stage === "making") return make(pickName ? `Making “${pickName}”` : "Making your work", "Your draft comes here when it's ready, and we'll email you.", "draft");
+  if (j.stage === "changes") return make("Making your changes", "The new draft comes here when it's ready, and we'll email you.", "draft");
+  if (j.stage === "review") return turn("Your turn: review the draft", "Watch it, then write your changes below with times, like \"at 0:07, a bigger logo\". Or tell us it's good to go.", [{ label: "Write your changes", fn: () => msg.focus() }]);
+  if (j.stage === "final") return { kind: "done", title: "Delivered", sub: "Your final files are in the chat above. They're yours to use anywhere." };
+  return null;
+}
+function drawLive(list, j) {
+  const L = liveState(j);
+  if (!L) return;
+  const card = el("div", `live ${L.kind}`); card.setAttribute("role", "status");
+  const top = el("div", "live-top");
+  top.append(el("span", "live-dot"), el("span", "live-k", L.kind === "work" ? "In the studio now" : L.kind === "turn" ? "Waiting on you" : "Done"));
+  card.append(top, el("b", "", L.title), el("p", "", L.sub));
+  if (L.kind === "work") {
+    card.append(Object.assign(el("div", "live-bar"), { innerHTML: "<i></i>" }));
+    const bits = [];
+    if (L.since) bits.push(`Started ${new Date(L.since).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })}`);
+    if (j.clock?.started && !j.clock.delivered) bits.push(`your finished work is due ${new Date(j.clock.due).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}`);
+    if (bits.length) card.append(el("small", "", bits.join(" · ")));
+    const order = ["look", "ideas", "draft", "files"].filter((s) => s !== "look" || L.step === "look" || j.looks);
+    const steps = el("ol", "live-steps");
+    order.forEach((s, i) => steps.append(el("li", i < order.indexOf(L.step) ? "done" : s === L.step ? "now" : "", { look: "Look", ideas: "Ideas", draft: "Draft", files: "Files" }[s])));
+    card.append(steps);
+  }
+  if (L.act) { const row = el("div", "live-acts"); for (const a of L.act) { const b = el("button", "btn small" + (a.ghost ? " ghost" : ""), a.label); b.type = "button"; b.onclick = () => a.fn(b); row.append(b); } card.append(row); }
+  list.append(card);
+  // the header says it too
+  if (L.kind === "work") $("studio-time").textContent = `Working on it now: ${L.title.charAt(0).toLowerCase()}${L.title.slice(1)}.`;
 }
 
 // ---------- the first questions: what they want, before anything is made ----------
@@ -656,7 +733,7 @@ load();
 // New messages show up on their own: every 5 seconds while someone is using the page, every 30 when it's been quiet
 // for two minutes, and straight away when they come back to the tab. It only redraws when something changed.
 let lastActive = Date.now(), pollTimer = null;
-const sig = (j) => j ? `${j.events.length}:${j.events.at(-1)?.at ?? 0}:${j.stage}:${j.status}:${j.ideas?.sent ?? 0}:${j.pick?.at ?? 0}` : "";
+const sig = (j) => j ? `${j.events.length}:${j.events.at(-1)?.at ?? 0}:${j.stage}:${j.status}:${j.ideas?.sent ?? 0}:${j.pick?.at ?? 0}:${j.looks?.sent ?? 0}:${j.lookPick?.at ?? 0}:${j.working?.at ?? 0}:${j.nextUp?.kind ?? ""}` : "";
 for (const ev of ["pointerdown", "keydown", "scroll", "focus"]) addEventListener(ev, () => { lastActive = Date.now(); }, { passive: true, capture: true });
 async function poll() {
   clearTimeout(pollTimer);

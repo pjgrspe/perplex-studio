@@ -508,6 +508,21 @@ function renderSide(j, side) {
   for (const [k, v] of [["Order", j.orderNo ?? "-"], ["Package", j.packName], ["Paid", `${money(j.price)}${j.founding ? " (founding)" : ""}`], ["Starts", day(Date.parse(j.slot + "T12:00:00+08:00"))], ["Due", due], ["Changes", j.rounds ? "Round used" : "One round left"], ["They have", { all: "Photos and a logo", some: "Some of it", idea: "Just the idea" }[j.have] ?? "-"]]) dl.append(el("dt", "", k), el("dd", "", v));
   o.append(dl); side.append(o);
 
+  // what the client sees the studio doing right now (the live card at the end of their chat)
+  if (open && ["ideas", "pick", "making", "changes"].includes(j.stage)) {
+    const wk = el("div", "card"); wk.append(el("h2", "", "What they see you doing"));
+    wk.append(el("p", "status", j.working ? `Showing: “${j.working.text}”${j.working.eta ? `, ready by ${j.working.eta}` : ""}. It clears itself when you send what it's about.` : "Showing the default for this stage. Say what you're making and roughly when, and it shows on their chat with a moving progress line."));
+    const f = el("form", "row2"); f.style.alignItems = "stretch";
+    const t = el("input"); t.placeholder = j.stage === "ideas" ? "Designing your three new looks" : "Cutting your first draft"; t.value = j.working?.text ?? ""; t.maxLength = 90; t.style.flex = "2 1 220px";
+    const e = el("input"); e.placeholder = "Ready by… (e.g. tomorrow 6 pm)"; e.value = j.working?.eta ?? ""; e.maxLength = 40; e.style.flex = "1 1 140px";
+    const go = el("button", "btn small", "Show it"); go.type = "submit";
+    f.append(t, e, go);
+    f.onsubmit = async (ev) => { ev.preventDefault(); if (!t.value.trim()) return t.focus(); renderJob(await post("working", { text: t.value, eta: e.value }), true); };
+    wk.append(f);
+    if (j.working) { const c = el("button", "btn small ghost", "Back to the default"); c.type = "button"; c.onclick = async () => renderJob(await post("working", { clear: true }), true); wk.append(c); }
+    side.append(wk);
+  }
+
   // what the client told us at the start
   const ans = Object.values(j.interview?.answers ?? {}).filter((x) => x.a || x.note);
   const iv = el("details", "card"); iv.open = !!ans.length && ["photos", "ideas"].includes(j.stage);
