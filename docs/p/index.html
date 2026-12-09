@@ -164,6 +164,43 @@ dt { color: var(--grey); }
 .bubble-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .bubble-acts .btn { min-height: 40px; padding: 0 16px; font-size: 15px; }
 .bubble-acts .btn.ghost { box-shadow: inset 0 0 0 1.5px var(--black); }
+/* a draft to review: the versions side by side, each question answered, then one clear answer */
+.draft { margin: 14px 0; padding: 18px; border-radius: 20px; background: #fff; box-shadow: 0 0 0 1.5px var(--black); display: grid; gap: 16px; animation: msg-in 0.35s both; scroll-margin-top: 12px; }
+.draft-k { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; color: var(--grey); }
+.draft-k::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 1.5px var(--black); }
+.draft h3 { margin: 2px 0 0; font-size: 22px; font-weight: 800; font-stretch: 108%; letter-spacing: -0.015em; line-height: 1.2; }
+.draft-intro { margin: 0; font-size: 15px; line-height: 1.5; color: #3b3a36; white-space: pre-line; }
+.draft-intro.clip { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.draft-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 300px)); gap: 14px; }
+.opt { display: grid; gap: 10px; padding: 10px; border-radius: 16px; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line); cursor: pointer; transition: box-shadow 0.15s, background 0.15s; }
+.opt:hover { box-shadow: inset 0 0 0 1.5px var(--grey); }
+.opt.on { background: #fff; box-shadow: inset 0 0 0 2.5px var(--black); }
+.opt video, .opt img { width: 100%; max-height: min(440px, 52vh); border-radius: 10px; background: var(--black); display: block; object-fit: contain; }
+.opt-foot { display: flex; align-items: center; gap: 10px; }
+.opt-foot input { width: 20px; height: 20px; margin: 0; accent-color: var(--black); flex: none; }
+.opt-foot b { font-size: 15px; font-weight: 800; }
+.opt-foot span { font-size: 14px; color: var(--grey); }
+.opt { position: relative; }
+.opt.on::before { content: "Your pick"; position: absolute; z-index: 1; top: 20px; left: 20px; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 99px; background: var(--lime); color: var(--black); box-shadow: 0 0 0 1.5px var(--black); pointer-events: none; }
+.opt-foot > div { display: grid; gap: 1px; min-width: 0; }
+.draft-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: q; }
+.draft-checks > li { counter-increment: q; display: grid; gap: 8px; padding: 12px 14px; border-radius: 14px; background: var(--paper); }
+.draft-checks .q { font-size: 15px; line-height: 1.45; font-weight: 600; }
+.draft-checks .q::before { content: counter(q) ". "; color: var(--grey); }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg button { border: 1.5px solid var(--black); background: #fff; border-radius: 99px; padding: 6px 14px; font-size: 14px; font-weight: 700; }
+.seg button[aria-pressed="true"] { background: var(--black); color: var(--paper); }
+.draft textarea { width: 100%; box-sizing: border-box; min-height: 64px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--line); font: inherit; font-size: 15px; resize: vertical; background: #fff; }
+.draft textarea:focus { outline: none; border-color: var(--black); }
+.draft-label { font-size: 14px; font-weight: 750; }
+.draft-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.draft-acts .btn { min-height: 46px; }
+.draft-acts .btn.lime { background: var(--lime); color: var(--black); box-shadow: inset 0 0 0 1.5px var(--black); }
+.draft-acts .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.draft-acts small { font-size: 13px; color: var(--grey); }
+.draft-done { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--paper); font-size: 15px; font-weight: 650; }
+.draft-done::before { content: "✓"; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 1.5px var(--black); font-weight: 800; flex: none; }
+.draft.past { opacity: 0.85; }
 .linkish { background: none; border: 0; padding: 4px 0; color: var(--grey); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; font-size: 14px; cursor: pointer; justify-self: start; }
 /* the live card at the end of the chat */
 .live { margin: 16px 0 6px; padding: 16px 18px 18px; border-radius: 18px; display: grid; gap: 6px; animation: msg-in 0.35s both; }
@@ -384,7 +421,11 @@ function render(j) {
     head("We're making it", j.pick?.kind === "pick" ? `You picked “${j.pick.title}”. We'll email you when the draft is here to review.` : "We'll email you when the draft is here to review.");
     if (j.ideas) { const see = el("button", "btn ghost", "See the ideas again"); see.type = "button"; see.onclick = () => openBoard("ideas"); now.append(see); }
   }
-  else if (j.stage === "review") head("Review the draft", `Watch it, then write what you'd change, with times like "at 0:07, a bigger logo". ${j.rounds ? "This is your final look before delivery." : "You have one round of changes."} Happy with it? Say so and we'll send the final files.`);
+  else if (j.stage === "review") {
+    if (j.review?.kind === "approve") head("Making your final files", "You approved the draft. Every format, no watermark, here in the chat.");
+    else if (j.review) head("We've got your changes", "We'll reply in the chat if anything's unclear, then make them.");
+    else { head("Review the draft", `Watch it, answer the questions on the draft, then approve it or tell us what to change. ${j.rounds ? "This is your final look before delivery." : "You have one round of changes."}`); const see = el("button", "btn", "Open the draft"); see.type = "button"; see.onclick = () => document.getElementById("draft-now")?.scrollIntoView({ behavior: "smooth", block: "start" }); now.append(see); }
+  }
   else if (j.stage === "changes") head("We're making your changes", "We'll email you when they're done.");
   else if (j.stage === "final") head("Your final files are ready", "Download them from your project. They're yours to use anywhere.");
   else head("Cancelled", "This job was cancelled and refunded in full.");
@@ -409,6 +450,7 @@ function render(j) {
     const day = new Date(e.at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
     if (day !== prevDay) { list.append(el("div", "day", dayLabel(e.at))); prevDay = day; prev = null; }
     const mine = e.who === "client", bot = e.who === "assistant";
+    if (e === draftOf(j)?.e || e.kind === "draft") { list.append(drawDraft(e, j)); prev = null; group = null; return; }
     if (prev && group && !e.text && !prev.text && e.files.length && prev.files.length && e.who === prev.who && e.at - prev.at < 30 * 60e3) {
       for (const f of e.files) group.files.append(fileEl(f));
       group.time.textContent = clock(e.at);
@@ -452,6 +494,92 @@ function render(j) {
   $("app").hidden = false;
 }
 
+// ---------- a draft to review ----------
+// The studio's draft arrives as a card: every version side by side to pick from, each question with Yes / Change it,
+// then one answer (approve, or send the changes). Older drafts sent as plain files get the same card.
+const draftKeep = {}; // what they've picked and typed, kept across redraws
+const niceName = (n) => n.replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
+function draftOf(j) {
+  const e = [...j.events].reverse().find((x) => x.kind === "draft" || (x.who === "studio" && x.kind === "file" && x.files.some((f) => /^video\//.test(f.type))));
+  if (!e || !["review", "changes", "making", "final"].includes(j.stage)) return null;
+  if (e.kind !== "draft" && !["review"].includes(j.stage)) return null;
+  const opts = e.options?.length ? e.options : e.files.length > 1 ? e.files.map((f) => niceName(f.name)) : [];
+  return { e, opts, checks: e.checks ?? [] };
+}
+function drawDraft(e, j) {
+  const d = draftOf(j);
+  const latest = d?.e === e, open = latest && j.stage === "review" && !j.review;
+  const opts = latest ? d.opts : e.options?.length ? e.options : e.files.length > 1 ? e.files.map((f) => niceName(f.name)) : [];
+  const checks = latest ? d.checks : e.checks ?? [];
+  const st = (draftKeep[e.at] ??= { choice: opts.length > 1 ? null : 0, answers: checks.map(() => ({ ok: null, note: "" })), note: "" });
+  const card = el("section", "draft" + (open ? "" : " past")); card.id = latest ? "draft-now" : "";
+  card.append(el("div", "draft-k", open ? "Your draft is here" : "Draft"));
+  card.append(el("h3", "", open ? (opts.length > 1 ? `Watch ${opts.length === 2 ? "both versions" : `all ${opts.length} versions`}, then pick one` : "Watch your draft, then tell us") : "Your draft"));
+  if (e.text) {
+    const intro = el("p", "draft-intro clip", e.text);
+    const more = el("button", "linkish", "Read the studio's note"); more.type = "button";
+    more.onclick = () => { intro.classList.toggle("clip"); more.textContent = intro.classList.contains("clip") ? "Read the studio's note" : "Show less"; };
+    card.append(intro, more); more.hidden = true;
+    requestAnimationFrame(() => { if (intro.scrollHeight > intro.clientHeight + 2) more.hidden = false; else intro.classList.remove("clip"); });
+  }
+  // the versions
+  const grid = el("div", "draft-opts"); grid.setAttribute("role", opts.length > 1 ? "radiogroup" : "group"); grid.setAttribute("aria-label", "Versions");
+  e.files.forEach((f, i) => {
+    const o = el(opts.length > 1 ? "label" : "div", "opt" + (opts.length > 1 && st.choice === i ? " on" : ""));
+    o.append(fileEl(f));
+    if (opts.length > 1) {
+      const foot = el("div", "opt-foot"), r = el("input"); r.type = "radio"; r.name = `v${e.at}`; r.checked = st.choice === i; r.disabled = !open;
+      r.onchange = () => { st.choice = i; grid.querySelectorAll(".opt").forEach((x, k) => x.classList.toggle("on", k === i)); sync(); };
+      const words = el("div"); words.append(el("b", "", `Version ${String.fromCharCode(65 + i)}`), el("span", "", opts[i] ?? "")); foot.append(r, words);
+      o.append(foot);
+    }
+    grid.append(o);
+  });
+  card.append(grid);
+  if (!open) {
+    const r = latest && j.review;
+    if (r) card.append(el("div", "draft-done", r.kind === "approve" ? `You approved this draft${r.choice ? `: ${r.choice}` : ""}.` : `You asked for changes${r.choice ? ` (on ${r.choice})` : ""}.`));
+    return card;
+  }
+  // the questions
+  if (checks.length) {
+    card.append(el("div", "draft-label", "Is this right?"));
+    const ol = el("ol", "draft-checks");
+    checks.forEach((q, i) => {
+      const a = st.answers[i], li = el("li"), seg = el("div", "seg");
+      const yes = el("button", "", "Yes"), no = el("button", "", "Change it"); yes.type = no.type = "button";
+      const ta = el("textarea"); ta.placeholder = 'What should change? With a time if it helps, e.g. "at 0:07, the stamp bigger"'; ta.value = a.note; ta.hidden = a.ok !== false;
+      const set = (ok) => { a.ok = ok; yes.setAttribute("aria-pressed", ok === true); no.setAttribute("aria-pressed", ok === false); ta.hidden = ok !== false; if (ok === false) ta.focus(); sync(); };
+      yes.onclick = () => set(true); no.onclick = () => set(false); ta.oninput = () => { a.note = ta.value; sync(); };
+      yes.setAttribute("aria-pressed", a.ok === true); no.setAttribute("aria-pressed", a.ok === false);
+      seg.append(yes, no); li.append(el("div", "q", q), seg, ta); ol.append(li);
+    });
+    card.append(ol);
+  }
+  const lab = el("label", "draft-label", checks.length ? "Anything else? (optional)" : "Any changes? (leave empty if it's good to go)");
+  const note = el("textarea"); note.placeholder = 'e.g. "at 0:09, hold the title a little longer"'; note.value = st.note; note.oninput = () => { st.note = note.value; sync(); };
+  lab.htmlFor = note.id = `note${e.at}`;
+  card.append(lab, note);
+  const acts = el("div", "draft-acts"), go = el("button", "btn", ""), why = el("small", "");
+  go.type = "button"; acts.append(go, why); card.append(acts);
+  function sync() {
+    const changes = st.answers.some((a) => a.ok === false) || !!st.note.trim();
+    const needPick = opts.length > 1 && st.choice == null, unanswered = st.answers.filter((a) => a.ok == null).length, blank = st.answers.some((a) => a.ok === false && !a.note.trim());
+    go.textContent = changes ? "Send my changes" : opts.length > 1 && st.choice != null ? `Approve Version ${String.fromCharCode(65 + st.choice)}` : "Approve this draft";
+    go.classList.toggle("lime", !changes);
+    go.disabled = needPick || unanswered > 0 || blank;
+    why.textContent = needPick ? "Pick a version first." : unanswered ? `Answer ${unanswered === 1 ? "the last question" : `${unanswered} more questions`} first.` : blank ? "Say what to change for each \"Change it\"." : changes ? (j.rounds ? "This is after your round of changes, so we'll check with you first." : "This uses your one round of changes.") : "We'll make your final files: every format, no watermark.";
+  }
+  go.onclick = async () => {
+    const changes = st.answers.some((a) => a.ok === false) || !!st.note.trim();
+    go.disabled = true;
+    try { render(await api("job/review", { method: "POST", body: JSON.stringify({ kind: changes ? "changes" : "approve", choice: st.choice, answers: st.answers, note: st.note }) })); }
+    catch (x) { alert(x.message); go.disabled = false; }
+  };
+  sync();
+  return card;
+}
+
 // ---------- the live card: the last thing in the chat is always what's happening now ----------
 // Either the studio is making something (a moving line, what it is, when it's ready) or it's the client's turn
 // (what to do, with the button that does it). A finished order gets a quiet "delivered" card.
@@ -484,7 +612,14 @@ function liveState(j) {
   }
   if (j.stage === "making") return make(pickName ? `Making “${pickName}”` : "Making your work", "Your draft comes here when it's ready, and we'll email you.", "draft");
   if (j.stage === "changes") return make("Making your changes", "The new draft comes here when it's ready, and we'll email you.", "draft");
-  if (j.stage === "review") return turn("Your turn: review the draft", "Watch it, then write your changes below with times, like \"at 0:07, a bigger logo\". Or tell us it's good to go.", [{ label: "Write your changes", fn: () => msg.focus() }]);
+  if (j.stage === "review") {
+    if (j.review?.kind === "approve") return make("Making your final files", "Every format, no watermark. They come here, and we'll email you.", "files");
+    if (j.review) return make("Reading your changes", "We'll reply here if anything's unclear, then make them.", "draft");
+    const d = draftOf(j), open = () => document.getElementById("draft-now")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const replied = d && j.events.some((x) => x.who === "client" && x.at > d.e.at);
+    if (replied) return { kind: "work", title: "We've got your reply", sub: "The studio reads it and answers here. To approve or ask for changes in one go, use the draft above.", step: "draft", act: [{ label: "Open the draft", fn: open }] };
+    return turn("Your turn: review the draft", d?.opts.length > 1 ? "Watch the versions, pick one, then approve it or tell us what to change." : "Watch it, then approve it or tell us what to change.", [{ label: "Open the draft", fn: open }]);
+  }
   if (j.stage === "final") return { kind: "done", title: "Delivered", sub: "Your final files are in the chat above. They're yours to use anywhere." };
   return null;
 }

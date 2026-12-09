@@ -362,7 +362,8 @@ function clientView(job) {
   return {
     id: job.id, orderNo: job.orderNo ?? null, brand: job.brand, name: job.name, pack: job.pack, packName: orderName(job), have: job.have ?? null, addon: job.addon || null, price: job.price, slot: job.slot,
     stage: job.stage, stages: STAGES, status: job.status, rounds: job.rounds, clock: clockView(job),
-    events: job.events.map((e) => ({ at: e.at, who: e.who, kind: e.kind, text: e.text, files: e.files ?? [], ...(e.link ? { link: e.link, price: e.price } : {}) })),
+    events: job.events.map((e) => ({ at: e.at, who: e.who, kind: e.kind, text: e.text, files: e.files ?? [], ...(e.link ? { link: e.link, price: e.price } : {}), ...(e.kind === "draft" ? { options: e.options ?? [], checks: e.checks ?? [] } : {}) })),
+    review: job.review ?? null,
     // the client sees the ideas once they're sent, never the drafts
     ideas: job.ideas?.sent ? { sent: job.ideas.sent, list: job.ideas.list } : null,
     looks: job.looks?.sent ? { sent: job.looks.sent, list: job.looks.list } : null,
@@ -1125,6 +1126,40 @@ Or press the button to sign in straight away. If you didn't ask for this, ignore
       }
       return fail(400, "no");
     }
+    if (path === "job/review") {
+      // their answer to a draft: the version they picked, each question answered, then approve or ask for changes
+      const b = await request.json().catch(() => ({}));
+      if (job.stage !== "review") return fail(409, "There's no draft waiting for your review.");
+      // the latest draft; one sent before review cards existed is a studio message with videos, its versions named after the files
+      const draft = job.events.findLast((e) => e.kind === "draft" || (e.who === "studio" && e.kind === "file" && e.files?.some((f) => /^video\//.test(f.type))));
+      const opts = draft?.options?.length ? draft.options : draft?.files?.length > 1 ? draft.files.map((f) => f.name.replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim()) : [];
+      const choice = opts.length > 1 ? opts[Number(b.choice)] : null;
+      if (opts.length > 1 && !choice) return fail(400, "Pick the version you want first.");
+      const answers = (draft?.checks ?? []).map((q, i) => ({ q, ok: b.answers?.[i]?.ok !== false, note: String(b.answers?.[i]?.note ?? "").trim().slice(0, 1000) }));
+      const note = String(b.note ?? "").trim().slice(0, 3000);
+      const changes = answers.filter((a) => !a.ok);
+      const approve = b.kind === "approve" && !changes.length;
+      if (!approve && !changes.length && !note) return fail(400, "Tell us what to change.");
+      if (changes.some((a) => !a.note)) return fail(400, "Say what to change for each point marked \"Change it\".");
+      const now = Date.now();
+      job.review = { kind: approve ? "approve" : "changes", choice, at: now };
+      const text = [
+        approve ? "Approved." : "Some changes, please.",
+        choice ? `Go with ${choice}.` : "",
+        ...changes.map((a) => `${a.q} Change: ${a.note}`),
+        ...(approve && answers.length ? ["Everything else is right."] : []),
+        note,
+      ].filter(Boolean).join("\n");
+      job.events.push({ at: now, who: "client", kind: "review", text });
+      job.events.push({ at: now + 1, who: "studio", kind: "stage", text: approve ? "Thanks! We're making your final files now: every format, no watermark. They come here, and we'll email you." : "Thanks: we've got your changes. We'll reply here if anything's unclear, then make them." });
+      await saveJob(env, job);
+      notify(`${job.name} ${approve ? "approved the draft" : "asked for changes"}${choice ? ` (${choice})` : ""}:
+
+${text}
+
+${approve ? "Make the finals, then send them with send-final." : "Move the order to \"Making changes\" and make them."}`);
+      return json(clientView(job));
+    }
     if (path === "job/ready") {
       if (job.stage !== "photos") return json(clientView(job));
       const sent = job.events.some((e) => e.who === "client" && e.kind === "file");
@@ -1348,7 +1383,11 @@ async function admin({ request, env, waitUntil }, path, url) {
     const text = String(form.get("text") ?? "").trim().slice(0, 8000);
     const files = env.FILES ? await storeFiles(env, job, form, "studio") : [];
     if (!text && !files.length) return fail(400, "Write something or add a file.");
-    job.events.push({ at: Date.now(), who: "studio", kind: files.length ? "file" : "message", text, files, ...(form.get("via") === "tool" ? { viaTool: true } : {}) });
+    // a draft: the versions to pick from (one label per file) and the questions to answer, shown as a review card
+    const lines = (k) => String(form.get(k) ?? "").split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 8);
+    const draft = form.get("kind") === "draft" && files.length;
+    job.events.push({ at: Date.now(), who: "studio", kind: draft ? "draft" : files.length ? "file" : "message", text, files, ...(draft ? { options: lines("labels").map((x) => x.slice(0, 80)), checks: lines("checks").map((x) => x.slice(0, 200)) } : {}), ...(form.get("via") === "tool" ? { viaTool: true } : {}) });
+    if (draft) job.review = null; // a new draft waits for a new answer
     job.handoff = null; // the studio has answered
     await saveJob(env, job);
     tell(`${job.brand}: a new message from the studio`, `Hi ${job.name},\n\nThere's something new on your order page.${text ? `\n\n"${text.slice(0, 600)}${text.length > 600 ? "…" : ""}"` : ""}`, "A new message from the studio.");
@@ -1529,6 +1568,7 @@ async function admin({ request, env, waitUntil }, path, url) {
     if (stage === "changes" && job.stage === "review") job.rounds += 1;
     moveStage(job, stage);
     if (["review", "final", "pick"].includes(stage)) job.working = null;
+    if (stage === "review" && job.events.at(-1)?.kind !== "draft") job.review = null;
     job.events.push({ at: Date.now(), who: "studio", kind: "stage", text: STAGES[stage].label + "." });
     await saveJob(env, job);
     const sm = stageMail(job, stage);

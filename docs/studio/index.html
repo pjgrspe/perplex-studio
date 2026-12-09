@@ -401,6 +401,8 @@ function renderJob(j, keepScroll) {
     if (e.kind === "looks") b.append(el("span", "kind", "Looks sent"));
     if (e.kind === "logos") b.append(el("span", "kind", "Logos sent"));
     if (e.kind === "addon") b.append(el("span", "kind", "Brand starter offered"));
+    if (e.kind === "draft") b.append(el("span", "kind", "Draft for review" + (e.options?.length > 1 ? ` · ${e.options.length} versions` : "")));
+    if (e.kind === "review") b.append(el("span", "kind", "Their review"));
     if (bot && isFirst) b.append(el("span", "kind", "Assistant, while you were away"));
     if (e.kind === "pick") b.append(el("span", "kind", "Their pick"));
     if (e.kind === "brief") b.append(el("span", "kind", "Their answers to the first questions"));
