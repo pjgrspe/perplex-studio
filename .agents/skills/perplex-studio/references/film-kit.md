@@ -19,7 +19,7 @@ If it does not, **stop and ask before any setup or design**, in one short messag
 3. **Anything missing that the film must say,** such as the offer, the call to action or the link. Ask only if the brief doesn't already give it.
 4. **Music, always.** Offer finished, produced tracks first: "I'll find 3 or 4 finished tracks you can use legally and cut each one to the film, so you can pick by ear. Or send your own, or post it with Instagram's in-app music and I'll leave it silent. Or I'll compose an original." Don't ask the kit download question unless they choose an original and `studio-beat.mjs status` says it isn't installed (about 20 MB, `studio-beat.mjs kit --yes` on a yes).
 
-Then decide everything else yourself (idea, shots, type, music) and don't ask again until you show the result.
+Then **pitch the idea before you build** (step 1 of "Make the film" below): 2 or 3 ideas, one recommended, and the user's yes. After that yes, decide the shots, type and music yourself and don't ask again until you show the result.
 
 **Skip the questions only when** the user said "you decide" or "no questions", or when nobody can answer (a headless run). In that case choose a palette, type and voice that fit this business and nobody else, and say in your reply that you chose them.
 
@@ -38,6 +38,8 @@ In this order:
 **A brand device gets its real material.** When an object carries the film (a plate, a ticket, a bag), draw it as the object: a shaded rim, a contact shadow, the surface it sits on. A round crop of a photo with a thin ring is a template, not a plate. Paper, wood and fabric come from a real texture image or fine noise grain, never a repeating CSS stripe or gradient pattern, which reads as fake up close.
 
 **Never draw the product, food included.** Vector shapes, canvas painting or CSS, however much shading, grain and light you add, read as fake and cheap. Show the real thing: the client's photo, a `<Stage3D>` render with real materials, or a marked photo placeholder (a framed slot that says what to shoot, e.g. "PHOTO: bibingka on banana leaf, top-down, morning light"), with the layout designed around that photo and a one-line ask for it. Drawing is allowed only when the client picked an illustrated look in the picker. **No photos yet? Never deliver a film of empty slots.** A placeholder may fill at most a third of any frame, so type, real textures and the brand's objects (a sign, a stamp, a ticket) carry every frame on their own. If the idea needs the food or product full-frame, make the stills and the shot list now and the Reel when the photos arrive, and say so in one line; or use an image engine the user has set up (`engines`), marked as a stand-in.
+
+**A real product in a generated world.** When the idea needs places that don't exist and the user can generate pictures (an image engine from `engines`, or the Gemini app and Flow in their browser), ask them to make as many stills and clips as the idea needs: generating is cheap for them, so never shrink the idea to fit the pictures you happen to have. Give each prompt in plain words, ready to paste, one per shot, with what to attach and the file name to save it as; name shots by what they show, not codes. Every prompt asks for 9:16 and one light source from one side (models light a product flat, like a studio shot, unless told otherwise); every video prompt adds "nothing printed on the product moves or changes, no people, steady light: no flicker, no light changes", and the clip is downloaded at 1080p. **Never trust a model with the print, label or logo:** it redraws them slightly wrong. Generate the object blank, cut the real print from the client's flat photo (divide by the cotton or paper colour to get an ink layer) and multiply it onto the generated object, so it takes that scene's light and is always the real design. Check every file against the real product before building, and keep the camera locked in any clip you composite onto.
 
 **Research costs the user's tokens.** Look at 3 or 4 of the client's posts to learn their look; don't download every one.
 
@@ -69,7 +71,14 @@ Default UI lighting (the same soft shadow straight down under every card, a roun
 `studio-film.mjs check` prints `WARN light:` lines for shadows with no direction, two light directions, black shadows and centred glows. Fix them, or tell the user why this film breaks the rule.
 
 ## Make the film
-1. **Idea.** Write one sentence: what is sold, to whom, and the single picture that proves it. If the picture would suit any other brand, find another. A list ("5 reasons", "1/5") is a fallback, not an idea.
+1. **Idea, pitched before anything is built.** Draw on everything known: the brand, the real product and what is printed or written on it, the founder's story, the marketing plan and who buys. Write 2 or 3 ideas that are genuinely different. Each one gets:
+   - a one-line story (a beginning, a turn and an end, not a list of shots);
+   - the **moment a viewer would replay**, named;
+   - why **only this brand** could make it (if it would suit any other brand, find another);
+   - what it needs that doesn't exist yet (photos to shoot, pictures or clips to generate), and the cost.
+
+   Brief the user in a few lines, say which one you'd make and why, and ask whether they agree. Build nothing until they say yes. Skip the pitch only when the user said "you decide" or "no questions", or nobody can answer; then pick one and say in one line which one and why. A list ("5 reasons", "1/5") is a fallback, not an idea. Stills with slow push-ins and text rising over them are a slideshow, not an idea.
+   **Test the riskiest moment first.** When the idea hangs on one hard moment (a character coming alive, a match cut, a print being made), build only that moment as a 3 to 5 s test and show it before the full film.
    **Length before words.** Set the length first: a Reel is 15 to 30 s. Then write any voiceover to fit it (about 2.5 words a second, with the last line ending before the end card). Never stretch the picture to fit a long script: that is how a 44 s film ends on a 10 s frozen card.
    **Make what was asked.** One ad and a poster means one ad and a poster. Offer more in one line; don't make six.
    **Each format is composed for its own frame.** A 9:16 Reel is not the 4:5 post stretched: fill the tall frame (the subject big, type beside or over it), never a headline on top, a small picture in the middle and empty ground below. Pieces in one set add to each other (the Reel shows the change happening, the carousel answers the price question) rather than telling the same story twice.

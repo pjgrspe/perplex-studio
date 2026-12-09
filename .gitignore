@@ -42,3 +42,9 @@ film/public/showcase/ph-hero/voice/
 
 # local render scratch (tools/check-all-films.mjs default)
 out/
+
+# local test state and design-tool captures
+.wrangler/
+.playwright-mcp/
+.impeccable/review/
+.impeccable/hook.cache.json
