@@ -53,15 +53,16 @@ Never pitch three cosmetic variations of the same concept (e.g., "minimalist ver
 
 ---
 
-## 4. Step Four: The Kill-Room Gate (5 Ruthless Filters)
+## 4. Step Four: The Kill-Room Gate (6 Ruthless Filters)
 
-Before showing any idea to the user (or writing a storyboard), run every candidate through all 5 tests. A failure on any test means **kill or rewrite**, never excuse it:
+Before showing any idea to the user (or writing a storyboard), run every candidate through all 6 tests. A failure on any test means **kill or rewrite**, never excuse it:
 
 1. **The Swap Test:** Replace the brand name and logo with their #1 competitor. Does the idea still work? **If yes, kill it.** An idea must only belong to *this* brand.
 2. **The Mute 1.5s Test:** Imagine the viewer scrolling muted at midnight. What happens in the first **1.5 seconds** (frames 0 to 45) that breaks their thumb's momentum? If it opens on a logo fade, a slow title card, or a generic question (*"Want better X?"*), **kill the opening**.
 3. **The Replay / Share Trigger:** Name the **exact 1-second moment** someone rewatches or DMs to a friend (the fold, the cascade, the empty Fig. 04, the real number landing, the sudden match-cut). No named replay moment = **not an idea yet**.
 4. **Proof Over Claim:** Point to where the **picture** demonstrates the claim rather than text merely stating it. *"Fastest workflow"* in big type is a claim. Watching 1,284 items collapse to 0 in 4 seconds is proof.
 5. **The Noisy-Bar Test:** Pitch the whole concept in one plain sentence of **<= 15 words**. If it takes a paragraph of marketing theory to explain why it's clever, nobody scrolling will get it.
+6. **The Stranger Test (the message):** A stranger watches it once, muted. Can they say (a) who it's for, (b) what this business does for them, and (c) why pick this one over the rest? Write the answer they'd give in one line. If it's "nice shots of some hardware", **kill it**: it's a showreel, not an ad. Good-looking pieces with no answer here are the most expensive failure, because they pass every craft check.
 
 ---
 
@@ -90,9 +91,29 @@ When pitching ideas to the user or client, show:
    - **Title** (memorable, 2 to 4 words)
    - **Engine** (which of the 8)
    - **The 1-line story** (setup -> turn -> payoff, <= 25 words)
+   - **The hook line**: the exact words (or the exact image) on frame 0, readable muted, <= 8 words. "Got a hardware idea?" is a hook; a logo, a product name or "Introducing…" is not.
+   - **The reason to hire or buy**: one plain line in the buyer's terms ("Startups get a working prototype built here, not just a drawing"). Every claim in it is in the client's own words, or goes to them as a check.
+   - **The arc in beats**: 4 to 7 beats with timings, each with a job: hook, problem or question, answer, proof, reason, action. What the viewer sees and what the screen says on each. Proof is shown, not typed. The last beat is the action (follow, message, visit) with the real handle.
    - **The replay moment** (exact visual/audio beat)
    - **Why only this brand** (passes Swap Test)
    - **What it needs** (existing photos/assets vs. anything to shoot or generate)
 3. **Your recommendation** (pick ONE and state in one sentence why it beats the others for *this* buyer).
 
-Never build a storyboard, script, or render until the winning idea passes the Kill Room.
+Never build a storyboard, script, or render until the winning idea passes the Kill Room. The beats are the build plan: the edit follows them, and the draft is checked against them (section 7).
+
+---
+
+## 7. Before Showing a Draft: The Full-Price Check
+
+A draft goes to the user only after it passes all of these. Write the result as a short block (one line per check, PASS or what you fixed) and show it with the draft.
+
+1. **Stranger test, for real:** watch the render once, muted, start to end. Write the one line a stranger would say: who it's for, what they get, why this business. It must match the idea's reason to hire or buy. If it doesn't, the edit lost the message: fix the edit, not the line.
+2. **The hook lands:** frame 0 already shows the hook line or a visual that breaks the scroll. Nothing in the first 1.5 s is a logo fade, a still title or black.
+3. **Every beat is there:** each beat of the approved idea appears in the cut at about its time, with its job done (the proof is shown on their product, the reason is said in plain words, the action has the real handle on screen for at least 1.5 s).
+4. **The pitch is kept:** whatever the pitch promised ("fast numbered cuts", "the LED switches on") is literally what happens, at the pace promised.
+5. **It moves:** still frames (title cards, end card, holds) total no more than 20% of the runtime. A cut or a move at least every 1 to 2 s in a 15 s Reel unless the idea is a single take.
+6. **Sound fits the brand:** a produced track the user has heard (licence and credit noted), cut to its beats. No procedural bed unless the user picked it.
+7. **The kit is whole:** every piece the order lists, in every size, plus every approved asset made along the way (the logo files, the brand sheet) and the captions.
+8. **Facts are traced:** every claim on screen or in a caption comes from the client's words, or is sent to them as a check with this draft.
+9. **Side by side:** put one frame and the first 3 s next to the strongest piece in the category you know of, or our showcase. Would it hold up there?
+10. **The price question, answered in writing:** "Would this client pay full price for this, if it weren't free?" Yes, because… / No, because… A "no" means fix it before the user sees it; if it can't be fixed within the agreed budget, say so plainly at the checkpoint and offer the fix (quality budget).
