@@ -411,7 +411,7 @@ export async function runCli(argv = process.argv.slice(2)) {
       if (!st.installed) throw new UsageError("the sample kit is not installed. Ask the user, then: studio-beat.mjs kit --yes");
       const m = readManifest();
       const { L, R } = renderArrangement(A, (name) => readWav(path.join(st.dir, m.samples[name].file)), m);
-      const out = flag("out") ?? "soundtrack.wav";
+      const out = flag("out") ?? path.join(path.dirname(path.resolve(a)), "soundtrack.wav");
       fs.writeFileSync(out, encodeStereoWav(L, R, SR));
       const energyOut = flag("energy-out");
       if (energyOut) fs.writeFileSync(energyOut, JSON.stringify(computeRmsEnergyFromStereo(L, R, SR, A.durationSec, Number(flag("fps") ?? 30), { bpm: A.bpm })));
@@ -421,7 +421,7 @@ export async function runCli(argv = process.argv.slice(2)) {
       const length = Number(flag("length"));
       if (!(length > 0)) throw new UsageError("--length is the film's length in seconds");
       const r = fitTrack(a, { length, bpm: flag("bpm") ? Number(flag("bpm")) : undefined, filmBpm: flag("film-bpm") ? Number(flag("film-bpm")) : undefined, minStart: Number(flag("min-start") ?? 0) });
-      const out = flag("out") ?? "soundtrack.wav";
+      const out = flag("out") ?? path.join(path.dirname(path.resolve(a)), "soundtrack.wav");
       fs.writeFileSync(out, encodeStereoWav(r.L, r.R, SR));
       console.log(`PASS: ${out} (${length}s; ${r.notes.join("; ")})`);
     } else throw new UsageError("commands: status, kit, list, check, render, fit");

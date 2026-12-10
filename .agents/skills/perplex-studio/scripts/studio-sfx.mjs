@@ -1617,6 +1617,22 @@ export function runCli(argv = process.argv.slice(2)) {
 
 function runCliInner(argv) {
   const args = argv;
+  if (args.includes("--help") || args.includes("-h")) {
+    console.log([
+      "Usage: node studio-sfx.mjs [options]",
+      "  --cue-sheet <audio-cues.json>    Render from a cue sheet JSON",
+      "  --bgm <track.mp3>                Master external BGM + SFX via FFmpeg",
+      "  --sfx-manifest <sfx-cues.json>   Optional SFX cues for --bgm mode",
+      "  --energy <editorial|commercial|kinetic|tactile|hardware>",
+      "  --style <electronic|hiphop>      Preset style (default: electronic)",
+      "  --duration <sec>                 Duration in seconds (default: 15)",
+      "  --bpm <num>  --fps <num>         Tempo and video frame rate",
+      "  --out <soundtrack.wav>           Output WAV path (default: soundtrack.wav)",
+      "  --energy-out <audio-energy.json> Optional per-frame RMS energy JSON",
+      "  -h, --help                       Show this help and exit",
+    ].join("\n"));
+    return;
+  }
   const cueSheetPath = getArg(args, "--cue-sheet");
   const bgmArg = getArg(args, "--bgm");
   const sfxManifestPath = getArg(args, "--sfx-manifest");
