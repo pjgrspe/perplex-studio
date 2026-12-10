@@ -17,6 +17,9 @@ Load [film-kit](./film-kit.md), [motion-craft](./motion-craft.md), [motion-chore
 
 ## 1. Real Editorial Craft (Before Opening Any Code File)
 
+### 0. IQ Editing First (Storyline Sequencing > VFX Flexing)
+Never reach for Blender, 3D gimmicks, or After-Effects-style animations to rescue a weak story. The highest-leverage edit is **IQ Editing**: taking raw real footage (a founder speaking, hands working, a live product demo) and sequencing it into a tight, high-retention storyline where every cut escalates tension, clarity, or proof. Add motion graphics or 3D only when the concept itself demands it.
+
 ### A. Retention & Hook Engineering (The First 0.5 Seconds)
 - **Kill throat-clearing:** Never open on a black fade-in, a slow logo reveal, or a static waiting room. Start **mid-action** (Frame 0 already shows content; unmistakable movement happens inside the first 15 frames / 0.5s).
 - **Visual-first hook:** The opening shot must stop a muted viewer by showing a physical anomaly, dramatic scale, sudden motion, or stark visual tension.

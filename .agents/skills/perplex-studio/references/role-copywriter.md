@@ -16,8 +16,8 @@ Write **sharp, unmistakable, human copy** that feels authored by a real creative
 
 The examples below show the standard, not lines or moves to reuse: every brand gets its own facts.
 
-### A. Concrete Nouns and Real Numbers Beat Adjectives Every Time
-Delete empty marketing adjectives (`premium`, `seamless`, `effortless`, `innovative`, `artisan`, `next-gen`, `crafted`, `powerful`, `high-quality`). Replace every adjective with a **physical fact, time, number, or sensory detail**:
+### A. Concrete Nouns, Real Numbers, and the After-State Beat Adjectives & Specs
+Delete empty marketing adjectives (`premium`, `seamless`, `effortless`, `innovative`, `artisan`, `next-gen`, `crafted`, `powerful`, `high-quality`), and never sell raw "bits and bytes" specs on their own. Replace every adjective or spec with **what changes in the buyer's life after using it**, backed by a physical fact, time, number, or sensory detail:
 
 | Generic AI Copy (Kill) | Sharp Human Copy (Ship) |
 |---|---|
@@ -27,11 +27,12 @@ Delete empty marketing adjectives (`premium`, `seamless`, `effortless`, `innovat
 | *Streamline your project workflows effortlessly.* | *Drag one task. Four owners notified.* |
 | *Transform your skincare routine with gentle hydration.* | *For skin that's had enough. 5% niacinamide, zero sting.* |
 
-### B. The See-Say Rule (Never Narrate What the Picture Already Shows)
-If the frame shows a coffee cup steaming, **do not write** *"Hot, delicious coffee."* Let the picture carry the visual fact while the copy adds **meaning, stakes, price, irony, or payoff**:
-- Picture: hands folding a printed festival ticket into a paper kite.
-- Bad copy (redundant): *"Fold this cool festival ticket into a kite."*
-- Good copy (adds punch): *"This kite is a ticket. Saturday 17 April, $12."*
+### B. The See-Say Rule & Two-Hook Split (Never Spend Two Hooks Saying the Same Thing)
+1. **Don't narrate the picture:** If the frame shows a coffee cup steaming, **do not write** *"Hot, delicious coffee."* Let the picture carry the visual fact while the copy adds **meaning, stakes, price, irony, or payoff**:
+   - Picture: hands folding a printed festival ticket into a paper kite.
+   - Bad copy (redundant): *"Fold this cool festival ticket into a kite."*
+   - Good copy (adds punch): *"This kite is a ticket. Saturday 17 April, $12."*
+2. **Cover / Frame-0 + Title / Caption = two halves of one sentence:** Every Reel, post, or video gives you **two** hook slots — the on-screen/cover hook and the title or opening caption line. **Never repeat the same words in both.** Use them as a one-two punch that opens a curiosity gap (e.g., cover visual + `"thirty years later"` paired with title `"He Saw It Coming"` — each makes you need the other). Before locking a cover or frame 0, check 4 things: *(1) What narrative is visible in the image? (2) Does it read in a split second? (3) Does it play off the caption/title instead of duplicating it? (4) Is the brand identity unmistakable?*
 
 ### C. 6 Proven Hook Mechanics (Pick One That Matches `01_brief.json`)
 Never open with *"Tired of X?"*, *"Introducing Y"*, or *"In today's fast-paced world..."*. Use one of these:
@@ -42,7 +43,8 @@ Never open with *"Tired of X?"*, *"Introducing Y"*, or *"In today's fast-paced w
 5. **Specific Time / Constraint:** Anchor in a real hour, place, or limit (*"Thursdays, 5:40 AM. 10K. Free."*, *"300 lamps, each numbered."*).
 6. **Deadpan Spec / Utility:** Pure plain truth with zero ad voice (*"Three-day laminated dough. $4.50 each."*).
 
-### D. Rhythm, Restraint, and the Cut-Half Pass
+### D. Information Architecture, Rhythm, and the Cut-Half Pass
+- **Organize thoughts for retention, not just hooks:** Copywriting is structuring messy founder knowledge into a clear, consumable arc (hook -> open loop / re-hook -> concrete proof -> payoff) so every sentence earns the next second.
 - **Read every line out loud.** If you stumble or run out of breath, cut words.
 - **Vary sentence length:** Pair a sharp 2 to 4 word punch with one grounded 8 to 12 word proof line. Never write four chop-chop one-liners in a row ("broetry").
 - **Cut 30% on pass two:** After drafting `03_copy.json`, try deleting the first clause or the last 3 words of every headline. Keep the shorter version whenever meaning survives.

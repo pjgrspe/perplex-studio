@@ -19,8 +19,8 @@ Load [ideation-craft](./ideation-craft.md), [campaign-schema](./campaign-schema.
 Never jump straight from `01_brief.json` into slide layouts. Run the [ideation-craft](./ideation-craft.md) loop first:
 
 1. **Kill 3 Clichés:** Review `01_brief.json` `clichesKilled` (or write 3 obvious bad ideas now) and forbid them.
-2. **Generate 3 Genuinely Different Concepts** from 3 **different Concept Engines** (Physical Proof, Object-Is-The-Message, Category Enemy, Single-Take Constraint, Scale/Time Compression, Cultural Context Shift, Micro-Story with a Turn, Deadpan Anti-Ad).
-3. **Run the 5-Point Kill-Room Gate** on every concept (Swap Test, Mute 1.5s Test, Named Replay Moment, Proof Over Claim, 15-word Noisy-Bar Test).
+2. **Generate 3 Genuinely Different Concepts** from 3 **different Concept Engines** (Physical Proof, Object-Is-The-Message, Category Enemy, Single-Take Constraint, Scale/Time Compression, Cultural Context Shift, Micro-Story with a Turn, Deadpan Anti-Ad, Capability Shift), and name each concept's **Visual Mechanism** (`ideation-craft.md` §3b: Differentiate / Group / Sequence / Infer).
+3. **Run the 6-Point Kill-Room Gate** on every concept (Swap Test, Mute 1.5s Test, Named Replay Moment, Proof Over Claim, 15-word Noisy-Bar Test, Stranger Test).
 4. **Pitch & Lock:** Present the 2 to 3 surviving concepts, recommend ONE with a concrete reason, and wait for user approval (skip waiting only if the user explicitly said `"you decide"` or in a headless run).
 
 ---
@@ -39,6 +39,12 @@ Once the concept is locked, define the **World Rules** before designing individu
    - *Hero Product Reveal* (clean negative space, earned payoff)
 4. **0.0s to 1.5s Visual Anomaly (Beat 1 Rule):** Beat 1 must break scroll momentum **muted**. Start mid-action (a hand lifting the lid, a task being dragged, a chart splitting, a tight macro pulling back, a bold visual contradiction), never a slow fade-in on a static logo or a polite title card.
 5. **Contrast & Brand Hygiene:** Match header/logo polarity to the brightness behind the top edge of every frame. Never draw real products or food as flat vector/CSS shapes: use real photos, Stage3D, or marked photo slots (see [film-kit](./film-kit.md)).
+
+### 2b. Directing the Business Owner (When Human Footage Beats Code or AI)
+When the client lacks footage — or when the brand wins on founder trust, craft, or insider expertise — **direct the business owner instead of defaulting to motion graphics or AI**. Send one dead-simple **10-minute Founder Direction Sheet**:
+1. **Setup:** phone by one window (single side light), eye level, quiet room, no teleprompter or ad-voice reading.
+2. **5 Insider Prompts:** concrete questions that pull out the nuanced knowledge trapped in their head (answered conversationally, as if explaining to a smart friend — e.g. *"What mistake do 90% of buyers make before coming to you?"*, *"Walk me through the one detail you refuse to cut corners on"*).
+3. **3–4 Raw B-Roll Actions:** exact 5-second hands-on clips to capture (making, pouring, testing, packing) so the editor can sequence their real voice and hands into a high-retention storyline.
 
 ---
 

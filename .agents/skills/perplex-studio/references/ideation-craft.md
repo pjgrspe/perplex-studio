@@ -31,6 +31,7 @@ Great ideas aren't invented out of thin air: they are **found** inside what is s
 3. **A Category Annoyance (The Enemy):** What dumb, frustrating ritual does the buyer put up with today that this product kills? (Dragging a broken bike across town; updating 14 task dates by hand; waiting 6 weeks for an agency quote.)
 4. **A Raw Material or Craft Proof:** What happens behind the curtain that proves quality without claiming "high quality"? (Laminating dough at 5 AM; bare PCB going into an IP65 housing; one-day sun path across a real floor plan.)
 5. **A Specific Place, Time, or Ritual:** When and where does the buyer actually experience the need? (5:40 AM run club; 11 AM sell-out; 2 AM launch crunch; a narrow Leeds terrace street.)
+6. **Nuanced Founder Knowledge (Trapped in the Owner's Head):** The non-obvious trade-offs, mistakes buyers make, insider craft rules, and real stories only the business owner knows — never stop at surface website bullets.
 
 An idea not anchored in at least one piece of unfair raw material is decoration, not creative direction.
 
@@ -38,7 +39,7 @@ An idea not anchored in at least one piece of unfair raw material is decoration,
 
 ## 3. Step Three: Generate 3 Concepts from 3 DIFFERENT Engines
 
-Never pitch three cosmetic variations of the same concept (e.g., "minimalist version, bold version, warm version"). Pick **3 different Concept Engines** from the 8 below so the user chooses between genuinely different creative bets:
+Never pitch three cosmetic variations of the same concept (e.g., "minimalist version, bold version, warm version"). Pick **3 different Concept Engines** from the 9 below so the user chooses between genuinely different creative bets:
 
 | # | Engine | Core Mechanism | When It Wins | Concrete Shape |
 |---|---|---|---|---|
@@ -50,6 +51,18 @@ Never pitch three cosmetic variations of the same concept (e.g., "minimalist ver
 | 6 | **Cultural Context Shift** | Stage an everyday product or service inside an unexpectedly elevated, dead-serious, or contrasting cultural world. | Everyday commodities, local F&B, streetwear, DTC staples. | Treat a $4.50 morning croissant with the reverence of a Swiss print edition, or an industrial PCB like an architectural blueprint. |
 | 7 | **Micro-Story with a Turn** | Start on a setup the viewer thinks they recognize; flip the meaning at second 5 to 9 so the whole frame reframes. | Brand awareness, launches, emotional or witty consumer brands. | Show 3 real hardware builds as technical figures, then measure out an empty "Fig. 04: yours." |
 | 8 | **Deadpan Anti-Ad** | Strip every ad trope away: raw utility, brutal honesty, real receipts, dry wit, zero hype adjectives. | Skeptical buyers (developers, B2B, founders, craft purists) who scroll past slick ads. | Plain spec sheet, unedited screen capture, or one blunt truth that stops the scroll precisely because it doesn't try to sell. |
+| 9 | **Capability Shift ("Bicycle for the Mind")** | Don't sell the product's specs; show the dramatic **after-state** it unlocks compared to the unaided before-state in one unforgettable metaphor. | Tools, software, hardware, services whose specs sound boring but whose leverage is huge. | Contrast the slow, unaided state against the superhuman after-state in one concrete comparison (never RAM/specs; show what occurs *after* using it). |
+
+### 3b. Name the Visual Mechanism ("Work-Alikes", Not "Look-Alikes")
+
+Collecting references that *look alike* (trendy aesthetics, Y2K, risograph, serif fonts) leads to meaningless "taste-washing." Pick the **visual operation** that *works* for this idea's message, regardless of aesthetic:
+
+| Operation | Goal | Concrete Techniques (pick 1–2) |
+|---|---|---|
+| **Differentiate** | Make one thing stand out instantly | *Feature:* chiaroscuro, silhouette, isolation in negative space, selective focus, texture/warm-cool split. *Semantic:* **semantic contrast** (two opposite meanings colliding in one frame). |
+| **Group** | Make separate things read as one system | Common region, strict alignment/grid, symmetry, visual rhythm/repetition. |
+| **Sequence** | Pull the eye through a story or order | Leading lines, scale escalation, temporal progression, frame-within-a-frame. |
+| **Infer** *(highest craft)* | Let the viewer complete the meaning themselves | **Contextual metaphor** (an unexpected prop reframes the product), **genre quotation** (datasheet, boarding pass, field guide), **closure** (show half so the brain finishes it), **visual substitution**, forced perspective. |
 
 ---
 
@@ -91,10 +104,10 @@ When pitching ideas to the user or client, show:
 1. **Killed clichés (internal or brief note):** the 2 to 3 obvious routes you deliberately threw out.
 2. **2 or 3 distinct concepts** (each from a different Engine), with:
    - **Title** (memorable, 2 to 4 words)
-   - **Engine** (which of the 8)
+   - **Engine & visual mechanism**: which of the 9 engines + which visual operation/technique from §3b (e.g., `Infer -> Contextual metaphor`, `Differentiate -> Semantic contrast`)
    - **The 1-line story** (setup -> turn -> payoff, <= 25 words)
-   - **The hook line**: the exact words (or the exact image) on frame 0, readable muted, <= 8 words. "Got a hardware idea?" is a hook; a logo, a product name or "Introducing…" is not.
-   - **The reason to hire or buy**: one plain line in the buyer's terms ("Startups get a working prototype built here, not just a drawing"). Every claim in it is in the client's own words, or goes to them as a check.
+   - **The hook line**: the exact words (or image) on frame 0, readable muted, <= 8 words — and how it plays off the title/caption without repeating it (the second half of the sentence). "Got a hardware idea?" is a hook; a logo, product name or "Introducing…" is not.
+   - **The change it enables (reason to hire or buy)**: one plain line stating **what occurs after using the product** in the buyer's terms — never specs or features ("Startups get a working prototype built here, not just a drawing"). Every claim comes from the client's words, or goes to them as a check.
    - **The arc in beats**: 4 to 7 beats with timings, each with a job: hook, problem or question, answer, proof, reason, action. What the viewer sees and what the screen says on each. Proof is shown, not typed. The last beat is the action (follow, message, visit) with the real handle.
    - **The replay moment** (exact visual/audio beat)
    - **Why only this brand** (passes Swap Test)
