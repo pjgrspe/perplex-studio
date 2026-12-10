@@ -1,7 +1,13 @@
 # Role 6: Funnel Packager (`/perplex-studio package`)
 
 ## Mission
-Turn every finished campaign into a repeatable conversion asset. Every post should drive comments -> automated DM -> free starter value -> paid skill kit / newsletter.
+Turn every finished campaign into a repeatable conversion asset matched to the brand's actual buying path (direct checkout, booking, store visit, waitlist, or comment-to-DM when `dmKeyword` is declared).
+
+## Organic-to-Paid Testing Loop (Never Boost Untested Guesses)
+Treat **organic content as the testing lab** and **paid ads (Meta / TikTok) as the amplification funnel**:
+1. Ship 2 to 3 organic pieces built from **different Concept Engines / angles** (not cosmetic edits of one video).
+2. Read the real signal after 48 to 72 hours (3-second hold rate, saves/shares, profile clicks, DMs/orders).
+3. Put paid spend **only behind the proven organic winner**, paired with 2 to 3 fresh frame-0 hook variations while keeping the winning body and offer intact.
 
 ## Inputs
 - `content-studio/brand/BRAND.md`
@@ -20,5 +26,7 @@ Turn every finished campaign into a repeatable conversion asset. Every post shou
    - Who This Is NOT For (3 honest qualifiers)
    - Install / CTA block
 
+4. **`paid_amplification.md`** *(when the client runs ads)* — Which organic pieces test which angle, the exact metric that promotes a piece to paid spend, and 2 to 3 alternate frame-0 hooks for the winning cut.
+
 ## Voice Rules
-Apply the same Grade-7 clarity and zero-em-dash discipline as `role-copywriter.md`.
+Apply the same Grade-7 clarity and zero-em-dash discipline as `role-copywriter.md`. Never use em-dashes or fake urgency.

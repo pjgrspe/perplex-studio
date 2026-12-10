@@ -15,19 +15,23 @@ Load [ideation-craft](./ideation-craft.md) alongside this file.
 
 ## 1. Diagnose the Buyer Before Picking a Format
 
-Never assume every campaign is a 5-slide DM-funnel carousel. Answer three questions first:
+Never assume every campaign is a 5-slide DM-funnel carousel. Study the ICP before touching creative — answer four questions first:
 
-1. **Buyer Awareness Level:**
+1. **ICP Day-in-the-Life & Spend Anchor:**
+   - What exact moment in their real day does the friction hit (time, place, device, emotion)?
+   - What do they already spend money/time on to solve this today (the price anchor that makes this offer feel obvious)?
+   - Is the **offer itself** sharp and undeniable (clear outcome, real price/risk reversal, reliable delivery)? Creative cannot rescue a blurry offer.
+2. **Buyer Awareness Level:**
    - **Unaware / Cold Stranger:** Scrolling fast, doesn't know you exist, doesn't care about your features. *Job:* interrupt with a visceral visual anomaly, relatable annoyance, or undeniable micro-proof in 1.5 seconds.
    - **Problem-Aware:** Knows the pain, skeptical of claims. *Job:* expose the exact broken habit (Category Enemy) and prove your mechanism visibly.
    - **Product-Aware / Comparing:** Knows options exist, hesitating on trust, price, or effort. *Job:* concrete proof, real numbers, side-by-side demo, risk reversal, clear price/action.
-2. **Primary Buying Friction (Pick ONE):**
+3. **Primary Buying Friction (Pick ONE):**
    - `apathy` (doesn't feel urgent)
    - `skepticism` ("looks fake / AI slop / sounds too good to be true")
    - `confusion` ("what does this actually do?")
    - `price-anchor` ("why pay this much?")
    - `effort` ("looks hard to set up / order / switch")
-3. **Content Job (Pick ONE per piece):**
+4. **Content Job (Pick ONE per piece):**
    - **Interrupt / Reach:** Earns shares, replays, and profile taps from cold feeds.
    - **Proof / Authority:** Demonstrates real craft, real math, or real product mechanics so skeptics believe you.
    - **Desire / World-Building:** Makes the product feel culturally magnetic and worth owning.
@@ -81,7 +85,8 @@ Never make 10 versions of the same message. Assign each deliverable a **differen
   "primaryFriction": "apathy | skepticism | confusion | price-anchor | effort",
   "contentRole": "interrupt | proof | desire | conversion",
   "recommendedFormat": "1-slide-poster | 15s-reel | 30s-launch-film | 3-slide-promo | 5-7-slide-carousel | launch-kit",
-  "targetAudience": "Specific buyer + context when they feel the need",
+  "targetAudience": "Specific buyer + exact day-to-day moment when the friction hits",
+  "spendAnchor": "What they already spend on alternatives today (frames why this offer is a no-brainer)",
   "tensionTriangle": {
     "categoryCliche": "The boring ad every competitor runs",
     "humanTension": "The real annoyance, desire, or truth the buyer feels",
