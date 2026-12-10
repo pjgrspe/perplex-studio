@@ -1,5 +1,5 @@
 // The opening's other worlds: the same Earth (Natural Earth coastlines, coast.png), drawn in six more art styles.
-// One WebGL2 quad. Styles: 1 risograph, 4 terminal, 6 comic, 9 16-bit pixel, 11 Y2K, 12 minimal.
+// One WebGL2 quad. Styles: 1 risograph, 4 cyberpunk, 6 comic, 9 16-bit pixel, 11 Y2K, 12 minimal.
 // Made on the test page in artifacts/hero-styles (not on the site); change a style there first, then copy it here.
 export function makeStyleGlobe(canvas, sty, base = "") {
   let style = sty;
@@ -139,30 +139,41 @@ export function makeStyleGlobe(canvas, sty, base = "") {
       col *= mix(vec3(1.), RED, clamp(red*.92*inkR*(1. - pinR), 0., 1.));
       col *= mix(vec3(1.), BLUE*(1. - .18*poolB), clamp(blue*.9*inkB*(1. - pinB), 0., 1.));
       col *= mix(vec3(1.), BLK*(1. - .3*poolK), clamp(blk*.95*(.9 + .1*inkB)*(1. - pinB*.6), 0., 1.));
-    } else if (sty == 4) { // TERMINAL: the Earth drawn in characters, phosphor green on black, scanlines
-      // ASCII art: every cell is one character picked by how much ink the Earth needs there
-      // an old tube screen: a green-black glass that glows a little in the middle, a slow rolling band, a faint aperture grille, static
+    } else if (sty == 4) { // CYBERPUNK: the Earth in characters, neon cyan and magenta on violet-black, a neon grid floor,
+      // a soft neon bloom round the globe, and now and then a glitch that slips bands of the picture sideways
       vec2 uvT = fc/res;
-      col = mix(vec3(.02,.035,.022), vec3(.045,.08,.05), smoothstep(.75, .0, length((uvT - .5)*vec2(1.3, 1.))));
-      col += vec3(.03,.06,.03)*smoothstep(.08, .0, abs(fract(uvT.y + T*.06) - .5));
-      col *= .95 + .05*step(.34, fract(fc.x/(3.*u)));
-      col += vec3(.02,.03,.02)*(h(fc + floor(T*30.)) - .5);
-      col *= 1. + .012*sin(T*50.);
+      col = mix(vec3(.02,.01,.06), vec3(.09,.03,.16), smoothstep(.8, .0, length((uvT - vec2(.65, .5))*vec2(1.3, 1.))));
+      float hz = .3;
+      if (uvT.y < hz) {
+        float zz = 1./max(hz - uvT.y, .003);
+        float gx = (uvT.x - .65)*zz*1.4, gz = zz*.25 + T*.35;
+        float gl = max(iso(gx, fwidth(gx), 1.2*u), iso(gz, fwidth(gz), 1.2*u));
+        col += vec3(1.,.16,.43)*gl*smoothstep(0., .22, hz - uvT.y)*.5*smoothstep(.34, .6, uvT.x);   // clear under the words
+      }
+      col += vec3(1.,.16,.43)*.22*exp(-abs(uvT.y - hz)*res.y/(5.*u))*smoothstep(.3, .55, uvT.x);
+      col += vec3(.02,.02,.04)*(h(fc + floor(T*30.)) - .5);
+      float gt = floor(T*5.), glitch = step(.93, h(vec2(gt, 3.)));
+      float band = step(.6, h(vec2(floor(fc.y/(14.*u)), gt)));
+      vec2 fg = fc + vec2((h(vec2(floor(fc.y/(14.*u)), gt + 7.)) - .5)*40.*u*glitch*band, 0.);
       vec2 cs = vec2(.6, 1.)*rad/14.;
-      vec2 cell = floor(fc/cs), cc = (cell + .5)*cs, lc = fract(fc/cs);
+      vec2 cell = floor(fg/cs), cc = (cell + .5)*cs, lc = fract(fg/cs);
       S k = at((cc - mid)/rad);
       float kl = length((cc - mid)/rad);
-      // land: dense, brighter where lit; coast: a ring of + and *; sea: sparse dots, fading into the night
       float coastK = smoothstep(7., 1., abs(k.s))*k.inside;
       float tone = k.inside*(k.land*mix(.68, 1., k.lit) + (1.-k.land)*(.08 + .12*k.day));
       tone = max(tone, coastK*.55);
-      tone = max(tone, smoothstep(.05, 0., abs(kl - 1.))*.42);       // the limb drawn in characters too
+      tone = max(tone, smoothstep(.05, 0., abs(kl - 1.))*.42);
       float idx = floor(clamp(tone, 0., .999)*10.);
       float gly = texture(glyphs, vec2((idx + lc.x)/10., 1. - lc.y)).r;
-      vec3 PH = vec3(.66,1.,.32);
-      col += PH*gly*(.45 + .7*tone);
-      col += PH*.05*tone;
-      col *= .84 + .16*step(.5, fract(fc.y/(3.*u)));
+      vec3 CY = vec3(.02,.85,.91), MG = vec3(1.,.16,.43);
+      vec3 PH = mix(vec3(.42,.2,.75), CY, k.land);
+      PH = mix(PH, MG, coastK*.85);
+      col += PH*gly*(.6 + .9*tone);
+      col += PH*.06*tone;
+      float halo = exp(-max(l - 1., 0.)*9.)*step(1., l);
+      col += mix(MG, CY, smoothstep(-.4, .6, dot(normalize(vec3(p, 0.)), L)))*halo*.22;
+      col.r += glitch*band*.08; col.b += glitch*band*.06;
+      col *= .86 + .14*step(.5, fract(fc.y/(3.*u)));
     } else if (sty == 9) { // 16-BIT PIXEL: big pixels, a small console palette, dithered shading, dark outline pixels, a pixel starfield
       float ps = max(3., floor(rad/42.));                                       // one art pixel, in screen px
       vec2 pc = (floor(fc/ps) + .5)*ps;
@@ -370,7 +381,7 @@ export function makeStyleGlobe(canvas, sty, base = "") {
     tex(1, gc, false); gl.uniform1i(u.glyphs, 1);
   };
   drawRamp("600 50px 'Courier New', monospace");
-  document.fonts?.load("500 50px 'DM Mono'").then(() => drawRamp("500 50px 'DM Mono', 'Courier New', monospace")).catch(() => {});
+  document.fonts?.load("400 50px 'Share Tech Mono'").then(() => drawRamp("400 50px 'Share Tech Mono', 'Courier New', monospace")).catch(() => {});
   let ready = false;
   const im = new Image();
   im.onload = () => { tex(0, im, true); gl.uniform1i(u.coast, 0); ready = true; };

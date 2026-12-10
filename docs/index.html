@@ -18,7 +18,8 @@
 @font-face { font-family: "Archivo Black"; src: url(/fonts/archivo-black-400.woff2) format("woff2"); font-style: normal; font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Space Mono"; src: url(/fonts/space-mono-400.woff2) format("woff2"); font-style: normal; font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Space Mono"; src: url(/fonts/space-mono-700.woff2) format("woff2"); font-style: normal; font-weight: 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Doto"; src: url(/fonts/doto-900.woff2) format("woff2"); font-style: normal; font-weight: 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Chakra Petch"; src: url(/fonts/chakra-petch-700.woff2) format("woff2"); font-style: normal; font-weight: 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Share Tech Mono"; src: url(/fonts/share-tech-mono-400.woff2) format("woff2"); font-style: normal; font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Syncopate"; src: url(/fonts/syncopate-700.woff2) format("woff2"); font-style: normal; font-weight: 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Instrument Serif"; src: url(/fonts/instrument-serif-400-italic.woff2) format("woff2"); font-style: italic; font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Instrument Serif"; src: url(/fonts/instrument-serif-400.woff2) format("woff2"); font-style: normal; font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -307,16 +308,20 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
 .open[data-w="riso"] header .book-top { border-radius: 0; }
 
 /* terminal: phosphor green, dot-matrix display type, a mono for the rest, a cursor */
-.open[data-w="term"] h1 { font-family: Doto, monospace; font-weight: 900; text-transform: none; letter-spacing: -0.02em; text-shadow: 0 0 12px rgb(168 255 77 / 0.5); }
 .open[data-w="term"] h1 > span:last-child::after { content: "_"; animation: caret 1s steps(1) infinite; }
 @keyframes caret { 50% { opacity: 0; } }
-.open[data-w="term"] h1 i.cur, .open[data-w="term"] .say p .k.cur { background: #a8ff4d; color: #041a08; text-shadow: none; }
+/* one colour (cyan) and one accent (pink), used only for the prompt and the cursor */
+.open[data-w="term"] .say p { color: #a9b4d0; }
+.open[data-w="term"] .say p::before { color: #f472b6; }
+.open[data-w="term"] .say p a { color: #5eead4; }
+.open[data-w="term"] h1 > span:last-child::after { color: #f472b6; }
+.open[data-w="term"] h1 i.cur, .open[data-w="term"] .say p .k.cur { background: #f472b6; color: #0b0d1a; text-shadow: none; }
 .open[data-w="term"] .say p, .open[data-w="term"] header, .open[data-w="term"] .btn { font-family: "Space Mono", monospace; }
 .open[data-w="term"] .say p::before { content: "> "; }
 .open[data-w="term"] .btn { border-radius: 0; font-weight: 700; }
 .open[data-w="term"] .btn::before { content: "[\00a0"; } .open[data-w="term"] .btn::after { content: "\00a0]"; }
 .open[data-w="term"] .btn.ghost { box-shadow: inset 0 0 0 2px currentColor; }
-.open[data-w="term"] .logo, .open[data-w="term"] header a { filter: drop-shadow(0 0 6px rgb(168 255 77 / 0.6)); }
+.open[data-w="term"] .logo, .open[data-w="term"] header a { filter: drop-shadow(0 0 6px rgb(94 234 212 / 0.5)); }
 .open[data-w="term"] header .book-top { border-radius: 0; }
 .open[data-w="term"] .screen { display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.12) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 60%, rgb(0 0 0 / 0.35) 100%); }
 
@@ -334,7 +339,8 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
 .open[data-w="y2k"] .say em { display: inline-block; width: 12px; height: 12px; border-radius: 50%; flex: none; background: radial-gradient(circle at 35% 30%, #fff 0 10%, #8ad4ff 30%, #1a7ae8 75%); }
 .open[data-w="y2k"] .xp-addr .go { padding: 1px 8px; border: 1px solid #3c9a3c; border-radius: 3px; background: linear-gradient(180deg, #fff, #c9f0c0); color: #1a5c1a; font-weight: 700; }
 .open[data-w="y2k"] h1, .open[data-w="y2k"] .say p, .open[data-w="y2k"] .ctas { background-color: #fff; margin: 0 4px; padding-left: 22px; padding-right: 22px; }
-.open[data-w="y2k"] h1 { padding-top: 22px; font-family: Syncopate, sans-serif; font-weight: 700; line-height: 1.1; letter-spacing: 0.02em; border: 1px solid #7f9db9; border-bottom: 0; border-top: 0; }
+/* Syncopate is very wide: the headline is sized from the window, so its longest line ("WORLDS FOR") always fits inside */
+.open[data-w="y2k"] h1 { font-size: min(calc((min(620px, 43vw) - 60px) / 9.8), 9vh); padding-top: 22px; font-family: Syncopate, sans-serif; font-weight: 700; line-height: 1.1; letter-spacing: 0.02em; border: 1px solid #7f9db9; border-bottom: 0; border-top: 0; }
 .open[data-w="y2k"] h1 > span { filter: url(#fringe) drop-shadow(0 2px 3px rgb(10 30 120 / 0.25)); }   /* on the words only, not the page behind them */
 .open[data-w="y2k"] h1 > span { padding-left: 0.1em; margin-left: -0.1em; color: transparent; background: linear-gradient(180deg, #dfe9ff 0%, #7da3ff 34%, #1838c9 49%, #8fb0ff 55%, #1f46d8 78%, #b9ceff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .open[data-w="y2k"] .say p { max-width: none; margin-top: 0; margin-bottom: 0; padding-top: 16px; padding-bottom: 16px; color: #222; border-left: 1px solid #7f9db9; border-right: 1px solid #7f9db9; }
@@ -378,7 +384,7 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
 /* every world's headline and paragraph read at about the same size: each typeface is scaled so its headline covers
    about the same area as Earth's (widest line x cap height) and its paragraph sets about as many words a line */
 .open[data-w="riso"] { --hk: 1.1; --pk: 0.9; }
-.open[data-w="term"] { --hk: 1.04; --pk: 0.9; }
+.open[data-w="term"] { --hk: 1.2; --pk: 0.92; }
 .open[data-w="y2k"] { --hk: 0.76; --pk: 0.86; }
 .open[data-w="mini"] { --hk: 1.3; --pk: 1; }
 .open[data-w="comic"] { --hk: 1.2; --pk: 0.95; }
@@ -391,17 +397,18 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
 .open .dial { flex-direction: column-reverse; }
 .open .dots { background: none; }
 .open .dots button::after { background: var(--ink); }
-.open[data-w="riso"], .open[data-w="term"] { font-family: "Space Mono", monospace; }
+.open[data-w="riso"] { font-family: "Space Mono", monospace; }
+.open[data-w="term"] { font-family: "Share Tech Mono", monospace; }
 .open[data-w="y2k"] { font-family: Tahoma, Verdana, sans-serif; }
 .open[data-w="mini"] { font-family: "Instrument Sans", sans-serif; }
 .open[data-w="comic"] { font-family: Kalam, cursive; }
 .open[data-w="pixel"] { font-family: Silkscreen, monospace; }
 .open[data-w="y2k"] .what, .open[data-w="mini"] .what { text-shadow: none; }
-.open[data-w="term"] .what { text-shadow: 0 0 8px rgb(168 255 77 / 0.5); }
+.open[data-w="term"] .what { text-shadow: 0 0 8px rgb(94 234 212 / 0.45); }
 /* the dots dress for each world too */
 .open[data-w="riso"] .dots button::after { border-radius: 0; background: #141416; box-shadow: 2px -1.5px 0 rgb(26 102 219 / 0.7); }
 .open[data-w="riso"] .dots button[aria-current="true"]::after { border-radius: 0; }
-.open[data-w="term"] .dots button::after { border-radius: 0; width: 8px; height: 3px; background: #a8ff4d; box-shadow: 0 0 6px rgb(168 255 77 / 0.7); }
+.open[data-w="term"] .dots button::after { border-radius: 0; width: 8px; height: 3px; background: #5eead4; box-shadow: 0 0 6px rgb(94 234 212 / 0.6); }
 .open[data-w="term"] .dots button[aria-current="true"]::after { width: 12px; height: 14px; border-radius: 0; }
 .open[data-w="y2k"] .dots button::after { width: 10px; height: 10px; opacity: 1; background: radial-gradient(circle at 35% 30%, #fff 0 14%, #9fd4ff 34%, #2f7ef0 72%, #1a4fd0); box-shadow: 0 1px 2px rgb(10 30 110 / 0.4); }
 .open[data-w="y2k"] .dots button[aria-current="true"]::after { width: 22px; border-radius: 6px; background: linear-gradient(180deg, #8fd0ff 0%, #2f8ef7 50%, #1a6fe0 51%, #59b6ff 100%); }
@@ -425,11 +432,11 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
 
 /* terminal: the line is selected, a highlight block with inverted text; no easing, it's a screen */
 .open[data-w="term"] .btn, .open[data-w="term"] header a, .open[data-w="term"] header .logo { transition: none; }
-.open[data-w="term"] .btn:hover { background: #041a08; color: #a8ff4d; box-shadow: inset 0 0 0 2px #a8ff4d, 0 0 14px rgb(168 255 77 / 0.45); }
-.open[data-w="term"] .btn.ghost:hover { background: #a8ff4d; color: #041a08; }
-.open[data-w="term"] header .more:hover, .open[data-w="term"] header .acct:hover { background: #a8ff4d; color: #041a08; filter: none; }
+.open[data-w="term"] .btn:hover { background: #0b0d1a; color: #5eead4; box-shadow: inset 0 0 0 2px #5eead4, 0 0 14px rgb(94 234 212 / 0.4); }
+.open[data-w="term"] .btn.ghost:hover { background: #5eead4; color: #0b0d1a; box-shadow: none; }
+.open[data-w="term"] header .more:hover, .open[data-w="term"] header .acct:hover { background: #5eead4; color: #0b0d1a; filter: none; }
 .open[data-w="term"] header .more:hover::before, .open[data-w="term"] header .acct:hover::before { content: "> "; }
-.open[data-w="term"] header .book-top:hover { background: #041a08; color: #a8ff4d; box-shadow: inset 0 0 0 2px #a8ff4d; }
+.open[data-w="term"] header .book-top:hover { background: #0b0d1a; color: #5eead4; box-shadow: inset 0 0 0 2px #5eead4; }
 
 /* Y2K: the gel lights up like an Aqua button under the pointer; links turn to a visited-blue underline */
 .open[data-w="y2k"] .btn:hover, .open[data-w="y2k"] header .book-top:hover { filter: brightness(1.12) saturate(1.15); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 0 0 3px rgb(120 190 255 / 0.55), 0 4px 12px rgb(26 95 200 / 0.45); }
@@ -468,11 +475,35 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
 .open[data-w="pixel"] .logo { filter: drop-shadow(3px 3px 0 #c0392b) drop-shadow(3px 3px 0 #1a1535); }
 .open[data-w="pixel"] .dots button::after { border-radius: 0; width: 7px; height: 7px; background: #9fb0ff; opacity: 0.6; }
 .open[data-w="pixel"] .dots button[aria-current="true"]::after { width: 14px; height: 7px; background: #ffe680; opacity: 1; box-shadow: 2px 2px 0 #c0392b; }
+/* cyberpunk (the world once called terminal): neon cyan type split with a magenta plate, angular Chakra Petch, Share Tech Mono
+   for the rest, cut-corner buttons, and a glitch that tears the headline for a moment every few seconds */
+.open[data-w="term"] h1 { font-family: "Chakra Petch", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.01em; color: #05d9e8; text-shadow: -2px 0 0 rgb(255 42 109 / 0.85), 2px 0 0 rgb(5 217 232 / 0.5), 0 0 18px rgb(5 217 232 / 0.45); animation: tear 5.3s steps(1) infinite; }
+@keyframes tear { 0%, 94%, 98%, 100% { clip-path: none; translate: 0; } 95% { clip-path: inset(18% 0 52% 0); translate: -7px 0; } 96% { clip-path: inset(58% 0 14% 0); translate: 6px 0; } 97% { clip-path: inset(0 0 70% 0); translate: -3px 0; } }
+.open[data-w="term"] h1 > span:last-child::after { color: #ff2a6d; }
+.open[data-w="term"] .say p, .open[data-w="term"] header, .open[data-w="term"] .btn { font-family: "Share Tech Mono", monospace; }
+.open[data-w="term"] .say p { color: #b8b5e0; }
+.open[data-w="term"] .say p::before { color: #ff2a6d; }
+.open[data-w="term"] .say p a { color: #05d9e8; }
+.open[data-w="term"] .btn { background: #ff2a6d; color: #fff; text-transform: uppercase; letter-spacing: 0.08em; clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); box-shadow: none; }
+.open[data-w="term"] .btn::before, .open[data-w="term"] .btn::after { content: none; }
+.open[data-w="term"] .btn.ghost { background: rgb(5 217 232 / 0.08); color: #05d9e8; box-shadow: inset 0 0 0 2px #05d9e8; }
+.open[data-w="term"] .btn:hover { background: #05d9e8; color: #0a0420; box-shadow: none; }
+.open[data-w="term"] .btn.ghost:hover { background: #05d9e8; color: #0a0420; box-shadow: none; }
+.open[data-w="term"] header .book-top { background: #ff2a6d; color: #fff; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+.open[data-w="term"] header .book-top:hover { background: #05d9e8; color: #0a0420; box-shadow: none; }
+.open[data-w="term"] header .more:hover, .open[data-w="term"] header .acct:hover { background: #05d9e8; color: #0a0420; }
+.open[data-w="term"] .logo { filter: drop-shadow(-2px 0 0 #ff2a6d) drop-shadow(0 0 6px rgb(5 217 232 / 0.6)); }
+.open[data-w="term"] header a { filter: none; text-shadow: 0 0 8px rgb(5 217 232 / 0.45); }
+.open[data-w="term"] .dots button::after { background: #05d9e8; box-shadow: 0 0 6px rgb(5 217 232 / 0.7); }
+.open[data-w="term"] .dots button[aria-current="true"]::after { background: #ff2a6d; box-shadow: 0 0 8px rgb(255 42 109 / 0.8); }
+.open[data-w="term"] h1 i.cur, .open[data-w="term"] .say p .k.cur { background: #ff2a6d; color: #0a0420; text-shadow: none; }
+.open[data-w="term"] .what { text-shadow: 0 0 8px rgb(5 217 232 / 0.5); }
+@media (prefers-reduced-motion: reduce) { .open[data-w="term"] h1 { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .open .screen, .open[data-w="term"] h1 > span:last-child::after { animation: none !important; } }
 @media (max-width: 760px) {
   /* on a phone the window sits where the words always sit, under the globe, and is exactly as wide as the screen allows */
   .open[data-w="y2k"] .say { width: calc(100% - 2 * var(--pad)); margin: calc(var(--scene, 60svh) - var(--head, 64px) + 10px) var(--pad) 48px; }
-  .open[data-w="y2k"] { --hk: 0.6; }
+  .open[data-w="y2k"] h1 { font-size: calc((100vw - 2 * var(--pad) - 48px) / 9.8); }
   .open[data-w="y2k"] h1, .open[data-w="y2k"] .say p, .open[data-w="y2k"] .ctas { padding-left: 16px; padding-right: 16px; }
   .open[data-w="y2k"] .xp-menu, .open[data-w="y2k"] .xp-top .tt { font-size: 11px; }
 }
@@ -696,7 +727,7 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // The worlds are a few of endless ones, not a menu: no world is tied to a kind of business, and each client chooses their own.
 const WORLDS = [
   ["riso", 1, "Risograph", ["400 1em Archivo Black", "400 1em Space Mono", "700 1em Space Mono"], "#141416", "#ffe60d", "#e8dfd4"],
-  ["term", 4, "Terminal", ["900 1em Doto", "400 1em Space Mono", "700 1em Space Mono"], "#a8ff4d", "#041a08", "#050905"],
+  ["term", 4, "Cyberpunk", ["700 1em Chakra Petch", "400 1em Share Tech Mono"], "#05d9e8", "#0a0420", "#0a0420"],
   ["y2k", 11, "Y2K", ["700 1em Syncopate"], "#1b2a5c", "#ffffff", "#9fc0f6"],
   ["pixel", 9, "16-bit", ["700 1em Pixelify Sans", "400 1em Silkscreen"], "#ffe680", "#1a1535", "#120f29"],
   ["mini", 12, "Minimal", ["400 1em Instrument Serif", "italic 400 1em Instrument Serif", "400 1em Instrument Sans"], "#1c1b19", "#f3f1ec", "#f3f1ec"],
