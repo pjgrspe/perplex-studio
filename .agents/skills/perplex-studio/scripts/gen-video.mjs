@@ -29,8 +29,8 @@ const API = "https://api.higgsfield.ai";
 export const DEFAULT_MODEL = "alibaba/happy-wan/image-to-video";
 // HappyWan bills per output second by resolution (Higgsfield, Dec 2026); used only when the estimate call fails
 export const RATE = { "alibaba/happy-wan/image-to-video": { "480p": 0.05, "720p": 0.1, "1080p": 0.2 } };
-const TYPES = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp" };
-class UsageError extends Error {}
+export const TYPES = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp" };
+export class UsageError extends Error {}
 
 export function parseArgs(argv) {
   const o = { seconds: 5, res: "720p", aspect: "9:16", audio: false, model: DEFAULT_MODEL, spend: "spend.json" };
@@ -68,9 +68,9 @@ export const body = (o, urls) => ({
   duration: o.seconds, resolution: o.res, aspect_ratio: o.aspect, generate_audio: o.audio,
 });
 
-const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
-const month = () => new Date().toISOString().slice(0, 7);
-const globalLog = () => path.join(os.homedir(), ".perplex-studio", "higgsfield-spend.json");
+export const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
+export const month = () => new Date().toISOString().slice(0, 7);
+export const globalLog = () => path.join(os.homedir(), ".perplex-studio", "higgsfield-spend.json");
 export const spentIn = (log) => (log.entries ?? []).reduce((s, e) => s + (Number(e.usd) || 0), 0);
 
 // both caps at once: the job's approved limit and the monthly cap across every job
@@ -81,13 +81,13 @@ export function budgetCheck(o, usd, jobLog, monthLog, cap) {
   return null;
 }
 
-function key() {
+export function key() {
   const k = (process.env.HIGGSFIELD_KEY || (() => { try { return fs.readFileSync(path.join(os.homedir(), ".secrets", "higgsfield.txt"), "utf8"); } catch { return ""; } })()).trim();
   if (!/^[^:\s]+:[^:\s]+$/.test(k)) return null;
   return k;
 }
 
-async function call(k, method, url, json, extra = {}) {
+export async function call(k, method, url, json, extra = {}) {
   const r = await fetch(url.startsWith("http") ? url : `${API}/${url}`, { method, headers: { authorization: `Key ${k}`, ...(json ? { "content-type": "application/json" } : {}), ...extra }, body: json ? JSON.stringify(json) : undefined });
   const t = await r.text();
   let d; try { d = JSON.parse(t); } catch { d = { raw: t.slice(0, 300) }; }
@@ -95,7 +95,7 @@ async function call(k, method, url, json, extra = {}) {
   return d;
 }
 
-async function upload(k, file) {
+export async function upload(k, file) {
   const type = TYPES[path.extname(file).toLowerCase()];
   const u = await call(k, "POST", "files/generate-upload-url", { content_type: type });
   const r = await fetch(u.upload_url, { method: "PUT", headers: u.upload_headers ?? { "content-type": type }, body: fs.readFileSync(file) }); // never send our key to the presigned URL
