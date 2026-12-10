@@ -514,7 +514,7 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
     <div class="xp-sb" aria-hidden="true"><span><em></em>Done</span><span>Internet</span></div>
   </div>
   <div class="dial">
-    <a class="what"><svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="l" d="M7 2 2 7l5 5M2 7h7"/><path class="r" d="m19 2 5 5-5 5M24 7h-7"/></svg><span><span class="n">01</span> Earth<span class="for">one world, every look</span></span></a>
+    <a class="what"><svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="l" d="M7 2 2 7l5 5M2 7h7"/><path class="r" d="m19 2 5 5-5 5M24 7h-7"/></svg><span><span class="n">01</span> Earth<span class="for">Pick any world, or ask for one that isn't here.</span></span></a>
     <div class="dots" role="group" aria-label="Worlds"></div>
   </div>
 </div>
@@ -693,7 +693,7 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
    page dresses for each world: its background, the headline's type, the logo and the buttons. One swipe moves one
    world; each new world grows out of the circle. The styles are drawn by styles.js (made on artifacts/hero-styles). */
 // [page class, style number in styles.js, name, its two typefaces (fonts/), ink, ink's text, ground on phones]
-// No world is tied to a kind of business: any brand can live in any of them, and the client chooses.
+// No world is tied to a kind of business: the line under each name offers it to whoever is reading, or any other.
 const WORLDS = [
   ["riso", 1, "Risograph", ["400 1em Archivo Black", "400 1em Space Mono", "700 1em Space Mono"], "#141416", "#ffe60d", "#e8dfd4"],
   ["term", 4, "Terminal", ["900 1em Doto", "400 1em Space Mono", "700 1em Space Mono"], "#a8ff4d", "#041a08", "#050905"],
@@ -791,7 +791,7 @@ function dress(k) {
   open.style.setProperty("--ink", w ? w[4] : SPACE[0]);
   open.style.setProperty("--on", w ? w[5] : SPACE[1]);
   open.style.setProperty("--bg", w ? w[6] : "#000");
-  label.innerHTML = w ? `<span class="n">0${k + 1}</span> ${w[2]}` : `<span class="n">01</span> Earth<span class="for">one world, every look</span>`;
+  label.innerHTML = w ? `<span class="n">0${k + 1}</span> ${w[2]}<span class="for">Pick this one, or ask for any other.</span>` : `<span class="n">01</span> Earth<span class="for">Pick any world, or ask for one that isn't here.</span>`;
   open.classList.toggle("on", k > 0);
   dots.forEach((b, i) => b.setAttribute("aria-current", String(i === k)));
 }
