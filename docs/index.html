@@ -692,14 +692,15 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* Opening. The Earth being drawn, then the same Earth in six more art styles, and round again. Everything on the
    page dresses for each world: its background, the headline's type, the logo and the buttons. One swipe moves one
    world; each new world grows out of the circle. The styles are drawn by styles.js (made on artifacts/hero-styles). */
-// [page class, style number in styles.js, name, its two typefaces (fonts/), ink, ink's text, ground on phones, who it suits]
+// [page class, style number in styles.js, name, its two typefaces (fonts/), ink, ink's text, ground on phones]
+// No world is tied to a kind of business: any brand can live in any of them, and the client chooses.
 const WORLDS = [
-  ["riso", 1, "Risograph", ["400 1em Archivo Black", "400 1em Space Mono", "700 1em Space Mono"], "#141416", "#ffe60d", "#e8dfd4", "coffee, books, small-batch brands"],
-  ["term", 4, "Terminal", ["900 1em Doto", "400 1em Space Mono", "700 1em Space Mono"], "#a8ff4d", "#041a08", "#050905", "apps, dev tools, tech launches"],
-  ["y2k", 11, "Y2K", ["700 1em Syncopate"], "#1b2a5c", "#ffffff", "#9fc0f6", "fashion, music, Gen Z brands"],
-  ["pixel", 9, "16-bit", ["700 1em Pixelify Sans", "400 1em Silkscreen"], "#ffe680", "#1a1535", "#120f29", "games, apps, playful brands"],
-  ["mini", 12, "Minimal", ["400 1em Instrument Serif", "italic 400 1em Instrument Serif", "400 1em Instrument Sans"], "#1c1b19", "#f3f1ec", "#f3f1ec", "skincare, jewellery, premium goods"],
-  ["comic", 6, "Comic", ["400 1em Bangers", "700 1em Kalam"], "#ffe14d", "#0a0610", "#22102f", "sales, promos and events"],
+  ["riso", 1, "Risograph", ["400 1em Archivo Black", "400 1em Space Mono", "700 1em Space Mono"], "#141416", "#ffe60d", "#e8dfd4"],
+  ["term", 4, "Terminal", ["900 1em Doto", "400 1em Space Mono", "700 1em Space Mono"], "#a8ff4d", "#041a08", "#050905"],
+  ["y2k", 11, "Y2K", ["700 1em Syncopate"], "#1b2a5c", "#ffffff", "#9fc0f6"],
+  ["pixel", 9, "16-bit", ["700 1em Pixelify Sans", "400 1em Silkscreen"], "#ffe680", "#1a1535", "#120f29"],
+  ["mini", 12, "Minimal", ["400 1em Instrument Serif", "italic 400 1em Instrument Serif", "400 1em Instrument Sans"], "#1c1b19", "#f3f1ec", "#f3f1ec"],
+  ["comic", 6, "Comic", ["400 1em Bangers", "700 1em Kalam"], "#ffe14d", "#0a0610", "#22102f"],
 ];
 const SPACE = ["#f5f4ef", "#0b0b0b"];
 const N = WORLDS.length + 1; // with Earth first
@@ -790,7 +791,7 @@ function dress(k) {
   open.style.setProperty("--ink", w ? w[4] : SPACE[0]);
   open.style.setProperty("--on", w ? w[5] : SPACE[1]);
   open.style.setProperty("--bg", w ? w[6] : "#000");
-  label.innerHTML = w ? `<span class="n">0${k + 1}</span> ${w[2]}<span class="for">for ${w[7]}</span>` : `<span class="n">01</span> Earth<span class="for">one world, every look</span>`;
+  label.innerHTML = w ? `<span class="n">0${k + 1}</span> ${w[2]}` : `<span class="n">01</span> Earth<span class="for">one world, every look</span>`;
   open.classList.toggle("on", k > 0);
   dots.forEach((b, i) => b.setAttribute("aria-current", String(i === k)));
 }
