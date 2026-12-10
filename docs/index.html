@@ -14,6 +14,19 @@
 <link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face { font-family: Archivo; src: url(archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+/* the other worlds' typefaces (SIL Open Font License, served from here); each loads just before its world shows */
+@font-face { font-family: "Archivo Black"; src: url(/fonts/archivo-black-400.woff2) format("woff2"); font-style: normal; font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Space Mono"; src: url(/fonts/space-mono-400.woff2) format("woff2"); font-style: normal; font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Space Mono"; src: url(/fonts/space-mono-700.woff2) format("woff2"); font-style: normal; font-weight: 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Doto"; src: url(/fonts/doto-900.woff2) format("woff2"); font-style: normal; font-weight: 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Syncopate"; src: url(/fonts/syncopate-700.woff2) format("woff2"); font-style: normal; font-weight: 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Instrument Serif"; src: url(/fonts/instrument-serif-400-italic.woff2) format("woff2"); font-style: italic; font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Instrument Serif"; src: url(/fonts/instrument-serif-400.woff2) format("woff2"); font-style: normal; font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Bangers"; src: url(/fonts/bangers-400.woff2) format("woff2"); font-style: normal; font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Kalam"; src: url(/fonts/kalam-700.woff2) format("woff2"); font-style: normal; font-weight: 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Instrument Sans"; src: url(/fonts/instrument-sans.woff2) format("woff2"); font-style: normal; font-weight: 400 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Pixelify Sans"; src: url(/fonts/pixelify-sans-700.woff2) format("woff2"); font-style: normal; font-weight: 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Silkscreen"; src: url(/fonts/silkscreen-400.woff2) format("woff2"); font-style: normal; font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 :root { --black: #0b0b0b; --paper: #f5f4ef; --grey: #66645d; --pad: max(clamp(20px, 5vw, 96px), calc((100vw - 1440px) / 2)); }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -42,14 +55,14 @@ h3 { font-weight: 700; font-size: clamp(24px, 2.1vw, 34px); letter-spacing: -0.0
 .open:active { cursor: grabbing; }
 .open a, .open button { cursor: pointer; }
 header { display: flex; align-items: center; gap: 30px; padding: 26px var(--pad); font-weight: 600; }
-header a { text-decoration: none; }
+header a { text-decoration: none; white-space: nowrap; }
 header a:hover { text-decoration: underline; }
 .logo { margin-right: 14px; display: block; width: 92px; height: 39px; background: currentColor; -webkit-mask: url(logo.webp) center / contain no-repeat; mask: url(logo.webp) center / contain no-repeat; }
 .say { margin: auto 0; padding: 0 var(--pad) 3vh; }
-h1 { font-size: min(5.5vw, 13.5vh, 96px); margin-left: -0.05em; white-space: nowrap; text-transform: uppercase; font-stretch: 100%; letter-spacing: -0.035em; line-height: 0.88; }
+h1 { font-size: calc(min(5.5vw, 13.5vh, 96px) * var(--hk, 1)); margin-left: -0.05em; white-space: nowrap; text-transform: uppercase; font-stretch: 100%; letter-spacing: -0.035em; line-height: 0.88; }
 h1 > span { display: block; }
 h1 i { font-style: normal; display: inline-block; }
-.say p { font-size: clamp(18px, 1.35vw, 24px); line-height: 1.38; font-weight: 550; max-width: 25em; margin: 1.3em 0 1.4em; }
+.say p { font-size: calc(clamp(18px, 1.35vw, 24px) * var(--pk, 1)); line-height: 1.38; font-weight: 550; max-width: calc(25em / var(--pk, 1)); margin: 1.3em 0 1.4em; }
 .open .btn { background: var(--ink, #fff3df); color: var(--on, #0b0b0b); }
 .now { position: absolute; left: var(--pad); bottom: 28px; font-weight: 600; text-decoration: none; }
 .dial { position: absolute; transform: translate(-50%, 0); display: flex; flex-direction: column; align-items: center; gap: 12px; z-index: 2; }
@@ -57,7 +70,7 @@ h1 i { font-style: normal; display: inline-block; }
 .what b { font-weight: 800; }
 .what .n { opacity: 0.6; font-variant-numeric: tabular-nums; margin-left: 2px; }
 .what .go { padding: 3px 10px; border-radius: 12px; background: rgb(255 255 255 / 0.9); color: #0b0b0b; font-size: 0.86em; margin-left: 4px; }
-.on .what svg { display: none; }
+.what svg { display: none; }   /* the dots already say 'more this way'; the label is just the name and who it suits */
 .what[href]:hover { background: rgb(10 10 10 / 0.6); }
 .what .l { animation: nudge 1.6s ease-in-out infinite; }
 .what .r { animation: nudge 1.6s ease-in-out infinite reverse; }
@@ -185,7 +198,7 @@ section { padding: clamp(72px, 7.5vw, 132px) var(--pad); }
 .who-text p.sign { margin-top: 1.8em; }
 .who-text { grid-area: text; }
 .who-text p { font-size: clamp(18px, 1.3vw, 22px); line-height: 1.5; max-width: 34em; }
-.who-text p + p { margin-top: 1em; color: var(--grey); }
+.who-text p + p { margin-top: 1em; }
 .who-text p.sign { font-size: 16px; color: inherit; margin-top: 1.6em; letter-spacing: 0.01em; }
 @media (max-width: 800px) { .who { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "head" "pic" "text"; } .who-pic { width: min(100%, 320px); } }
 
@@ -244,8 +257,8 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   header .more { display: none; }
   /* stacked: the world fills the top of the screen at full detail, then the type sits on its colour */
   .open { height: auto; min-height: 0; }
-  .say { margin: 0; padding-top: calc(var(--scene, 60svh) - var(--head, 64px) + 40px); padding-bottom: 48px; }   /* + the dots' row under the label */
-  h1 { font-size: min(11.4vw, 7.4svh); }
+  .say { margin: 0; padding-top: calc(var(--scene, 60svh) - var(--head, 64px) + 10px); padding-bottom: 48px; }   /* + the dots' row under the label */
+  h1 { font-size: calc(min(11.4vw, 7.4svh) * var(--hk, 1)); }
   .say p { margin: 0.8em 0 1em; }
   .now { bottom: 20px; font-size: 16px; }
   .what { font-size: 15px; padding: 9px 15px; }
@@ -280,6 +293,198 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   .piece[data-wide] { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* ---- The other worlds: the page dresses in each art style. Two typefaces per world, applied to the logo too. ---- */
+.xp-top, .xp-menu, .xp-addr, .xp-sb, .screen { display: none; }
+.open[data-w]:not([data-w="earth"]) h1 { letter-spacing: normal; }
+.open[data-w]:not([data-w="earth"]) .logo { transition: none; }
+
+/* risograph: black ink, a blue plate off-register, lowercase grotesque, typewriter text */
+.open[data-w="riso"] h1 { font-family: "Archivo Black", Archivo, sans-serif; font-weight: 400; text-transform: lowercase; letter-spacing: -0.045em; filter: url(#bleedB) drop-shadow(4px -3px 0 rgb(26 102 219 / 0.55)); }
+.open[data-w="riso"] .say p, .open[data-w="riso"] header, .open[data-w="riso"] .btn { font-family: "Space Mono", monospace; }
+.open[data-w="riso"] .btn { border-radius: 0; font-weight: 700; text-transform: lowercase; box-shadow: 4px -3px 0 #1a66db; }
+.open[data-w="riso"] .btn.ghost { box-shadow: inset 0 0 0 2px currentColor; }
+.open[data-w="riso"] .logo { filter: url(#bleedB) drop-shadow(3px -2px 0 rgb(26 102 219 / 0.8)); }
+.open[data-w="riso"] header .book-top { border-radius: 0; }
+
+/* terminal: phosphor green, dot-matrix display type, a mono for the rest, a cursor */
+.open[data-w="term"] h1 { font-family: Doto, monospace; font-weight: 900; text-transform: none; letter-spacing: -0.02em; text-shadow: 0 0 12px rgb(168 255 77 / 0.5); }
+.open[data-w="term"] h1 > span:last-child::after { content: "_"; animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+.open[data-w="term"] h1 i.cur, .open[data-w="term"] .say p .k.cur { background: #a8ff4d; color: #041a08; text-shadow: none; }
+.open[data-w="term"] .say p, .open[data-w="term"] header, .open[data-w="term"] .btn { font-family: "Space Mono", monospace; }
+.open[data-w="term"] .say p::before { content: "> "; }
+.open[data-w="term"] .btn { border-radius: 0; font-weight: 700; }
+.open[data-w="term"] .btn::before { content: "[\00a0"; } .open[data-w="term"] .btn::after { content: "\00a0]"; }
+.open[data-w="term"] .btn.ghost { box-shadow: inset 0 0 0 2px currentColor; }
+.open[data-w="term"] .logo, .open[data-w="term"] header a { filter: drop-shadow(0 0 6px rgb(168 255 77 / 0.6)); }
+.open[data-w="term"] header .book-top { border-radius: 0; }
+.open[data-w="term"] .screen { display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.12) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 60%, rgb(0 0 0 / 0.35) 100%); }
+
+/* Y2K: an early-2000s browser window holds the words; chrome type, Tahoma, an Aqua gel button, a screen over it all */
+.open[data-w="y2k"] .say { align-self: flex-start; margin-left: var(--pad); padding: 0; width: min(620px, 43vw); background: #ece9d8; border: 1px solid #0831d9; border-radius: 8px 8px 0 0; box-shadow: 0 0 0 1px #2a5fd8, 6px 8px 0 rgb(10 30 110 / 0.28); font-family: Tahoma, Verdana, sans-serif; overflow: hidden; }
+.open[data-w="y2k"] .xp-top { display: flex; align-items: center; gap: 6px; padding: 5px 5px 5px 8px; background: linear-gradient(180deg, #0997ff 0%, #0053ee 8%, #0050ee 40%, #06f 88%, #005bff 95%, #003dd7 96%); font: 700 13px Tahoma, sans-serif; color: #fff; text-shadow: 1px 1px 0 #0a1f6e; }
+.open[data-w="y2k"] .xp-top .ico { width: 16px; height: 16px; border-radius: 50%; flex: none; background: radial-gradient(circle at 35% 30%, #fff 0 12%, #7fd0ff 30%, #1a7ae8 70%, #0a3fae); }
+.open[data-w="y2k"] .xp-top .tt { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.open[data-w="y2k"] .xp-top .btns { display: flex; gap: 2px; }
+.open[data-w="y2k"] .xp-top b { width: 21px; height: 21px; border: 1px solid #fff; border-radius: 3px; background: linear-gradient(180deg, #3c8cff, #1f5fe8 60%, #1a4fd0); font: 700 12px/18px Tahoma, sans-serif; text-align: center; }
+.open[data-w="y2k"] .xp-top b.x { background: linear-gradient(180deg, #e9876b, #d6461f 60%, #c23a14); }
+.open[data-w="y2k"] .xp-menu { display: block; padding: 3px 8px; font: 12px Tahoma, sans-serif; color: #000; border-bottom: 1px solid #c5c2b2; }
+.open[data-w="y2k"] .xp-addr { display: flex; align-items: center; gap: 6px; padding: 3px 6px; font: 12px Tahoma, sans-serif; color: #555; border-bottom: 1px solid #c5c2b2; }
+.open[data-w="y2k"] .xp-addr i { flex: 1; font-style: normal; background: #fff; border: 1px solid #7f9db9; padding: 2px 4px; color: #000; display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; }
+.open[data-w="y2k"] .say em { display: inline-block; width: 12px; height: 12px; border-radius: 50%; flex: none; background: radial-gradient(circle at 35% 30%, #fff 0 10%, #8ad4ff 30%, #1a7ae8 75%); }
+.open[data-w="y2k"] .xp-addr .go { padding: 1px 8px; border: 1px solid #3c9a3c; border-radius: 3px; background: linear-gradient(180deg, #fff, #c9f0c0); color: #1a5c1a; font-weight: 700; }
+.open[data-w="y2k"] h1, .open[data-w="y2k"] .say p, .open[data-w="y2k"] .ctas { background-color: #fff; margin: 0 4px; padding-left: 22px; padding-right: 22px; }
+.open[data-w="y2k"] h1 { padding-top: 22px; font-family: Syncopate, sans-serif; font-weight: 700; line-height: 1.1; letter-spacing: 0.02em; border: 1px solid #7f9db9; border-bottom: 0; border-top: 0; }
+.open[data-w="y2k"] h1 > span { filter: url(#fringe) drop-shadow(0 2px 3px rgb(10 30 120 / 0.25)); }   /* on the words only, not the page behind them */
+.open[data-w="y2k"] h1 > span { padding-left: 0.1em; margin-left: -0.1em; color: transparent; background: linear-gradient(180deg, #dfe9ff 0%, #7da3ff 34%, #1838c9 49%, #8fb0ff 55%, #1f46d8 78%, #b9ceff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.open[data-w="y2k"] .say p { max-width: none; margin-top: 0; margin-bottom: 0; padding-top: 16px; padding-bottom: 16px; color: #222; border-left: 1px solid #7f9db9; border-right: 1px solid #7f9db9; }
+.open[data-w="y2k"] .say p a { color: #0b3fd6; }
+.open[data-w="y2k"] .ctas { padding-bottom: 22px; border: 1px solid #7f9db9; border-top: 0; }
+.open[data-w="y2k"] .btn { min-height: 48px; font: 700 16px Tahoma, sans-serif; color: #fff; text-shadow: 0 -1px 0 rgb(0 40 120 / 0.5); background: linear-gradient(180deg, #8fd0ff 0%, #2f8ef7 50%, #1a6fe0 51%, #59b6ff 100%); border: 1px solid #1a5fc8; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 3px 8px rgb(26 95 200 / 0.35); }
+.open[data-w="y2k"] .btn.ghost { background: linear-gradient(180deg, #fff, #e4e4ea); color: #1b2a5c; text-shadow: none; border-color: #9a9ab0; box-shadow: inset 0 1px 0 #fff; }
+.open[data-w="y2k"] .xp-sb { display: flex; justify-content: space-between; padding: 3px 8px; font: 11px Tahoma, sans-serif; color: #000; }
+.open[data-w="y2k"] .xp-sb span { display: flex; align-items: center; gap: 5px; }
+.open[data-w="y2k"] header { font-family: Tahoma, Verdana, sans-serif; }
+.open[data-w="y2k"] .logo { background: linear-gradient(180deg, #fff 0%, #b9bbd6 35%, #4a4c74 50%, #e2e4f4 55%, #8e90b6 80%, #f2f3ff 100%); filter: url(#fringe) drop-shadow(0 1px 1px rgb(40 30 90 / 0.4)); }
+.open[data-w="y2k"] header .book-top { background: linear-gradient(180deg, #8fd0ff 0%, #2f8ef7 50%, #1a6fe0 51%, #59b6ff 100%); color: #fff; border: 1px solid #1a5fc8; }
+.open[data-w="y2k"] .screen { display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none; background-image: repeating-linear-gradient(0deg, rgb(0 0 40 / 0.05) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 58%, rgb(10 20 70 / 0.32) 100%); animation: y2kScan 0.5s steps(3) infinite, y2kFlick 3.7s steps(1) infinite; }
+@keyframes y2kScan { to { background-position: 0 3px, center; } }
+@keyframes y2kFlick { 47% { opacity: 0.92; } 49% { opacity: 1; } 83% { opacity: 0.95; } }
+
+/* minimal: a serif headline with a gold italic turn, a quiet sans, a black pill with a gold edge */
+.open[data-w="mini"] h1 { font-family: "Instrument Serif", serif; font-weight: 400; text-transform: none; letter-spacing: -0.02em; line-height: 0.98; }
+.open[data-w="mini"] h1 > span:last-child { font-style: italic; color: #a8875a; }
+.open[data-w="mini"] .say p, .open[data-w="mini"] header, .open[data-w="mini"] .btn { font-family: "Instrument Sans", sans-serif; }
+.open[data-w="mini"] .say p { color: #5d5952; font-weight: 400; }
+.open[data-w="mini"] .btn { font-weight: 500; box-shadow: inset 0 0 0 1px rgb(196 164 110 / 0.55); }
+.open[data-w="mini"] .btn.ghost { box-shadow: inset 0 0 0 1px currentColor; }
+
+/* comic: a cover title printed like the globe (halftone yellow, a black keyline, off-register plates), hand lettering */
+.open[data-w="comic"] h1 { font-family: Bangers, Impact, sans-serif; font-weight: 400; letter-spacing: 0.02em; -webkit-text-stroke: 2.5px #0a0610; filter: drop-shadow(-4px 2px 0 #00dcff) drop-shadow(4px -2px 0 #ff2e8c) drop-shadow(0 6px 0 #0a0610); transform: rotate(-3deg) skewX(-6deg); transform-origin: left bottom; }
+/* letters as plain text here: as boxes, a letter that tucks under its neighbour (the s after the d) lost its ink */
+.open[data-w="comic"] h1 i, .open[data-w="y2k"] h1 i { display: inline; }
+/* the ink is laid over each whole line, so a letter that leans past its own box (the B) is still filled */
+.open[data-w="comic"] h1 > span { padding-left: 0.12em; margin-left: -0.12em; color: transparent; background: radial-gradient(circle, rgb(240 120 20 / 0.9) 0 32%, transparent 36%) 0 0 / 7px 7px, linear-gradient(180deg, #fff27a 0%, #ffe14d 45%, #ffb92e 100%); -webkit-background-clip: text; background-clip: text; }
+.open[data-w="comic"] .say p { font-family: Kalam, cursive; font-weight: 700; color: #0a0610; display: inline-block; padding: 8px 14px 6px; background: radial-gradient(circle, rgb(230 150 20 / 0.35) 0 30%, transparent 34%) 0 0 / 5px 5px, #ffe14d; border: 3px solid #0a0610; box-shadow: 5px 5px 0 #0a0610; transform: rotate(-1.5deg); }
+.open[data-w="comic"] .say p a { color: #c0005a; }
+.open[data-w="comic"] .btn { font-family: Bangers, Impact, sans-serif; font-weight: 400; letter-spacing: 0.05em; font-size: 24px; border-radius: 0; color: #fff; text-shadow: 2px 2px 0 #0a0610; background: radial-gradient(circle, rgb(150 0 70 / 0.45) 0 30%, transparent 34%) 0 0 / 6px 6px, #ff2e8c; border: 3px solid #0a0610; box-shadow: 5px 5px 0 #0a0610, -3px 2px 0 #00dcff; transform: rotate(-2deg) skewX(-6deg); }
+.open[data-w="comic"] .btn.ghost { background: #fff; color: #0a0610; text-shadow: none; }
+.open[data-w="comic"] header { font-family: Kalam, cursive; }
+.open[data-w="comic"] .logo { filter: url(#inkK) drop-shadow(-3px 1px 0 #00dcff) drop-shadow(3px -1px 0 #ff2e8c); }
+.open[data-w="comic"] header .book-top { font-family: Bangers, Impact, sans-serif; letter-spacing: 0.05em; border-radius: 0; border: 2px solid #0a0610; }
+
+
+
+/* every world's headline and paragraph read at about the same size: each typeface is scaled so its headline covers
+   about the same area as Earth's (widest line x cap height) and its paragraph sets about as many words a line */
+.open[data-w="riso"] { --hk: 1.1; --pk: 0.9; }
+.open[data-w="term"] { --hk: 1.04; --pk: 0.9; }
+.open[data-w="y2k"] { --hk: 0.76; --pk: 0.86; }
+.open[data-w="mini"] { --hk: 1.3; --pk: 1; }
+.open[data-w="comic"] { --hk: 1.2; --pk: 0.95; }
+.open[data-w="pixel"] { --hk: 1.15; --pk: 0.78; }
+/* the world's name under the dots: plain words in the world's own type, no pill */
+.open .what { background: none; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 4px 6px; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); gap: 8px; }
+.open .what .n { opacity: 0.55; margin: 0; }
+.open .what > span { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 8px; text-align: center; }
+.open .what .for { flex-basis: 100%; margin-top: 3px; font-size: 12px; font-weight: 500; letter-spacing: 0.02em; text-transform: none; opacity: 0.75; }
+.open .dial { flex-direction: column-reverse; }
+.open .dots { background: none; }
+.open .dots button::after { background: var(--ink); }
+.open[data-w="riso"], .open[data-w="term"] { font-family: "Space Mono", monospace; }
+.open[data-w="y2k"] { font-family: Tahoma, Verdana, sans-serif; }
+.open[data-w="mini"] { font-family: "Instrument Sans", sans-serif; }
+.open[data-w="comic"] { font-family: Kalam, cursive; }
+.open[data-w="pixel"] { font-family: Silkscreen, monospace; }
+.open[data-w="y2k"] .what, .open[data-w="mini"] .what { text-shadow: none; }
+.open[data-w="term"] .what { text-shadow: 0 0 8px rgb(168 255 77 / 0.5); }
+/* the dots dress for each world too */
+.open[data-w="riso"] .dots button::after { border-radius: 0; background: #141416; box-shadow: 2px -1.5px 0 rgb(26 102 219 / 0.7); }
+.open[data-w="riso"] .dots button[aria-current="true"]::after { border-radius: 0; }
+.open[data-w="term"] .dots button::after { border-radius: 0; width: 8px; height: 3px; background: #a8ff4d; box-shadow: 0 0 6px rgb(168 255 77 / 0.7); }
+.open[data-w="term"] .dots button[aria-current="true"]::after { width: 12px; height: 14px; border-radius: 0; }
+.open[data-w="y2k"] .dots button::after { width: 10px; height: 10px; opacity: 1; background: radial-gradient(circle at 35% 30%, #fff 0 14%, #9fd4ff 34%, #2f7ef0 72%, #1a4fd0); box-shadow: 0 1px 2px rgb(10 30 110 / 0.4); }
+.open[data-w="y2k"] .dots button[aria-current="true"]::after { width: 22px; border-radius: 6px; background: linear-gradient(180deg, #8fd0ff 0%, #2f8ef7 50%, #1a6fe0 51%, #59b6ff 100%); }
+.open[data-w="mini"] .dots button::after { width: 10px; height: 1px; border-radius: 0; background: #1c1b19; opacity: 0.35; }
+.open[data-w="mini"] .dots button[aria-current="true"]::after { width: 22px; height: 1px; background: #a8875a; opacity: 1; }
+.open[data-w="comic"] .dots button::after { width: 9px; height: 9px; background: #ffe14d; border: 2px solid #0a0610; opacity: 1; box-shadow: -2px 1px 0 #00dcff, 2px -1px 0 #ff2e8c; }
+.open[data-w="comic"] .dots button[aria-current="true"]::after { width: 20px; border-radius: 0; background: #ff2e8c; transform: skewX(-10deg); }
+/* hovers, one way per world. Nav links draw their own underline; buttons answer in the world's own material */
+.open header .more, .open header .acct { background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; padding-bottom: 3px; transition: background-size 0.28s cubic-bezier(.2,.7,.2,1); }
+.open header .more:hover, .open header .acct:hover { text-decoration: none; background-size: 100% 2px; }
+.open .btn, .open header .book-top, .open header .logo { transition: translate 0.25s cubic-bezier(.2,.7,.2,1), scale 0.25s cubic-bezier(.2,.7,.2,1), box-shadow 0.25s, background-color 0.25s, color 0.25s, filter 0.25s; }
+.open[data-w="earth"] .btn:hover, .open[data-w="earth"] header .book-top:hover { translate: 0 -2px; filter: brightness(1.06); }
+.open[data-w="earth"] header .logo:hover { scale: 1.05; }
+
+/* risograph: the blue plate slips further off-register, in quick steps */
+.open[data-w="riso"] .btn, .open[data-w="riso"] header .book-top, .open[data-w="riso"] header .more, .open[data-w="riso"] header .acct { transition-timing-function: steps(3); transition-duration: 0.18s; }
+.open[data-w="riso"] .btn:hover { box-shadow: 8px -6px 0 #1a66db; translate: -2px 2px; }
+.open[data-w="riso"] .btn.ghost:hover { box-shadow: inset 0 0 0 2px currentColor, 6px -4px 0 rgb(26 102 219 / 0.6); }
+.open[data-w="riso"] header .more:hover, .open[data-w="riso"] header .acct:hover { text-shadow: 3px -2px 0 rgb(26 102 219 / 0.7); }
+.open[data-w="riso"] header .more, .open[data-w="riso"] header .acct { background-image: linear-gradient(#1a66db, #1a66db); }
+
+/* terminal: the line is selected, a highlight block with inverted text; no easing, it's a screen */
+.open[data-w="term"] .btn, .open[data-w="term"] header a, .open[data-w="term"] header .logo { transition: none; }
+.open[data-w="term"] .btn:hover { background: #041a08; color: #a8ff4d; box-shadow: inset 0 0 0 2px #a8ff4d, 0 0 14px rgb(168 255 77 / 0.45); }
+.open[data-w="term"] .btn.ghost:hover { background: #a8ff4d; color: #041a08; }
+.open[data-w="term"] header .more:hover, .open[data-w="term"] header .acct:hover { background: #a8ff4d; color: #041a08; filter: none; }
+.open[data-w="term"] header .more:hover::before, .open[data-w="term"] header .acct:hover::before { content: "> "; }
+.open[data-w="term"] header .book-top:hover { background: #041a08; color: #a8ff4d; box-shadow: inset 0 0 0 2px #a8ff4d; }
+
+/* Y2K: the gel lights up like an Aqua button under the pointer; links turn to a visited-blue underline */
+.open[data-w="y2k"] .btn:hover, .open[data-w="y2k"] header .book-top:hover { filter: brightness(1.12) saturate(1.15); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 0 0 3px rgb(120 190 255 / 0.55), 0 4px 12px rgb(26 95 200 / 0.45); }
+.open[data-w="y2k"] .btn:active, .open[data-w="y2k"] header .book-top:active { filter: brightness(0.92); translate: 0 1px; }
+.open[data-w="y2k"] .btn.ghost:hover { filter: none; box-shadow: inset 0 1px 0 #fff, 0 0 0 3px rgb(255 190 80 / 0.7); }
+.open[data-w="y2k"] header .more, .open[data-w="y2k"] header .acct { background: none; }
+.open[data-w="y2k"] header .more:hover, .open[data-w="y2k"] header .acct:hover { color: #0b3fd6; text-decoration: underline; }
+
+/* minimal: slow and quiet; a gold line draws out from the centre, the pill turns gold */
+.open[data-w="mini"] .btn, .open[data-w="mini"] header a { transition-duration: 0.6s; transition-timing-function: cubic-bezier(.25,.1,.25,1); }
+.open[data-w="mini"] header .more, .open[data-w="mini"] header .acct { background-image: linear-gradient(#a8875a, #a8875a); background-position: 50% 100%; background-size: 0 1px; }
+.open[data-w="mini"] header .more:hover, .open[data-w="mini"] header .acct:hover { background-size: 100% 1px; }
+.open[data-w="mini"] .btn:hover, .open[data-w="mini"] header .book-top:hover { background: #a8875a; color: #fff; box-shadow: none; }
+.open[data-w="mini"] .btn.ghost:hover { background: #1c1b19; color: #f3f1ec; }
+
+/* comic: everything pops, big and springy, the shadow jumping out with it */
+.open[data-w="comic"] .btn, .open[data-w="comic"] header a { transition-timing-function: cubic-bezier(.3,1.8,.5,1); transition-duration: 0.3s; }
+.open[data-w="comic"] .btn:hover { scale: 1.08; box-shadow: 8px 8px 0 #0a0610, -4px 3px 0 #00dcff; }
+.open[data-w="comic"] header .more:hover, .open[data-w="comic"] header .acct:hover { scale: 1.12; rotate: -4deg; background: linear-gradient(transparent 55%, #ff2e8c 55%) no-repeat; }
+.open[data-w="comic"] header .book-top:hover, .open[data-w="comic"] header .logo:hover { scale: 1.1; rotate: -3deg; }
+
+
+/* 16-bit: a chunky pixel face with stepped drop shadows, a pixel font for the rest, beveled console buttons */
+.open[data-w="pixel"] h1 { font-family: "Pixelify Sans", monospace; font-weight: 700; text-transform: none; letter-spacing: 0; line-height: 1; text-shadow: 4px 4px 0 #c0392b, 8px 8px 0 #1a1535; }
+.open[data-w="pixel"] .say p, .open[data-w="pixel"] header, .open[data-w="pixel"] .btn { font-family: Silkscreen, monospace; }
+.open[data-w="pixel"] .say p { color: #c8d4ff; font-weight: 400; }
+.open[data-w="pixel"] .say p a { color: #ffe680; }
+.open[data-w="pixel"] .btn { font-weight: 400; border-radius: 0; background: #3bb34a; color: #fff; box-shadow: 0 -4px 0 #1a1535, 0 4px 0 #1a1535, -4px 0 0 #1a1535, 4px 0 0 #1a1535, inset -4px -4px 0 #237a2f, inset 4px 4px 0 #8ee07a; transition: none; }
+.open[data-w="pixel"] .btn.ghost { background: #2a2456; color: #ffe680; box-shadow: 0 -4px 0 #1a1535, 0 4px 0 #1a1535, -4px 0 0 #1a1535, 4px 0 0 #1a1535, inset -4px -4px 0 #15102e, inset 4px 4px 0 #4a4290; }
+.open[data-w="pixel"] .btn:hover { translate: 0 2px; box-shadow: 0 -4px 0 #1a1535, 0 4px 0 #1a1535, -4px 0 0 #1a1535, 4px 0 0 #1a1535, inset 4px 4px 0 #237a2f, inset -4px -4px 0 #8ee07a; }
+.open[data-w="pixel"] .btn.ghost:hover { box-shadow: 0 -4px 0 #1a1535, 0 4px 0 #1a1535, -4px 0 0 #1a1535, 4px 0 0 #1a1535, inset 4px 4px 0 #15102e, inset -4px -4px 0 #4a4290; }
+.open[data-w="pixel"] header .book-top { border-radius: 0; background: #ffe680; color: #1a1535; box-shadow: 0 -3px 0 #1a1535, 0 3px 0 #1a1535, -3px 0 0 #1a1535, 3px 0 0 #1a1535; }
+.open[data-w="pixel"] header a { transition: none; }
+.open[data-w="pixel"] header .more, .open[data-w="pixel"] header .acct { background: none; }
+.open[data-w="pixel"] header .more:hover::before, .open[data-w="pixel"] header .acct:hover::before { content: "\25B8\00a0"; color: #ff6b5a; }
+.open[data-w="pixel"] .logo { filter: drop-shadow(3px 3px 0 #c0392b) drop-shadow(3px 3px 0 #1a1535); }
+.open[data-w="pixel"] .dots button::after { border-radius: 0; width: 7px; height: 7px; background: #9fb0ff; opacity: 0.6; }
+.open[data-w="pixel"] .dots button[aria-current="true"]::after { width: 14px; height: 7px; background: #ffe680; opacity: 1; box-shadow: 2px 2px 0 #c0392b; }
+@media (prefers-reduced-motion: reduce) { .open .screen, .open[data-w="term"] h1 > span:last-child::after { animation: none !important; } }
+@media (max-width: 760px) {
+  /* on a phone the window sits where the words always sit, under the globe, and is exactly as wide as the screen allows */
+  .open[data-w="y2k"] .say { width: calc(100% - 2 * var(--pad)); margin: calc(var(--scene, 60svh) - var(--head, 64px) + 10px) var(--pad) 48px; }
+  .open[data-w="y2k"] { --hk: 0.6; }
+  .open[data-w="y2k"] h1, .open[data-w="y2k"] .say p, .open[data-w="y2k"] .ctas { padding-left: 16px; padding-right: 16px; }
+  .open[data-w="y2k"] .xp-menu, .open[data-w="y2k"] .xp-top .tt { font-size: 11px; }
+}
+@media (max-width: 760px) {
+  /* phones: the header keeps to one line in every world */
+  header { gap: 14px; }
+  .open header .acct, .open header .book-top { font-size: 15px; }
+}
+@media (max-width: 420px) {
+  header .logo { width: 72px; margin-right: 0; }
+  header .acct { font-size: 15px; }
+}
 </style>
 <link rel="stylesheet" href="/order.css?v=8b6720ef">
 <script src="/order.js?v=d11ffea5" defer></script>
@@ -287,8 +492,10 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
 <script src="/motion.js?v=a2366648" defer></script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="bleedB" x="-4%" y="-8%" width="108%" height="116%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="3" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="1.1" result="b"/><feComponentTransfer in="b" result="t"><feFuncA type="table" tableValues="0 0 .55 1 1"/></feComponentTransfer><feTurbulence type="fractalNoise" baseFrequency="1.7" numOctaves="1" seed="23" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.6 0 0 0 -.3" result="na"/><feComponentTransfer in="na" result="m"><feFuncA type="discrete" tableValues="0 0 1 1 1 1 1 1 1 1"/></feComponentTransfer><feComposite in="t" in2="m" operator="in"/></filter><filter id="inkK" x="-15%" y="-25%" width="130%" height="150%"><feMorphology in="SourceAlpha" operator="dilate" radius="3" result="d"/><feFlood flood-color="#0a0610"/><feComposite in2="d" operator="in" result="k"/><feMerge><feMergeNode in="k"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter><filter id="fringe" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/><feOffset in="r" dx="-1.4" dy="0" result="ro"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/><feOffset in="b" dx="1.4" dy="0" result="bo"/><feBlend in="ro" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="bo" mode="screen"/></filter></defs></svg>
 <div class="open">
   <div class="worlds" aria-hidden="true"><canvas></canvas></div>
+  <div class="screen" aria-hidden="true"></div>
   <header>
     <a class="logo" href="./" aria-label="PERPLEX Studio home"></a>
     <a class="more" href="#work">Work</a>
@@ -298,12 +505,16 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
     <a class="book-top" href="hire/#book">Get a quote</a>
   </header>
   <div class="say">
+    <div class="xp-top" aria-hidden="true"><span class="ico"></span><span class="tt">PERPLEX Studio — perplextheworld.com</span><span class="btns"><b>_</b><b>□</b><b class="x">×</b></span></div>
+    <div class="xp-menu" aria-hidden="true"><u>F</u>ile &nbsp; <u>E</u>dit &nbsp; <u>V</u>iew &nbsp; F<u>a</u>vorites &nbsp; <u>T</u>ools &nbsp; <u>H</u>elp</div>
+    <div class="xp-addr" aria-hidden="true"><span>Address</span><i><em></em>http://www.perplextheworld.com/</i><span class="go">Go</span></div>
     <h1 aria-label="We build worlds for brands."><span aria-hidden="true">We build</span><span aria-hidden="true">worlds for</span><span aria-hidden="true">brands.</span></h1>
-    <p>Launch films, Reels and posts for your product, each a world built around it. Ready in 3 to 7 working days, and you see our ideas before we make anything. Want to make it yourself? <a href="#toolkit">Our tools are free</a></p>
+    <p>Launch films, Reels and posts, each a world built around your product, in days. Want to make it yourself? <a href="#toolkit">Our tools are free</a></p>
     <div class="ctas hero-ctas"><a class="btn" href="hire/#book">Get a quote</a><a class="btn ghost" href="#work">See the worlds</a></div>
+    <div class="xp-sb" aria-hidden="true"><span><em></em>Done</span><span>Internet</span></div>
   </div>
   <div class="dial">
-    <a class="what" href="#work"><svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="l" d="M7 2 2 7l5 5M2 7h7"/><path class="r" d="m19 2 5 5-5 5M24 7h-7"/></svg><span>Swipe to see what the studio made</span></a>
+    <a class="what"><svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="l" d="M7 2 2 7l5 5M2 7h7"/><path class="r" d="m19 2 5 5-5 5M24 7h-7"/></svg><span><span class="n">01</span> Earth<span class="for">one world, every look</span></span></a>
     <div class="dots" role="group" aria-label="Worlds"></div>
   </div>
 </div>
@@ -314,17 +525,16 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   <p class="intro">Brands we invented, each made the way your job would be. Tap a piece to watch it with sound.</p>
   <div class="row">
     <button class="piece" data-wide style="--r:1.778" data-v="tessel-launch" data-pack="film"><b>Launch films</b><span>Tessel, project planning</span><em class="pk">Launch film</em></button>
-    <button class="piece" style="--r:.5625" data-v="sandlark-reel" data-pack="kit" data-full="sandlark-reel-voice"><b>Promos and Reels</b><span>Sandlark, a ticket that folds into a kite</span><em class="pk">Reel, in the launch kit</em></button>
+    <button class="piece" style="--r:.5625" data-v="volt-reel" data-pack="kit"><b>Promos and Reels</b><span>Volt Run Club, Thursdays 5:40 AM</span><em class="pk">Reel, in the launch kit</em></button>
     <button class="piece" style="--r:.4615" data-v="ferro-preview" data-pack="ask"><b>App Store</b><span>Ferro, strength training</span><em class="pk">Bigger job, ask us</em></button>
   </div>
   <div class="row">
     <button class="piece" style="--r:.5625" data-v="linden-reel" data-pack="ask"><b>3D</b><span>8 Linden Row, a house lit by a real sun</span><em class="pk">Bigger job, ask us</em></button>
-    <button class="piece" style="--r:.8" data-v="oro-poster" data-pack="kit"><b>Posters and print</b><span>Oro, a bakery</span><em class="pk">Posts, in the launch kit</em></button>
-    <button class="piece" style="--r:.8" data-v="veyra-01-hero" data-pack="kit"><b>Ads and carousels</b><span>Veyra, skincare</span><em class="pk">Posts, in the launch kit</em></button>
-    <button class="piece" style="--r:.5625" data-v="ninth-room-teaser" data-pack="monthly"><b>Art direction</b><span>Ninth Room, a gallery</span><em class="pk">Monthly studio</em></button>
+    <button class="piece" style="--r:.5625" data-v="ninth-room-teaser" data-pack="monthly"><b>Posters and art direction</b><span>Ninth Room, a gallery</span><em class="pk">Monthly studio</em></button>
+    <button class="piece" data-wide style="--r:1.778" data-v="pelloway-explainer" data-pack="film" data-full="pelloway-explainer-voice"><b>Explainers with a narrator</b><span>Pelloway, credit cards. Press play for the voice</span><em class="pk">Launch film</em></button>
   </div>
   <div class="row">
-    <button class="piece" data-wide style="--r:1.778" data-v="pelloway-explainer" data-pack="film" data-full="pelloway-explainer-voice"><b>Explainers with a narrator</b><span>Pelloway, credit cards. Press play for the voice</span><em class="pk">Launch film</em></button>
+    <button class="piece" data-wide style="--r:.8" data-v="veyra-01-hero" data-pack="kit"><b>Ads and carousels</b><span>Veyra, skincare</span><em class="pk">Posts, in the launch kit</em></button>
     <a class="piece" data-wide style="--r:1.6" href="gallery/orrolo/" data-v="orrolo-shop" data-pack="ask"><b>Websites</b><span>Orrolo, a lamp you lift. Try the live page</span><em class="pk">Bigger job, ask us</em></a>
   </div>
   <div class="row">
@@ -358,7 +568,7 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
         <a class="btn rc-book" href="hire/?pack=kit#book">Get a quote</a>
       </div>
       <div class="sheet" aria-hidden="true">
-        <div class="srow"><figure style="--r:1.778"><img src="hire/sheet/tessel-launch.webp" alt="" loading="lazy"><figcaption>01 &middot; Film</figcaption></figure><figure class="r" style="--r:.5625"><img src="hire/sheet/sandlark-reel.webp" alt="" loading="lazy"><figcaption>02 &middot; Reel</figcaption></figure><figure class="r" style="--r:.5625"><img src="hire/sheet/halo-reel.webp" alt="" loading="lazy"><figcaption>03 &middot; Reel</figcaption></figure><figure class="r" style="--r:.5625"><img src="hire/sheet/brask-reel.webp" alt="" loading="lazy"><figcaption>04 &middot; Reel</figcaption></figure></div>
+        <div class="srow"><figure style="--r:1.778"><img src="hire/sheet/tessel-launch.webp" alt="" loading="lazy"><figcaption>01 &middot; Film</figcaption></figure><figure class="r" style="--r:.5625"><img src="hire/sheet/linden-reel.webp" alt="" loading="lazy"><figcaption>02 &middot; Reel</figcaption></figure><figure class="r" style="--r:.5625"><img src="hire/sheet/ninth-room-teaser.webp" alt="" loading="lazy"><figcaption>03 &middot; Reel</figcaption></figure><figure class="r" style="--r:.5625"><img src="hire/sheet/volt-reel.webp" alt="" loading="lazy"><figcaption>04 &middot; Reel</figcaption></figure></div>
         <div class="srow"><figure style="--r:.8"><img src="hire/sheet/veyra-01-hero.webp" alt="" loading="lazy"><figcaption>05 &middot; Post</figcaption></figure><figure style="--r:.8"><img src="hire/sheet/veyra-02-ingredients.webp" alt="" loading="lazy"><figcaption>06 &middot; Post</figcaption></figure><figure style="--r:.8"><img src="hire/sheet/veyra-03-ritual.webp" alt="" loading="lazy"><figcaption>07 &middot; Post</figcaption></figure><figure style="--r:.8"><img src="hire/sheet/veyra-04-results.webp" alt="" loading="lazy"><figcaption>08 &middot; Post</figcaption></figure><figure style="--r:.8"><img src="hire/sheet/veyra-05-shop.webp" alt="" loading="lazy"><figcaption>09 &middot; Post</figcaption></figure><figure style="--r:.8"><img src="hire/sheet/ninth-room-01.webp" alt="" loading="lazy"><figcaption>10 &middot; Post</figcaption></figure></div>
         <div class="strip"><span class="on"><i>1</i>Film</span><span class="on"><i>2</i>Post</span><span class="on"><i>3</i>Reel</span><span class="on"><i>4</i>Post</span><span><i>5</i></span><span class="on"><i>6</i>Post</span><span class="on"><i>7</i>Reel</span><span><i>8</i></span><span class="on"><i>9</i>Post</span><span class="on"><i>10</i>Post</span><span class="on"><i>11</i>Reel</span><span><i>12</i></span><span class="on"><i>13</i>Post</span><span><i>14</i></span></div>
       </div>
@@ -372,7 +582,7 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
         <a class="btn rc-book" href="hire/?pack=monthly#book">Ask about monthly</a>
       </div>
       <div class="sheet" aria-hidden="true">
-        <div class="month"><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><b>S</b><span><img src="hire/sheet/oro-poster-sq.webp" alt="" loading="lazy"><i>1</i></span><span class="r"><img src="hire/sheet/linden-reel-sq.webp" alt="" loading="lazy"><i>2</i></span><span><i>3</i></span><span><img src="hire/sheet/oro-menu-sq.webp" alt="" loading="lazy"><i>4</i></span><span><i>5</i></span><span><img src="hire/sheet/oro-order-sq.webp" alt="" loading="lazy"><i>6</i></span><span><i>7</i></span><span><img src="hire/sheet/halden-poster-dark-sq.webp" alt="" loading="lazy"><i>8</i></span><span class="r"><img src="hire/sheet/ninth-room-teaser-sq.webp" alt="" loading="lazy"><i>9</i></span><span><i>10</i></span><span><img src="hire/sheet/halden-poster-light-sq.webp" alt="" loading="lazy"><i>11</i></span><span><i>12</i></span><span><img src="hire/sheet/ninth-room-02-sq.webp" alt="" loading="lazy"><i>13</i></span><span><i>14</i></span><span><img src="hire/sheet/ninth-room-03-sq.webp" alt="" loading="lazy"><i>15</i></span><span class="r"><img src="hire/sheet/volt-reel-sq.webp" alt="" loading="lazy"><i>16</i></span><span><i>17</i></span><span><img src="hire/sheet/linden-cover-sq.webp" alt="" loading="lazy"><i>18</i></span><span><i>19</i></span><span><img src="hire/sheet/brask-poster-sq.webp" alt="" loading="lazy"><i>20</i></span><span><i>21</i></span><span><img src="hire/sheet/pelloway-ad-sq.webp" alt="" loading="lazy"><i>22</i></span><span class="r"><img src="hire/sheet/halo-reel-sq.webp" alt="" loading="lazy"><i>23</i></span><span><i>24</i></span><span><img src="hire/sheet/ledgerly-ad-sq.webp" alt="" loading="lazy"><i>25</i></span><span><i>26</i></span><span><img src="hire/sheet/tessel-card-sq.webp" alt="" loading="lazy"><i>27</i></span><span><i>28</i></span></div>
+        <div class="month"><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b><b>S</b><span><img src="hire/sheet/veyra-01-hero-sq.webp" alt="" loading="lazy"><i>1</i></span><span class="r"><img src="hire/sheet/linden-reel-sq.webp" alt="" loading="lazy"><i>2</i></span><span><i>3</i></span><span><img src="hire/sheet/veyra-02-ingredients-sq.webp" alt="" loading="lazy"><i>4</i></span><span><i>5</i></span><span><img src="hire/sheet/veyra-03-ritual-sq.webp" alt="" loading="lazy"><i>6</i></span><span><i>7</i></span><span><img src="hire/sheet/halden-poster-dark-sq.webp" alt="" loading="lazy"><i>8</i></span><span class="r"><img src="hire/sheet/ninth-room-teaser-sq.webp" alt="" loading="lazy"><i>9</i></span><span><i>10</i></span><span><img src="hire/sheet/halden-poster-light-sq.webp" alt="" loading="lazy"><i>11</i></span><span><i>12</i></span><span><img src="hire/sheet/ninth-room-02-sq.webp" alt="" loading="lazy"><i>13</i></span><span><i>14</i></span><span><img src="hire/sheet/ninth-room-03-sq.webp" alt="" loading="lazy"><i>15</i></span><span class="r"><img src="hire/sheet/volt-reel-sq.webp" alt="" loading="lazy"><i>16</i></span><span><i>17</i></span><span><img src="hire/sheet/linden-cover-sq.webp" alt="" loading="lazy"><i>18</i></span><span><i>19</i></span><span><img src="hire/sheet/ninth-room-01-sq.webp" alt="" loading="lazy"><i>20</i></span><span><i>21</i></span><span><img src="hire/sheet/pelloway-ad-sq.webp" alt="" loading="lazy"><i>22</i></span><span class="r"><img src="hire/sheet/ferro-preview-sq.webp" alt="" loading="lazy"><i>23</i></span><span><i>24</i></span><span><img src="hire/sheet/ledgerly-ad-sq.webp" alt="" loading="lazy"><i>25</i></span><span><i>26</i></span><span><img src="hire/sheet/tessel-card-sq.webp" alt="" loading="lazy"><i>27</i></span><span><i>28</i></span></div>
       </div>
     </li>
   </ol>
@@ -479,33 +689,33 @@ const $ = (s, e = document) => e.querySelector(s);
 const M = "gallery/media/";
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* Opening. Earth, then six pieces we made, and round again. One swipe moves one world; each new world
-   grows out of the circle. Pictures are stills from the opening film, so what you see always matches its name. */
-const WORLD_PACK = { Orrolo: "ask", Spokewell: "film", "Linden Row": "ask", Halo: "film", Volt: "film", "Ninth Room": "monthly" };
+/* Opening. The Earth being drawn, then the same Earth in six more art styles, and round again. Everything on the
+   page dresses for each world: its background, the headline's type, the logo and the buttons. One swipe moves one
+   world; each new world grows out of the circle. The styles are drawn by styles.js (made on artifacts/hero-styles). */
+// [page class, style number in styles.js, name, its two typefaces (fonts/), ink, ink's text, ground on phones, who it suits]
 const WORLDS = [
-  ["#fff3df", "#33201a", "Orrolo", "website for a lamp shop", "gallery/orrolo/", "#fff3df", "#33201a"],
-  ["#12352a", "#dff5e9", "Spokewell", "Reel for a bike repair van", "spokewell-reel"],
-  ["#fff6e8", "#2a1a2e", "Linden Row", "3D listing for a house", "linden-reel"],
-  ["#fff0e0", "#2a1030", "Halo", "launch film for a radio", "halo-reel"],
-  ["#ffffff", "#0b0b0b", "Volt", "Reel for a running club", "volt-reel"],
-  ["#121212", "#eeebe4", "Ninth Room", "art direction for a gallery", "ninth-room-teaser"],
+  ["riso", 1, "Risograph", ["400 1em Archivo Black", "400 1em Space Mono", "700 1em Space Mono"], "#141416", "#ffe60d", "#e8dfd4", "coffee, books, small-batch brands"],
+  ["term", 4, "Terminal", ["900 1em Doto", "400 1em Space Mono", "700 1em Space Mono"], "#a8ff4d", "#041a08", "#050905", "apps, dev tools, tech launches"],
+  ["y2k", 11, "Y2K", ["700 1em Syncopate"], "#1b2a5c", "#ffffff", "#9fc0f6", "fashion, music, Gen Z brands"],
+  ["pixel", 9, "16-bit", ["700 1em Pixelify Sans", "400 1em Silkscreen"], "#ffe680", "#1a1535", "#120f29", "games, apps, playful brands"],
+  ["mini", 12, "Minimal", ["400 1em Instrument Serif", "italic 400 1em Instrument Serif", "400 1em Instrument Sans"], "#1c1b19", "#f3f1ec", "#f3f1ec", "skincare, jewellery, premium goods"],
+  ["comic", 6, "Comic", ["400 1em Bangers", "700 1em Kalam"], "#ffe14d", "#0a0610", "#22102f", "sales, promos and events"],
 ];
 const SPACE = ["#f5f4ef", "#0b0b0b"];
-// each world's picture and clip, by the number it was rendered with (media/worlds/<wide|tall>-<n>), in the order above
-const PIC = [0, 1, 5, 3, 6, 2, 4];
-// the plain colour each world fades into on phones, picked from the bottom of its picture
-const GROUND = ["#000000", "#2b1b14", "#86d8b1", "#3b3a22", "#3b1236", "#0a0a0a", "#eeebe4"];
 const N = WORLDS.length + 1; // with Earth first
 const TURN = (2 * Math.PI) / 60; // Earth turns once a minute
 const RIP = 1.2; // seconds for a world to grow out of the circle
-const HOLD = (k) => (k === 0 ? 4.6 : 4.5); // seconds each one stays when nobody is touching (one loop of its clip)
+const HOLD = () => 7; // seconds each style stays when nobody is touching
 // the Earth stays until its drawing is finished and has held a moment (the globe's own clock, so a slow load never cuts it short)
 const DRAWN = 9.8;
 const done = (k) => (k === 0 && globe && !calm ? globe.drawing >= DRAWN : idle > HOLD(k));
 const open = $(".open"), stage = $(".worlds"), sky = $(".worlds canvas"), dial = $(".dial"), what = $(".what"), label = $(".what span");
 const tall = matchMedia("(max-aspect-ratio: 4/5), (max-width: 760px)");
-let globe = null, lon = -0.35, spin = 0, at = 0, layer = sky, anim = null, idle = 0, paused = 0, visible = true, bend = 0;
-import("./globe.js").then((m) => { globe = m.makeGlobe(sky); }).catch(() => {}).finally(() => { if (!globe) { sky.remove(); show(1, 0); } });
+let globe = null, lon = -0.35, spin = 0, at = 0, layer = sky, anim = null, idle = 0, paused = 0, visible = true;
+import("./globe.js").then((m) => { globe = m.makeGlobe(sky); }).catch(() => {}).finally(() => { if (!globe) dial.hidden = true; });
+// the other worlds' renderer, fetched after the Earth has started; without WebGL 2 the opening stays on Earth
+let styles = null;
+import("./styles.js").then((m) => { styles = m; }).catch(() => {});
 
 /* On a tall screen the circle sits between the logo and the headline, and the picture fades into the world's own
    colour below it. On a phone the pictures (made at 9:16) are scaled so their full width fits the screen, with their
@@ -547,65 +757,41 @@ function spot() {
   const k = Math.max(W / vw, H / vh), ox = (W - vw * k) / 2, oy = (H - vh * k) / 2;
   return t ? { x: ox + 540 * k, y: oy + 672 * k, r: 356.4 * k } : { x: ox + 1276.8 * k, y: oy + 507.6 * k, r: 313.2 * k };
 }
-const ease = (p) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2);
-const still = (k) => `${M}worlds/${tall.matches ? "tall" : "wide"}-${PIC[k]}.webp`;
-for (let k = 1; k < N; k++) new Image().src = still(k); // fetched ahead, so every change is instant
 const calmMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const clip = (k) => still(k).replace(/\.webp$/, ".mp4");
-const fetched = new Set();
-const ahead = (k) => { if (k > 0 && !calmMotion.matches && !fetched.has(clip(k))) { fetched.add(clip(k)); document.head.append(Object.assign(document.createElement("link"), { rel: "prefetch", href: clip(k) })); } };
-ahead(1);
-// phones (or ?paint to test on a desktop) get the worlds painted onto a canvas; see world()
-const touchScreen = matchMedia("(pointer: coarse)").matches || new URLSearchParams(location.search).has("paint");
-/* each world keeps moving while it is on screen: a short seamless loop whose first frame is the still */
+/* on a modest phone (little memory, few cores, data saver, or the Earth itself drawing slowly) the opening stays on
+   the Earth instead of moving through the worlds by itself; the dots and swipes still take you to any of them */
+let light = (navigator.deviceMemory ?? 8) <= 4 || (navigator.hardwareConcurrency ?? 8) <= 4 || Boolean(navigator.connection?.saveData);
+let slow = { n: 0, t: 0 };
+const ease = (p) => (p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2);
+/* each style draws on one of two canvases, so the old world can stay under the new one while it grows */
+const art = [];
 function world(k) {
-  if (calmMotion.matches) return Object.assign(document.createElement("img"), { src: still(k), alt: "", decoding: "async", draggable: false });
-  const v = document.createElement("video");
-  v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.preload = "auto";
-  v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.disablePictureInPicture = true;
-  v.poster = still(k); v.src = clip(k);
-  v.play?.().catch(() => {});
-  if (!touchScreen) return v;
-  /* phones: some browsers (Firefox on iPhone) draw their own play, pause and skip buttons over any visible video,
-     whatever the page says. So the clip plays out of sight and its frames are painted onto a canvas, which no
-     browser puts controls on. The still shows until the first frame is ready. */
-  const c = document.createElement("canvas"), g = c.getContext("2d"), pic = new Image();
-  pic.src = still(k);
-  Object.assign(v.style, { position: "fixed", left: "0", top: "0", width: "2px", height: "2px", opacity: "0", pointerEvents: "none" });
-  document.body.append(v);
-  c.clip = v;
-  let born = false;
-  const paint = () => {
-    if (!c.isConnected && born) { v.pause(); v.removeAttribute("src"); v.load(); v.remove(); return; }
-    if (c.isConnected) {
-      born = true;
-      const d = Math.min(devicePixelRatio || 1, 2), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d);
-      if (w && h && (c.width !== w || c.height !== h)) { c.width = w; c.height = h; }
-      const src = v.readyState >= 2 ? v : pic.complete && pic.naturalWidth ? pic : null;
-      if (src && w && h) {
-        const sw = src.videoWidth || src.naturalWidth, sh = src.videoHeight || src.naturalHeight, s = Math.max(w / sw, h / sh);
-        g.drawImage(src, (w - sw * s) / 2, (h - sh * s) / 2, sw * s, sh * s);   // object-fit: cover, centred
-      }
-    }
-    requestAnimationFrame(paint);
-  };
-  requestAnimationFrame(paint);
-  return c;
+  if (!styles) return null;
+  let a = art.find((x) => x.c !== layer && x.c !== anim?.old);
+  if (!a && art.length < 2) {
+    const c = document.createElement("canvas"), g = styles.makeStyleGlobe(c, 1);
+    if (!g) { styles = null; return null; }
+    art.push((a = { c, g }));
+  }
+  if (!a) return null;
+  a.g.style = WORLDS[k - 1][1];
+  return a.c;
 }
-
+/* each world's two typefaces load while the one before it is showing, so the type is ready when it arrives */
+const typed = new Set();
+function wear(k) {
+  if (k < 1 || typed.has(k)) return;
+  typed.add(k);
+  for (const f of WORLDS[k - 1][3]) document.fonts?.load(f.replace(/1em (.+)$/, '1em "$1"')).catch(() => {});
+}
 function dress(k) {
-  const w = k === 0 ? SPACE : WORLDS[k - 1], pale = tall.matches && w[5];
-  open.style.setProperty("--ink", pale ? w[5] : w[0]);
-  open.style.setProperty("--on", pale ? w[6] : w[1]);
-  open.style.setProperty("--bg", GROUND[k]);
-  const link = k > 0 && w[4];
-  if (k === 0) label.textContent = "Swipe to see what the studio made";
-  else label.innerHTML = `<b>${w[2]}</b><span class="long"> · ${w[3]}</span>${link ? ` <span class="go">${link.endsWith("/") ? "Visit" : "Watch"}</span>` : ""} <span class="n">${k}/${N - 1}</span>`;
+  const w = WORLDS[k - 1];
+  open.dataset.w = w ? w[0] : "earth";
+  open.style.setProperty("--ink", w ? w[4] : SPACE[0]);
+  open.style.setProperty("--on", w ? w[5] : SPACE[1]);
+  open.style.setProperty("--bg", w ? w[6] : "#000");
+  label.innerHTML = w ? `<span class="n">0${k + 1}</span> ${w[2]}<span class="for">for ${w[7]}</span>` : `<span class="n">01</span> Earth<span class="for">one world, every look</span>`;
   open.classList.toggle("on", k > 0);
-  what.toggleAttribute("href", Boolean(link));
-  if (link) what.href = link.endsWith("/") ? link : "#work";
-  what.dataset.play = link && !link.endsWith("/") ? link : "";
-  what.dataset.pack = WORLD_PACK[w[2]] || "kit";
   dots.forEach((b, i) => b.setAttribute("aria-current", String(i === k)));
 }
 const dots = ["Earth", ...WORLDS.map((w) => w[2])].map((n, k) => {
@@ -622,14 +808,73 @@ function show(k, dir) {
   if (k === at && !anim) return;
   if (k === 0) globe?.restart?.();
   const next = k === 0 ? sky : world(k);
-  ahead((k + 1) % N);
+  if (!next) return;
+  wear(k); wear((k + 1) % N);
   if (next !== sky) stage.append(next);
   else stage.append(sky);
   if (anim) { anim.old !== sky && anim.old.remove(); anim.layer.style.clipPath = ""; }
-  anim = { t: 0, layer: next, old: layer, dir: dir || 1, swapped: false };
+  if (anim?.out) anim.out.forEach((x) => x.cancel());
+  anim = { t: 0, layer: next, old: layer, dir: dir || 1, swapped: false, from: open.dataset.w };
   layer = next;
   at = k;
   next.style.clipPath = "circle(0px at 50% 50%)";
+}
+
+/* the parts of the page that change with each world; when the Y2K window comes or goes, its whole frame moves as one */
+function parts(from, k) {
+  const to = WORLDS[k - 1]?.[0] ?? "earth", all = (q) => [...document.querySelectorAll(q)];
+  const say = from === "y2k" || to === "y2k" ? [$(".say")] : [...all(".say h1 > span"), $(".say p"), ...all(".say .btn")];
+  return [...all("header > *"), ...say, what];
+}
+const lift = (els) => calmMotion.matches ? [] : els.map((el) => el.animate([{ opacity: 1, translate: "0 0" }, { opacity: 0, translate: "0 -6px" }], { duration: 150, easing: "cubic-bezier(.5,0,.9,.4)", fill: "forwards" }));
+/* each world arrives in its own way: the print registers, the terminal types, the window pops open, the minimal
+   page breathes in, and the comic panel slams */
+const ARRIVE = {
+  earth: { k: [{ opacity: 0, translate: "0 10px" }, { opacity: 1, translate: "0 0" }], ms: 480, ease: "cubic-bezier(.2,.75,.2,1)" },
+  riso: { k: [{ opacity: 0, translate: "7px -5px" }, { opacity: 0.6, translate: "-3px 2px", offset: 0.45 }, { opacity: 1, translate: "0 0" }], ms: 420, ease: "steps(4, end)" },
+  y2k: { k: [{ opacity: 0, scale: "0.9" }, { opacity: 1, scale: "1.02", offset: 0.7 }, { opacity: 1, scale: "1" }], ms: 300, ease: "ease-out" },
+  mini: { k: [{ opacity: 0, translate: "0 6px" }, { opacity: 1, translate: "0 0" }], ms: 1100, ease: "cubic-bezier(.25,.1,.25,1)", gap: 1.6 },
+  pixel: { k: [{ opacity: 0, scale: "0.8" }, { opacity: 1, scale: "1.1", offset: 0.5 }, { opacity: 1, scale: "1" }], ms: 300, ease: "steps(3, end)" },
+  comic: { k: [{ opacity: 0, scale: "1.35" }, { opacity: 1, scale: "0.94", offset: 0.6 }, { opacity: 1, scale: "1" }], ms: 380, ease: "cubic-bezier(.3,1.6,.6,1)" },
+};
+/* the terminal boots: each line of the page prints in turn, top to bottom, and the headline is typed letter by
+   letter behind a block cursor, the way a shell writes its output */
+let typing = 0;
+function boot(els) {
+  const run = ++typing, step = (ms) => new Promise((r) => setTimeout(r, ms));
+  const head = [...document.querySelectorAll("header > *")], h = [...document.querySelectorAll(".say h1 i")], para = [...document.querySelectorAll(".say p .k")];
+  // never hide the frame that holds the words (when the Y2K window leaves, the whole .say is in the list), only its lines
+  const rest = [...document.querySelectorAll(".say .btn")];   // the world's name under the dots shows at once
+  const hide = (el) => (el.style.visibility = "hidden"), shown = (el) => (el.style.visibility = "");
+  [...head, ...h, ...para, ...rest].forEach(hide);
+  (async () => {
+    for (const el of head) { if (run !== typing) return; shown(el); await step(22); }
+    // the headline and then the paragraph are typed a character at a time behind a block cursor, at a human,
+    // slightly uneven pace; the paragraph types faster, like a practised hand
+    const type = async (chars, ms, jitter) => {
+      for (const i of chars) {
+        if (run !== typing) return false;
+        i.classList.add("cur"); shown(i);
+        await step(i.textContent === " " ? ms * 0.5 : ms + Math.random() * jitter);
+        i.classList.remove("cur");
+      }
+      return true;
+    };
+    if (!(await type(h, 28, 22))) return;
+    await step(140);
+    if (!(await type(para, 7, 6))) return;
+    for (const el of rest) { if (run !== typing) return; await step(60); shown(el); }
+  })();
+}
+function settle(els, c) {
+  if (typing) { typing++; document.querySelectorAll(".open [style*='visibility']").forEach((el) => (el.style.visibility = "")); document.querySelectorAll(".say .cur").forEach((i) => i.classList.remove("cur")); }
+  if (calmMotion.matches) return;
+  if (open.dataset.w === "term") return boot(els);
+  const a = ARRIVE[open.dataset.w] ?? ARRIVE.earth;
+  for (const el of els) {
+    const r = el.getBoundingClientRect(), d = Math.hypot(r.x + r.width / 2 - c.x, r.y + r.height / 2 - c.y);
+    el.animate(a.k, { duration: a.ms, delay: Math.min(320, d * 0.3 * (a.gap ?? 1)), easing: a.ease, fill: "backwards" });
+  }
 }
 
 let before = performance.now();
@@ -643,39 +888,39 @@ function frame(t) {
       const p = ease(Math.min(1, anim.t));
       const cx = c.x + shift, far = Math.hypot(Math.max(cx, open.clientWidth + 2 * shift - cx), Math.max(c.y, open.clientHeight - c.y));
       anim.layer.style.clipPath = `circle(${(far * p).toFixed(1)}px at ${cx.toFixed(1)}px ${c.y.toFixed(1)}px)`;
-      if (!anim.swapped && p > 0.42) { anim.swapped = true; dress(at); } // as the edge passes behind the type
-      bend = Math.sin(Math.PI * Math.min(1, anim.t)) * 0.75 * anim.dir;
+      // the page changes clothes as the edge passes behind it: the old look lifts away, the new one settles in,
+      // nearest the globe first, so the change reads as the same wave that brings the new world
+      if (!anim.out && p > 0.24) anim.out = lift(anim.parts = parts(anim.from, at));
+      if (!anim.swapped && p > 0.42) { anim.swapped = true; anim.out?.forEach((x) => x.cancel()); dress(at); settle(anim.parts ?? parts(anim.from, at), c); }
       if (anim.t >= 1) { anim.layer.style.clipPath = ""; if (anim.old !== sky) anim.old.remove(); anim = null; }
-    } else bend *= Math.exp(-dt * 8);
+    }
     lon += spin * dt - (held || calmMotion.matches ? 0 : TURN * dt); // west to east, like the real one; still if motion is reduced
     spin *= Math.exp(-dt * 2.5);
     if (globe && (at === 0 || anim?.old === sky)) globe.draw({ ...c, x: c.x + shift, lon, lat: 0.36, time: t / 1000 });
+    for (const a of art) if (a.c === layer || a.c === anim?.old) a.g.draw({ ...c, x: c.x + shift, lon, lat: 0.36, time: calmMotion.matches ? 0 : t / 1000 });
     paused = Math.max(0, paused - dt);
-    if (!held && !anim && !paused && !document.hidden) { idle += dt; if (done(at)) { idle = 0; show(at + 1, 1); } } else idle = 0;
-    type(t);
+    if (!light && slow.n < 180) { slow.n++; slow.t += dt; if (slow.n === 180 && slow.t / 180 > 1 / 32) light = true; } // about 3 seconds of frames
+    if (!held && !anim && !paused && !document.hidden && !calmMotion.matches && !light) { idle += dt; if (done(at)) { idle = 0; show(at + 1, 1); } } else idle = 0;
     const v = fit(c);
     Object.assign(dial.style, { left: `${v.x}px`, top: `${tall.matches ? Math.min(v.y + v.r + 14, parseFloat(open.style.getPropertyValue("--scene")) - 56) : Math.min(open.clientHeight - 64, v.y + v.r + 22)}px` });
   }
   requestAnimationFrame(frame);
 }
 
-/* headline: every letter is a slice of the same globe, so it stretches and squeezes as a world arrives */
-const letters = [...document.querySelectorAll("h1 > span")].flatMap((line, row) => {
-  const parts = [...line.textContent].map((c) => Object.assign(document.createElement("i"), { textContent: c === " " ? "\u00a0" : c }));
-  line.replaceChildren(...parts);
-  return parts.map((el, i) => ({ el, at: i + row * 1.5, w: 0 }));
-});
-function type(t) {
-  for (const l of letters) {
-    const w = Math.round(100 + Math.max(-30, Math.min(16, 34 * bend * Math.sin(t / 260 - l.at * 0.62))));
-    if (w !== l.w) l.el.style.fontStretch = `${(l.w = w)}%`;
-  }
-}
+/* headline: each letter is its own box, so the worlds can print each one (the chrome of Y2K, the comic halftone) */
+for (const line of document.querySelectorAll("h1 > span"))
+  line.replaceChildren(...[...line.textContent].map((c) => Object.assign(document.createElement("i"), { textContent: c === " " ? "\u00a0" : c })));
 
-/* swipe left for the next world, right for the one before; on Earth the globe turns with your finger */
+/* the paragraph's letters each get a box too, so the terminal can type it */
+(function split(el) {
+  for (const n of [...el.childNodes]) {
+    if (n.nodeType === 3) n.replaceWith(...[...n.textContent].map((c) => Object.assign(document.createElement("span"), { className: "k", textContent: c })));
+    else split(n);
+  }
+})(document.querySelector(".say p"));
+
+/* swipe left for the next world, right for the one before; the globe turns with your finger */
 let held = null;
-// Low Power Mode blocks autoplay: the first touch anywhere on the hero starts the world that is showing
-open.addEventListener("pointerdown", () => { const v = layer.clip || layer; if (v instanceof HTMLVideoElement && v.paused) v.play().catch(() => {}); });
 open.addEventListener("pointerdown", (e) => {
   if (e.target.closest("a, button, .bd") || e.button > 0) return;
   held = { x: e.clientX, y: e.clientY, t: e.timeStamp, moved: 0, last: e.clientX, v: 0 };
@@ -684,14 +929,14 @@ open.addEventListener("pointermove", (e) => {
   if (!held) return;
   const dx = e.clientX - held.last, d = Math.max(1, e.timeStamp - held.t);
   held.moved += dx;
-  if (at === 0) { lon -= dx / spot().r; held.v = (-dx / spot().r) / (d / 1000); }
+  lon -= dx / spot().r; held.v = (-dx / spot().r) / (d / 1000);
   held.last = e.clientX;
   held.t = e.timeStamp;
 });
 const letGo = (e) => {
   if (!held) return;
   const dx = held.moved, dy = Math.abs((e.clientY ?? held.y) - held.y);
-  if (at === 0) spin = Math.max(-6, Math.min(6, held.v || 0));
+  spin = Math.max(-6, Math.min(6, held.v || 0));
   if (Math.abs(dx) > 44 && Math.abs(dx) > dy) { paused = 7; show(at + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); }
   held = null;
 };
@@ -703,7 +948,6 @@ addEventListener("keydown", (e) => {
   show(at + (e.key === "ArrowRight" ? 1 : -1), e.key === "ArrowRight" ? 1 : -1);
 });
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(open);
-tall.addEventListener("change", () => { for (const im of stage.querySelectorAll("img, video")) if (im.tagName === "VIDEO") { im.poster = still(at); im.src = clip(at); } else im.src = still(at); });
 dress(0);
 requestAnimationFrame(frame);
 
