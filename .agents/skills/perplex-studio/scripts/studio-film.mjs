@@ -326,22 +326,31 @@ export function findFilmDir(cwd, starting = false) {
 }
 
 export async function runCli(argv = process.argv.slice(2)) {
+  if (argv.includes("--help") || argv.includes("-h")) {
+    console.log(fs.readFileSync(fileURLToPath(import.meta.url), "utf8").split("*/")[0].replace(/^#!.*\n\/\*\*\n?/, "").replace(/^ \* ?/gm, ""));
+    return;
+  }
   const opt = (name) => {
     const i = argv.indexOf(`--${name}`);
-    return i < 0 ? undefined : argv[i + 1];
+    if (i < 0) return undefined;
+    const v = argv[i + 1];
+    if (v == null || v.startsWith("--")) throw new UsageError(`--${name} needs a value`);
+    return v;
   };
-  const dir = path.resolve(opt("dir") ?? findFilmDir(process.cwd(), argv[0] === "start"));
-  const [cmd, id] = argv;
   let s;
   try {
+    const dir = path.resolve(opt("dir") ?? findFilmDir(process.cwd(), argv[0] === "start"));
+    const [cmd, id] = argv;
     if (cmd === "start") return await start(dir, argv.includes("--yes"));
     if (!["list", "preview", "check", "still", "render", "key", "qa"].includes(cmd)) throw new UsageError("commands: start, list, preview, check, still, render, qa, key");
     if (cmd !== "list" && (!id || id.startsWith("--"))) throw new UsageError(`${cmd} needs a ${cmd === "key" ? "film folder name" : cmd === "qa" ? "video file" : "composition id (see: list)"}`);
     if (cmd === "key") return key(dir, id);
+    const textFile = opt("text") ?? opt("shots");
     const qaOpts = {
       maxLength: opt("max-length") ? Number(opt("max-length")) : undefined,
       cardMax: opt("card-max") ? Number(opt("card-max")) : 4,
       skip: (opt("skip") ?? "").split(",").filter(Boolean),
+      text: textFile ? JSON.parse(fs.readFileSync(textFile, "utf8").replace(/^\uFEFF/, "")) : undefined,
     };
     if (cmd === "qa") {
       if (!fs.existsSync(id)) throw new UsageError(`no file ${id}`);

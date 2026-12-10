@@ -341,7 +341,31 @@ export function inspectVideo({ videoPath, midTransitions = [], outDir }) {
   };
 }
 
-export function bakePosterFrame({ videoPath, timestampSec, posterPath }) {
+/** Measure frame 0 luminance mean & std to detect whether frame 0 already carries visual hook content. */
+function inspectFrame0(absVideo) {
+  const w = 96, h = 96;
+  const r = spawnSync(
+    ffmpegPath(),
+    ["-v", "error", "-i", absVideo, "-frames:v", "1", "-vf", `scale=${w}:${h},format=gray`, "-f", "rawvideo", "-"],
+    { windowsHide: true, maxBuffer: 1 << 22 }
+  );
+  if (r.error || r.status !== 0 || !r.stdout || r.stdout.length < w * h) {
+    return { carriesHook: true, mean: 128, std: 50 };
+  }
+  const buf = r.stdout;
+  const n = w * h;
+  let sum = 0, sq = 0;
+  for (let i = 0; i < n; i++) {
+    sum += buf[i];
+    sq += buf[i] * buf[i];
+  }
+  const mean = sum / n;
+  const std = Math.sqrt(Math.max(0, sq / n - mean * mean));
+  // Blank/black fade-in frame has very low brightness AND very low contrast; anything richer carries the hook.
+  return { carriesHook: !(mean < 35 && std < 12), mean, std };
+}
+
+export function bakePosterFrame({ videoPath, timestampSec, posterPath, overwriteFrame0 = false, force = false }) {
   const absVideo = path.resolve(videoPath);
   const absPoster = path.resolve(posterPath);
   if (!fs.existsSync(absVideo)) {
@@ -376,7 +400,20 @@ export function bakePosterFrame({ videoPath, timestampSec, posterPath }) {
     throw new Error(`Poster extraction failed: ${extract.stderr || extract.error?.message}`);
   }
 
-  // 2. Replace ONLY frame 0 pixels while preserving exact duration, fps, and audio sync
+  // 2. Default: write the poster as a separate file only (never overwrite frame 0 unless opted in AND frame 0 is blank).
+  if (!overwriteFrame0) {
+    return { ok: true, videoPath: absVideo, posterPath: absPoster, timestampSec: ts, overwroteFrame0: false };
+  }
+  const f0 = inspectFrame0(absVideo);
+  if (f0.carriesHook && !force) {
+    throw new Error(
+      `Refusing to overwrite frame 0 of ${path.basename(absVideo)}: frame 0 carries the opening hook ` +
+      `(mean=${f0.mean.toFixed(1)}, std=${f0.std.toFixed(1)}). Keep the poster as a separate file (${absPoster}), ` +
+      `or pass --force if you really want to replace a non-blank frame 0.`
+    );
+  }
+
+  // 3. Opt-in frame-0 replace (only for blank fade-in openings or explicit --force)
   const tmpOut = `${absVideo}.poster.tmp.mp4`;
   const bake = spawnSync(
     ffmpegPath(),
@@ -425,7 +462,7 @@ export function bakePosterFrame({ videoPath, timestampSec, posterPath }) {
       fs.rmSync(tmpOut, { force: true });
     }
   }
-  return { ok: true, videoPath: absVideo, posterPath: absPoster, timestampSec: ts };
+  return { ok: true, videoPath: absVideo, posterPath: absPoster, timestampSec: ts, overwroteFrame0: true };
 }
 
 function getArg(args, flag, fallback = null) {
@@ -444,6 +481,18 @@ export function runCli(argv = process.argv.slice(2)) {
 
 function runCliInner(argv) {
   const args = argv;
+  if (!args.length || args.includes("--help") || args.includes("-h")) {
+    console.log([
+      "Usage: node visual-critic.mjs <command> [options]",
+      "  audit <campaign-dir> [--json]",
+      "  inspect-video --video <file.mp4> [--mid-transitions 2.9,5.9] [--out-dir <dir>]",
+      "  bake-poster --video <file.mp4> --poster <poster.jpg> [--timestamp 2.0] [--overwrite-frame-0 [--force]]",
+      "    Default writes the poster image as a separate file and leaves frame 0 untouched.",
+      "    --overwrite-frame-0 refuses if frame 0 already carries the opening hook (unless --force).",
+      "Exit codes: 0 pass / --help, 1 check failed or runtime error, 2 bad arguments.",
+    ].join("\n"));
+    process.exit(args.includes("--help") || args.includes("-h") ? 0 : 2);
+  }
   const cmd = args[0];
 
   if (cmd === "audit") {
@@ -489,12 +538,18 @@ function runCliInner(argv) {
     const videoPath = getArg(args, "--video");
     const timestampSec = getArg(args, "--timestamp", "2.0");
     const posterPath = getArg(args, "--poster");
+    const overwriteFrame0 = args.includes("--overwrite-frame-0");
+    const force = args.includes("--force");
     if (!videoPath || !posterPath) {
-      console.error("Usage: visual-critic.mjs bake-poster --video <file.mp4> --timestamp <sec> --poster <poster.jpg>");
+      console.error("Usage: visual-critic.mjs bake-poster --video <file.mp4> --timestamp <sec> --poster <poster.jpg> [--overwrite-frame-0 [--force]]");
       process.exit(2);
     }
-    const res = bakePosterFrame({ videoPath, timestampSec, posterPath });
-    console.log(`PASS: Extracted poster (${res.posterPath}) at ${res.timestampSec}s and baked as Frame 0 of ${res.videoPath}`);
+    const res = bakePosterFrame({ videoPath, timestampSec, posterPath, overwriteFrame0, force });
+    if (res.overwroteFrame0) {
+      console.log(`PASS: Extracted poster (${res.posterPath}) at ${res.timestampSec}s and baked as Frame 0 of ${res.videoPath}`);
+    } else {
+      console.log(`PASS: Extracted poster (${res.posterPath}) at ${res.timestampSec}s (separate file only; frame 0 of ${path.basename(res.videoPath)} preserved)`);
+    }
     return;
   }
 

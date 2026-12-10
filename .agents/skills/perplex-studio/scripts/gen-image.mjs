@@ -21,7 +21,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { key, call, upload, readJSON, month, globalLog, budgetCheck, spentIn, TYPES, UsageError } from "./gen-video.mjs";
+import { key, call, upload, readJSON, month, globalLog, budgetCheck, spentIn, appendSpend, TYPES, UsageError } from "./gen-video.mjs";
 
 export const MODELS = {
   soul: { endpoint: "higgsfield-ai/soul/v2/standard", aspects: ["9:16", "16:9", "4:3", "3:4", "1:1", "2:3", "3:2"], res: ["720p", "1080p"], defRes: "1080p", maxRefs: 0, counts: [1, 4] },
@@ -128,10 +128,9 @@ export async function run(argv) {
     fs.writeFileSync(names[i], Buffer.from(await r.arrayBuffer()));
   }
   const entry = { at: new Date().toISOString(), month: month(), usd: Number.isFinite(usd) ? usd : 0, model: req.endpoint, images: imgs.length, out: names, request: sub.request_id };
-  fs.writeFileSync(o.spend, JSON.stringify({ ...jobLog, entries: [...(jobLog.entries ?? []), entry] }, null, 2));
-  fs.mkdirSync(path.dirname(globalLog()), { recursive: true });
-  fs.writeFileSync(globalLog(), JSON.stringify({ entries: [...(monthLog.entries ?? []), { ...entry, job: path.resolve(o.spend) }] }, null, 2));
-  console.log(`PASS: ${names.join(", ")} (${price}; job now $${(spentIn(jobLog) + entry.usd).toFixed(2)} of $${o.limit.toFixed(2)})`);
+  const updatedJob = await appendSpend(o.spend, entry);
+  await appendSpend(globalLog(), { ...entry, job: path.resolve(o.spend) });
+  console.log(`PASS: ${names.join(", ")} (${price}; job now $${spentIn(updatedJob).toFixed(2)} of $${o.limit.toFixed(2)})`);
 }
 
 const real = (f) => { try { return fs.realpathSync(f); } catch { return path.resolve(f); } };
