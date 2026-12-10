@@ -2,7 +2,7 @@
 /**
  * PERPLEX Studio: measures a rendered film and fails on the faults a contact sheet hides.
  *
- *   film-qa.mjs <film.mp4> [--max-length 30] [--card-max 4] [--skip quiet-start,length] [--json]
+ *   film-qa.mjs <film.mp4> [--max-length 30] [--card-max 4] [--text cues.json] [--skip quiet-start,length] [--json]
  *
  * Checks (each prints PASS or FAIL with the time to look at):
  *   length       (warn) a 9:16 film runs 30 s at most (16:9: 90 s); --max-length to change it
@@ -15,6 +15,8 @@
  *   quiet-start  (warn) the first second is audible
  *   dropout      the sound never drops out in the middle
  *   loud-end     the ending is not the loudest moment
+ *   read-time    with --text: every text shot is settled for at least 0.3 s per word + 1 s. cues.json is an array of
+ *                { "text": "the words on screen", "settled": 3.2, "out": 6.0 } (seconds: fully revealed, starts to leave)
  * --skip names checks the brief rules out (a teaser that starts in silence: --skip quiet-start); they print as SKIP.
  * Exit 0 when nothing failed, 1 when something did, 2 for bad arguments.
  */
@@ -143,7 +145,16 @@ export function measure(file) {
   return { info, tex, diff, endHold, holds, opening: fr.length > FPS ? Math.max(changed(fr[0], fr[FPS / 2]), changed(fr[0], fr[FPS])) : 0, sound: info.audio ? loudness(file) : null };
 }
 
-export function judge(m, file, { maxLength, cardMax = 4, skip = [] } = {}) {
+/** Read time: each text shot must stay settled for 0.3 s per word + 1 s. Returns the shots that are too short. */
+export function readTime(cues) {
+  return cues.map((c) => {
+    const words = String(c.text ?? "").trim().split(/\s+/).filter(Boolean).length;
+    const need = Math.round((words * 0.3 + 1) * 100) / 100, have = Math.round((Number(c.out) - Number(c.settled)) * 100) / 100;
+    return { text: String(c.text ?? ""), words, need, have, at: Number(c.settled), ok: Number.isFinite(have) && have + 0.01 >= need };
+  }).filter((r) => !r.ok);
+}
+
+export function judge(m, file, { maxLength, cardMax = 4, skip = [], text } = {}) {
   const { info, tex, endHold, holds, sound } = m;
   const res = [];
   // WARN checks are taste calls a brief can overrule (a teaser that opens in silence); FAIL checks are faults
@@ -196,6 +207,11 @@ export function judge(m, file, { maxLength, cardMax = 4, skip = [] } = {}) {
     const before = Math.max(...sound.filter((s) => s.t + 1 <= dur - 2).map((s) => s.db), -Infinity);
     add("loud-end", !(end > before + 1), `last 2 s ${end.toFixed(1)} dB, loudest before ${before.toFixed(1)} dB`);
   }
+  if (!text) res.push({ name: "read-time", status: "SKIP", detail: "no --text cues: any film with words on screen needs them (0.3 s per word + 1 s settled)" });
+  else {
+    const short = readTime(text);
+    add("read-time", !short.length, short.length ? short.map((s) => `"${s.text.slice(0, 40)}${s.text.length > 40 ? "…" : ""}" at ${fmt(s.at)}: ${s.words} words need ${s.need} s settled, has ${s.have} s`).join("; ") + ": cut words or hold longer (make the film longer, never the holds shorter)" : `${text.length} text shot${text.length > 1 ? "s" : ""} readable`);
+  }
   return res;
 }
 
@@ -206,6 +222,9 @@ export const LOOK = [
   "could one frame from each scene belong to any other brand's AI-made Reel? Then change its material or source",
   "do neighbouring scenes share the same framing and ground with only the picture swapped? Then change shot size, angle or subject",
   "is any photo shown bigger than its source pixels (soft, blotchy or banded at full size)? Use a larger original or show it smaller",
+  "does the film stay in one world? A cut from live action or a photo to code-drawn cards fails (words-in-world.md)",
+  "across the generated shots: the same hand, wrist, sleeve, objects and light? A watch in one shot and none in the next reads as a cheap edit",
+  "name the cheapest-looking frame and say why it is still worth full price (ideation-craft.md §7); if you can't, fix it",
 ];
 
 export function runCli(argv = process.argv.slice(2)) {
@@ -215,7 +234,7 @@ export function runCli(argv = process.argv.slice(2)) {
   };
   const file = argv.find((a, i) => !a.startsWith("--") && !(i > 0 && argv[i - 1].startsWith("--") && argv[i - 1] !== "--json"));
   if (!file || !fs.existsSync(file)) {
-    console.error("usage: film-qa.mjs <film.mp4> [--max-length 30] [--card-max 4] [--skip name,name] [--json]");
+    console.error("usage: film-qa.mjs <film.mp4> [--max-length 30] [--card-max 4] [--text cues.json] [--skip name,name] [--json]");
     return (process.exitCode = 2);
   }
   try {
@@ -223,6 +242,7 @@ export function runCli(argv = process.argv.slice(2)) {
       maxLength: opt("max-length") ? Number(opt("max-length")) : undefined,
       cardMax: opt("card-max") ? Number(opt("card-max")) : 4,
       skip: (opt("skip") ?? "").split(",").filter(Boolean),
+      text: opt("text") ? JSON.parse(fs.readFileSync(opt("text"), "utf8")) : undefined,
     });
     if (argv.includes("--json")) console.log(JSON.stringify(res, null, 2));
     else {

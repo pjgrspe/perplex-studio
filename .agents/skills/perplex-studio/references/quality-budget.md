@@ -36,6 +36,8 @@ For a paid client job, compare the spend with what the order is worth, and say s
 - Write it down: in a campaign, to the storyboard as `qualityBudget`; for a film, in the film's notes next to the idea. The shape: `{ "level": "free | smart | max", "approvedBy": "user", "upgrades": ["…"], "limit": "what was agreed, e.g. 12 stills and 20 s of video", "limitUsd": 20 }`. `limitUsd` is what you pass to `gen-video.mjs --limit` when you generate by API; the script won't go past it. `validate-campaign.mjs` warns when it is missing.
 - Stay inside the limit. If a take fails and more are needed, ask before going over.
 - Spend where it shows: explore cheap (stills first, then 3 to 5 s video takes at 480p), and spend the finishing resolution only on the picked shots. Price a plan with `gen-video.mjs --estimate` and `gen-image.mjs --estimate` before you offer it. On Higgsfield an exploration round of 20 stills costs under $0.15; a video take $0.25 (480p, 5 s) to $1 (1080p).
+- **Price the chained one-take when the idea is one continuous action** ([ai-cinema](./ai-cinema.md) §2b): n shots × about $1.25 each (a 480p test at about $0.25, then the 1080p final at about $1.00 for 5 s), plus stills for the base plate. Four shots is about $5 to $6. Don't size the budget for one AI shot when the premium answer is a chain.
+- **Posts are crops of the film's world** (frames of the same table, the same light), not a separate card style, so they cost nothing extra and match the film.
 - Afterwards, say what was actually used.
 - "You decide" from the user means **Smart**, within a limit you state in the same message.
 

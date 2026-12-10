@@ -54,7 +54,7 @@ Methods that make work look directed, whatever the brief:
 - One object or idea carries the whole piece; each scene shows it from a new side.
 - Every cut is caused by something on screen (a hand, a turn, a fold, a number landing), never a fade between unrelated scenes.
 - Real data and real geometry: every number on a chart is calculated, paper folds like paper, light comes from one place.
-- Words live on real surfaces in the scene (a wall, a sign, a screen), not floating on top.
+- Words live on real surfaces in the scene (a wall, a sign, a screen), not floating on top: the default for every film, with the rules, the slop signature and table composition in [words-in-world](./words-in-world.md).
 - One continuous camera beats a stack of slides when the place is the product.
 
 ## Words in the audience's own language
@@ -108,7 +108,7 @@ node "$SKILL/scripts/studio-film.mjs" qa out/<Id>.mp4             # the film che
 ```
 Open the sheet and look at it. Then look at one full-size frame per scene, and at every frame of each fast move. Go through [lessons](./lessons.md). **Check motion in motion, not in a sheet:** pull 6 frames a second across every transition and every action (`ffmpeg -ss <t> -t 2 -vf "fps=6,tile=6x2"`) and look for: a part that flickers or repeats faster than the eye can read it, an object that vanishes or pops between two states, a line or prop leaving the frame by accident, a hard cut to a new crop with no cause on screen, and a frame with no words between scenes. Any one of these reads as a bug. Expect two or three rounds: the first version always has text touching something, a label over the picture, or a claim the picture does not support.
 
-**The film checks** (`film-qa.mjs`, run by every render) measure what a contact sheet hides: the length and any length in the file name, a still opening, empty dark frames, smeared stretches, frozen holds, the end card's length, a quiet first second, the sound dropping out, and an ending louder than the drop. A FAIL means fix and render again; never deliver over one. A WARN is a taste call: change it or tell the user why this film breaks the rule (a teaser that opens in silence: `--skip quiet-start`). The LOOK lines (watermarks, text on a phone, a frame any brand could own) are yours to check by eye.
+**The film checks** (`film-qa.mjs`, run by every render) measure what a contact sheet hides: the length and any length in the file name, a still opening, empty dark frames, smeared stretches, frozen holds, the end card's length, a quiet first second, the sound dropping out, and an ending louder than the drop. Any film with words on screen also gets `--text <cues.json>` (one entry per text shot: `{ "text": "…", "settled": 3.2, "out": 6.0 }`, seconds), which fails a shot settled for less than 0.3 s per word + 1 s. A FAIL means fix and render again; never deliver over one. A WARN is a taste call: change it or tell the user why this film breaks the rule (a teaser that opens in silence: `--skip quiet-start`). The LOOK lines (watermarks, text on a phone, a frame any brand could own) are yours to check by eye.
 
 ## Deliver
 Every fact, place and hashtag in a caption comes from a source you read (a location tag you can't confirm is a guess). Name files by what they are and their real length (`reel-legend-28s.mp4`; never "15s" on a 17 s film, never "3d" on flat cut-outs). Delete temp files and drafts from the delivery folder. Recommend the one piece you'd post first, and say why.

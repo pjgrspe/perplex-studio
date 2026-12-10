@@ -10,7 +10,8 @@ Load this playbook when creating Reels/TikToks (`9:16`), launch trailers (`16:9`
 - **Classic 4-Beat Launch Arc:** `Hook (2–3s)` -> `Reveal / Context Shift (2–4s)` -> `2–3 Proof Highlights (6–12s)` -> `Payoff / CTA Hold (2.5–4s)`.
 - **Reading-Time Physics (Mandatory):**
   - Every readable headline or body line MUST remain **fully settled** (after entrance finishes and before exit starts) for at least:
-    $$\text{holdSeconds} \ge \max(1.2,\; \text{wordCount} \times 0.30)$$
+    $$\text{holdSeconds} \ge \text{wordCount} \times 0.30 + 1.0$$
+  - Size the film's length from its word count, never fix 15 s first ([words-in-world](./words-in-world.md) §5). `film-qa.mjs <film> --text <cues.json>` fails any text shot below this.
   - Decorative background typography ("ghost marks" or texture text) is exempt; primary copy is never exempt.
 - **No Muddy Crossfades:** Never crossfade two dense visual scenes on top of each other. Always use one of:
   1. **Staggered Cut:** Outgoing text clears completely (`6–8 frames`), then incoming scene enters.
@@ -48,6 +49,11 @@ At `1080×1920`:
 ## 4. Studio Audio Mastering, Real BGM Mixing & Subtle RMS Reactivity
 
 Do **not** ship silent trailers or reels. `studio-sfx.mjs` supports two mastering modes, both exporting a broadcast-ready WAV plus a per-frame `audio-energy.json` RMS envelope:
+
+### Sourcing music and sound effects (before Mode A)
+- **Music:** prefer licences that need no credit and carry no Content ID claim, so posts and ads never get flagged. On Pixabay, each track page's ld+json has the `contentUrl` and a "Content ID Registered" flag: keep only tracks without it. Avoid stock-recognisable libraries (Kevin MacLeod / incompetech): they sound like a template, and CC BY puts a credit line on every post.
+- **Downloads need one explicit yes.** List the shortlisted tracks (title, length, licence, page link) and the exact download step, and get the user's yes once before fetching anything. Auto mode blocks downloads without it. The music and foley fetchers (being added to the skill's scripts) follow this flow.
+- **Sound effects are real recordings:** CC0 foley from Freesound (filter the search by the CC0 licence; confirm it on each sound's page), not synthesised hits (sine plus noise sounds cheap). Place each hit on the frame of contact: find the contact frame in the picture and the onset in the sound, and line them up.
 
 ### Mode A — Real Studio Track + CC0 SFX Mastering (Recommended for Flagship Trailers & Hype Cuts)
 For hip-hop, trap, drill, house, or commercial launch films, drop in a licensed/royalty-free beat (or user-provided MP3/WAV) and real CC0 impact/swipe/click SFX. Always trim straight to the beat drop (`--start-sec`) and master to `-13.5 LUFS` at `48 kHz` stereo:
@@ -169,6 +175,8 @@ node "$SKILL/scripts/visual-critic.mjs" bake-poster \
   --timestamp 4.5 \
   --poster <campaign>/05_out/poster.jpg
 ```
+
+**Never bake over a frame 0 that carries the hook.** If the film opens on its hook, write the poster as a separate file only (`--poster`) and leave frame 0 alone; check frame 0 after any bake.
 
 ### Why Frame-0 Baking Matters
 Slack, X/Twitter, Discord, and native mobile video players ignore MP4 cover-art tags and extract **frame 0** as the idle thumbnail. Replacing only frame 0's pixels via FFmpeg (`overlay=0:0:enable='eq(n,0)'`) preserves exact duration, frame count, and audio sync while guaranteeing a gallery-grade thumbnail everywhere.

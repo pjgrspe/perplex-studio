@@ -100,6 +100,7 @@ install_skill_to_dir() {
     "references/ideation-craft.md" \
     "references/quality-budget.md" \
     "references/taste-craft.md" \
+    "references/words-in-world.md" \
     "references/motion-choreography.md" \
     "references/film-kit.md" \
     "references/motion-craft.md" \

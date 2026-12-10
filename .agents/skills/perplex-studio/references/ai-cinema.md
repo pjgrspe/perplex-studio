@@ -23,6 +23,8 @@ Direct *into* generative models' superpowers and *around* their failure modes:
 2. Composite/multiply the client's real flat print, label, or product cutout onto the lit surface in code/compositing so the real product stays 100% faithful.
 3. Let **PERPLEX Render** own all typography, UI, callouts, numbers, and logos, never ask the video model to draw words.
 
+**Caveat: printed or pressed marks.** Compositing a mark over moving footage looks pasted on for anything stamped, printed, embossed or written on a surface. Bake the mark into the surface in a still instead (ink following creases, uneven coverage, soft edges, the footage's grain) and make that still the shot's `--last` frame, so the model reveals it naturally: the stamp lifts, the hand moves away. See [words-in-world](./words-in-world.md) §3.
+
 ## 1b. The Product Is Sacred, the World Is Free
 
 The real-product rule protects the product's identity, nothing else. It is not a reason to use generation as a photo sharpener. A pack where every shot is "the product, unchanged, still, slow push-in, no people, no new objects" wastes the engine: that's a retouch, and a phone could nearly film it.
@@ -46,6 +48,19 @@ Never gamble on open-ended text-to-video lottery for brand work. Lock the visual
 1. **First-Frame Anchor (`startFrame`):** Photograph or generate an art-directed hero still matching the campaign Look Bible (`worldRules`, exact palette, lens, single light direction).
 2. **Last-Frame Anchor (`endFrame`, optional for controlled turns):** Build a closing still with a **physically coherent relationship** to `startFrame` (same room, same light side, compatible geometry, logical camera landing point). Never bridge contradictory spaces or the model will melt the middle frames.
 3. **Seamless Product Loop Trick:** Pass the exact same hero still as both `startFrame` and `endFrame` (`5 to 8s`) for calm looping cinema (steam curling, specular light sweeping brushed metal, dappled sunlight shifting across linen).
+
+### 2b. The Chained One-Take
+When the idea is one continuous action (a hand working across one table, a walk through one room), shoot it as a chain:
+1. Design the **final frame first** and choose one base plate for the whole sequence ([words-in-world](./words-in-world.md) §4).
+2. Build every **end frame** as a composite: the base plate, the client's real photos and product, every word pressed or printed in, shadows, light falloff and grain matched to the footage (the `table.py` compositor, being added). Earlier end frames are the final frame with objects removed.
+3. Generate each shot with `--first` = the previous shot's end frame and `--last` = this shot's composited end frame. The model animates only the hand and the move; the words and the product stay pixel-exact because they live in the end frames.
+4. Test each shot at 480p (about $0.25 for 5 s) before the 1080p final (about $1.00), and step every join at full frame rate: no jump in light, position or grain.
+5. Run each 1080p generation as its own call or in the background: several in one foreground call can pass a 10-minute tool timeout. Never run two generations writing the same `spend.json` at the same time.
+
+### 2c. Continuity Lock (hands and objects)
+- **Lock the hand in every prompt of the film, word for word:** e.g. "the same bare right hand, bare wrist, no watch, no jewellery, same rolled grey sleeve". Models add watches and rings between shots unless told not to.
+- **Lock the objects:** list what is on the surface in every prompt, and "nothing else appears".
+- **Continuity pass before showing anyone:** hands, wrists, sleeves, objects and light across every shot, side by side. One mismatch (a watch in one shot, none in the next) reads as a cheap edit.
 
 ---
 
@@ -104,6 +119,7 @@ CAPTURE:           e.g. 35 mm film, fine grain / phone, flash, slight motion blu
 PALETTE:           the brand's hex codes, and where each one sits (60-30-10)
 TEXTURE RULES:     the look's limits (e.g. riso: 3 inks only, coarse halftone, no gradients), or "photographic, no treatment"
 BANNED:            no text, no logos, nothing printed on the product; no glow, no lens flare, no glossy studio shine; no extra objects
+CONTINUITY:        the locked hand and object description, word for word in every shot (section 2c)
 FORMAT:            9:16, the subject in the upper two thirds, clear space at the bottom for type
 ```
 

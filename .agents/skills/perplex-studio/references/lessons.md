@@ -33,7 +33,7 @@ Read this before planning and again before delivering. Each line is a rule learn
 - Frame 3D products with the 3D camera, never by sliding the rendered image; make the set bigger than any framing before panning. *No plate edge, seam, dark corner or fade crosses the product.*
 - A zoomed surface always fills the frame: clamp the camera, or centre what is smaller than the frame. *No canvas shows past a zoomed card.*
 - On a colour flood, text holds a colour that contrasts with both ends. *Step every frame of each flood.*
-- Readable states hold `max(1.2 s, 0.3 s per word)`; a highlighted option about 1 s. *You can read every state stepping through.*
+- Readable states hold 0.3 s per word + 1 s; a highlighted option about 1 s. *`film-qa.mjs --text` passes and you can read every state stepping through.*
 - A cursor and what it carries move on one continuous curve; show snapping with a ghost and settle on release. *Velocity never drops to zero mid-gesture.*
 - Frame 0 shows content, never black. *Frame 0 works as a poster.*
 - Labels that track world points render as HTML in screen space, placed through the camera each frame. *Step every frame of each camera move, not a sampled sheet.*
@@ -43,6 +43,20 @@ Read this before planning and again before delivering. Each line is a rule learn
 - Water is a softened planar reflection with gentle ripples (spatial-3d). *At phone size it reads as calm water.*
 - A page film's `--time` matches how its `draw(t)` counts time; a PASS only means frames were written. *A strip of every 60th frame shows every tile different.*
 - When replacing hand-built art, render old and new side by side at the same scale, and swap only if the new one is clearly better. *You can say what the new one does better.*
+
+## Finish and AI footage
+- Mechanical checks can't see "cheap": the self-review names the cheapest-looking frame and defends it, and any hard FAIL in ideation-craft §7 sinks the draft. *The hand-off names that frame, its time and why it's worth full price.*
+- One world for the whole film: never cut from live action or a photo to code-drawn cards. *Every scene on the contact sheet shares the same light, surface and lens.*
+- Words live on physical objects in the footage, made from real textures; the slop signature (noise paper, filter-stamped type on flat colour, tipped-in photos with drop shadows, the same pop-in on every card, fact lists as text) is rework. *Search each frame for the five signs by name.*
+- A printed or pressed mark is baked into the `--last` frame, never composited over moving footage. *Step the reveal frame by frame: the mark is revealed by the action, never fades or slides in.*
+- One continuous action is shot as a chained one-take: each `--first` is the previous end frame, each `--last` a composited end frame. *Every join, stepped at full frame rate, shows no jump in light, position or grain.*
+- Lock the hand and objects in every prompt ("bare wrist, no watch, no jewellery, same sleeve"). *A side-by-side of every shot shows the same hand, sleeve and objects.*
+- Design the final flat lay first (surface fills the frame, centred, on a grid, one reading order) and build earlier frames by removing objects; pick the base plate for the whole sequence. *The director saw the final layout before any paid video.*
+- Read time sets the length: 0.3 s per word + 1 s settled per text shot, counted before the length is chosen. *`film-qa.mjs --text` passes.*
+- Budget the chain, not one shot: n shots × about $1.25 with a 480p test when the idea is one continuous action; posts are crops of the film's world. *The quality budget lists every shot with its test and final.*
+- Music is no-credit and has no Content ID claim (the Pixabay flag), never stock-recognisable; downloads get one explicit yes. *The hand-off names each track, its licence and the yes.*
+- Sound effects are real CC0 recordings from Freesound, placed on the frame of contact, never synthesised hits. *Step the contact frames with the waveform: each hit starts on its frame.*
+- Never bake a poster over a frame 0 that carries the hook; run 1080p generations one per call, never two writing the same spend log at once. *Frame 0 still shows the hook after the bake; every generation has its line in `spend.json`.*
 
 ## Sound
 - Every film gets its own sound; never reuse a bed. With a composed score, vary key (`rootHz`), BPM, `seed` and sections. *Chroma against every other film is at most about 0.35.*

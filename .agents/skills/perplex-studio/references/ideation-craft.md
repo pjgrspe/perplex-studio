@@ -70,6 +70,8 @@ Before showing any idea to the user (or writing a storyboard), run every candida
 
 Best content does not mean "always make a 30s hype video." Choose the **sharpest vehicle** for the buyer's real friction:
 
+**Size the length from the words, not the other way round.** Count the words the film must show; every text shot needs 0.3 s per word + 1 s settled ([words-in-world](./words-in-world.md) §5). If the copy doesn't fit the length you had in mind, cut copy or lengthen the film; never shorten the holds.
+
 - **Need reach / discovery from strangers?** -> 15 to 20s vertical 9:16 Reel with an immediate visual anomaly (0.5s) and a shareable twist or utility payoff.
 - **Need to explain a complex mechanism or justify a higher price?** -> 20 to 30s narrated explainer or live UI/product demo (16:9 + 9:16 cut) built around one undeniable visual proof.
 - **Need saves & direct conversion (local offer, price-led retail, clear system)?** -> Single iconic poster or tight 3 to 5 slide carousel where Slide 1 stops the scroll with the visual + offer, middle slides prove it, and the last slide removes ordering friction.
@@ -107,6 +109,16 @@ Never build a storyboard, script, or render until the winning idea passes the Ki
 
 A draft goes to the user only after it passes all of these. Write the result as a short block (one line per check, PASS or what you fixed) and show it with the draft.
 
+**Hard FAILs first.** Any one of these fails the draft outright, whatever the checks below say. They exist because a film passed every mechanical check and this whole list, and the director still called it cheap:
+- **The world switches.** The film moves from live action or a photo into code-drawn cards (or the other way). A great opening followed by a slideshow fails.
+- **The weakest scene is clearly weaker than the best.** Watch them back to back; if one would embarrass the other, rebuild it or cut it.
+- **A procedural texture stands in for a real one.** Paper, wood, fabric or ink made from noise (feTurbulence, SVG noise) where a real photo of the material could be used.
+- **The music is stock-recognisable** (Kevin MacLeod / incompetech and the like): it reads as a template, and its credit line has to ride on every post.
+- **Any on-screen text fails the read time:** settled for less than 0.3 s per word + 1 s (`film-qa.mjs --text`).
+- **Any item of the slop signature** in [words-in-world](./words-in-world.md) §2.
+
+**Name the cheapest-looking frame.** Pause on the frame that looks cheapest, write its time and what makes it cheap, then say why it is still worth full price. If you can't defend it in one honest sentence, it fails: fix that frame first. Ticking boxes is not a review.
+
 1. **Stranger test, for real:** watch the render once, muted, start to end. Write the one line a stranger would say: who it's for, what they get, why this business. It must match the idea's reason to hire or buy. If it doesn't, the edit lost the message: fix the edit, not the line.
 2. **The hook lands:** frame 0 already shows the hook line or a visual that breaks the scroll. Nothing in the first 1.5 s is a logo fade, a still title or black.
 3. **Every beat is there:** each beat of the approved idea appears in the cut at about its time, with its job done (the proof is shown on their product, the reason is said in plain words, the action has the real handle on screen for at least 1.5 s).
@@ -115,5 +127,5 @@ A draft goes to the user only after it passes all of these. Write the result as 
 6. **Sound fits the brand:** a produced track the user has heard (licence and credit noted), cut to its beats. No procedural bed unless the user picked it.
 7. **The kit is whole:** every piece the order lists, in every size, plus every approved asset made along the way (the logo files, the brand sheet) and the captions.
 8. **Facts are traced:** every claim on screen or in a caption comes from the client's words, or is sent to them as a check with this draft.
-9. **Side by side:** put one frame and the first 3 s next to the strongest piece in the category you know of, or our showcase. Would it hold up there?
+9. **Side by side:** put the cheapest frame (not the best) and the first 3 s next to the strongest piece in the category you know of, or our showcase. "Acceptable" is a fail: it has to hold up there.
 10. **The price question, answered in writing:** "Would this client pay full price for this, if it weren't free?" Yes, because… / No, because… A "no" means fix it before the user sees it; if it can't be fixed within the agreed budget, say so plainly at the checkpoint and offer the fix (quality budget).
