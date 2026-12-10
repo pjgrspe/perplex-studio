@@ -472,7 +472,7 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
 .open[data-w="pixel"] header a { transition: none; }
 .open[data-w="pixel"] header .more, .open[data-w="pixel"] header .acct { background: none; }
 .open[data-w="pixel"] header .more:hover::before, .open[data-w="pixel"] header .acct:hover::before { content: "\25B8\00a0"; color: #ff6b5a; }
-.open[data-w="pixel"] .logo { filter: drop-shadow(3px 3px 0 #c0392b) drop-shadow(3px 3px 0 #1a1535); }
+.open[data-w="pixel"] .logo { -webkit-mask-image: var(--pixel-logo, url(logo.webp)); mask-image: var(--pixel-logo, url(logo.webp)); filter: drop-shadow(3px 3px 0 #c0392b) drop-shadow(3px 3px 0 #1a1535); }
 .open[data-w="pixel"] .dots button::after { border-radius: 0; width: 7px; height: 7px; background: #9fb0ff; opacity: 0.6; }
 .open[data-w="pixel"] .dots button[aria-current="true"]::after { width: 14px; height: 7px; background: #ffe680; opacity: 1; box-shadow: 2px 2px 0 #c0392b; }
 /* cyberpunk (the world once called terminal): neon cyan type split with a magenta plate, angular Chakra Petch, Share Tech Mono
@@ -909,7 +909,7 @@ function settle(els, c) {
   }
 }
 
-let before = performance.now();
+let before = performance.now(), tick = 0, slowArt = 1 / 60, artN = 0, dialAt = "";
 function frame(t) {
   const dt = Math.min(0.05, (t - before) / 1000);
   before = t;
@@ -929,12 +929,17 @@ function frame(t) {
     lon += spin * dt - (held || calmMotion.matches ? 0 : TURN * dt); // west to east, like the real one; still if motion is reduced
     spin *= Math.exp(-dt * 2.5);
     if (globe && (at === 0 || anim?.old === sky)) globe.draw({ ...c, x: c.x + shift, lon, lat: 0.36, time: t / 1000 });
-    for (const a of art) if (a.c === layer || a.c === anim?.old) a.g.draw({ ...c, x: c.x + shift, lon, lat: 0.36, time: calmMotion.matches ? 0 : t / 1000 });
+    // the style worlds move slowly, so they redraw at 30 frames a second (a new one draws at once); if frames still run
+    // long on this device, their resolution steps down a little at a time
+    tick++;
+    for (const a of art) if ((a.c === layer || a.c === anim?.old) && (tick % 2 === 0 || a.fresh !== at)) { a.fresh = at; a.g.draw({ ...c, x: c.x + shift, lon, lat: 0.36, time: calmMotion.matches ? 0 : t / 1000 }); }
+    if (at > 0) { slowArt = slowArt * 0.95 + dt * 0.05; if (++artN % 90 === 0 && slowArt > 1 / 45) for (const a of art) a.g.quality = Math.max(0.6, a.g.quality - 0.1); }
     paused = Math.max(0, paused - dt);
     if (!light && slow.n < 180) { slow.n++; slow.t += dt; if (slow.n === 180 && slow.t / 180 > 1 / 32) light = true; } // about 3 seconds of frames
     if (!held && !anim && !paused && !document.hidden && !calmMotion.matches && !light) { idle += dt; if (done(at)) { idle = 0; show(at + 1, 1); } } else idle = 0;
     const v = fit(c);
-    Object.assign(dial.style, { left: `${v.x}px`, top: `${tall.matches ? Math.min(v.y + v.r + 14, parseFloat(open.style.getPropertyValue("--scene")) - 56) : Math.min(open.clientHeight - 64, v.y + v.r + 22)}px` });
+    const left = `${v.x}px`, top = `${tall.matches ? Math.min(v.y + v.r + 14, parseFloat(open.style.getPropertyValue("--scene")) - 56) : Math.min(open.clientHeight - 64, v.y + v.r + 22)}px`;
+    if (dialAt !== left + top) { dialAt = left + top; Object.assign(dial.style, { left, top }); }   // only when it moves, not every frame
   }
   requestAnimationFrame(frame);
 }
@@ -942,6 +947,24 @@ function frame(t) {
 /* headline: each letter is its own box, so the worlds can print each one (the chrome of Y2K, the comic halftone) */
 for (const line of document.querySelectorAll("h1 > span"))
   line.replaceChildren(...[...line.textContent].map((c) => Object.assign(document.createElement("i"), { textContent: c === " " ? "\u00a0" : c })));
+
+/* the 16-bit world's logo, rebuilt from big square pixels: the mark drawn small, then blown up without smoothing */
+(() => {
+  const im = new Image();
+  im.onload = () => {
+    const sw = 46, sh = Math.round((sw * im.naturalHeight) / im.naturalWidth), k = 6;
+    const a = Object.assign(document.createElement("canvas"), { width: sw, height: sh }), g = a.getContext("2d");
+    g.drawImage(im, 0, 0, sw, sh);
+    const px = g.getImageData(0, 0, sw, sh);
+    for (let i = 3; i < px.data.length; i += 4) px.data[i] = px.data[i] > 90 ? 255 : 0;   // hard pixels, no soft edge
+    g.putImageData(px, 0, 0);
+    const b = Object.assign(document.createElement("canvas"), { width: sw * k, height: sh * k }), h = b.getContext("2d");
+    h.imageSmoothingEnabled = false;
+    h.drawImage(a, 0, 0, sw * k, sh * k);
+    open.style.setProperty("--pixel-logo", `url(${b.toDataURL()})`);
+  };
+  im.src = "logo.webp";
+})();
 
 /* the paragraph's letters each get a box too, so the terminal can type it */
 (function split(el) {

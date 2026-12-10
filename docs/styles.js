@@ -2,7 +2,7 @@
 // One WebGL2 quad. Styles: 1 risograph, 4 cyberpunk, 6 comic, 9 16-bit pixel, 11 Y2K, 12 minimal.
 // Made on the test page in artifacts/hero-styles (not on the site); change a style there first, then copy it here.
 export function makeStyleGlobe(canvas, sty, base = "") {
-  let style = sty;
+  let style = sty, quality = 1;
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: false });
   if (!gl) return null;
   const VS = `#version 300 es
@@ -394,9 +394,16 @@ export function makeStyleGlobe(canvas, sty, base = "") {
     get ready() { return ready; },
     /** Switch the art style this canvas draws. */
     set style(n) { style = n; },
+    /** Lower it (down to 0.6) when frames run long: the worlds are textured, so a little less resolution barely shows. */
+    set quality(q) { quality = q; },
+    get quality() { return quality; },
     get style() { return style; },
     draw({ x, y, r, lon, lat, time }) {
-      const dpr = Math.min(devicePixelRatio || 1, 2) * (style === 11 ? 0.5 : 1);   // Y2K: a low-res capture, softly upscaled
+      // at most 1.5x and about 2.6 million pixels: these worlds are grain, ink and glow, and the type over them stays sharp
+      let dpr = Math.min(devicePixelRatio || 1, 1.5);
+      const area = canvas.clientWidth * canvas.clientHeight * dpr * dpr;
+      if (area > 2.6e6) dpr *= Math.sqrt(2.6e6 / area);
+      dpr *= quality * (style === 11 ? 0.5 : 1);   // Y2K: a low-res capture, softly upscaled
       const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
       gl.uniform2f(u.res, w, h); gl.uniform2f(u.mid, x * dpr, h - y * dpr); gl.uniform1f(u.rad, r * dpr);
