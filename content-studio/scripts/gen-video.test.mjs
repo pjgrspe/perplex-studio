@@ -1,9 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fileURLToPath } from "node:url";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { parseArgs, validate, budgetCheck, body, DEFAULT_MODEL } from "../../.agents/skills/perplex-studio/scripts/gen-video.mjs";
 
-const frame = fileURLToPath(new URL("../../docs/gallery/media/ferro-shot-1.webp", import.meta.url));
+// a tiny real PNG made here, so the test needs no repo media
+const frame = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "genvideo-")), "frame.png");
+fs.writeFileSync(frame, Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"));
 
 test("gen-video: no approved limit, no generation", () => {
   const o = parseArgs(["--first", frame, "--prompt", "p", "--out", "x.mp4"]);
