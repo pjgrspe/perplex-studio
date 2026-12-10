@@ -323,7 +323,7 @@ const slotDay = (d) => new Date(d + "T12:00:00Z").toLocaleString("en-GB", { time
 const inPH = (Intl.DateTimeFormat().resolvedOptions().timeZone || "") === "Asia/Manila";
 const dateOnly = (ms) => fmt(ms, { weekday: "short", day: "numeric", month: "short" });
 const when = (ms) => fmt(ms, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
-const money = (c) => "$" + (c / 100).toLocaleString("en-US");
+const money = (c, cur = "USD") => (cur === "PHP" ? "₱" : "$") + (c / 100).toLocaleString("en-US");
 const fileUrl = (k) => `/api/file?t=${encodeURIComponent(token)}&k=${encodeURIComponent(k)}`;
 // the same five steps the public pages show; ideas and making sit inside the step they lead to
 const STEPS = ["Order", "Send what you have", "Pick an idea", "Review the draft", "Get the files"];
@@ -435,7 +435,7 @@ function render(j) {
   else head("Cancelled", "This job was cancelled and refunded in full.");
 
   const dl = $("booking"); dl.innerHTML = "";
-  for (const [k, v] of [...(j.orderNo ? [["Order", j.orderNo]] : []), ["Package", j.packName], ["Start", slotDay(j.slot)], ["Paid", money(j.price)], ["Changes", `${j.rounds ? "Used" : "One round"}`]]) dl.append(el("dt", "", k), el("dd", "", v));
+  for (const [k, v] of [...(j.orderNo ? [["Order", j.orderNo]] : []), ["Package", j.packName], ["Start", slotDay(j.slot)], ["Paid", j.price ? money(j.price, j.currency) + (j.paidBy === "gcash" ? " by GCash" : j.paidBy === "bank" ? " by bank transfer" : "") : "Free"], ["Changes", `${j.rounds ? "Used" : "One round"}`]]) dl.append(el("dt", "", k), el("dd", "", v));
 
   if (j.studio) {
     const ph = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" }).toLowerCase();
@@ -479,7 +479,7 @@ function render(j) {
     if (e.kind === "pick") b.append(el("span", "tag", "Your pick"));
     if (e.kind === "addon" && e.link && j.addon !== "starter") queueMicrotask(() => {
       const acts = el("div", "bubble-acts");
-      const go = el("a", "btn small", `Add it: $${(e.price / 100).toLocaleString("en-US")}`); go.href = e.link;
+      const go = el("a", "btn small", `Add it: ${money(e.price, j.currency)}`); go.href = e.link;
       acts.append(go); b.append(acts);
     });
     let files = null;

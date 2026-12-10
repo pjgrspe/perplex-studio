@@ -12,7 +12,7 @@ web
 - **After booking: the same founder as a client,** working through their private project page: sending photos, picking an idea, reviewing a draft, downloading files.
 
 ## Product Purpose
-PERPLEX Studio is a one-person design studio, directed by Patrick Jason Gorospe, that makes launch films, Reels and posts in days at fixed prices. It runs on its own toolkit (the perplex-studio skill and PERPLEX Render, its own video engine), which is free and open source. The website's job is to turn a founder's first visit into a booked, paid slot, and then to carry the whole job (files, ideas, draft, final) without calls. Success: five paying clients by 28 Feb 2027; a booked slot every week after that.
+PERPLEX Studio is a one-person design studio, directed by Patrick Jason Gorospe, that makes launch films, Reels and posts in days, quoted per launch. It runs on its own toolkit (the perplex-studio skill and PERPLEX Render, its own video engine), which is free and open source. The website's job is to turn a founder's first visit into a booked, paid slot, and then to carry the whole job (files, ideas, draft, final) without calls. Success: five paying clients by 28 Feb 2027; a booked slot every week after that.
 
 ## Positioning
 - The founder line, used across the site: "Short on time? Hire the studio. Short on tools? Take ours, free."
@@ -23,13 +23,13 @@ PERPLEX Studio is a one-person design studio, directed by Patrick Jason Gorospe,
 
 ## Operating Context
 - Founders arrive from Instagram, TikTok, Product Hunt (12 Jan 2027 launch), direct outreach and the free toolkit; many on phones.
-- Booking: pick a package and start date on the hire page, pay by card or PayPal, and a private project page opens (`/p/#<link>`).
+- Booking (from 11 Dec 2026, quote mode): no prices on the site. The client picks what they need and what they have and sends a request; the studio replies within a day with a quote, an order link in pesos (PH) or dollars (abroad). They pay by GCash or bank transfer (the studio confirms it by hand on the order, then the private project page opens, `/p/#<link>`), or by card or PayPal where it's live. `PRICES=show` on the Pages project brings the price list and self-serve checkout back.
 - The studio works from `/studio/` (jobs, stages, refunds, start dates). The clock starts when photos arrive and pauses while the job waits on the client.
 - Emails from studio@perplextheworld.com (Brevo) for bookings and updates; a mailing list for launch news.
 - The CEO works on this in evenings alongside a day job; delivery promises must survive that.
 
 ## Capabilities and Constraints
-- **Packages (locked 9 Dec 2026), founding prices for the first five clients, full price shown crossed out:**
+- **Packages (locked 9 Dec 2026; hidden from the site since 11 Dec while the studio sells in the Philippines by quote). Founding prices for the first five clients, full price shown crossed out:**
   - Launch film: $250 (full $400). 15 to 30 s, 9:16 and 16:9, idea, script, licensed music. 3 working days.
   - Launch kit: $650 (full $1,200). A film, 3 Reels and 6 posts from one world, a 2-week calendar with captions. 7 working days.
   - Monthly studio: $490/mo (full $900). 4 Reels and 12 posts a month, calendar and captions. Two clients at a time. By request (no self-serve checkout) until monthly billing exists.
@@ -37,7 +37,7 @@ PERPLEX Studio is a one-person design studio, directed by Patrick Jason Gorospe,
 - Promise: full refund if none of the ideas is right; if late, 25% back for up to 2 working days, then a full refund and they keep the work. The clock counts working days (Mon to Fri, Philippine time). Drafts are watermarked until delivery. Monthly: each month stands alone.
 - Websites, 3D and app store pages appear in the work but are not packaged: "bigger jobs, ask us".
 - Static site in `docs/` on Cloudflare Pages, Pages Functions in `functions/` (booking, PayPal, project pages, signup). Published with `node tools/site.mjs publish`.
-- Payments via PayPal Business (setup pending); until then the hire page falls back to a request form.
+- Payments: GCash and bank transfer (details in the studio's Settings, shown only on a priced order link), confirmed by hand; PayPal Business for clients abroad (setup pending).
 - Undecided: the CEO's photo for the site; part B of the project page (idea picking, timed draft notes, watermark).
 
 ## Brand Commitments

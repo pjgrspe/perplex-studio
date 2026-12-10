@@ -14,6 +14,8 @@ npx skills add pjgrspe/perplex-studio
 
 Then type `/perplex-studio` and say what you need, the way you'd text a designer.
 
+**Why it's free:** we want every creative to have the right tools to do great work, in the spirit of Virgil Abloh's Free Game. A tool doesn't make the work, though; knowing what to make does. When you'd rather have it directed, [hire the studio](https://perplextheworld.com/hire/).
+
 ---
 
 ## Made from one message

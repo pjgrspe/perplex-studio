@@ -1,6 +1,6 @@
 // Cloudflare Pages Function: the studio's booking, payment and project pages, end to end.
 //
-//   public   GET  /api/slots            open start dates, prices, PayPal client id
+//   public   GET  /api/slots            open start dates, prices (or quote mode), PayPal client id
 //            POST /api/book             hold a slot, create the PayPal order
 //            POST /api/pay              capture the payment, open the project page, email both sides
 //   client   (header x-job-token, the secret in the project page link)
@@ -48,7 +48,14 @@ const json = (body, status = 200, headers = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...headers } });
 const fail = (status, error) => json({ error }, status);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const money = (cents) => `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0 })}`;
+const money = (cents, cur = "USD") => `${cur === "PHP" ? "₱" : "$"}${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0 })}`;
+const CURRENCIES = ["PHP", "USD"];
+// prices off the public pages: every order starts as a request, answered with a quote (an order link). PRICES=show turns the price list back on
+const quoteMode = (env) => env.PRICES !== "show";
+// a quote's price must be 0 (free) or in a sane range for its currency, in cents
+const priceOk = (price, cur) => price === 0 || (cur === "PHP" ? price >= 50000 && price <= 250000000 : price >= 1000 && price <= 5000000);
+// how a client can pay by hand (GCash, bank transfer), set in Settings; shown only on a live order link
+const manualPay = (s) => { const m = s.manualPay ?? {}; const out = {}; if (m.gcash?.number) out.gcash = m.gcash; if (m.bank?.number) out.bank = m.bank; return Object.keys(out).length ? out : null; };
 const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const random = (n) => b64url(crypto.getRandomValues(new Uint8Array(n)));
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
@@ -83,15 +90,15 @@ const offerLive = (o, now = Date.now()) => o.status === "sent" && o.expires > no
 async function saveOffer(env, offer) {
   await putJSON(env, `offer:${offer.token}`, offer);
   const all = (await getOffers(env)).filter((o) => o.id !== offer.id);
-  all.push({ id: offer.id, token: offer.token, slot: offer.slot, status: offer.status, expires: offer.expires, created: offer.created, requestKey: offer.requestKey ?? null, email: offer.email, name: offer.name, brand: offer.brand, title: offer.custom?.name || PACKS[offer.pack]?.name, price: offer.price, jobId: offer.jobId ?? null });
+  all.push({ id: offer.id, token: offer.token, slot: offer.slot, status: offer.status, expires: offer.expires, created: offer.created, requestKey: offer.requestKey ?? null, email: offer.email, name: offer.name, brand: offer.brand, title: offer.custom?.name || PACKS[offer.pack]?.name, price: offer.price, currency: offer.currency ?? "USD", jobId: offer.jobId ?? null });
   await putJSON(env, "studio:offers", all.slice(-300));
 }
-const offerView = (o) => ({ name: o.name, email: o.email, brand: o.brand, link: o.link, notes: o.notes, pack: o.pack, title: o.custom?.name || PACKS[o.pack]?.name, price: o.price, days: o.days, slot: o.slot, note: o.note, expires: o.expires });
+const offerView = (o) => ({ name: o.name, email: o.email, brand: o.brand, link: o.link, notes: o.notes, pack: o.pack, title: o.custom?.name || PACKS[o.pack]?.name, price: o.price, currency: o.currency ?? "USD", days: o.days, slot: o.slot, note: o.note, expires: o.expires });
 
 async function openSlots(env, exceptOffer = null) {
   const [{ slots }, index, offers] = await Promise.all([getSettings(env), getIndex(env), getOffers(env)]);
   const now = Date.now();
-  const taken = new Set(index.filter((r) => !r.sample && (isPaid(r.status) || (r.status === "pending" && now - r.created < HOLD))).map((r) => r.slot));
+  const taken = new Set(index.filter((r) => !r.sample && (isPaid(r.status) || r.status === "awaiting" || (r.status === "pending" && now - r.created < HOLD))).map((r) => r.slot));
   for (const o of offers) if (offerLive(o, now) && o.id !== exceptOffer) taken.add(o.slot); // held for someone's order link
   return slots.filter((d) => isDate(d) && dayStart(d) > now && !taken.has(d)).sort(); // from tomorrow, Manila time
 }
@@ -280,7 +287,7 @@ async function createOrder(env, job) {
   if (mock(env)) return `MOCK-${job.id}`;
   const order = await paypal(env, "/v2/checkout/orders", {
     intent: "CAPTURE",
-    purchase_units: [{ reference_id: job.id, custom_id: job.id, description: `${orderName(job)}, PERPLEX Studio`, amount: { currency_code: "USD", value: (job.price / 100).toFixed(2) } }],
+    purchase_units: [{ reference_id: job.id, custom_id: job.id, description: `${orderName(job)}, PERPLEX Studio`, amount: { currency_code: job.currency ?? "USD", value: (job.price / 100).toFixed(2) } }],
     application_context: { brand_name: "PERPLEX Studio", shipping_preference: "NO_SHIPPING", user_action: "PAY_NOW" },
   }, `create-${job.id}`);
   return order.id;
@@ -292,12 +299,12 @@ async function captureOrder(env, job, orderId) {
   const cap = unit?.payments?.captures?.[0];
   const cents = Math.round(Number(cap?.amount?.value) * 100);
   if (order.status !== "COMPLETED" || cap?.status !== "COMPLETED") throw new Error(`not completed: ${order.status}/${cap?.status}`);
-  if ((cap.custom_id ?? unit.custom_id) !== job.id || cap.amount.currency_code !== "USD" || cents !== job.price) throw new Error("payment does not match the booking");
+  if ((cap.custom_id ?? unit.custom_id) !== job.id || cap.amount.currency_code !== (job.currency ?? "USD") || cents !== job.price) throw new Error("payment does not match the booking");
   return { captureId: cap.id, amount: cents, payer: order.payer?.email_address ?? "" };
 }
 const paidTotal = (job) => (job.pay?.amount ?? 0) + (job.extraPays ?? []).reduce((n, x) => n + (x.amount ?? 0), 0);
 async function refund(env, job) {
-  const caps = [job.pay, ...(job.extraPays ?? [])].filter((x) => x?.captureId && !["FREE", "SAMPLE"].includes(x.captureId) && x.amount > 0);
+  const caps = [job.pay, ...(job.extraPays ?? [])].filter((x) => x?.captureId && !x.manual && !["FREE", "SAMPLE"].includes(x.captureId) && x.amount > 0); // GCash and bank payments are refunded by hand
   if (mock(env) || !caps.length) return { id: `MOCKREF-${job.id}`, ids: caps.map((x) => `MOCKREF-${x.captureId}`) };
   const ids = [];
   for (const c of caps) ids.push((await paypal(env, `/v2/payments/captures/${encodeURIComponent(c.captureId)}/refund`, {}, `refund-${job.id}-${c.captureId}`)).id);
@@ -374,6 +381,8 @@ function todo(job) {
   const lastClient = job.events.findLast((e) => e.who === "client");
   const lastStudio = job.events.findLast((e) => e.who === "studio" && e.kind !== "stage");
   const newWord = lastClient && (!lastStudio || lastClient.at > lastStudio.at) && lastClient.kind === "message" ? `${job.name.split(" ")[0]} wrote: "${(lastClient.text || "").slice(0, 70)}${(lastClient.text || "").length > 70 ? "…" : ""}" ` : "";
+  if (job.status === "awaiting") return you(`They say they paid ${money(job.price, job.currency)} by ${job.manual?.method === "gcash" ? "GCash" : "bank transfer"} (ref ${job.manual?.ref ?? "-"}). Check it, then confirm.`);
+  if (job.status === "unpaid") return them("Payment not found; waiting for their receipt.");
   if (job.status === "refunded" || job.stage === "cancelled") return them("Cancelled.");
   if (job.stage === "final") return newWord ? you(`${newWord}Reply.`) : them("Delivered.");
   if (job.stage === "photos") return newWord ? you(`${newWord}Reply.`) : them(job.interview?.done ? "Waiting for their photos and Ready." : "Waiting for their first answers.");
@@ -428,7 +437,7 @@ function nextUp(job) {
 // ---------- what each side sees ----------
 function clientView(job) {
   return {
-    id: job.id, orderNo: job.orderNo ?? null, brand: job.brand, name: job.name, pack: job.pack, packName: orderName(job), have: job.have ?? null, addon: job.addon || null, price: job.price, slot: job.slot,
+    id: job.id, orderNo: job.orderNo ?? null, brand: job.brand, name: job.name, pack: job.pack, packName: orderName(job), have: job.have ?? null, addon: job.addon || null, price: job.price, currency: job.currency ?? "USD", paidBy: job.pay?.manual ?? (job.pay ? "paypal" : null), slot: job.slot,
     stage: job.stage, stages: STAGES, status: job.status, rounds: job.rounds, clock: clockView(job),
     events: job.events.map((e) => ({ at: e.at, who: e.who, kind: e.kind, text: e.text, files: e.files ?? [], ...(e.link ? { link: e.link, price: e.price } : {}), ...(e.asks ? { asks: true } : {}), ...(e.kind === "draft" ? { options: e.options ?? [], checks: e.checks ?? [] } : {}) })),
     review: job.review ?? null,
@@ -464,14 +473,15 @@ function backAt(now = Date.now()) {
 // Copied from the public pages (hire/ FAQ and the promise), so the assistant states only what the studio publishes.
 const STUDIO_FACTS = `The studio: PERPLEX Studio, a small design studio in Pampanga, Philippines. It makes launch films, Reels, posts and brand looks for founders. Studio hours are 9 am to 9 pm Philippine time.
 Packages: Launch film (one film, clock of 3 working days), Launch kit (a film plus Reels and posts, 7 working days), Monthly studio (by request for now: they write to the studio, and each month is its own job). The clock counts working days, Monday to Friday, Philippine time. Brand starter add-on: a wordmark, a mark, colours, type and a one-page guide, made first (adds 2 days).
-How an order runs: 1 Order and pay. 2 Send what you have (photos, logo, sketches, links; missing pieces are fine; press Ready and the clock starts). 3 The studio writes two or three ideas; the client picks one on the idea board (or asks for a mix, or says none is right). 4 The studio makes it; the client reviews the draft and writes changes with times, like "at 0:07, a bigger logo". 5 Final files.
+How an order runs: 1 Ask for a quote, then confirm and pay. 2 Send what you have (photos, logo, sketches, links; missing pieces are fine; press Ready and the clock starts). 3 The studio writes two or three ideas; the client picks one on the idea board (or asks for a mix, or says none is right). 4 The studio makes it; the client reviews the draft and writes changes with times, like "at 0:07, a bigger logo". 5 Final files.
 The promise: the client sees the ideas before anything is made. If none is right, they get all their money back. If the studio is late, up to 2 working days, they get 25% back; more than 2 working days late, they get all their money back and keep the work. The ideas promise ends when they pick an idea; the date promise lasts until delivery.
 Changes: every package includes one round of changes; more rounds are quoted before the studio starts them.
 The clock pauses while the studio waits on the client (for a pick, or for changes) and the date moves by the same number of days.
 Ownership: once delivered and paid, the work is the client's to use anywhere. Music is licensed for their posts, with a credit line in the caption.
 AI: partly. The product always comes from the client's own photos, never redrawn. Settings can be generated; a person writes the idea, directs every shot and signs it off.
 Drafts carry a small watermark; final files come without it, in every format.
-Payment: card or PayPal at booking, in US dollars. If a job isn't right for the studio, it says so within a day and refunds in full.
+Prices: there is no public price list. Every job is quoted: the client tells the studio what they need in the order form, and the studio replies within a day with a quote (an order link with the price and start date). Never state or guess a price; say the studio will quote it.
+Payment: after the quote, upfront. In pesos by GCash or bank transfer (the studio confirms it by hand within a working day), or by card or PayPal where the link offers it. If a job isn't right for the studio, it says so within a day and refunds in full.
 Own footage is welcome; send it in the chat. Faster delivery: only if a slot is free, and only the studio can say so.
 
 THE ORDER PAGE (where the client is now)
@@ -521,7 +531,7 @@ function orderFacts(job, now = Date.now()) {
   const fmt = (ms) => { try { return `${at(ms, "Asia/Manila")} Philippine time${tz && tz !== "Asia/Manila" ? ` (${at(ms, tz)} the client's time, ${tz})` : ""}`; } catch { return `${at(ms, "Asia/Manila")} Philippine time`; } };
   const sent = job.events.filter((e) => e.who === "client" && e.files?.length).reduce((n, e) => n + e.files.length, 0);
   const lines = [
-    `Client: ${job.name}, brand ${job.brand}. Order ${job.orderNo ?? "(no number)"}: ${orderName(job)}, paid ${money(job.price)}. They started with: ${HAVE[job.have] ?? "unknown"}.`,
+    `Client: ${job.name}, brand ${job.brand}. Order ${job.orderNo ?? "(no number)"}: ${orderName(job)}, paid ${money(job.price, job.currency)}. They started with: ${HAVE[job.have] ?? "unknown"}.`,
     `Start date: ${dayName(job.slot)}. Stage now: ${STAGES[job.stage].label} (waiting on ${STAGES[job.stage].waiting}).`,
     c.started ? `Clock: started. Due ${fmt(c.due)}${c.paused ? ", paused while waiting on the client" : ""}${c.delivered ? `, delivered ${fmt(c.delivered)}` : ""}.` : "Clock: not started yet (starts when they press Ready on their order page).",
     `Files they've sent so far: ${sent}. ${job.stage === "photos" ? "They haven't pressed Ready yet." : "They've pressed Ready."}`,
@@ -671,7 +681,7 @@ async function writeBrief(env, job) {
   const transcript = job.events.map((e) => `[${when(e.at)} · ${e.who === "client" ? "Client" : e.who === "assistant" ? "Assistant" : "Studio"}${e.kind !== "message" ? ` · ${e.kind}` : ""}] ${e.text || ""}${e.files?.length ? ` (files: ${e.files.map((f) => f.name).join(", ")})` : ""}`).join("\n");
   const clientFiles = job.events.filter((e) => e.who === "client").flatMap((e) => (e.files ?? []).map((f) => ({ ...f, at: e.at })));
   const answers = Object.values(job.interview?.answers ?? {}).filter((x) => x.a || x.note).map((x) => `- ${x.q} ${[x.a, x.note].filter(Boolean).join(". ")}`).join("\n");
-  const facts = `Order ${job.orderNo ?? "(none)"}: ${orderName(job)}, ${job.price ? money(job.price) : "free"}. Brand: ${job.brand}. Client: ${job.name}. Link: ${job.link || "none"}. They started with: ${HAVE[job.have] ?? "unknown"}. Start date ${job.slot}. Stage: ${STAGES[job.stage].label}. Changes used: ${job.rounds}.
+  const facts = `Order ${job.orderNo ?? "(none)"}: ${orderName(job)}, ${job.price ? money(job.price, job.currency) : "free"}. Brand: ${job.brand}. Client: ${job.name}. Link: ${job.link || "none"}. They started with: ${HAVE[job.have] ?? "unknown"}. Start date ${job.slot}. Stage: ${STAGES[job.stage].label}. Changes used: ${job.rounds}.
 Their order notes: ${job.notes || "none"}
 ${job.ideas?.list?.length ? `Ideas${job.ideas.sent ? " (sent)" : " (drafts, not sent)"}: ${job.ideas.list.map((i, n) => `${n + 1}. "${i.title}": ${i.pitch}`).join(" ")}` : "No ideas yet."}
 ${job.looks?.list?.length ? `Looks${job.looks.sent ? " (sent)" : " (not sent)"}: ${job.looks.list.map((i, n) => `${n + 1}. "${i.title}": ${i.pitch}`).join(" ")}` : ""}
@@ -834,9 +844,67 @@ async function jobFromToken(request, env, token) {
   return job && (await sameSecret(job.token, t)) ? job : null;
 }
 
+// A booking is paid (PayPal, a free link, or a GCash or bank payment the studio confirmed): number the order, open its page, tell both sides.
+async function settle(env, request, waitUntil, job, pay) {
+  if (job.addonFor) {
+    // the add-on joins the order it was for: price, days and the add-on itself; this payment is kept as a record
+    const parent = await getJob(env, job.addonFor), a = ADDONS[job.addonKey], now = Date.now();
+    job.status = "merged"; job.pay = { ...pay, at: now };
+    await saveJob(env, job);
+    parent.addon = job.addonKey;
+    parent.price += job.price;
+    parent.extraPays = [...(parent.extraPays ?? []), { amount: job.price, captureId: pay.captureId, ...(pay.manual ? { manual: pay.manual } : {}), at: now, what: a?.name }];
+    parent.clock.days += a?.days ?? 0;
+    parent.events.push({ at: now, who: "studio", kind: "stage", text: `${a?.name ?? "Add-on"} added to your order: ${money(job.price, job.currency)} paid, and your finished work is due ${a?.days ?? 0} working days later to make room for it. We start with your logo.` });
+    await saveJob(env, parent);
+    const ref = (await getOffers(env)).find((o) => o.id === job.offerId);
+    const offer = ref && (await getJSON(env, `offer:${ref.token}`, null));
+    if (offer) { Object.assign(offer, { status: "paid", jobId: parent.id, paidAt: now }); await saveOffer(env, offer); }
+    email(env, waitUntil, { to: STUDIO, subject: `${parent.orderNo ?? parent.brand}: ${a?.name} added (${money(job.price, job.currency)})`, text: `${parent.name} added the ${a?.name} to ${parent.brand}'s order and paid ${money(job.price, job.currency)}.`, button: { text: "Open in the studio", href: studioLink(request, parent) } });
+    return `/p/#${parent.token}`;
+  }
+  job.status = "paid";
+  job.pay = { ...pay, at: Date.now() };
+  const count = Number((await kv(env).get("studio:orders")) || 0) + 1;
+  await kv(env).put("studio:orders", String(count));
+  job.orderNo = `PX-${String(count).padStart(4, "0")}`;
+  job.events.push({ at: Date.now(), who: "studio", kind: "stage", text: `Order ${job.orderNo} confirmed: ${orderName(job)}, starting ${dayName(job.slot)}. ${FIRST[job.have] ?? FIRST.some}` });
+  await kv(env).put(`tok:${job.token}`, job.id);
+  await saveJob(env, job);
+  if (job.offerId) {
+    // the order link is used up, and its request is now an order
+    const ref = (await getOffers(env)).find((o) => o.id === job.offerId);
+    const offer = ref && (await getJSON(env, `offer:${ref.token}`, null));
+    if (offer) {
+      Object.assign(offer, { status: "paid", jobId: job.id, paidAt: Date.now() });
+      await saveOffer(env, offer);
+      if (offer.requestKey) await putJSON(env, `reqstate:${offer.requestKey}`, { ...(await getJSON(env, `reqstate:${offer.requestKey}`, {})), status: "ordered", jobId: job.id });
+    }
+  }
+  const link = projectLink(request, job);
+  email(env, waitUntil, {
+    to: { email: job.email, name: job.name },
+    subject: `Order ${job.orderNo} confirmed: ${orderName(job)}`,
+    text: `Hi ${job.name},\n\nThanks for your order. ${job.brand} has the ${orderName(job)}, starting ${dayName(job.slot)}${job.price ? `, paid ${money(job.price, job.currency)}` : ", on us"}.\n\nEverything happens on your order page: send whatever you have (or nothing, if it's just the idea), pick an idea, review the draft and download the final files. Keep this email; the link is yours alone.\n\nIf the job isn't right for us, we'll tell you within a day and refund you in full.`,
+    button: { text: "Open your project page", href: link },
+  });
+  email(env, waitUntil, {
+    to: STUDIO, replyTo: { email: job.email, name: job.name },
+    subject: `${job.orderNo}: ${job.brand} (${orderName(job)}, ${job.slot})`,
+    text: `${job.name} <${job.email}> ordered the ${orderName(job)} for ${job.brand}, starting ${dayName(job.slot)}. Paid ${money(job.price, job.currency)}${job.pay?.manual ? ` by ${job.pay.manual === "gcash" ? "GCash" : "bank transfer"}` : ""}. They have: ${HAVE[job.have] ?? "-"}.\n\nLink: ${job.link || "-"}\n\n${job.notes || "(no notes)"}\n\nDecline within a day if it isn't a fit.`,
+    button: { text: "Open in the studio", href: studioLink(request, job) },
+  });
+  return `/p/#${job.token}`;
+}
+
 async function publicRoute({ request, env, waitUntil }, path, url) {
   const m = request.method;
   if (path === "slots" && m === "GET") {
+    if (quoteMode(env)) {
+      // no prices: the order panel collects what they need and the studio replies with a quote
+      const names = (o) => Object.fromEntries(Object.entries(o).map(([k, p]) => [k, { name: p.name, days: p.days, monthly: !!p.monthly }]));
+      return json({ slots: await openSlots(env), quotes: true, packs: names(PACKS), addons: names(ADDONS), pay: payInfo(env, request) });
+    }
     return json({ slots: await openSlots(env), ...(await prices(env)), pay: payInfo(env, request) });
   }
 
@@ -934,8 +1002,9 @@ Or press the button to sign in straight away. If you didn't ask for this, ignore
     const offer = await getJSON(env, `offer:${String(url.searchParams.get("t") ?? "").slice(0, 60)}`, null);
     if (!offer || offer.status === "cancelled") return fail(404, "This order link isn't valid any more. Write to studio@perplextheworld.com and we'll sort it out.");
     if (offer.status === "paid") return fail(409, "This order link has already been paid. Your order page link is in your email, or sign in at Your orders.");
+    if (offer.status === "awaiting") return fail(409, "We have your payment notice. We're checking it now and will email your order page link as soon as it's confirmed, within a working day.");
     if (!offerLive(offer)) return fail(410, "This order link has expired, and its date has gone back on the calendar. Write to the studio and we'll send a new one.");
-    return json({ offer: offerView(offer), pay: payInfo(env, request) });
+    return json({ offer: offerView(offer), pay: payInfo(env, request), manual: offer.price > 0 ? manualPay(await getSettings(env)) : null });
   }
   if (path === "book" && m === "POST") {
     const noPay = () => fail(503, "Card payments aren't open yet. Write to studio@perplextheworld.com and we'll take your order by email.");
@@ -948,11 +1017,32 @@ Or press the button to sign in straight away. If you didn't ask for this, ignore
     if (!HAVE[f.have]) f.have = "some";
     const now = Date.now();
     let job;
+    // paying by GCash or bank transfer: the order waits, with its date held, until the studio sees the money and confirms it
+    const byHand = ["gcash", "bank"].includes(b.method) ? b.method : null;
+    if (byHand && !b.offer) return fail(400, "Paying by GCash or bank transfer works on an order link from the studio.");
+    const payByHand = async (job, offer) => {
+      const how = manualPay(await getSettings(env))?.[byHand];
+      if (!how || !(job.price > 0)) return fail(400, "That way to pay isn't set up. Write to studio@perplextheworld.com.");
+      const ref = `${offer.brand}`.replace(/[^\w ]+/g, "").trim().slice(0, 24) + " " + offer.token.slice(0, 6).toUpperCase();
+      job.status = "awaiting";
+      job.manual = { method: byHand, at: now, ref };
+      await saveJob(env, job);
+      Object.assign(offer, { status: "awaiting", jobId: job.id });
+      await saveOffer(env, offer);
+      const what = byHand === "gcash" ? "GCash" : "bank transfer";
+      email(env, waitUntil, { to: { email: job.email, name: job.name }, subject: `${job.brand}: we're checking your payment`, heading: "Thanks, we're checking it.",
+        text: `Hi ${job.name},\n\nThanks for paying ${money(job.price, job.currency)} by ${what} (reference: ${ref}). We check it by hand, usually within a few hours and always within a working day, and then email you your order page link. Your start date is held for you until then.\n\nIf you have the receipt, you can reply to this email with it.` });
+      email(env, waitUntil, { to: STUDIO, replyTo: { email: job.email, name: job.name }, subject: `Check a payment: ${job.brand} says they paid ${money(job.price, job.currency)} by ${what}`,
+        text: `${job.name} <${job.email}> says they sent ${money(job.price, job.currency)} by ${what} for ${orderName(job)} (reference: ${ref}). Check your ${what === "GCash" ? "GCash" : "bank account"}, then press Payment received (or Not received) on the order in the studio. Their start date is held until you do.`,
+        button: { text: "Open in the studio", href: studioLink(request, job) } });
+      return json({ jobId: job.id, manual: true });
+    };
     if (b.offer) {
       // paying an order link: the package, price, days and date come from the studio's link, never the browser
       const offer = await getJSON(env, `offer:${String(b.offer).slice(0, 60)}`, null);
       if (!offer || offer.status === "cancelled") return fail(404, "This order link isn't valid any more. Write to studio@perplextheworld.com.");
       if (offer.status === "paid") return fail(409, "This order link has already been paid.");
+      if (offer.status === "awaiting") return fail(409, "We have your payment notice and are checking it.");
       if (!offerLive(offer, now)) return fail(410, "This order link has expired. Write to the studio and we'll send a new one.");
       if (offer.forJob) {
         // an add-on for an order they already have: pay for it here, and it joins that order
@@ -960,7 +1050,8 @@ Or press the button to sign in straight away. If you didn't ask for this, ignore
         if (!parent || !isPaid(parent.status)) return fail(404, "That order isn't open any more. Write to the studio.");
         if (parent.addon === offer.addon) return fail(409, "It's already on your order.");
         job = { ...f, name: parent.name, email: parent.email, brand: parent.brand, pack: parent.pack, slot: parent.slot, addon: "", custom: offer.custom, offerId: offer.id, addonFor: parent.id, addonKey: offer.addon,
-          id: newId(), token: random(24), created: now, status: "pending", price: offer.price, founding: false, stage: "photos", rounds: 0, clock: { days: 0, start: null, paused: 0, pauseSince: null, done: null, work: true }, events: [] };
+          id: newId(), token: random(24), created: now, status: "pending", price: offer.price, currency: offer.currency ?? "USD", founding: false, stage: "photos", rounds: 0, clock: { days: 0, start: null, paused: 0, pauseSince: null, done: null, work: true }, events: [] };
+        if (byHand) return payByHand(job, offer);
         if (!payOk(env, request)) return noPay();
         job.orderId = await createOrder(env, job);
         await saveJob(env, job);
@@ -969,10 +1060,12 @@ Or press the button to sign in straight away. If you didn't ask for this, ignore
       if (!(await openSlots(env, offer.id)).includes(offer.slot)) return fail(409, "That start date is no longer free. Write to the studio and we'll send a new link.");
       job = {
         ...f, pack: offer.pack, slot: offer.slot, addon: "", custom: offer.custom ?? null, offerId: offer.id,
-        id: newId(), token: random(24), created: now, status: "pending", price: offer.price, founding: false,
+        id: newId(), token: random(24), created: now, status: "pending", price: offer.price, currency: offer.currency ?? "USD", founding: false,
         stage: "photos", rounds: 0, clock: { days: offer.days, start: null, paused: 0, pauseSince: null, done: null, work: true }, events: [],
       };
+      if (byHand) return payByHand(job, offer);
     } else {
+      if (quoteMode(env)) return fail(403, "We send a quote first: tell us about your launch and we reply within a day.");
       if (!PACKS[f.pack]) return fail(400, "Pick a package.");
       if (f.addon && !ADDONS[f.addon]) f.addon = "";
       if (!(await openSlots(env)).includes(f.slot)) return fail(409, "That start date was just taken. Pick another one.");
@@ -996,55 +1089,7 @@ Or press the button to sign in straight away. If you didn't ask for this, ignore
     if (!job || job.orderId !== String(b.orderId ?? "")) return fail(404, "no such booking");
     if (job.status !== "pending") return json({ url: `/p/#${job.token}` }); // already paid: a double click
     const pay = job.price === 0 ? { amount: 0, captureId: "FREE" } : await captureOrder(env, job, job.orderId);
-    if (job.addonFor) {
-      // the add-on joins the order it was for: price, days and the add-on itself; this payment is kept as a record
-      const parent = await getJob(env, job.addonFor), a = ADDONS[job.addonKey], now = Date.now();
-      job.status = "merged"; job.pay = { ...pay, at: now };
-      await saveJob(env, job);
-      parent.addon = job.addonKey;
-      parent.price += job.price;
-      parent.extraPays = [...(parent.extraPays ?? []), { amount: job.price, captureId: pay.captureId, at: now, what: a?.name }];
-      parent.clock.days += a?.days ?? 0;
-      parent.events.push({ at: now, who: "studio", kind: "stage", text: `${a?.name ?? "Add-on"} added to your order: ${money(job.price)} paid, and your finished work is due ${a?.days ?? 0} working days later to make room for it. We start with your logo.` });
-      await saveJob(env, parent);
-      const ref = (await getOffers(env)).find((o) => o.id === job.offerId);
-      const offer = ref && (await getJSON(env, `offer:${ref.token}`, null));
-      if (offer) { Object.assign(offer, { status: "paid", jobId: parent.id, paidAt: now }); await saveOffer(env, offer); }
-      email(env, waitUntil, { to: STUDIO, subject: `${parent.orderNo ?? parent.brand}: ${a?.name} added (${money(job.price)})`, text: `${parent.name} added the ${a?.name} to ${parent.brand}'s order and paid ${money(job.price)}.`, button: { text: "Open in the studio", href: studioLink(request, parent) } });
-      return json({ url: `/p/#${parent.token}` });
-    }
-    job.status = "paid";
-    job.pay = { ...pay, at: Date.now() };
-    const count = Number((await kv(env).get("studio:orders")) || 0) + 1;
-    await kv(env).put("studio:orders", String(count));
-    job.orderNo = `PX-${String(count).padStart(4, "0")}`;
-    job.events.push({ at: Date.now(), who: "studio", kind: "stage", text: `Order ${job.orderNo} confirmed: ${orderName(job)}, starting ${dayName(job.slot)}. ${FIRST[job.have] ?? FIRST.some}` });
-    await kv(env).put(`tok:${job.token}`, job.id);
-    await saveJob(env, job);
-    if (job.offerId) {
-      // the order link is used up, and its request is now an order
-      const ref = (await getOffers(env)).find((o) => o.id === job.offerId);
-      const offer = ref && (await getJSON(env, `offer:${ref.token}`, null));
-      if (offer) {
-        Object.assign(offer, { status: "paid", jobId: job.id, paidAt: Date.now() });
-        await saveOffer(env, offer);
-        if (offer.requestKey) await putJSON(env, `reqstate:${offer.requestKey}`, { ...(await getJSON(env, `reqstate:${offer.requestKey}`, {})), status: "ordered", jobId: job.id });
-      }
-    }
-    const link = projectLink(request, job);
-    email(env, waitUntil, {
-      to: { email: job.email, name: job.name },
-      subject: `Order ${job.orderNo} confirmed: ${orderName(job)}`,
-      text: `Hi ${job.name},\n\nThanks for your order. ${job.brand} has the ${orderName(job)}, starting ${dayName(job.slot)}${job.price ? `, paid ${money(job.price)}` : ", on us"}.\n\nEverything happens on your order page: send whatever you have (or nothing, if it's just the idea), pick an idea, review the draft and download the final files. Keep this email; the link is yours alone.\n\nIf the job isn't right for us, we'll tell you within a day and refund you in full.`,
-      button: { text: "Open your project page", href: link },
-    });
-    email(env, waitUntil, {
-      to: STUDIO, replyTo: { email: job.email, name: job.name },
-      subject: `${job.orderNo}: ${job.brand} (${orderName(job)}, ${job.slot})`,
-      text: `${job.name} <${job.email}> ordered the ${orderName(job)} for ${job.brand}, starting ${dayName(job.slot)}. Paid ${money(job.price)}. They have: ${HAVE[job.have] ?? "-"}.\n\nLink: ${job.link || "-"}\n\n${job.notes || "(no notes)"}\n\nDecline within a day if it isn't a fit.`,
-      button: { text: "Open in the studio", href: studioLink(request, job) },
-    });
-    return json({ url: `/p/#${job.token}` });
+    return json({ url: await settle(env, request, waitUntil, job, pay) });
   }
 
   if (path === "file" && m === "GET") {
@@ -1126,7 +1171,7 @@ Or press the button to sign in straight away. If you didn't ask for this, ignore
         const noBrand = /^Not yet/.test(job.interview.answers?.brand?.a ?? "");
         if (noBrand && job.price > 0 && job.addon !== "starter") {
           const a = (await prices(env)).addons.starter;
-          job.events.push({ at: now + 2, who: "studio", kind: "message", text: `You said you don't have a brand yet. We can design it first, before anything else: the ${ADDONS.starter.name}, with your logo (sketches you pick from, then the one you pick finished inside each look you're shown) and a one-page guide. It's ${money(a.price)} and adds ${ADDONS.starter.days} working days. Want it? Reply yes and we'll add it to your order. If not, we'll use a simple launch look with your name, as included.` });
+          job.events.push({ at: now + 2, who: "studio", kind: "message", text: `You said you don't have a brand yet. We can design it first, before anything else: the ${ADDONS.starter.name}, with your logo (sketches you pick from, then the one you pick finished inside each look you're shown) and a one-page guide. ${quoteMode(env) || (job.currency ?? "USD") !== "USD" ? "We'll send you a quote for it" : `It's ${money(a.price)}`}, and it adds ${ADDONS.starter.days} working days. Want it? Reply yes and we'll add it to your order. If not, we'll use a simple launch look with your name, as included.` });
           notify(`${job.name} has no brand yet and didn't add the ${ADDONS.starter.name}. They've been offered it in the chat; if they say yes, press "Offer the ${ADDONS.starter.name}" on their order.`);
         }
         const lines = Object.values(job.interview.answers).filter((x) => x.a || x.note).map((x) => `${x.q}\n${[x.a, x.note].filter(Boolean).join(". ")}`);
@@ -1298,6 +1343,12 @@ async function admin({ request, env, waitUntil }, path, url) {
     const next = { ...cur };
     if (Array.isArray(b.slots)) next.slots = [...new Set(b.slots.map(String).filter(isDate))].sort();
     if (["away", "always", "off"].includes(b.assistant)) next.assistant = b.assistant; // when the assistant answers
+    if (b.manualPay && typeof b.manualPay === "object") {
+      // GCash and bank details clients pay to by hand; shown only on a priced order link
+      const s = (v, n) => String(v ?? "").trim().slice(0, n);
+      const g = b.manualPay.gcash ?? {}, k = b.manualPay.bank ?? {};
+      next.manualPay = { gcash: { name: s(g.name, 80), number: s(g.number, 40) }, bank: { bank: s(k.bank, 80), name: s(k.name, 80), number: s(k.number, 40) } };
+    }
     await putJSON(env, "studio:settings", next);
     return json({ ...next, assistant: next.assistant ?? "always", away: studioAway(), open: await openSlots(env) });
   }
@@ -1398,25 +1449,27 @@ async function admin({ request, env, waitUntil }, path, url) {
     for (const [k, max] of Object.entries({ name: 120, email: 200, brand: 160, link: 300, notes: 3000, pack: 20, slot: 10, note: 2000, requestKey: 200 })) f[k] = String(b[k] ?? "").trim().slice(0, max);
     f.email = f.email.toLowerCase();
     if (!f.name || !f.brand || !isEmail(f.email)) return fail(400, "Add their name, email and brand.");
+    const currency = CURRENCIES.includes(b.currency) ? b.currency : "PHP";
     let custom = null, price, days;
     if (f.pack === "custom") {
       const name = String(b.customName ?? "").trim().slice(0, 80);
       price = Math.round(Number(b.customPrice) * 100);
       days = Math.round(Number(b.customDays));
       if (!name) return fail(400, "Name the custom job, e.g. “Ferro launch film and 6 posts”.");
-      if (!(price === 0 || (price >= 1000 && price <= 5000000))) return fail(400, "Set the price to 0 (free), or between $10 and $50,000.");
+      if (!priceOk(price, currency)) return fail(400, currency === "PHP" ? "Set the price to 0 (free), or between ₱500 and ₱2,500,000." : "Set the price to 0 (free), or between $10 and $50,000.");
       if (!(days >= 1 && days <= 90)) return fail(400, "Set the days between 1 and 90.");
       custom = { name, price, days };
     } else {
       if (!PACKS[f.pack]) return fail(400, "Pick a package.");
       const p = (await prices(env)).packs[f.pack];
+      if ((b.price == null || b.price === "") && (currency !== "USD" || quoteMode(env))) return fail(400, `Set this client's price (${currency}).`);
       price = b.price != null && b.price !== "" ? Math.round(Number(b.price) * 100) : p.price; // a different price for this client, if you set one
-      if (!(price === 0 || (price >= 1000 && price <= 5000000))) return fail(400, "Set the price to 0 (free), or between $10 and $50,000.");
+      if (!priceOk(price, currency)) return fail(400, currency === "PHP" ? "Set the price to 0 (free), or between ₱500 and ₱2,500,000." : "Set the price to 0 (free), or between $10 and $50,000.");
       days = PACKS[f.pack].days;
     }
     if (!(await openSlots(env)).includes(f.slot)) return fail(409, "That start date isn't free. Pick another, or add one in Settings.");
     const now = Date.now();
-    const offer = { ...f, id: newId(), token: random(18), custom, price, days, status: "sent", created: now, expires: now + OFFER_DAYS * DAY, requestKey: f.requestKey || null };
+    const offer = { ...f, id: newId(), token: random(18), custom, price, currency, days, status: "sent", created: now, expires: now + OFFER_DAYS * DAY, requestKey: f.requestKey || null };
     await saveOffer(env, offer);
     if (offer.requestKey) await putJSON(env, `reqstate:${offer.requestKey}`, { ...(await getJSON(env, `reqstate:${offer.requestKey}`, {})), seen: true, status: "link sent" });
     const link = `${origin(request)}/hire/?offer=${offer.token}#book`;
@@ -1424,7 +1477,7 @@ async function admin({ request, env, waitUntil }, path, url) {
       to: { email: offer.email, name: offer.name },
       subject: `${offer.brand}: your order is ready to confirm`,
       heading: "Your order is ready.",
-      text: `Hi ${offer.name},\n\nHere's your order: ${custom?.name || PACKS[offer.pack].name} for ${offer.brand}, ${price ? money(price) : "free, on us"}, starting ${dayName(offer.slot)}.${offer.note ? `\n\n"${offer.note}"` : ""}\n\nWe're holding that start date for you until ${new Date(offer.expires).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Manila" })}. ${price ? "Check the details and pay" : "Check the details and confirm"}, and your order page opens straight away. That's where we talk, share ideas and deliver the work.`,
+      text: `Hi ${offer.name},\n\nHere's your order: ${custom?.name || PACKS[offer.pack].name} for ${offer.brand}, ${price ? money(price, offer.currency) : "free, on us"}, starting ${dayName(offer.slot)}.${offer.note ? `\n\n"${offer.note}"` : ""}\n\nWe're holding that start date for you until ${new Date(offer.expires).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Manila" })}. ${price ? "Check the details and pay" : "Check the details and confirm"}, and your order page opens straight away. That's where we talk, share ideas and deliver the work.`,
       button: { text: price ? "Review and pay" : "Review and confirm", href: link },
     });
     return json({ ok: true, link, id: offer.id });
@@ -1444,7 +1497,7 @@ async function admin({ request, env, waitUntil }, path, url) {
   const id = m === "GET" ? url.searchParams.get("id") : request.headers.get("x-job-id");
   const job = id && (await getJob(env, id));
   if (!job) return fail(404, "no such job");
-  const full = async () => json({ ...clientView(job), todo: todo(job), sample: !!job.sample, claudeBrief: (await getJSON(env, `brief:${job.id}`, null)) ?? job.claudeBrief ?? null, drafts: job.ideas ?? { list: [], sent: null }, lookDrafts: job.looks ?? { list: [], sent: null }, logoDrafts: job.logos ?? { list: [], sent: null, rounds: [] }, handoff: job.handoff ?? null, assistantOff: !!job.assistantOff, email: job.email, link: job.link, notes: job.notes, pay: job.pay ?? null, paidTotal: paidTotal(job), partRefund: job.partRefund ?? null, founding: job.founding, token: job.token, created: job.created });
+  const full = async () => json({ ...clientView(job), todo: todo(job), sample: !!job.sample, claudeBrief: (await getJSON(env, `brief:${job.id}`, null)) ?? job.claudeBrief ?? null, drafts: job.ideas ?? { list: [], sent: null }, lookDrafts: job.looks ?? { list: [], sent: null }, logoDrafts: job.logos ?? { list: [], sent: null, rounds: [] }, handoff: job.handoff ?? null, manual: job.manual ?? null, assistantOff: !!job.assistantOff, email: job.email, link: job.link, notes: job.notes, pay: job.pay ?? null, paidTotal: paidTotal(job), partRefund: job.partRefund ?? null, founding: job.founding, token: job.token, created: job.created });
   if (path === "job" && m === "GET") return full(); // a read: tools poll this, so it changes nothing
   if (m !== "POST") return fail(405, "no");
   if (path === "seen") {
@@ -1485,14 +1538,17 @@ async function admin({ request, env, waitUntil }, path, url) {
   if (path === "addon/offer") {
     // offer the Brand starter on an order that doesn't have it: a payment link in their chat, at its current price
     if (!isPaid(job.status) || job.addon === "starter") return fail(409, "This order already has it, or isn't open.");
-    const a = (await prices(env)).addons.starter, now = Date.now();
-    const offer = { id: newId(), token: random(18), forJob: job.id, addon: "starter", name: job.name, email: job.email, brand: job.brand, link: job.link ?? "", notes: "", pack: "custom", slot: job.slot,
+    const ab = await request.json().catch(() => ({}));
+    const cur = job.currency ?? "USD", now = Date.now();
+    const a = { ...(await prices(env)).addons.starter };
+    if (cur !== "USD" || quoteMode(env)) { a.price = Math.round(Number(ab.price) * 100); if (!priceOk(a.price, cur) || !a.price) return fail(400, `Set the ${ADDONS.starter.name}'s price for this client first (${cur}).`); }
+    const offer = { id: newId(), token: random(18), forJob: job.id, addon: "starter", currency: cur, name: job.name, email: job.email, brand: job.brand, link: job.link ?? "", notes: "", pack: "custom", slot: job.slot,
       custom: { name: `${ADDONS.starter.name} for ${job.brand}`, price: a.price, days: ADDONS.starter.days }, price: a.price, days: ADDONS.starter.days, status: "sent", created: now, expires: now + 7 * DAY, note: "" };
     await saveOffer(env, offer);
     const link = `/hire/?offer=${offer.token}#book`;
-    job.events.push({ at: now, who: "studio", kind: "addon", text: `Here's the ${ADDONS.starter.name} for ${job.brand}: your logo (sketches you pick from, then finished inside the looks), the look around it and a one-page brand guide. ${money(a.price)}, and it adds ${ADDONS.starter.days} working days to your order.`, link, price: a.price });
+    job.events.push({ at: now, who: "studio", kind: "addon", text: `Here's the ${ADDONS.starter.name} for ${job.brand}: your logo (sketches you pick from, then finished inside the looks), the look around it and a one-page brand guide. ${money(a.price, cur)}, and it adds ${ADDONS.starter.days} working days to your order.`, link, price: a.price });
     await saveJob(env, job);
-    tell(`${job.brand}: add the ${ADDONS.starter.name}`, `Hi ${job.name},\n\nAs you asked, here's the ${ADDONS.starter.name} for ${job.brand}: your logo, the look around it and a one-page guide, for ${money(a.price)}. It adds ${ADDONS.starter.days} working days. Add it from your order page.`, `Add the ${ADDONS.starter.name}.`);
+    tell(`${job.brand}: add the ${ADDONS.starter.name}`, `Hi ${job.name},\n\nAs you asked, here's the ${ADDONS.starter.name} for ${job.brand}: your logo, the look around it and a one-page guide, for ${money(a.price, cur)}. It adds ${ADDONS.starter.days} working days. Add it from your order page.`, `Add the ${ADDONS.starter.name}.`);
     return full();
   }
   if (path === "working") {
@@ -1662,6 +1718,26 @@ async function admin({ request, env, waitUntil }, path, url) {
     await putJSON(env, "studio:index", (await getIndex(env)).filter((r) => r.id !== job.id));
     return json({ ok: true });
   }
+  if (path === "payment") {
+    // they said they paid by GCash or bank transfer: the studio checks and says whether the money arrived
+    if (job.status !== "awaiting") return fail(409, "This order isn't waiting on a payment.");
+    const b = await request.json().catch(() => ({}));
+    const ref = (await getOffers(env)).find((o) => o.id === job.offerId);
+    const offer = ref && (await getJSON(env, `offer:${ref.token}`, null));
+    if (b.ok) {
+      if (offer) { offer.status = "sent"; await saveOffer(env, offer); } // settle() marks it paid
+      job.status = "pending";
+      await settle(env, request, waitUntil, job, { amount: job.price, captureId: `MANUAL-${job.manual.method}-${job.id}`, manual: job.manual.method, ref: job.manual.ref });
+      return job.status === "merged" ? json({ ok: true, merged: job.addonFor }) : full();
+    }
+    job.status = "unpaid";
+    await saveJob(env, job);
+    if (offer) { offer.status = "cancelled"; await saveOffer(env, offer); }
+    const what = job.manual.method === "gcash" ? "GCash" : "bank account";
+    email(env, waitUntil, { to: { email: job.email, name: job.name }, replyTo: STUDIO, subject: `${job.brand}: we couldn't find your payment`, heading: "We couldn't find your payment yet.",
+      text: `Hi ${job.name},\n\nWe checked our ${what} for ${money(job.price, job.currency)} (reference: ${job.manual.ref}) and couldn't find it yet. Reply to this email with the receipt (a screenshot is fine) and we'll sort it out and send you a fresh order link.` });
+    return full();
+  }
   if (path === "refund") {
     if (job.sample) return fail(400, "This is the sample order: delete it from Settings instead.");
     const b = await request.json().catch(() => ({}));
@@ -1673,12 +1749,13 @@ async function admin({ request, env, waitUntil }, path, url) {
       const amount = Math.round(paidTotal(job) * 0.25);
       if (!amount) return fail(400, "Nothing was paid on this order.");
       if (!job.pay?.captureId || job.pay.amount < amount) return fail(400, "That payment can't take a partial refund here. Do it in PayPal.");
-      const r = mock(env) ? { id: `MOCKREF-Q-${job.id}` } : await paypal(env, `/v2/payments/captures/${encodeURIComponent(job.pay.captureId)}/refund`, { amount: { value: (amount / 100).toFixed(2), currency_code: "USD" } }, `refund-quarter-${job.id}`);
+      const r = job.pay?.manual ? { id: "MANUAL" } : mock(env) ? { id: `MOCKREF-Q-${job.id}` } : await paypal(env, `/v2/payments/captures/${encodeURIComponent(job.pay.captureId)}/refund`, { amount: { value: (amount / 100).toFixed(2), currency_code: job.currency ?? "USD" } }, `refund-quarter-${job.id}`);
       job.partRefund = { id: r.id, amount, at: Date.now() };
+      if (job.pay?.manual) job.events.push({ at: Date.now() + 1, who: "studio", kind: "message", text: `We send refunds of ${job.pay.manual === "gcash" ? "GCash" : "bank"} payments back the same way, by hand: it reaches you within 2 working days.` });
       const why = String(b.reason ?? "").trim().slice(0, 1000);
-      job.events.push({ at: Date.now(), who: "studio", kind: "stage", text: `We were late, so ${money(amount)} (25%) is on its way back to you, as promised.${why ? ` ${why}` : ""}` });
+      job.events.push({ at: Date.now(), who: "studio", kind: "stage", text: `We were late, so ${money(amount, job.currency)} (25%) is on its way back to you, as promised.${why ? ` ${why}` : ""}` });
       await saveJob(env, job);
-      tell(`${job.brand}: 25% back`, `Hi ${job.name},\n\nWe missed your date, so as promised we've refunded ${money(amount)}, a quarter of what you paid. It can take a few days to show on your card.${why ? `\n\n${why}` : ""}`);
+      tell(`${job.brand}: 25% back`, `Hi ${job.name},\n\nWe missed your date, so as promised we've refunded ${money(amount, job.currency)}, a quarter of what you paid. It can take a few days to show on your card.${why ? `\n\n${why}` : ""}`);
       return full();
     }
     const free = !paidTotal(job); // nothing was charged: cancel without PayPal
@@ -1687,10 +1764,11 @@ async function admin({ request, env, waitUntil }, path, url) {
     job.status = "refunded";
     job.refund = { id: r.id, ids: r.ids ?? [r.id], amount: paidTotal(job) - (job.partRefund?.amount ?? 0), at: Date.now(), reason };
     moveStage(job, "cancelled");
-    job.events.push({ at: Date.now(), who: "studio", kind: "stage", text: free ? `Order cancelled.${reason ? ` ${reason}` : ""}` : `Refunded in full: ${money(paidTotal(job))}${job.partRefund ? ` (${money(job.partRefund.amount)} of it earlier, ${money(job.refund.amount)} now)` : ""}.${reason ? ` ${reason}` : ""}` });
+    job.events.push({ at: Date.now(), who: "studio", kind: "stage", text: free ? `Order cancelled.${reason ? ` ${reason}` : ""}` : `Refunded in full: ${money(paidTotal(job), job.currency)}${job.partRefund ? ` (${money(job.partRefund.amount, job.currency)} of it earlier, ${money(job.refund.amount, job.currency)} now)` : ""}.${reason ? ` ${reason}` : ""}` });
+    if (!free && job.pay?.manual) job.events.push({ at: Date.now() + 1, who: "studio", kind: "message", text: `We send refunds of ${job.pay.manual === "gcash" ? "GCash" : "bank"} payments back the same way, by hand: it reaches you within 2 working days.` });
     await saveJob(env, job);
     if (free) { tell(`${job.brand}: order cancelled`, `Hi ${job.name},\n\nWe've cancelled your order.${reason ? `\n\n${reason}` : ""}`, "Your order is cancelled."); return full(); }
-    tell(`${job.brand}: refunded in full`, `Hi ${job.name},\n\nWe've refunded ${money(paidTotal(job))} in full${job.partRefund ? `: ${money(job.refund.amount)} now, on top of the ${money(job.partRefund.amount)} earlier` : ""}. It can take a few days to show on your card.${reason ? `\n\n${reason}` : ""}`);
+    tell(`${job.brand}: refunded in full`, `Hi ${job.name},\n\nWe've refunded ${money(paidTotal(job), job.currency)} in full${job.partRefund ? `: ${money(job.refund.amount, job.currency)} now, on top of the ${money(job.partRefund.amount, job.currency)} earlier` : ""}. It can take a few days to show on your card.${reason ? `\n\n${reason}` : ""}`);
     return full();
   }
   return fail(404, "no such page");

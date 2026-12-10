@@ -118,3 +118,14 @@
 .op-pay-wait i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #c9c5ba; border-top-color: #0b0b0b; animation: op-spin 0.8s linear infinite; }
 @keyframes op-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .op-pay-wait i { animation: none; } }
+
+/* paying by GCash or bank transfer on an order link: the details, the amount, a reference, then "I've sent it" */
+.op-manual { margin: 18px 0 0; padding: 18px 20px 20px; border-radius: 18px; border: 2px solid var(--ln); background: #fff; }
+.op-manual-k { margin: 0; font-size: 12px; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mut); }
+.op-manual .op-sum { margin-top: 14px; }
+.op-manual .op-sum dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+.op-manual-n { margin: 14px 0 16px; font-size: 15px; color: var(--mut); }
+.op-tabs { display: flex; gap: 6px; margin-top: 12px; }
+.op-tabs button { font: inherit; font-size: 15px; font-weight: 650; padding: 8px 14px; border-radius: 999px; border: 2px solid var(--ln); background: none; color: var(--ink); cursor: pointer; }
+.op-tabs button[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--pp); }
+.op-or { margin: 18px 0 10px; text-align: center; font-size: 14px; font-weight: 650; color: var(--mut); }

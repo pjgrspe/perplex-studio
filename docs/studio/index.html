@@ -291,7 +291,7 @@ const fmt = (ms, o) => new Date(ms).toLocaleString("en-GB", { timeZone: "Asia/Ma
 const day = (ms) => fmt(ms, { weekday: "short", day: "numeric", month: "short" });
 const clock = (ms) => fmt(ms, { hour: "2-digit", minute: "2-digit" });
 const ago = (ms) => { const m = (Date.now() - ms) / 60000; return m < 1 ? "now" : m < 60 ? `${Math.floor(m)}m` : m < 1440 ? `${Math.floor(m / 60)}h` : m < 10080 ? `${Math.floor(m / 1440)}d` : day(ms); };
-const money = (c) => "$" + (c / 100).toLocaleString("en-US");
+const money = (c, cur = "USD") => (cur === "PHP" ? "₱" : "$") + (c / 100).toLocaleString("en-US");
 const fileUrl = (k) => `/api/admin/file?k=${encodeURIComponent(k)}`;
 const initials = (s) => String(s || "?").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 const ORDER = ["photos", "ideas", "pick", "making", "review", "changes", "final"];
@@ -317,7 +317,7 @@ $("logout").onclick = async () => { await fetch("/api/admin/logout"); showLogin(
 
 // ---------- the order list ----------
 const isOpen = (j) => j.status === "paid";
-const onYou = (j) => isOpen(j) && (j.todo ? j.todo.you : j.waiting === "studio") || (isOpen(j) && (j.unread > 0 || !!j.handoff));
+const onYou = (j) => j.status === "awaiting" || (isOpen(j) && (j.todo ? j.todo.you : j.waiting === "studio")) || (isOpen(j) && (j.unread > 0 || !!j.handoff));
 function renderList() {
   const q = $("q").value.trim().toLowerCase();
   const match = (j) => !q || [j.brand, j.name, j.orderNo].some((v) => String(v || "").toLowerCase().includes(q));
@@ -336,7 +336,8 @@ function renderList() {
     b.append(el("span", "snip", last ? `${last.who === "studio" ? "You: " : last.who === "assistant" ? "Assistant: " : ""}${last.text || (last.files?.length ? `${last.files.length} file${last.files.length > 1 ? "s" : ""}` : "")}` : ""));
     if (j.unread) b.append(el("span", "dot", j.unread));
     const tags = el("span", "tags");
-    tags.append(el("span", "tag", `${j.orderNo ? j.orderNo + " · " : ""}${j.status === "pending" ? "Paying now" : STAGE_NAME[j.stage] ?? j.stage}`));
+    tags.append(el("span", "tag", `${j.orderNo ? j.orderNo + " · " : ""}${j.status === "pending" ? "Paying now" : j.status === "awaiting" ? "Payment to check" : j.status === "unpaid" ? "Payment not found" : STAGE_NAME[j.stage] ?? j.stage}`));
+    if (j.status === "awaiting") tags.append(el("span", "tag you", "On you"));
     if (j.sample) tags.append(el("span", "tag pick", "Sample"));
     if (isOpen(j) && (j.todo ? j.todo.you : j.waiting === "studio")) tags.append(el("span", "tag you", "On you"));
     if (j.pick?.kind === "pick" && j.stage === "making") tags.append(el("span", "tag pick", `Picked: ${j.pick.title}`));
@@ -494,6 +495,8 @@ function renderSide(j, side) {
   if (j.status === "refunded") say("Refunded in full.", j.refund?.reason || "");
   else if (j.status === "done") say("Delivered.", c.delivered ? `On ${day(c.delivered)}${c.late ? ", late" : ", on time"}.` : "");
   else if (j.status === "pending") say("Paying now.", "The date is held for 30 minutes while they pay.");
+  else if (j.status === "awaiting") say("Check their payment.", "They say they paid by GCash or bank transfer. Their date is held until you press Payment received or Not received above.");
+  else if (j.status === "unpaid") say("Payment not found.", "They were asked for the receipt. Send a new order link once it's sorted.");
   else if (j.handoff) {
     nx.classList.add("alert");
     say("The assistant passed this to you.", `${j.handoff.reason} Reply in the chat (that clears it), or mark it handled.`);
@@ -515,16 +518,34 @@ function renderSide(j, side) {
   }
   side.append(nx);
 
+  // they say they paid by GCash or bank transfer: check it, then say whether it arrived
+  if (j.status === "awaiting" && j.manual) {
+    const pc = el("div", "card"); pc.append(el("h2", "", "Payment to check"));
+    const how = j.manual.method === "gcash" ? "GCash" : "bank transfer";
+    pc.append(el("p", "status", `${first} says they sent ${money(j.price, j.currency)} by ${how} on ${day(j.manual.at)}, reference "${j.manual.ref}". Check your ${j.manual.method === "gcash" ? "GCash" : "bank account"} for it.`));
+    const row = el("div", "row2");
+    const yes = el("button", "btn small lime", "Payment received"); yes.type = "button";
+    yes.onclick = async () => { if (!confirm(`Confirm ${money(j.price, j.currency)} from ${j.name}? Their order starts: they get the order number and their page.`)) return; yes.disabled = true; try { const r = await post("payment", { ok: true }); if (r.merged) await openJob(r.merged); else renderJob(r); loadJobs(); } catch (e) { alert(e.message); yes.disabled = false; } };
+    const no = el("button", "btn small ghost", "Not received"); no.type = "button";
+    no.onclick = async () => { if (!confirm(`Tell ${j.name} we couldn't find the payment? Their date is released and they're asked for the receipt; you can send a new link after.`)) return; no.disabled = true; try { renderJob(await post("payment", { ok: false })); loadJobs(); } catch (e) { alert(e.message); no.disabled = false; } };
+    row.append(yes, no); pc.append(row); side.prepend(pc);
+  }
+
   // the order
   const o = el("div", "card"); o.append(el("h2", "", "Order"));
   const dl = el("dl");
   const due = c.started ? (c.delivered ? `Delivered ${day(c.delivered)}` : `${day(c.due)}${c.paused ? " (paused, on client)" : ""}${c.late ? " · LATE" : ""}`) : "Clock not started";
-  for (const [k, v] of [["Order", j.orderNo ?? "-"], ["Package", j.packName], ["Paid", `${money(j.price)}${j.founding ? " (founding)" : ""}`], ["Starts", day(Date.parse(j.slot + "T12:00:00+08:00"))], ["Due", due], ["Changes", j.rounds ? "Round used" : "One round left"], ["They have", { all: "Photos and a logo", some: "Some of it", idea: "Just the idea" }[j.have] ?? "-"]]) dl.append(el("dt", "", k), el("dd", "", v));
+  for (const [k, v] of [["Order", j.orderNo ?? "-"], ["Package", j.packName], ["Paid", j.status === "awaiting" ? `Not yet: ${money(j.price, j.currency)} to check` : `${j.price ? money(j.price, j.currency) : "Free"}${j.paidBy === "gcash" ? " by GCash" : j.paidBy === "bank" ? " by bank" : ""}${j.founding ? " (founding)" : ""}`], ["Starts", day(Date.parse(j.slot + "T12:00:00+08:00"))], ["Due", due], ["Changes", j.rounds ? "Round used" : "One round left"], ["They have", { all: "Photos and a logo", some: "Some of it", idea: "Just the idea" }[j.have] ?? "-"]]) dl.append(el("dt", "", k), el("dd", "", v));
   o.append(dl);
   if (open && !j.addon && j.price > 0 && !j.sample) {
     const offer = el("button", "btn small ghost", "Offer the Brand starter"); offer.type = "button";
     offer.title = "Posts a payment link in their chat: logo, look and a one-page guide, at its current price, added to this order.";
-    offer.onclick = async () => { if (!confirm(`Post a Brand starter payment link in ${j.name}'s chat? It's added to this order when they pay.`)) return; try { renderJob(await post("addon/offer"), true); } catch (e) { alert(e.message); } };
+    offer.onclick = async () => {
+      const cur = j.currency ?? "USD";
+      const p = prompt(`The Brand starter's price for ${j.name}, in ${cur === "PHP" ? "pesos" : "US dollars"}. It posts a payment link in their chat and is added to this order when they pay.`);
+      if (p == null) return;
+      try { renderJob(await post("addon/offer", { price: Number(String(p).replace(/[^\d.]/g, "")) }), true); } catch (e) { alert(e.message); }
+    };
     o.append(offer);
   }
   side.append(o);
@@ -619,15 +640,15 @@ function renderSide(j, side) {
     const c = j.clock ?? {};
     rf.append(el("summary", "", c.late ? `Refund: late by ${c.lateDays} working day${c.lateDays > 1 ? "s" : ""}` : "Refund"), el("p", "status", c.late ? (c.owed === "quarter" ? "Late by up to 2 working days: the promise is 25% back. More than 2: everything back, and they keep the work." : "More than 2 working days late: the promise is a full refund, and they keep the work.") : "A full refund through PayPal: to decline a job, or when no idea is right. If we're late: 25% back for up to 2 working days, all of it after that."));
     const reason = el("textarea"); reason.placeholder = "A line for the client (optional)"; reason.rows = 2;
-    const b = el("button", "btn small danger", `Refund ${money(j.paidTotal ?? j.pay?.amount ?? j.price)} in full`); b.type = "button";
+    const b = el("button", "btn small danger", `Refund ${money(j.paidTotal ?? j.pay?.amount ?? j.price, j.currency)} in full${j.paidBy === "gcash" || j.paidBy === "bank" ? " (you send it by hand)" : ""}`); b.type = "button";
     b.onclick = async () => { if (!confirm(`Refund ${j.brand} in full? This can't be undone.`)) return; b.disabled = true; try { renderJob(await post("refund", { reason: reason.value })); loadJobs(); } catch (err) { alert(err.message); b.disabled = false; } };
     rf.append(reason);
     if (c.late && !j.partRefund && (j.paidTotal ?? 0) > 0) {
-      const q = el("button", "btn small", `Refund 25%: ${money(Math.round((j.paidTotal ?? 0) * 0.25))}`); q.type = "button";
+      const q = el("button", "btn small", `Refund 25%: ${money(Math.round((j.paidTotal ?? 0) * 0.25), j.currency)}`); q.type = "button";
       q.onclick = async () => { if (!confirm(`Refund 25% to ${j.brand}? The order carries on.`)) return; q.disabled = true; try { renderJob(await post("refund", { part: "quarter", reason: reason.value })); } catch (err) { alert(err.message); q.disabled = false; } };
       rf.append(q);
     }
-    if (j.partRefund) rf.append(el("p", "status", `25% refunded: ${money(j.partRefund.amount)}.`));
+    if (j.partRefund) rf.append(el("p", "status", `25% refunded: ${money(j.partRefund.amount, j.currency)}.`));
     rf.append(b); side.append(rf);
   }
 }
@@ -931,7 +952,7 @@ async function showRequests(prefill) {
   for (const o of d.offers.slice(0, 40)) {
     const c = el("div", "lk");
     const t = el("div", "top2"); t.append(el("b", "", o.brand), el("span", `pill ${o.status}`, { sent: "Waiting to pay", paid: "Paid", expired: "Expired", cancelled: "Cancelled" }[o.status] ?? o.status));
-    c.append(t, el("small", "", `${o.title} · ${money(o.price)} · starts ${day(Date.parse(o.slot + "T12:00:00+08:00"))}`));
+    c.append(t, el("small", "", `${o.title} · ${o.price ? money(o.price, o.currency) : "Free"} · starts ${day(Date.parse(o.slot + "T12:00:00+08:00"))}`));
     c.append(el("small", "", o.status === "sent" ? `Date held until ${day(o.expires)} · ${o.email}` : o.email));
     const acts = el("div", "row2");
     if (o.status === "sent") { const x = el("button", "btn small ghost", "Cancel link"); x.type = "button"; x.onclick = async () => { if (!confirm("Cancel this order link? Its date goes back on the calendar.")) return; await api("offer/cancel", { method: "POST", body: JSON.stringify({ id: o.id }) }); showRequests(); }; acts.append(x); }
@@ -957,17 +978,22 @@ async function showRequests(prefill) {
     // what they're ordering
     const pl = el("label"); pl.append("What they're ordering");
     const sel = el("select"); sel.name = "pack";
-    for (const [k, p] of Object.entries(d.packs)) { const o = el("option", "", `${p.name} · ${money(p.price)}`); o.value = k; sel.append(o); }
+    for (const [k, p] of Object.entries(d.packs)) { const o = el("option", "", p.name); o.value = k; sel.append(o); }
     const oc = el("option", "", "Custom job (your price and days)"); oc.value = "custom"; sel.append(oc);
     sel.value = r.pack && /custom|bigger/i.test(r.pack) ? "custom" : Object.keys(d.packs).find((k) => d.packs[k].name === r.pack || d.packs[k].name === r.title) || (r.title && !Object.values(d.packs).some((p) => p.name === r.title) ? "custom" : "kit");
     pl.append(sel); f.append(pl);
-    const priceL = el("label"); priceL.append("Price for this client (US$)", el("small", "", "Leave it empty for the normal price. 0 makes it free: no payment step."));
+    const curL = el("label"); curL.append("Currency", el("small", "", "Pesos for clients in the Philippines (they pay by GCash or bank transfer); dollars for clients abroad."));
+    const curS = el("select"); curS.name = "currency";
+    for (const [v, n] of [["PHP", "Philippine pesos (₱)"], ["USD", "US dollars ($)"]]) { const op = el("option", "", n); op.value = v; curS.append(op); }
+    curS.value = r.currency ?? "PHP"; curL.append(curS); f.append(curL);
+    const priceL = el("label"); priceL.append("Price for this client", el("small", "", "The quote, in the currency above. 0 makes it free: no payment step."));
     const priceI = el("input"); priceI.name = "price"; priceI.type = "number"; priceI.min = 0; priceI.step = "1"; priceL.append(priceI); f.append(priceL);
     const cust = el("div", "three"); f.append(cust);
     const cName = field("Job name", "customName", r.title && sel.value === "custom" ? r.title : "", { placeholder: "Ferro launch film + 6 posts" }, "input", cust);
-    const cPrice = field("Price (US$, 0 = free)", "customPrice", r.price && sel.value === "custom" ? r.price / 100 : "", { type: "number", min: 0, step: "1" }, "input", cust);
+    const cPrice = field("Price (0 = free)", "customPrice", r.price && sel.value === "custom" ? r.price / 100 : "", { type: "number", min: 0, step: "1" }, "input", cust);
     const cDays = field("Days", "customDays", r.days ?? "", { type: "number", min: 1, max: 90 }, "input", cust);
-    const syncPack = () => { const c = sel.value === "custom"; cust.hidden = !c; priceL.hidden = c; priceI.placeholder = c ? "" : String(d.packs[sel.value].price / 100); };
+    const syncPack = () => { const c = sel.value === "custom"; cust.hidden = !c; priceL.hidden = c; priceI.placeholder = curS.value === "PHP" ? "e.g. 15000" : "e.g. 250"; };
+    curS.onchange = syncPack;
     sel.onchange = syncPack; syncPack();
     // the date
     const dl = el("label"); dl.append("Start date", el("small", "", d.slots.length ? "Held for them for 3 days." : "No open dates: add some in Settings first."));
@@ -1023,6 +1049,17 @@ async function showDates() {
     modes.append(b);
   }
   ac.append(modes); page.append(ac);
+  // how clients pay by hand: shown only on a priced order link, with the amount and a reference
+  const pay = el("div", "card"); pay.style.marginTop = "16px";
+  pay.append(el("h2", "", "GCash and bank transfer"), el("p", "status", "Shown to a client only on an order link with a price. They send the money with a reference and press \"I've sent it\"; you confirm it on their order. Leave a way empty to hide it."));
+  const mp = s.manualPay ?? {}, pf = el("form", "offerform");
+  const inp = (label, val, ph) => { const l = el("label"); l.append(label); const i = el("input"); i.value = val ?? ""; i.placeholder = ph; l.append(i); pf.append(l); return i; };
+  const gName = inp("GCash name", mp.gcash?.name, "Juan D."), gNum = inp("GCash number", mp.gcash?.number, "09xx xxx xxxx");
+  const bBank = inp("Bank", mp.bank?.bank, "BPI"), bName = inp("Account name", mp.bank?.name, "Patrick Jason Gorospe"), bNum = inp("Account number", mp.bank?.number, "");
+  const ps = el("p", "status"), pb = el("button", "btn small", "Save"); pb.type = "submit";
+  pf.append(pb, ps);
+  pf.onsubmit = async (e) => { e.preventDefault(); pb.disabled = true; try { await api("settings", { method: "POST", body: JSON.stringify({ manualPay: { gcash: { name: gName.value, number: gNum.value }, bank: { bank: bBank.value, name: bName.value, number: bNum.value } } }) }); ps.textContent = "Saved."; } catch (err) { ps.textContent = err.message; } pb.disabled = false; };
+  pay.append(pf); page.append(pay);
   // a filled-in order to try everything with
   const sm = el("div", "card"); sm.style.marginTop = "16px";
   const sample = jobs.find((j) => j.sample);

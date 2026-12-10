@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PERPLEX Studio: perplex the world</title>
-<meta name="description" content="A design studio for founders: launch films, Reels and posts, made in days at fixed prices. Or take the toolkit we use, free.">
+<meta name="description" content="A design studio for founders: launch films, Reels and posts, made in days, quoted for your launch. Or take the toolkit we use, free.">
 <meta property="og:title" content="We build worlds for brands. PERPLEX Studio.">
-<meta property="og:description" content="Launch films, Reels and posts for founders, at fixed prices. Short on tools? Take ours, free.">
+<meta property="og:description" content="Launch films, Reels and posts for founders, made in days. Want to make it yourself? Our tools are free.">
 <meta property="og:image" content="https://perplextheworld.com/gallery/media/circle-share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0b0b">
@@ -140,6 +140,8 @@ section { padding: clamp(72px, 7.5vw, 132px) var(--pad); }
 .rc-price s { font-size: 0.3em; font-weight: 600; color: var(--grey); letter-spacing: -0.01em; vertical-align: 1.5em; margin-right: 0.1em; text-decoration-thickness: 2px; }
 .rc.lead .rc-price s { color: #8f8b81; }
 .rc-price small { font-size: 0.3em; font-weight: 600; letter-spacing: 0; color: var(--grey); }
+.rc-price.rc-quote { font-size: clamp(30px, 2.6vw, 42px); white-space: normal; line-height: 1; }
+.rc-price.rc-quote small { display: block; margin-top: 10px; font-size: 15px; font-weight: 600; letter-spacing: 0; line-height: 1.35; }
 .rc-days { margin-top: 12px; font-weight: 650; }
 .sheet { display: grid; gap: 12px; align-content: center; min-width: 0; }
 .srow { display: flex; gap: 10px; align-items: flex-start; }
@@ -293,12 +295,12 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
     <a class="more" href="#steps">How it works</a>
     <a class="more" href="#toolkit">Free toolkit</a>
     <a class="acct" href="orders/">Your orders</a>
-    <a class="book-top" href="hire/#book">Start an order</a>
+    <a class="book-top" href="hire/#book">Get a quote</a>
   </header>
   <div class="say">
     <h1 aria-label="We build worlds for brands."><span aria-hidden="true">We build</span><span aria-hidden="true">worlds for</span><span aria-hidden="true">brands.</span></h1>
-    <p>Launch films, Reels and posts for your product, each a world built around it. Fixed prices, ready in 3 to 7 working days, and you see our ideas before we make anything. Short on tools? <a href="#toolkit">Take ours, free.</a></p>
-    <div class="ctas hero-ctas"><a class="btn" href="hire/#book">Start an order: from&nbsp;<span data-p="film">$250</span></a><a class="btn ghost" href="#work">See the worlds</a></div>
+    <p>Launch films, Reels and posts for your product, each a world built around it. Ready in 3 to 7 working days, and you see our ideas before we make anything. Want to make it yourself? <a href="#toolkit">Our tools are free</a></p>
+    <div class="ctas hero-ctas"><a class="btn" href="hire/#book">Get a quote</a><a class="btn ghost" href="#work">See the worlds</a></div>
   </div>
   <div class="dial">
     <a class="what" href="#work"><svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="l" d="M7 2 2 7l5 5M2 7h7"/><path class="r" d="m19 2 5 5-5 5M24 7h-7"/></svg><span>Swipe to see what the studio made</span></a>
@@ -333,15 +335,15 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
 
 <section class="offer" id="hire">
   <h2>Three ways to&nbsp;book.</h2>
-  <p class="intro">Fixed prices, no calls. Send your product photos, or just the idea, and a person directs every frame.</p>
+  <p class="intro">Tell us what you're launching and we send a quote within a day. Send your product photos, or just the idea, and a person directs every frame.</p>
   <ol class="rate">
     <li class="rc">
       <div class="rc-say">
         <h3>Launch film</h3>
         <p class="rc-what">15 to 30 seconds, cut for 9:16 and 16:9, with the idea, the script and licensed music.</p>
-        <p class="rc-price"><s>$400</s> $250</p>
+        <p class="rc-price rc-quote">Quoted for your launch<small>A price and a start date within a day</small></p>
         <p class="rc-days">Ready in 3 working days</p>
-        <a class="btn rc-book" href="hire/?pack=film#book">Book the film</a>
+        <a class="btn rc-book" href="hire/?pack=film#book">Get a quote</a>
       </div>
       <div class="sheet" aria-hidden="true">
         <div class="srow"><figure style="--r:1.778"><video src="gallery/media/tessel-launch.mp4" poster="hire/sheet/tessel-launch.webp" muted loop playsinline autoplay preload="none"></video><figcaption>01 &middot; Launch film</figcaption></figure></div>
@@ -351,9 +353,9 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
       <div class="rc-say">
         <h3>Launch kit</h3>
         <p class="rc-what">A launch film, 3 Reels and 6 posts and carousels, all from one world, with a 2-week calendar and every caption written.</p>
-        <p class="rc-price"><s>$1,200</s> $650</p>
+        <p class="rc-price rc-quote">Quoted for your launch<small>A price and a start date within a day</small></p>
         <p class="rc-days">Ready in 7 working days</p>
-        <a class="btn rc-book" href="hire/?pack=kit#book">Book the kit</a>
+        <a class="btn rc-book" href="hire/?pack=kit#book">Get a quote</a>
       </div>
       <div class="sheet" aria-hidden="true">
         <div class="srow"><figure style="--r:1.778"><img src="hire/sheet/tessel-launch.webp" alt="" loading="lazy"><figcaption>01 &middot; Film</figcaption></figure><figure class="r" style="--r:.5625"><img src="hire/sheet/sandlark-reel.webp" alt="" loading="lazy"><figcaption>02 &middot; Reel</figcaption></figure><figure class="r" style="--r:.5625"><img src="hire/sheet/halo-reel.webp" alt="" loading="lazy"><figcaption>03 &middot; Reel</figcaption></figure><figure class="r" style="--r:.5625"><img src="hire/sheet/brask-reel.webp" alt="" loading="lazy"><figcaption>04 &middot; Reel</figcaption></figure></div>
@@ -365,7 +367,7 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
       <div class="rc-say">
         <h3>Monthly studio</h3>
         <p class="rc-what">4 Reels and 12 posts a month, made in one batch, with the calendar and captions. We take two clients at a time.</p>
-        <p class="rc-price"><s>$900</s> $490<small>/mo</small></p>
+        <p class="rc-price rc-quote">Quoted per month<small>We take two clients at a time</small></p>
         <p class="rc-days">Delivered at the start of each month</p>
         <a class="btn rc-book" href="hire/?pack=monthly#book">Ask about monthly</a>
       </div>
@@ -374,14 +376,14 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
       </div>
     </li>
   </ol>
-  <p class="rate-note">Founding prices for our first five clients. One round of changes on every package, and the clock starts when you press Ready on your order page. The sheets use brands we invented, to show the size; yours all come from one world, yours.</p>
-  <div class="ctas"><a class="btn" href="hire/#book">Start an order</a><a class="btn ghost" href="#steps">How a job runs</a></div>
+  <p class="rate-note">One round of changes on every package, and the clock starts when you press Ready on your order page. The sheets use brands we invented, to show the size; yours all come from one world, yours.</p>
+  <div class="ctas"><a class="btn" href="hire/#book">Get a quote</a><a class="btn ghost" href="#steps">How a job runs</a></div>
 </section>
 
 <section class="run" id="steps">
   <h2>How a job runs.</h2>
   <ol class="run-steps">
-    <li><b>Order</b><span>Pick a package and a start date, and pay. Your order page opens straight away.</span></li>
+    <li><b>Quote</b><span>Ask for a quote: we reply within a day with a price and a start date. Confirm and pay by GCash or bank transfer, and your order page opens once it's checked.</span></li>
     <li><b>Send what you have</b><span>Photos, a logo, a sketch, or nothing at all if it's just the idea. Press Ready and the clock starts.</span></li>
     <li><b>Pick an idea</b><span>We pitch two or three. Nothing is made until you pick one.</span></li>
     <li><b>Review the draft</b><span>Watch it on your page and tell us what to change, once.</span></li>
@@ -395,23 +397,24 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   <h2>Directed by a&nbsp;person.</h2>
   <div class="who-text">
     <p>I started PERPLEX at 16 in Pampanga as a clothing brand. Our motto was "PERPLEX THE WORLD", and even then the plan was bigger than shirts: a studio, where ideas get made. College and work put it on hold. PERPLEX Studio is that plan, finally built, with tools of our own.</p>
-    <p>The belief hasn't changed. Everyone has ideas; most people never had the time or the tools to show them. I direct and sign off every piece myself, and our tools do the making, which is why it takes days, not weeks.</p>
+    <p>AI is a tool, and owning a tool doesn't make you good at the work, the same way owning a camera doesn't make you a photographer. What makes the work good is knowing what to make, for whom, and why.</p>
+    <p>That's the mix I bring. I'm a creative director at heart. I work in software, so I know these tools from the inside. And I've built things with a lot of businesses on my own projects, so I know the problems brands run into before they say them. I direct and sign off every piece myself, and our tools do the making, which is why it takes days, not weeks.</p>
     <p class="sign"><b>Patrick Jason Gorospe</b>, founder</p>
   </div>
 </section>
 
 <section class="last" id="start">
   <h2>Let's make yours.</h2>
-  <p>Pick a package. Your project page opens as soon as you book.</p>
+  <p>Pick the closest. We send a quote and a start date within a day; your project page opens when you confirm.</p>
   <div class="bd" role="group" aria-label="Start an order">
       <div class="bd-packs" role="radiogroup" aria-label="Package">
-        <label><input type="radio" name="desk2" value="film"><span><b>Launch film</b><em><span data-p="film">$250</span> · 3 working days</em></span></label>
-        <label><input type="radio" name="desk2" value="kit" checked><span><b>Launch kit</b><em><span data-p="kit">$650</span> · 7 working days</em></span></label>
-        <label><input type="radio" name="desk2" value="monthly"><span><b>Monthly studio</b><em><span data-p="monthly">$490</span>/mo</em></span></label>
+        <label><input type="radio" name="desk2" value="film"><span><b>Launch film</b><em>3 working days</em></span></label>
+        <label><input type="radio" name="desk2" value="kit" checked><span><b>Launch kit</b><em>7 working days</em></span></label>
+        <label><input type="radio" name="desk2" value="monthly"><span><b>Monthly studio</b><em>Every month</em></span></label>
       </div>
       <div class="bd-go">
         <p class="bd-next" aria-live="polite"><span>Next free start</span><b class="next-start">See dates</b></p>
-        <a class="btn bd-book" href="hire/?pack=kit#book">Book the kit</a>
+        <a class="btn bd-book" href="hire/?pack=kit#book">Get a quote</a>
       </div>
     </div>
   <p class="tk-door">Short on budget? <a href="#toolkit">Take the toolkit we make it with, free.</a></p>
@@ -425,8 +428,8 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
 </section>
 <section class="how" id="toolkit">
   <div class="head">
-    <h2>Short on tools? Take ours,&nbsp;free.</h2>
-    <p class="intro">One message, a finished film. The toolkit the studio runs on is free and open source: PERPLEX Render, our own video engine, and every rule we work by. Add it to your AI agent and brief it like a designer.</p>
+    <h2>Make what you love. The tools are&nbsp;free.</h2>
+    <p class="intro">We want every creative to have the right tools to do great work. So the toolkit the studio runs on is free and open source: PERPLEX Render, our own video engine, and every rule we work by. It's our version of what Virgil Abloh did with Free Game: the know-how shouldn't cost a thing. Add it to your AI agent and brief it like a designer.</p>
   </div>
   <ol class="steps">
     <li>
@@ -449,7 +452,7 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
     <video src="gallery/media/spokewell-reel.mp4#t=0.6" poster="gallery/media/spokewell-reel.webp" controls playsinline preload="none"></video>
     <p>Made from that message, with no photos, in about 40 minutes. We touched up the music afterwards.</p>
   </div>
-  <p class="both tk-both">Both run on the same rules. Every mistake we catch becomes one the toolkit checks next time, and <a href="https://github.com/pjgrspe/perplex-studio/blob/main/.agents/skills/perplex-studio/references/lessons.md">you can read them all</a>.</p>
+  <p class="both tk-both">Both run on the same rules. Every mistake we catch becomes one the toolkit checks next time, and <a href="https://github.com/pjgrspe/perplex-studio/blob/main/.agents/skills/perplex-studio/references/lessons.md">you can read them all</a>. A tool doesn't make the work, though; knowing what to make does. When you'd rather have it directed, <a href="hire/#book">get a quote</a>.</p>
 </section>
 
 <footer><span>PERPLEX Studio. Every brand in the work is fictional. Coastlines: Natural Earth.</span><a href="orders/">Your orders</a><a href="gallery/">Full gallery</a><a href="https://www.instagram.com/perplextheworld/">Instagram</a><a href="https://www.tiktok.com/@perplextheworld">TikTok</a><a href="https://www.facebook.com/perplextheworld">Facebook</a><a href="https://github.com/pjgrspe/perplex-studio">GitHub</a><a href="terms/">Terms</a><a href="privacy/">Privacy</a><a href="mailto:studio@perplextheworld.com">studio@perplextheworld.com</a></footer>
@@ -732,7 +735,7 @@ dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
 dlg.addEventListener("close", () => { big.pause(); big.removeAttribute("src"); big.load(); });
 
 /* the booking desk: the package picks the button, the studio's calendar fills in the next free start */
-const deskLabel = { film: "Book the film", kit: "Book the kit", monthly: "Start monthly" };
+const deskLabel = { film: "Get a quote", kit: "Get a quote", monthly: "Ask about monthly" };
 for (const bd of document.querySelectorAll(".bd")) {
   const btn = $(".bd-book", bd);
   const pick = () => { const v = $("input:checked", bd).value; btn.textContent = deskLabel[v]; btn.href = `hire/?pack=${v}#book`; };
@@ -740,8 +743,7 @@ for (const bd of document.querySelectorAll(".bd")) {
 }
 fetch("/api/slots").then((r) => (r.ok ? r.json() : null)).then((d) => {
   if (!d) return;
-  for (const [k, p] of Object.entries(d.packs)) for (const e of document.querySelectorAll(`[data-p="${k}"]`)) e.textContent = "$" + (p.price / 100).toLocaleString("en-US");
-  const next = d.pay && d.slots[0];
+  const next = d.slots[0];
   const when = next ? new Date(next + "T12:00:00+08:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Manila" }) : "Ask us";
   for (const e of document.querySelectorAll(".next-start")) { e.textContent = when; if (!next) e.previousElementSibling.textContent = "Start dates"; }
 }).catch(() => {});
