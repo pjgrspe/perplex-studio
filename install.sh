@@ -94,6 +94,7 @@ install_skill_to_dir() {
     "scripts/film-qa.mjs" \
     "scripts/light-lint.mjs" \
     "scripts/logo-check.mjs" \
+    "scripts/gen-video.mjs" \
     "references/design-philosophy.md" \
     "references/ideation-craft.md" \
     "references/quality-budget.md" \

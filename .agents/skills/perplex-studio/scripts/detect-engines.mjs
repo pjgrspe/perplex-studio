@@ -12,6 +12,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { ffmpegPath, ffprobePath } from "./engine/ffmpeg.mjs";
@@ -75,6 +76,9 @@ export function detectEngines(cwd = process.cwd()) {
 
   const geminiConfigured = Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim().length > 0);
   const elevenLabsConfigured = Boolean(process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_API_KEY.trim().length > 0);
+  // the Higgsfield key: set in the environment, or a non-empty ~/.secrets/higgsfield.txt (only its size is looked at)
+  const hfFile = path.join(os.homedir(), ".secrets", "higgsfield.txt");
+  const higgsfieldConfigured = Boolean(process.env.HIGGSFIELD_KEY?.trim()) || (fs.existsSync(hfFile) && fs.statSync(hfFile).size > 3);
 
   return {
     cwd,
@@ -102,6 +106,10 @@ export function detectEngines(cwd = process.cwd()) {
       geminiApi: {
         configured: geminiConfigured,
         note: "Boolean check only; secret value is never read or printed.",
+      },
+      higgsfieldApi: {
+        configured: higgsfieldConfigured,
+        note: "Generate by API with gen-video.mjs (HappyWan), inside the approved limit. Boolean check only; the key is never read here.",
       },
       elevenLabsApi: {
         configured: elevenLabsConfigured,
@@ -139,6 +147,7 @@ export function runCli(argv = process.argv.slice(2)) {
   console.log(`  [${report.optionalAdapters.hyperframes.available ? "OK" : "--"}] Hyperframes CLI:   ${report.optionalAdapters.hyperframes.version || "Not installed (uses PERPLEX Render fallback)"}`);
   console.log(`  [${report.optionalAdapters.blender.available ? "OK" : "--"}] Blender CLI:       ${report.optionalAdapters.blender.version || "Not installed (uses Three.js PBR fallback)"}`);
   console.log(`  [${report.optionalAdapters.geminiApi.configured ? "OK" : "--"}] Gemini API Key:    ${report.optionalAdapters.geminiApi.configured ? "Key found. Images and video need billing on its project (the free tier makes none); not checked here. No billing: hand the user a prompt pack (quality-budget.md)" : "Not set (uses PERPLEX Render/3D fallback, or a prompt pack the user runs in Gemini or Google Flow)"}`);
+  console.log(`  [${report.optionalAdapters.higgsfieldApi.configured ? "OK" : "--"}] Higgsfield API:    ${report.optionalAdapters.higgsfieldApi.configured ? "Key found. Generate by API with gen-video.mjs (HappyWan) inside the approved limit; --estimate prices a shot for free" : "Not set (put <key id>:<secret> in ~/.secrets/higgsfield.txt, or use a prompt pack)"}`);
   console.log(`  [${report.optionalAdapters.elevenLabsApi.configured ? "OK" : "--"}] ElevenLabs Key:    ${report.optionalAdapters.elevenLabsApi.configured ? "Configured" : "Not set (optional voiceover)"}`);
 }
 
