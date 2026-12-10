@@ -23,6 +23,20 @@ Direct *into* generative models' superpowers and *around* their failure modes:
 2. Composite/multiply the client's real flat print, label, or product cutout onto the lit surface in code/compositing so the real product stays 100% faithful.
 3. Let **PERPLEX Render** own all typography, UI, callouts, numbers, and logos, never ask the video model to draw words.
 
+## 1b. The Product Is Sacred, the World Is Free
+
+The real-product rule protects the product's identity, nothing else. It is not a reason to use generation as a photo sharpener. A pack where every shot is "the product, unchanged, still, slow push-in, no people, no new objects" wastes the engine: that's a retouch, and a phone could nearly film it.
+
+**Generate everything a phone couldn't film:** the people who use it, the place it works (a greenhouse at dawn, a packing line, a café table at 2 AM), the moment of need, what's inside it, what it was before it existed (the sketch, the napkin, the breadboard), what it becomes, and the impossible camera (through a terminal block into the board, from orbit down to one LED). **At least half the shots of an AI pack show something a phone couldn't.** Every shot still serves a beat of the approved idea (hook, answer, proof, reason, action): imagination in service of the message, never decoration.
+
+**Four ways to keep the real product exact while the world is free:**
+1. **Land on the real photo (first + last frame).** Give the model a generated first frame and the client's real photo as the **last** frame: the product arrives exactly as it is, and the model invents the journey (a napkin sketch lifting into a breadboard, then the finished device; a seed in soil becoming the sensor node). This is a deliberate transformation: both frames share the camera, the light side and the subject's position, so the middle morphs instead of melting (section 2's rule still holds: no contradictory spaces).
+2. **Ingredients.** Several references in one shot (the real product, a person, a place): keep the product small, at an angle or out of focus there, and cut to the real photo for the close-up.
+3. **Hide the drift.** Labels only drift when they're readable: move fast, blur, go wide, backlight to a silhouette, or frame the non-text parts. Hold the real photo for the one beat where a label is read.
+4. **Plate + composite.** Generate the environment, the light and the hand reaching in; lay the client's real product photo in with PERPLEX Render and match the light (one side, the same colour, a contact shadow; `light-lint` checks it).
+
+**Explore, then finish.** Start each AI pack with an exploration round: 10 to 15 quick, cheap takes across 3 or 4 different worlds or treatments, shown to the user as a contact sheet. Only the picked direction gets finished takes (3 or 4 per shot). One take per shot, accepted as it came, is not direction.
+
 ---
 
 ## 2. Anchor Frames First, Direct Motion Second

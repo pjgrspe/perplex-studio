@@ -39,11 +39,14 @@ For a paid client job, compare the spend with what the order is worth, and say s
 - "You decide" from the user means **Smart**, within a limit you state in the same message.
 
 ## When the user generates: the prompt pack
-Write `prompts.md` in the job or campaign folder, one block per shot, each ready to paste:
+Write `prompts.md` in the job or campaign folder. Direct it the way `ai-cinema.md` section 1b says: the product is sacred, the world is free, and at least half the shots show something a phone couldn't. It opens with an **exploration round** (10 to 15 quick takes across 3 or 4 worlds, for a contact sheet the user picks from), then the finished shots, one block per shot, each ready to paste:
+- **Beat and technique:** which beat of the idea the shot serves (hook, answer, proof, reason, action), and how the real product stays exact: landing on the real photo as the last frame, ingredients, hiding the drift, or a plate we composite into.
 - **Where:** which app and mode (e.g. "Google Flow, frames to video" or "Gemini, image").
 - **Upload first:** the exact files to attach as references or first and last frames (the real product photo, the look still), by path.
 - **The prompt**, in one paste-ready code block: subject and action, camera and lens, the one light direction, palette from `brand.tokens.json`, length and aspect ratio, and "no text, no logos, nothing printed on the product".
 - **Takes:** how many to make, and what to pick between (e.g. "steam that rises, not swirls").
 - **Save as:** the exact file name and folder (e.g. `04_assets/gen/shot-02-take-1.mp4`).
+
+End the pack with **where labels are read**: the shots and moments where the product's print is legible, which must come from the real photo, so the check after generation knows where to look.
 
 Keep every prompt self-contained: the app has none of this conversation. Then wait for the files, look at every take (stills and frames from each video), keep the best, and say which one and why. Build with them only after that. Never claim a generated file exists before the user has saved it.
