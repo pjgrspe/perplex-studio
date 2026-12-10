@@ -52,10 +52,10 @@ Never gamble on open-ended text-to-video lottery for brand work. Lock the visual
 ### 2b. The Chained One-Take
 When the idea is one continuous action (a hand working across one table, a walk through one room), shoot it as a chain:
 1. Design the **final frame first** and choose one base plate for the whole sequence ([words-in-world](./words-in-world.md) §4).
-2. Build every **end frame** as a composite: the base plate, the client's real photos and product, every word pressed or printed in, shadows, light falloff and grain matched to the footage (the `table.py` compositor, being added). Earlier end frames are the final frame with objects removed.
-3. Generate each shot with `--first` = the previous shot's end frame and `--last` = this shot's composited end frame. The model animates only the hand and the move; the words and the product stay pixel-exact because they live in the end frames.
+2. Render text/logo masks with `node "$SKILL/scripts/text-mask.mjs"`, then build every **end frame** (and check composition first with `--grid-preview`) using `node "$SKILL/scripts/table-compose.mjs" layout.json --grid-preview flat-lay-grid.png` (or `node "$SKILL/scripts/ink-press.mjs"` for a single pressed mark). Earlier end frames are the final frame with objects removed.
+3. Generate the chain with `node "$SKILL/scripts/gen-video.mjs" --chain chain.json --shot <n>` (wires each shot's `--first` to the previous shot's `--last` and runs one shot per process so it stays under tool timeouts; `spend.json` is file-locked). The model animates only the hand and the move; the words and the product stay pixel-exact because they live in the end frames.
 4. Test each shot at 480p (about $0.25 for 5 s) before the 1080p final (about $1.00), and step every join at full frame rate: no jump in light, position or grain.
-5. Run each 1080p generation as its own call or in the background: several in one foreground call can pass a 10-minute tool timeout. Never run two generations writing the same `spend.json` at the same time.
+5. Inspect the plan first with `--chain chain.json --list` (or test free with `--dry-run`) before approving paid 1080p runs.
 
 ### 2c. Continuity Lock (hands and objects)
 - **Lock the hand in every prompt of the film, word for word:** e.g. "the same bare right hand, bare wrist, no watch, no jewellery, same rolled grey sleeve". Models add watches and rings between shots unless told not to.

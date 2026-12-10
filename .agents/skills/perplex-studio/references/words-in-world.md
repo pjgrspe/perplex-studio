@@ -20,18 +20,19 @@ Before showing anything, look for each of these by name. Finding one means rewor
 
 ## 3. Pressed and printed marks: bake them in, don't paste them on
 A mark that is printed, stamped or pressed must be **part of the surface in the frame the shot lands on**, not composited over the moving footage:
-- Build the end frame with the mark already in the material (ink following the creases, uneven coverage, soft edges, the footage's grain), then generate the move with that frame as `--last` (`ai-cinema.md`, the chained one-take). The reveal is then hidden naturally, by the stamp lifting, the hand moving away or the paper turning.
-- The `print.py` and `table.py` compositors (being added to the skill's scripts) do this: ink pressed into a surface (relief, speckle, pressure, bleed), photo prints, material cut from the footage, and objects placed with matched shadow, light and grain. Until they ship, build the same thing by hand and check it at full size.
+- Render HTML/font or SVG artwork into clean black-on-white masks with `node "$SKILL/scripts/text-mask.mjs" --in <mask.html> --out <mask.png>` (or `--manifest masks.json --out-dir masks/`).
+- Press any PNG or SVG mask into a photo surface as real ink (paper high-pass relief, speckle, palm pressure falloff, fibre bleed, multiply, plate-matched grain) with `node "$SKILL/scripts/ink-press.mjs" --in <plate.png> --mask <mask.png|svg> --cx <px> --cy <px> --height <px> --color "#221913" --out <printed.png>`.
+- Use that printed still as `--last` in `gen-video.mjs` (`ai-cinema.md` §2b), so the reveal is hidden naturally by the stamp lifting or the hand moving away.
 
 ## 4. Composition: design the final frame first
 For any chained table, flat-lay or bench film, the last frame is the poster and the plan:
 1. **Choose the base plate for the whole sequence,** not just the first test: the surface fills the frame, centred, with no table edges, windows, floor or furniture unless they are meant to be there. Re-generate the plate until it is right; every later shot inherits its flaws.
-2. **Design the final arrangement as one composed frame:** a grid, clear margins, everything aligned or deliberately angled, one reading order (what the eye lands on first, second, third), nothing hanging off the surface. Mark it up as a layout before any paid generation.
-3. **Build the earlier end frames by removing objects** from that final frame, working backwards. Never place each object into whatever space the previous one left.
-4. **Show the final layout to the director** (or run a critic pass) before spending on any video. A layout fix is free; a re-shot chain is not.
+2. **Design the final arrangement as one composed frame** in a `layout.json` (`photo-print`, `card` cut from plate texture, and `ink` masks): a grid, clear margins, one reading order, nothing hanging off the surface.
+3. **Preview the composition before spending:** run `node "$SKILL/scripts/table-compose.mjs" layout.json --grid-preview flat-lay-grid.png --grid-only` to check margins, 9:16 safe zones, light direction and object boxes with the director. A layout fix is free; a re-shot chain is not.
+4. **Build earlier end frames by removing objects** (`frames: [{ name, remove: [...] }]`) with `node "$SKILL/scripts/table-compose.mjs" layout.json`, working backwards from the final flat lay.
 
-## 5. Read time sets the length
-Every shot that carries words holds them **settled** (fully revealed, before anything leaves) for at least **0.3 s per word + 1 s**. Count the film's words before choosing its length: six beats of copy will not fit in 15 s, so the film gets longer or the copy gets shorter, never the hold. List the text shots in a cue file and run `film-qa.mjs <film> --text <cues.json>`; it fails any shot that is too short to read.
+## 5. Read time sets the length (and real foley lands on contact)
+Every shot that carries words holds them **settled** (fully revealed, before anything leaves) for at least **0.3 s per word + 1 s**. Count the film's words before choosing its length: six beats of copy will not fit in 15 s, so the film gets longer or the copy gets shorter, never the hold. List the text shots in a cue file and run `node "$SKILL/scripts/film-qa.mjs" <film.mp4> --text <cues.json>`; it fails any shot too short to read and warns (`world-switch`) if footage drops into flat graphic cards. For physical contact sounds and no-Content-ID music, use `node "$SKILL/scripts/fetch-foley.mjs"` (Freesound CC0 search/verify, Pixabay `ld+json` check, onset detection, and aligned FFmpeg cue sheets; downloads require explicit `--yes`).
 
 ## 6. Before the director sees it
 - Name the cheapest-looking frame and say why it is still worth full price (the full-price check, `ideation-craft.md` §7).

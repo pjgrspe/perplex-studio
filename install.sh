@@ -96,6 +96,12 @@ install_skill_to_dir() {
     "scripts/logo-check.mjs" \
     "scripts/gen-video.mjs" \
     "scripts/gen-image.mjs" \
+    "scripts/ink-press.mjs" \
+    "scripts/ink-press.py" \
+    "scripts/table-compose.mjs" \
+    "scripts/table-compose.py" \
+    "scripts/text-mask.mjs" \
+    "scripts/fetch-foley.mjs" \
     "references/design-philosophy.md" \
     "references/ideation-craft.md" \
     "references/quality-budget.md" \
