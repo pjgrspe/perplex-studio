@@ -90,6 +90,27 @@ When keyframes anchor appearance, separate the motion prompt into **4 crisp laye
 
 ---
 
+## 4b. The Image Brief (every generated still, and every first frame)
+
+Write it once per campaign, reuse it for every shot (only the subject and the angle change), and paste it whole into each prompt. No adjective soup: each line is a decision a photographer would make. The style rules come from `taste-craft.md` sections 1 and 3.
+
+```text
+SUBJECT & ACTION:  what is in frame and the one thing it does (a hand lifts the bag off the scale)
+LENS & DISTANCE:   e.g. 24 mm, inches from the lens, near edge distorted / 85 mm, across the room
+ANGLE:             e.g. low, a little off-axis, the bag cutting the right edge, tilted 8 degrees
+LIGHT:             the one light and its side: direct sun from frame left, hard shadows / on-camera flash
+MATERIAL & FINISH: kraft paper with creases, matte; roasted beans with oil sheen; real dust
+CAPTURE:           e.g. 35 mm film, fine grain / phone, flash, slight motion blur
+PALETTE:           the brand's hex codes, and where each one sits (60-30-10)
+TEXTURE RULES:     the look's limits (e.g. riso: 3 inks only, coarse halftone, no gradients), or "photographic, no treatment"
+BANNED:            no text, no logos, nothing printed on the product; no glow, no lens flare, no glossy studio shine; no extra objects
+FORMAT:            9:16, the subject in the upper two thirds, clear space at the bottom for type
+```
+
+Video prompts add the 4 motion layers from section 4 on top of the brief's first frame. Run the briefed-vs-generic test (`taste-craft.md` section 2) before offering a pack.
+
+---
+
 ## 5. Energy Dial -> Camera Movement Vocabulary
 
 | Energy Dial | Approved Camera Moves | Avoid |

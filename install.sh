@@ -98,6 +98,7 @@ install_skill_to_dir() {
     "references/design-philosophy.md" \
     "references/ideation-craft.md" \
     "references/quality-budget.md" \
+    "references/taste-craft.md" \
     "references/motion-choreography.md" \
     "references/film-kit.md" \
     "references/motion-craft.md" \
