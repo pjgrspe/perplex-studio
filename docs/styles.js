@@ -392,6 +392,14 @@ export function makeStyleGlobe(canvas, sty, base = "") {
     /** A canvas the size of the drawing buffer with white text on black: printed with the art's inks. */
     setText(c) { tex(2, c, false); gl.uniform1i(u.txt, 2); gl.uniform1f(u.hasTxt, 1); },
     get ready() { return ready; },
+    /** Draw each style once into a tiny buffer, so the graphics driver has done its first-run work before anyone sees it. */
+    warm(list) {
+      if (!ready) return false;
+      canvas.width = canvas.height = 64; gl.viewport(0, 0, 64, 64);
+      gl.uniform2f(u.res, 64, 64); gl.uniform2f(u.mid, 32, 32); gl.uniform1f(u.rad, 20); gl.uniform1f(u.dpr, 1);
+      for (const n of list) { gl.uniform1i(u.sty, n); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+      return true;
+    },
     /** Switch the art style this canvas draws. */
     set style(n) { style = n; },
     /** Lower it (down to 0.6) when frames run long: the worlds are textured, so a little less resolution barely shows. */

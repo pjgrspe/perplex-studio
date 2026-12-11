@@ -46,6 +46,7 @@ h3 { font-weight: 700; font-size: clamp(24px, 2.1vw, 34px); letter-spacing: -0.0
 .open { position: relative; height: 100svh; min-height: 600px; overflow: hidden; background: var(--black); color: var(--ink, #fff3df); display: flex; flex-direction: column; isolation: isolate; }
 .worlds { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .worlds > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.worlds .hold > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .open { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
 /* the worlds are pictures, not players: iOS Safari can still draw its own play, pause and skip overlay on a muted
    looping video (Low Power Mode, or after a swipe), so hide every built-in control on them */
@@ -353,8 +354,10 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
 .open[data-w="y2k"] header { font-family: Tahoma, Verdana, sans-serif; }
 .open[data-w="y2k"] .logo { background: linear-gradient(180deg, #fff 0%, #b9bbd6 35%, #4a4c74 50%, #e2e4f4 55%, #8e90b6 80%, #f2f3ff 100%); filter: url(#fringe) drop-shadow(0 1px 1px rgb(40 30 90 / 0.4)); }
 .open[data-w="y2k"] header .book-top { background: linear-gradient(180deg, #8fd0ff 0%, #2f8ef7 50%, #1a6fe0 51%, #59b6ff 100%); color: #fff; border: 1px solid #1a5fc8; }
-.open[data-w="y2k"] .screen { display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none; background-image: repeating-linear-gradient(0deg, rgb(0 0 40 / 0.05) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 58%, rgb(10 20 70 / 0.32) 100%); animation: y2kScan 0.5s steps(3) infinite, y2kFlick 3.7s steps(1) infinite; }
-@keyframes y2kScan { to { background-position: 0 3px, center; } }
+.open[data-w="y2k"] .screen { display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; background: radial-gradient(ellipse at center, transparent 58%, rgb(10 20 70 / 0.32) 100%); animation: y2kFlick 3.7s steps(1) infinite; }
+/* the scanlines creep by moving a layer (done by the graphics card), not by repainting the screen */
+.open[data-w="y2k"] .screen::before { content: ""; position: absolute; left: 0; right: 0; top: -3px; bottom: 0; background: repeating-linear-gradient(0deg, rgb(0 0 40 / 0.05) 0 1px, transparent 1px 3px); animation: y2kScan 0.5s steps(3) infinite; }
+@keyframes y2kScan { to { translate: 0 3px; } }
 @keyframes y2kFlick { 47% { opacity: 0.92; } 49% { opacity: 1; } 83% { opacity: 0.95; } }
 
 /* minimal: a serif headline with a gold italic turn, a quiet sans, a black pill with a gold edge */
@@ -499,7 +502,7 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
 .open[data-w="term"] h1 i.cur, .open[data-w="term"] .say p .k.cur { background: #ff2a6d; color: #0a0420; text-shadow: none; }
 .open[data-w="term"] .what { text-shadow: 0 0 8px rgb(5 217 232 / 0.5); }
 @media (prefers-reduced-motion: reduce) { .open[data-w="term"] h1 { animation: none; } }
-@media (prefers-reduced-motion: reduce) { .open .screen, .open[data-w="term"] h1 > span:last-child::after { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .open .screen, .open .screen::before, .open[data-w="term"] h1 > span:last-child::after { animation: none !important; } }
 @media (max-width: 760px) {
   /* on a phone the window sits where the words always sit, under the globe, and is exactly as wide as the screen allows */
   .open[data-w="y2k"] .say { width: calc(100% - 2 * var(--pad)); margin: calc(var(--scene, 60svh) - var(--head, 64px) + 10px) var(--pad) 48px; }
@@ -747,7 +750,18 @@ let globe = null, lon = -0.35, spin = 0, at = 0, layer = sky, anim = null, idle 
 import("./globe.js").then((m) => { globe = m.makeGlobe(sky); }).catch(() => {}).finally(() => { if (!globe) dial.hidden = true; });
 // the other worlds' renderer, fetched after the Earth has started; without WebGL 2 the opening stays on Earth
 let styles = null;
-import("./styles.js").then((m) => { styles = m; }).catch(() => {});
+import("./styles.js").then((m) => {
+  styles = m;
+  // both style canvases are built (shader compiled, coastlines loaded) in a quiet moment, not in the middle of a change
+  const ready = () => {
+    for (let i = 0; i < 2 && styles; i++) { const c = document.createElement("canvas"), g = styles.makeStyleGlobe(c, 1); if (!g) { styles = null; break; } art.push({ c, g }); }
+    // then, once the coastlines are in, run every style once out of sight, and fetch every world's type unless data is tight
+    const warm = (tries = 0) => { if (art.every((a) => !a.g.warm || a.g.warm(WORLDS.map((w) => w[1]))) || tries > 20) return; setTimeout(() => warm(tries + 1), 500); };
+    warm();
+    if (!light) WORLDS.forEach((w, i) => wear(i + 1));
+  };
+  (window.requestIdleCallback ?? ((f) => setTimeout(f, 1500)))(ready);
+}).catch(() => {});
 
 /* On a tall screen the circle sits between the logo and the headline, and the picture fades into the world's own
    colour below it. On a phone the pictures (made at 9:16) are scaled so their full width fits the screen, with their
@@ -842,15 +856,38 @@ function show(k, dir) {
   const next = k === 0 ? sky : world(k);
   if (!next) return;
   wear(k); wear((k + 1) % N);
-  if (next !== sky) stage.append(next);
-  else stage.append(sky);
-  if (anim) { anim.old !== sky && anim.old.remove(); anim.layer.style.clipPath = ""; }
+  if (anim) { if (anim.old !== sky) hold(anim.old).remove(); unreveal(anim.layer); }
+  stage.append(hold(next));
   if (anim?.out) anim.out.forEach((x) => x.cancel());
   anim = { t: 0, layer: next, old: layer, dir: dir || 1, swapped: false, from: open.dataset.w };
   layer = next;
   at = k;
-  next.style.clipPath = "circle(0px at 50% 50%)";
+  reveal(next, 0, spot());
 }
+
+/* The new world grows out of the circle. It used to be a clip-path, which repaints the whole screen every frame; now
+   the world sits in a round holder that scales up while the world inside scales down by the same amount, so it stays
+   still while the circle grows. Both are transforms, which the graphics card does on its own, with no repaint. */
+function hold(c) {
+  if (c.parentNode?.classList?.contains("hold")) return c.parentNode;
+  const h = Object.assign(document.createElement("div"), { className: "hold" });
+  if (c.parentNode) c.replaceWith(h);
+  h.append(c);
+  return h;
+}
+function reveal(c, p, at) {
+  const h = hold(c), cx = at.x + shift, cy = at.y;
+  const far = Math.hypot(Math.max(cx, stage.clientWidth - cx), Math.max(cy, stage.clientHeight - cy));
+  if (h.dataset.far !== String(Math.round(far))) {
+    h.dataset.far = Math.round(far);
+    Object.assign(h.style, { left: `${cx - far}px`, top: `${cy - far}px`, width: `${2 * far}px`, height: `${2 * far}px`, right: "auto", bottom: "auto", borderRadius: "50%", overflow: "hidden", willChange: "transform" });
+    Object.assign(c.style, { left: `${far - cx}px`, top: `${far - cy}px`, width: `${stage.clientWidth}px`, height: `${stage.clientHeight}px`, right: "auto", bottom: "auto", transformOrigin: `${cx}px ${cy}px`, willChange: "transform" });
+  }
+  const s = Math.max(p, 0.002);
+  h.style.transform = `scale(${s.toFixed(4)})`;
+  c.style.transform = `scale(${(1 / s).toFixed(4)})`;
+}
+function unreveal(c) { const h = hold(c); delete h.dataset.far; h.removeAttribute("style"); c.removeAttribute("style"); }
 
 /* the parts of the page that change with each world; when the Y2K window comes or goes, its whole frame moves as one */
 function parts(from, k) {
@@ -918,21 +955,21 @@ function frame(t) {
     if (anim) {
       anim.t += dt / RIP;
       const p = ease(Math.min(1, anim.t));
-      const cx = c.x + shift, far = Math.hypot(Math.max(cx, open.clientWidth + 2 * shift - cx), Math.max(c.y, open.clientHeight - c.y));
-      anim.layer.style.clipPath = `circle(${(far * p).toFixed(1)}px at ${cx.toFixed(1)}px ${c.y.toFixed(1)}px)`;
+      reveal(anim.layer, p, c);
       // the page changes clothes as the edge passes behind it: the old look lifts away, the new one settles in,
       // nearest the globe first, so the change reads as the same wave that brings the new world
       if (!anim.out && p > 0.24) anim.out = lift(anim.parts = parts(anim.from, at));
       if (!anim.swapped && p > 0.42) { anim.swapped = true; anim.out?.forEach((x) => x.cancel()); dress(at); settle(anim.parts ?? parts(anim.from, at), c); }
-      if (anim.t >= 1) { anim.layer.style.clipPath = ""; if (anim.old !== sky) anim.old.remove(); anim = null; }
+      if (anim.t >= 1) { unreveal(anim.layer); if (anim.old !== sky) hold(anim.old).remove(); anim = null; }
     }
     lon += spin * dt - (held || calmMotion.matches ? 0 : TURN * dt); // west to east, like the real one; still if motion is reduced
     spin *= Math.exp(-dt * 2.5);
     if (globe && (at === 0 || anim?.old === sky)) globe.draw({ ...c, x: c.x + shift, lon, lat: 0.36, time: t / 1000 });
-    // the style worlds move slowly, so they redraw at 30 frames a second (a new one draws at once); if frames still run
+    // the style worlds move slowly, so they redraw at 30 frames a second (a new one draws at once); during a change the
+    // two worlds take turns, so both keep turning for the cost of one; if frames still run
     // long on this device, their resolution steps down a little at a time
     tick++;
-    for (const a of art) if ((a.c === layer || a.c === anim?.old) && (tick % 2 === 0 || a.fresh !== at)) { a.fresh = at; a.g.draw({ ...c, x: c.x + shift, lon, lat: 0.36, time: calmMotion.matches ? 0 : t / 1000 }); }
+    for (const a of art) if ((a.c === layer && (tick % 2 === 0 || a.fresh !== at)) || (a.c === anim?.old && tick % 2 === 1)) { a.fresh = at; a.g.draw({ ...c, x: c.x + shift, lon, lat: 0.36, time: calmMotion.matches ? 0 : t / 1000 }); }
     if (at > 0) { slowArt = slowArt * 0.95 + dt * 0.05; if (++artN % 90 === 0 && slowArt > 1 / 45) for (const a of art) a.g.quality = Math.max(0.6, a.g.quality - 0.1); }
     paused = Math.max(0, paused - dt);
     if (!light && slow.n < 180) { slow.n++; slow.t += dt; if (slow.n === 180 && slow.t / 180 > 1 / 32) light = true; } // about 3 seconds of frames
