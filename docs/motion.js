@@ -11,9 +11,9 @@
     ["#how .steps li", "m-track"],                   // booking page: the same five steps
     [".think > div, .deal .cols > div, .who > *", "m-rise"],
   ];
-  // grids of work and contact-sheet tiles reveal as a group when their container comes into view, so a row never
-  // arrives piece by piece; everything else reveals on its own
-  const GROUPED = new Set(["m-print", "m-tile"]);
+  // grids of work, contact-sheet tiles and the five steps reveal as a group when their container comes into view, so a
+  // row never arrives piece by piece and the last step never waits behind a phone's toolbar; everything else on its own
+  const GROUPED = new Set(["m-print", "m-tile", "m-track"]);
   const members = new Map(); // container -> its tagged children
   const seen = new IntersectionObserver((list) => {
     for (const e of list) {
