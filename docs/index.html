@@ -533,7 +533,7 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   <header>
     <a class="logo" href="./" aria-label="PERPLEX Studio home"></a>
     <a class="more" href="#work">Work</a>
-    <a class="more" href="#steps">How it works</a>
+    <a class="more" href="#steps">How we work</a>
     <a class="more" href="#toolkit">Free toolkit</a>
     <a class="acct" href="orders/">Your orders</a>
     <a class="book-top" href="hire/#book">Get a quote</a>
@@ -610,7 +610,7 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
     <li class="rc">
       <div class="rc-say">
         <h3>Monthly studio</h3>
-        <p class="rc-what">4 Reels and 12 posts a month, made in one batch, with the calendar and captions. We take two clients at a time.</p>
+        <p class="rc-what">4 Reels and 12 posts a month, made in one batch, with the calendar and captions.</p>
         <p class="rc-price rc-quote">Quoted per month<small>We take two clients at a time</small></p>
         <p class="rc-days">Delivered at the start of each month</p>
         <a class="btn rc-book" href="hire/?pack=monthly#book">Ask about monthly</a>
@@ -640,9 +640,9 @@ dialog button { background: none; border: 0; color: inherit; min-height: 52px; p
   <figure class="who-pic"><img src="founder.webp" alt="Patrick Jason Gorospe, founder of PERPLEX Studio" width="720" height="960" loading="lazy" decoding="async"></figure>
   <h2>Directed by a&nbsp;person.</h2>
   <div class="who-text">
-    <p>I started PERPLEX at 16 in Pampanga as a clothing brand. Our motto was "PERPLEX THE WORLD", and even then the plan was bigger than shirts: a studio, where ideas get made. College and work put it on hold. PERPLEX Studio is that plan, finally built, with tools of our own.</p>
-    <p>AI is a tool, and owning a tool doesn't make you good at the work, the same way owning a camera doesn't make you a photographer. What makes the work good is knowing what to make, for whom, and why.</p>
-    <p>That's the mix I bring. I'm a creative director at heart. I work in software, so I know these tools from the inside. And I've built things with a lot of businesses on my own projects, so I know the problems brands run into before they say them. I direct and sign off every piece myself, and our tools do the making, which is why it takes days, not weeks.</p>
+    <p>PERPLEX started in Pampanga when I was 16 — a clothing brand with a motto bigger than shirts: "PERPLEX THE WORLD". Even then, the real plan was a studio where ideas actually get made. Life paused it. Now it's here, built on tools of our own.</p>
+    <p>Anyone can open the same AI tools today. That's not the hard part. The hard part is taste — knowing what to make, who it's for, and what to kill before anyone ever sees it.</p>
+    <p>I come from software, I've built alongside real businesses, and I think like a creative director. I direct and sign off every frame myself; our engine handles the heavy lifting. That's why it looks like a studio and ships in days, not weeks.</p>
     <p class="sign"><b>Patrick Jason Gorospe</b>, founder</p>
   </div>
 </section>
@@ -1045,7 +1045,7 @@ requestAnimationFrame(frame);
 
 /* work: films play while they are on screen, and open with sound */
 const dlg = $("dialog"), big = $("dialog video");
-const BOOK = { film: ["Book the film", "film"], kit: ["Book the kit", "kit"], monthly: ["Start monthly", "monthly"], ask: ["Ask us about a job like this", "ask"] };
+const BOOK = { film: ["Get a quote for a film", "film"], kit: ["Get a quote for a kit", "kit"], monthly: ["Ask about monthly", "monthly"], ask: ["Ask us about a job like this", "ask"] };
 function play(name, pack = "kit") {
   const [label, p] = BOOK[pack] ?? BOOK.kit;
   Object.assign($("#dlg-book"), { textContent: label, href: `hire/?pack=${p}#book` });
