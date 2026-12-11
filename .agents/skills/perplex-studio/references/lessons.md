@@ -15,6 +15,8 @@ Read this before planning and again before delivering. Each line is a rule learn
 - Before reviewing or animating a client's piece, inspect their actual logo and photos first. *Every note matches what their real files show.*
 
 ## Layout and type
+- One look, one type system: two typefaces at most (one display, one text), chosen for the craft the look comes from, and applied to the logo too. *List the families each look loads; more than two is a fail.*
+- When revising one part of a set the user is reviewing, leave every part they already approved untouched. *Diff the approved parts against the last version they saw: no changes.*
 - Never eyeball hero type: use `layoutStack`, `fitInCircle`, `fitSize` (layout-craft), break hero lines by hand (no orphan words), and use `px` (never `em`) for flex/grid gaps. *No ink touches a stroke, edge or neighbour; visible spaces in flex rows.*
 - Space by ink with `GAP` tokens: eyebrow clears headline by ≥ 25% cap height; CTA has the largest gap above it. *Measure gaps on settled stills.*
 - Rolling numbers keep a unit/label following the ink width; moving chart labels get their own lane and dot; toasts/badges never cover the shot's subject. *Check last frame of every shot.*
