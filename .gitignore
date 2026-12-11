@@ -5,15 +5,12 @@ content-studio/campaigns/*/05_out/
 .DS_Store
 Thumbs.db
 *.log
-# Generated from audio-cues.json by docs/gallery/build.mjs
+# Generated from audio-cues.json by tools/build-gallery.mjs
 film/public/showcase/*/soundtrack.wav
 film/public/showcase/*/soundtrack-voice.wav
 film/public/3d/
 
-# Site media: lives on the `site` branch so installs stay small (tools/site.mjs pull | publish)
-docs/preview/
-docs/gallery/media/
-docs/gallery/orrolo/plates/
+# Heavy showcase render assets (kept off main so skill installs stay small)
 film/public/showcase/linden/day.mp4
 film/public/showcase/linden/cover.jpg
 film/public/showcase/linden/plan.jpg
@@ -28,13 +25,10 @@ film/public/showcase/halden/turntable.mp4
 film/public/showcase/pelloway/voice
 film/public/showcase/sandlark/voice
 film/public/showcase/sandlark/voice-wren.wav
-docs/earth-day.webp
-docs/earth-data.webp
 film/public/showcase/circle/
 film/public/showcase/earth/earth-day.webp
 film/public/showcase/earth/earth-data.webp
 film/public/showcase/perplex-reel/media/
-docs/kit/
 
 # PH hero film: run #2 footage and cached voice clips stay local (like perplex-reel/media)
 film/public/showcase/ph-hero/media/

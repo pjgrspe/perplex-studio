@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Maintainer tool: trims the CC0 sample kit, writes it to docs/kit/v1 (served by the website, kept on the `site` branch)
+// Maintainer tool: trims the CC0 sample kit, writes it to ../PERPLEX WEB/docs/kit/v1 (or --out <dir>)
 // and writes the skill's manifest templates/beat/kit.json (role, recorded pitch, sha256, credit).
-//   node tools/build-kit.mjs <folder of source wavs with a Freesound kit.json>
+//   node tools/build-kit.mjs <folder of source wavs with a Freesound kit.json> [--out <dir>]
 import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -37,7 +37,10 @@ const KIT = {
 // where the audible hit is, in seconds, for samples that swell into it (measured: first sample above 50% of the peak)
 const HIT_AT = { impact: 0.995, subdrop: 0.138, hey: 0.137, hey2: 0.074, hornhit: 0.052, clap: 0.049, scratch: 0.051, whoosh: 0.048 };
 
-const out = path.join(root, "docs/kit/v1");
+const outIdx = process.argv.indexOf("--out");
+const out = outIdx > 0 && process.argv[outIdx + 1]
+  ? path.resolve(root, process.argv[outIdx + 1])
+  : path.resolve(root, "../PERPLEX WEB/docs/kit/v1");
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 const manifest = { version: 1, license: "CC0 1.0 (public domain); credits are a courtesy", base: "https://perplextheworld.com/kit/v1/", samples: {} };
@@ -55,4 +58,4 @@ for (const [name, [role, max, midi, about]] of Object.entries(KIT)) {
 }
 fs.writeFileSync(path.join(root, ".agents/skills/perplex-studio/templates/beat/kit.json"), JSON.stringify(manifest, null, 2) + "\n");
 const total = Object.values(manifest.samples).reduce((s, x) => s + x.bytes, 0);
-console.log(`PASS: ${Object.keys(manifest.samples).length} samples, ${(total / 1e6).toFixed(1)} MB in docs/kit/v1`);
+console.log(`PASS: ${Object.keys(manifest.samples).length} samples, ${(total / 1e6).toFixed(1)} MB in ${out}`);

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The website Earth's coastline: a signed distance field built from Natural Earth's land polygons (public domain).
 //
-//   node tools/build-coast.mjs [--src ne_50m_land.geojson] [--out docs/coast.png] [--min-area 1500]
+//   node tools/build-coast.mjs [--src ne_50m_land.geojson] [--out "../PERPLEX WEB/docs/coast.png"] [--min-area 1500]
 //
 // Without --src it downloads ne_50m_land.geojson once from the natural-earth-vector repo into out/cache/natural-earth/.
 // The land is filled at 4x the output size, then an exact distance transform runs on each side of the coast. Distances
@@ -20,7 +20,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const W = 2048, H = 1024, S = 4, W4 = W * S, H4 = H * S;
 const URL_50M = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_land.geojson";
-const out = path.resolve(root, arg("--out", "docs/coast.png"));
+const out = path.resolve(root, arg("--out", "../PERPLEX WEB/docs/coast.png"));
 const minArea = Number(arg("--min-area", 1500));
 
 async function source() {

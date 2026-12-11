@@ -1,23 +1,34 @@
 #!/usr/bin/env node
-// Rebuilds every gallery asset in docs/gallery/media from code.
+// Rebuilds gallery assets from code in film/src/showcase into the website repo's gallery/media folder.
 //
 //   cd film && npm install && cd ..   (react, react-dom, esbuild: films render on PERPLEX Render, engine/)
-//   node docs/gallery/build.mjs            # everything
-//   node docs/gallery/build.mjs volt oro   # only pieces whose name contains one of the filters
+//   node tools/build-gallery.mjs [--out "../PERPLEX WEB/docs/gallery/media"] [filter...]
+//   node tools/build-gallery.mjs tessel halden
 //
 // Needs FFmpeg on PATH. The Halden 3D plates in film/public/showcase/halden were captured
-// from templates/threejs-studio/index.html (?t=..&cam=..&hud=0) with a headless browser; see README.md.
+// from templates/threejs-studio/index.html (?t=..&cam=..&hud=0) with a headless browser.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { Renderer } from "../../engine/render.mjs";
+import { Renderer } from "../engine/render.mjs";
 
 const here = path.dirname(fs.realpathSync(fileURLToPath(import.meta.url)));
-const root = path.resolve(here, "../..");
+const root = path.resolve(here, "..");
 const filmDir = path.join(root, "film");
-const media = path.join(here, "media");
+
+const rawArgs = process.argv.slice(2);
+let outArg = process.env.GALLERY_OUT || null;
+const filters = [];
+for (let i = 0; i < rawArgs.length; i++) {
+  if (rawArgs[i] === "--out" && rawArgs[i + 1]) {
+    outArg = rawArgs[++i];
+  } else {
+    filters.push(rawArgs[i]);
+  }
+}
+const media = outArg ? path.resolve(root, outArg) : path.resolve(root, "../PERPLEX WEB/docs/gallery/media");
 
 /** still: frame to export as .webp; video: also export .mp4 (with audio if the composition has it). */
 const PIECES = [
@@ -64,7 +75,6 @@ const PIECES = [
   { name: "perplex-ph", id: "PerplexPH", still: 1344, video: true, strip: [48, 168, 360, 600, 720, 840, 1032, 1176, 1344] },
 ];
 
-const filters = process.argv.slice(2);
 const selected = PIECES.filter((p) => !filters.length || filters.some((f) => p.name.includes(f)));
 if (!selected.length) {
   console.error(`No gallery piece matches ${filters.join(", ")}`);
@@ -90,7 +100,7 @@ for (const brand of ["halden", "volt", "ledgerly", "launch", "halo", "tessel", "
 }
 
 // The Product Hunt film: a real-sample score (studio-beat) with the boss2 narrator mixed in. The spoken clips are
-// cached in ph-hero/voice (kept on the site branch), so no voice model runs; the brand voice comes from PERPLEX HQ.
+// cached locally in ph-hero/voice, so no voice model runs; the brand voice comes from PERPLEX HQ.
 {
   const dir = path.join(filmDir, "public/showcase/ph-hero");
   const music = path.join(dir, "score.wav");
@@ -143,7 +153,7 @@ for (const piece of selected) {
     }
     if (piece.strip) {
       // Contact strip: one frame per scene, side by side.
-      const sel = piece.strip.map((n) => `eq(n\,${n})`).join("+");
+      const sel = piece.strip.map((n) => `eq(n\\,${n})`).join("+");
       ff(["-i", raw, "-vf", `select='${sel}',scale=360:-1,tile=${piece.strip.length}x1:padding=12:color=0x0d0d0c`, "-frames:v", "1", "-fps_mode", "vfr", "-c:v", "libwebp", "-quality", "84", path.join(media, `${piece.name}-strip.webp`)]);
       console.log(`strip  ${piece.name}-strip.webp`);
     }
@@ -158,4 +168,4 @@ if (!filters.length || filters.some((f) => "halden-turntable".includes(f))) {
 
 await renderer.close();
 fs.rmSync(tmp, { recursive: true, force: true });
-console.log(`Gallery media written to ${path.relative(root, media)}`);
+console.log(`Gallery media written to ${media}`);

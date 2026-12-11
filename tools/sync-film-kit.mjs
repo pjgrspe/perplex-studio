@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // The skill ships a copy of part of film/ as templates/film, and a copy of engine/ (PERPLEX Render) as
 // scripts/engine, so `npx skills add` users get both. Edit film/ or engine/, then run this.
-// It also copies the site's drawn Earth (docs/globe.js, docs/coast.png) beside the films' page for it.
 // `npm test` fails if any copy is out of date. It also refreshes this machine's installed copy
 // (~/.claude/skills/perplex-studio) when there is one, so new sessions load what the repo has.
 import fs from "node:fs";
@@ -48,11 +47,8 @@ function driftOf(want, from, to) {
   ];
 }
 
-/** The site's drawn Earth, copied beside the films' page for it (film/public/showcase/earth/drawn.html). */
-export const COPIES = [
-  ["docs/globe.js", "film/public/showcase/earth/globe.js"],
-  ["docs/coast.png", "film/public/showcase/earth/coast.png"],
-];
+/** Optional extra file mirrors kept in sync alongside the kit/engine. */
+export const COPIES = [];
 
 /** Kit and engine paths that are missing, different or no longer wanted. */
 export function drift() {

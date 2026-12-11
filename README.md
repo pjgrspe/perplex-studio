@@ -115,14 +115,12 @@ Run `/perplex-studio` on its own for the full list.
 <summary>Working on this repo</summary>
 
 ```bash
-npm run verify                    # tests, example campaign check and visual audit
-node tools/site.mjs pull          # get the site's videos and pictures (kept off main so installs stay small)
-node docs/gallery/build.mjs tessel   # rebuild gallery pieces on PERPLEX Render; needs film/ installed (react, react-dom, esbuild) and FFmpeg
-node tools/site.mjs publish       # put docs/ online at perplextheworld.com
-node tools/sync-film-kit.mjs      # copy film/ changes into the skill's film kit
+npm run verify                        # tests, example campaign check and visual audit
+node tools/build-gallery.mjs tessel   # rebuild gallery pieces on PERPLEX Render into ../PERPLEX WEB/docs/gallery/media
+node tools/sync-film-kit.mjs          # copy film/ and engine/ changes into the skill
 ```
 
-The showcase source is in `film/src/showcase`. It stays in this repo: the skill ships the film kit without the showcase films, so the agent designs from what the client needs rather than from the closest example.
+The showcase source is in `film/src/showcase`. It stays in this repo: the skill ships the film kit without the showcase films, so the agent designs from what the client needs rather than from the closest example. The website and portal live in a separate private repository.
 </details>
 
 ## License
