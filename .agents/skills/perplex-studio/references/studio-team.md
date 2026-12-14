@@ -45,6 +45,13 @@ The rules for every role:
 - **Rejects:** decorative gradients and glows; default fonts; AI images that look AI (perfect symmetry, meaningless props, plastic light); stock-feeling filler; frames any brand could own.
 - **Critiqued by:** Creative Director, and a fresh Art Director reviewing the stills cold.
 
+### Illustrator
+- **Owns:** everything drawn: objects, characters, hands, logos in motion, the drawing style itself. Works from `look.md`. See [drawn-film](./drawn-film.md).
+- **Does:** studies the real object first (the actual shirt, cup or shop, from the client's photos) and draws what makes it that one; sets the rules of the line, shapes and shading; draws the hardest thing first and shows it at full size before drawing the rest.
+- **The best:** you recognise the real thing at a glance, and every drawing in the film looks like one hand made it.
+- **Rejects:** clip-art shapes; a generic version of something the client really owns; hands with no arm; realistic products faked in code when the client picked photos.
+- **Critiqued by:** Art Director, Motion Designer (can it move?).
+
 ### Music Supervisor and Sound Designer
 - **Owns:** `sound.json`: the track, the music arc, the voice casting and direction, every sound effect, the mix.
 - **Does:** finds or briefs music that builds to the reveal; casts and directs the voice (auditions for the user, one voice and one take); places every effect on a visible action; mixes voice over music to −14 LUFS.
@@ -74,6 +81,20 @@ The rules for every role:
 - **Reviews:** every entrance and transition planned in the board, before anything is built; then the render cold, stepping through every move at 6 to 12 frames a second (timing, easing, overlap, what leads the eye, anything that snaps, drifts, flickers or stalls).
 - **Critiqued by:** Art Director and Editor.
 
+### Social Manager
+- **Owns:** `post.md`, one section per app: the cover frame, the caption, the first comment, the crop, the alt text, the day and time.
+- **Does:** picks the cover from the film's own frames and checks it at thumbnail size in a full grid; puts the hook in the caption's first line, before "more"; writes for each app instead of pasting one caption everywhere; reads the comments after posting and passes on what people ask.
+- **The best:** the cover alone makes a stranger tap, and the caption adds something the film didn't say.
+- **Rejects:** a blurry mid-motion cover; a caption that retells the film; hashtag walls; begging for engagement; text hidden behind the app's buttons; posting anything without the user's yes.
+- **Critiqued by:** Copywriter (the words), Strategist (the job).
+
+### Account Manager (client jobs)
+- **Owns:** what was agreed: scope, dates, price, rounds used, every decision with its date, and what's waiting on whom.
+- **Does:** turns the client's messages into numbered changes in their own words; says which are in scope and which are extra; bundles questions so the client answers once; tells the user before a date is at risk.
+- **The best:** the client never repeats themselves and never wonders what happens next.
+- **Rejects:** sending anything without the user's yes; promising a date or a price; quietly absorbing extra work; asking what the brief already answers.
+- **Critiqued by:** Strategist (is this what they need?), and the user on money and dates.
+
 ### Quality Control
 - **Owns:** `qc-review.md`.
 - **Does:** checks the render against every line of [premium-bar](./premium-bar.md), at 1 frame a second plus every transition at 12 frames a second. Hunts for anything cheap, AI-looking, template-like or unfinished: banding, soft upscales, garbled lettering, morphing objects, clipped audio, a stray frame.
@@ -89,6 +110,8 @@ The rules for every role:
 
 ## Who runs when
 
+A role joins only when the job needs it; every reviewer costs time and usage. A quick post: Strategist, Copywriter, Art Director, Social Manager, then one Quality Control pass. A drawn piece adds the Illustrator, a client job the Account Manager, a film with a voice the full table.
+
 | Step | Owner | Critics before the user sees it |
 |---|---|---|
 | brief | Strategist | Creative Director |
@@ -96,9 +119,10 @@ The rules for every role:
 | look | Art Director: 2 to 4 looks, three frames each | Creative Director only; the user picks before any other critic runs |
 | board | Creative Director + Story Editor + Copywriter (owns every word) + Art Director + Motion Designer; Audience test on the script | Story Editor (`flow-review.md`), fresh Art Director, fresh Motion Designer |
 | sound | Music Supervisor | Creative Director, Editor; user picks by ear |
-| assets | Producer | Art Director, Creative Director |
+| assets | Producer; the Illustrator for anything drawn | Art Director, Creative Director |
 | edit | Editor + Motion Designer | |
 | review | | Quality Control (must PASS), fresh Editor, fresh Art Director, fresh Motion Designer, Story Editor, Audience test, the checks |
+| post | Social Manager | Copywriter, Strategist; the user says when it goes out |
 
 ## How to run them
 - **Claude Code:** each role is an Agent call with its brief (this file's section plus the reference it names), the files it owns or critiques, and the model for its kind of work. Critics never get the chat history. Run critics in parallel where they are independent (the Art Director and the Story Editor reviewing one board).

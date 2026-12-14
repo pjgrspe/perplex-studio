@@ -20,6 +20,19 @@ description: >-
 ## Script Paths (Read First)
 `$SKILL` = the directory containing this `SKILL.md` (project install: `.claude/skills/perplex-studio` or `.agents/skills/perplex-studio`; global: `~/.claude/skills/perplex-studio`, `~/.codex/skills/perplex-studio`, `~/.gemini/config/skills/perplex-studio`). Every command below is `node "$SKILL/scripts/<script>.mjs" ...`, run from the **user's project root** (outputs default to `./content-studio/`). Scripts need only Node 20+. Films (`studio-film.mjs`, `render-campaign.mjs`) also need FFmpeg and a Chrome, Chromium or Edge; PERPLEX Render, the studio's own engine, does the rest. Never `cd` into `$SKILL`.
 
+## Start here: any request in plain words
+The user doesn't need to know a command. Work out which row fits, say it in one line, and begin.
+| They want | Do this |
+|---|---|
+| A film, teaser, ad or Reel with a voice, or over 20 s | `film-path.mjs new <slug>`, then every step in [film-path](./references/film-path.md) |
+| A post, or a Reel under 20 s with no voice | `film-path.mjs new <slug> --size quick`: brief, look, edit, review |
+| To carry on with something | `film-path.mjs status <slug>`: it names the next step |
+| A logo, brand, website, campaign | its row in the table below |
+
+First reply to a new piece: say back what they want in one or two lines, pitch 2 or 3 ideas with the moment people replay, recommend one, and stop for their pick. No files beyond the brief, no frames and no renders before that.
+**When they're in a hurry, or say to skip a step:** go faster, never around. Say in one line what the step saves them, make it rough (two looks, three frames each, about ten minutes), and ask for a one-word pick. Never approve a step for them.
+Before any of it, read [rules](./references/rules.md), the facts (`content-studio/brand/facts.md`) and the brand file.
+
 ## Commands (`/perplex-studio <cmd>`) — load only the reference listed
 | Command | Role | Load | Run / Output |
 |---|---|---|---|

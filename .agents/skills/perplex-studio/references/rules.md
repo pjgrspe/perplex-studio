@@ -9,6 +9,7 @@ A written rule gets skipped; a check doesn't. When the client corrects something
 |---|---|
 | No finished render before the plan is approved | `drawn-film.mjs` `renderGate` (refuses) |
 | Pick the look from 2 to 4 before boarding or paying for critics | `film-path.mjs` `looks` (closes the board step) |
+| "Skip it, I'm in a hurry" isn't "you decide" | `film-path.mjs` `HANDS_OVER`, `film-path.mjs` `alwaysAsk` (refuses) |
 | Two versions turned down: question what they share, not the settings | `film-path.mjs` `premiseDue` (refuses every render, drafts too) |
 | The brand's name is written one way | `drawn-film.mjs` `pageNames` (refuses), `film-path.mjs` `nameErrors` (FAIL) |
 | Sound effects are real recordings, not made in code | `film-path.mjs` `sfx-source` (FAIL at assets) |

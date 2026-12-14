@@ -12,7 +12,8 @@
  *   edit                   the film, built only from board.json + sound.json + assets.json
  *   review → review.md     checks + a fresh-eyes review; only then is the film shown
  *
- *   film-path.mjs new <slug> [--root .]            start a film in content-studio/films/<slug>/
+ *   film-path.mjs new <slug> [--size quick]        start a film in content-studio/films/<slug>/. quick: a post, or a Reel
+ *                                                   under 20 s with no voice (brief, look, edit, review)
  *   film-path.mjs status <slug>                     each step: missing, written, passing, approved, changed
  *   film-path.mjs check <slug> <step>               the step's checks (exit 1 on any FAIL)
  *   film-path.mjs approve <slug> <step> --quote "<the user's words>"   record the user's yes (checks must pass)
@@ -42,6 +43,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const STEPS = ["brief", "story", "look", "board", "sound", "assets", "edit", "review"];
+/** Small pieces (a post, or a Reel under 20 s with no voice) skip the script, board and sound files, never the look or the review. */
+export const QUICK = ["brief", "look", "edit", "review"];
 export const FILES = { brief: "brief.md", story: "story.md", look: "look.md", board: "board.json", sound: "sound.json", assets: "assets.json", review: "review.md" };
 export const KINDS = ["archive", "ai", "work", "ui", "type", "3d", "live", "photo"];
 export const ARC_ROLES = ["intro", "build", "break", "drop", "ride", "outro", "silence"];
@@ -517,7 +520,7 @@ export function stepStatus(dir) {
     if (!file) return { step, state: "—" };
     const p = path.join(dir, file);
     // films started before the look step existed go on without it
-    if (!fs.existsSync(p)) return { step, state: step === "look" && !st.looks ? "—" : "missing" };
+    if (!fs.existsSync(p)) return { step, state: (step === "look" && !st.looks) || (st.size === "quick" && !QUICK.includes(step)) ? "—" : "missing" };
     const ap = st.approvals[step];
     if (ap) return { step, state: ap.hash === hash(p) ? "approved" : "changed", approval: ap };
     let fails = 0;
@@ -535,9 +538,16 @@ export function gate(dir, step) {
   return { open: blocked.length === 0, blocked };
 }
 
+/** Words that really hand a decision over. "Skip it", "I'm in a hurry" and "just render" are not among them. */
+const HANDS_OVER = /\b(you|u) (decide|choose|pick)\b|\b(your|ur) (call|choice|pick)\b|\bup to (you|u)\b|\bno questions\b|\bdon'?t ask\b/i;
+/** Steps this brand never hands over: content-studio/brand/process.json, { "alwaysAsk": ["look"] }. */
+const alwaysAsk = (dir) => { const p = path.join(path.resolve(dir, "..", "..", ".."), "content-studio", "brand", "process.json"); return fs.existsSync(p) ? readJson(p).alwaysAsk || [] : []; };
+
 export function approve(dir, step, { quote, auto }) {
   if (!FILES[step]) throw new UsageError(`"${step}" has nothing to approve`);
   if (!quote || !String(quote).trim()) throw new UsageError(`--quote is required: the user's own words of approval${auto ? " (or where they said no questions)" : ""}`);
+  if (auto && alwaysAsk(dir).includes(step)) return { ok: false, why: `this brand always picks the ${step} itself, even in a hurry. Show it now, rough and fast, and ask for the pick` };
+  if (auto && !HANDS_OVER.test(quote)) return { ok: false, why: `"${String(quote).trim()}" doesn't hand the decision over. --auto is only for words like "you decide"; wanting it fast means show the ${step} sooner, not skip it` };
   const g = gate(dir, step);
   if (!g.open) return { ok: false, why: `approve the earlier steps first: ${g.blocked.map((b) => `${b.step} (${b.state})`).join(", ")}` };
   const fails = checkStep(dir, step).filter((f) => f.status === "FAIL");
@@ -576,13 +586,14 @@ const TEMPLATES = {
 `,
 };
 
-export function newFilm(root, slug) {
+export function newFilm(root, slug, size = "full") {
+  if (!["full", "quick"].includes(size)) throw new UsageError(`--size "${size}": full or quick`);
   if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) throw new UsageError(`slug "${slug}": lowercase letters, digits and hyphens`);
   const dir = filmDir(root, slug);
   fs.mkdirSync(dir, { recursive: true });
   const p = path.join(dir, FILES.brief);
   if (!fs.existsSync(p)) fs.writeFileSync(p, TEMPLATES.brief.replace("{slug}", slug));
-  if (!fs.existsSync(path.join(dir, "state.json"))) saveState(dir, { looks: true, approvals: {} });
+  if (!fs.existsSync(path.join(dir, "state.json"))) saveState(dir, { looks: true, size, approvals: {} });
   return dir;
 }
 
@@ -872,7 +883,7 @@ async function main(argv) {
     return 0;
   }
   if (!slug) throw new UsageError("name the film: film-path.mjs <command> <slug>");
-  if (cmd === "new") { const d = newFilm(root, slug); console.log(`started ${path.relative(root, d)}: write brief.md, then check and approve it`); return 0; }
+  if (cmd === "new") { const d = newFilm(root, slug, opt("--size")); console.log(`started ${path.relative(root, d)}: write brief.md, then check and approve it`); return 0; }
   const dir = filmDir(root, slug);
   if (!fs.existsSync(dir)) throw new UsageError(`no film "${slug}" in ${path.relative(root, path.dirname(dir)) || "."}: run new first`);
   if (cmd === "status") {

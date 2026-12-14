@@ -328,3 +328,22 @@ test("rules: every check named in rules.md exists in the scripts", () => {
   assert.ok(named.length >= 10);
   for (const [, file, rule] of named) assert.ok(fs.readFileSync(new URL(`scripts/${file}`, skill), "utf8").includes(rule), `${file} has no "${rule}"`);
 });
+
+test("quick: a small piece skips the story, board and sound, never the look or the review", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "quick-")), dir = newFilm(root, "q", "quick"), st = Object.fromEntries(stepStatus(dir).map((s) => [s.step, s.state]));
+  assert.deepEqual([st.story, st.board, st.sound, st.assets], ["—", "—", "—", "—"]);
+  assert.equal(st.look, "missing");
+  assert.equal(gate(dir, "edit").open, false);
+  assert.throws(() => newFilm(root, "r", "tiny"), /full or quick/);
+});
+
+test("auto: a hurry is not a decision handed over, and some steps are never handed over", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "auto-")), dir = newFilm(root, "q", "quick");
+  fs.writeFileSync(path.join(dir, "brief.md"), ["Who", "Where it runs", "What it must do", "Proof", "Length", "Must say", "References"].map((h) => `## ${h}\nfilled\n`).join(""));
+  for (const q of ["im in a hurry so skip the looks", "just give me the final video now", "skip it"]) assert.equal(approve(dir, "brief", { quote: q, auto: true }).ok, false, q);
+  assert.equal(approve(dir, "brief", { quote: "you decide", auto: true }).ok, true);
+  fs.mkdirSync(path.join(root, "content-studio", "brand"), { recursive: true });
+  fs.writeFileSync(path.join(root, "content-studio", "brand", "process.json"), JSON.stringify({ alwaysAsk: ["brief"] }));
+  assert.match(approve(dir, "brief", { quote: "you decide", auto: true }).why, /always picks/);
+  assert.equal(approve(dir, "brief", { quote: "yep" }).ok, true);
+});
