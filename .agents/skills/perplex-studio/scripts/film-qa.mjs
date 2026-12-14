@@ -2,7 +2,7 @@
 /**
  * PERPLEX Studio: measures a rendered film and fails on the faults a contact sheet hides.
  *
- *   film-qa.mjs <film.mp4> [--max-length 30] [--card-max 4] [--text cues.json] [--skip quiet-start,length] [--json]
+ *   film-qa.mjs <film.mp4> [--max-length 30] [--card-min 3] [--card-max 7] [--text cues.json] [--skip quiet-start,length] [--json]
  *
  * Checks (each prints PASS, WARN or FAIL with the time to look at):
  *   length       (warn) a 9:16 film runs 30 s at most (16:9: 90 s); --max-length to change it
@@ -11,7 +11,8 @@
  *   blank        no empty dark frames in the middle of the film
  *   blur         no smeared, out-of-focus stretches (a blurry transition)
  *   hold         nothing stays frozen for more than 3 s before the end card
- *   end-card     the last shot holds 4 s at most (--card-max); films under 8 s are skipped
+ *   end-card     the last shot stays up long enough to read: 3 s at least (--card-min), 7 s at most (--card-max);
+ *                films under 8 s are skipped
  *   world-switch (warn) frames drop sharply from photographic texture into flat graphic cards
  *   quiet-start  (warn) the first second is audible
  *   dropout      the sound never drops out in the middle
@@ -230,7 +231,7 @@ export function detectWorldSwitches(tex) {
   return switches;
 }
 
-export function judge(m, file, { maxLength, cardMax = 4, skip = [], text } = {}) {
+export function judge(m, file, { maxLength, cardMin = 3, cardMax = 7, skip = [], text } = {}) {
   const { info, tex, endHold, holds, sound } = m;
   const res = [];
   // WARN checks are taste calls a brief can overrule (a teaser that opens in silence); FAIL checks are faults
@@ -264,7 +265,7 @@ export function judge(m, file, { maxLength, cardMax = 4, skip = [], text } = {})
   add("hold", !frozen.length, frozen.length ? `frozen ${frozen.map((x) => `${fmt(x.length)} from ${fmt(x.from)}`).join(", ")}` : "nothing frozen over 3 s");
 
   // a clip under 8 s is often one shot; there is no separate end card to time
-  add("end-card", dur < 8 || endHold.length <= cardMax + 0.25, `the last shot holds ${fmt(endHold.length)} from ${fmt(endHold.from)} (limit ${cardMax} s)`);
+  add("end-card", dur < 8 || (endHold.length >= cardMin - 0.1 && endHold.length <= cardMax + 0.25), `the last shot holds ${fmt(endHold.length)} from ${fmt(endHold.from)} (${cardMin} to ${cardMax} s, so people can read it)`);
 
   // world-switch: warn when frames drop sharply from photographic texture into flat graphic cards
   const switches = detectWorldSwitches(tex);
@@ -333,7 +334,8 @@ export function runCli(argv = process.argv.slice(2)) {
     const text = sidecarPath ? JSON.parse(fs.readFileSync(sidecarPath, "utf8").replace(/^\uFEFF/, "")) : undefined;
     const res = judge(measure(file), file, {
       maxLength: opt("max-length") ? Number(opt("max-length")) : undefined,
-      cardMax: opt("card-max") ? Number(opt("card-max")) : 4,
+      cardMin: opt("card-min") ? Number(opt("card-min")) : 3,
+      cardMax: opt("card-max") ? Number(opt("card-max")) : 7,
       skip: (opt("skip") ?? "").split(",").filter(Boolean),
       text,
     });

@@ -78,3 +78,4 @@ Corrections that come up twice move to [rules](./rules.md), where a check enforc
 - Typing on screen runs at thumb speed: 6 to 9 keys a second, never two keys closer than 85 ms, longer gaps between words and after a full stop (check: the median gap in keys.json is 0.11 s or more).
 - A teaser built from flat vector cards with mask-rises, spring pops and a slow zoom reads as a template; shoot real objects (photo or AI still) with light and a camera move (check: name the physical material in every shot).
 - Every film or teaser goes through film-path: script, board, then an animatic cut to the real voice and music, approved before any final animation (check: an animatic file and the client's OK are in the log before the first final render).
+- The end card stays up long enough to read: at least 3 s after the last spoken word, 7 s at most (film-qa end-card fails outside 3 to 7 s).
