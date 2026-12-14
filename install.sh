@@ -102,6 +102,17 @@ install_skill_to_dir() {
     "scripts/table-compose.py" \
     "scripts/text-mask.mjs" \
     "scripts/fetch-foley.mjs" \
+    "scripts/film-path.mjs" \
+    "scripts/taste-calibrate.mjs" \
+    "references/story-editor.md" \
+    "references/studio-team.md" \
+    "references/creative-director.md" \
+    "references/premium-bar.md" \
+    "references/film-path.md" \
+    "references/drawn-film.md" \
+    "scripts/drawn-film.mjs" \
+    "templates/drawn/drawn-kit.js" \
+    "templates/drawn/film.html" \
     "references/design-philosophy.md" \
     "references/ideation-craft.md" \
     "references/quality-budget.md" \

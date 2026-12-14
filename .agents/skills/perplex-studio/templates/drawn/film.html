@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Drawn film</title>
+<style>
+/* Replace with the brand's own font file next to this page:
+   @font-face { font-family: Brand; src: url(brand.woff2); font-weight: 100 900; } */
+html, body { margin: 0; background: #000; overflow: hidden; }
+svg { display: block; width: 100vw; height: 56.25vw; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1920 1080"></svg>
+<script src="drawn-kit.js"></script>
+<script>
+// A mechanics test, not a film: one drawn stroke and one line. Replace all of it with the approved board.
+const K = Kit, PAPER = "#ECE6DA", INK = "#141310", FONT = "600 100px sans-serif";
+let line;
+Kit.film({
+  length: 3,
+  setup: () => { line = K.strokes([{ d: "M700 420C760 250 1160 250 1220 420C1160 590 760 590 700 420", from: 0.5, to: 1.5, w: 8 }]); },
+  frame: (t) =>
+    K.rect(-40, -40, 2000, 1160, PAPER) +
+    K.graphite(line.map((s) => K.ink(s, K.span(t, s.from, s.to))).join(""), t) +
+    K.hand(t, line) +
+    K.words(t, "Replace this line.", { at: 1.2, x: 160, y: 868, size: 72, font: FONT, fill: INK }),
+});
+</script>
+</body>
+</html>
