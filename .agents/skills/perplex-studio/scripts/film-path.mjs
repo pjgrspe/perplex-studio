@@ -5,6 +5,7 @@
  *
  *   brief  → brief.md      who it's for, where it runs, what it must do, the proof, length, references
  *   story  → story.md      clichés killed, 2–3 pitches, the pick, the story, the reveal, the replay moment
+ *   look   → look.md       2 to 4 looks, 3 rough frames each in looks/<name>/, and the user's pick
  *   board  → board.json    every shot: time, picture, words, spoken line, sound, the cut and its cause
  *   sound  → sound.json    the music arc, the voice and every line, silences, every sound effect
  *   assets → assets.json   what exists, what to make or capture, cost against the agreed limit
@@ -17,6 +18,11 @@
  *   film-path.mjs approve <slug> <step> --quote "<the user's words>"   record the user's yes (checks must pass)
  *   film-path.mjs approve <slug> <step> --auto --quote "<where they said no questions>"   when the user said "you decide"
  *   film-path.mjs gate <slug> <step>                exit 0 only if every earlier step is approved and unchanged
+ *   film-path.mjs looks <slug>                      write looks.html: every look's frames behind one switcher (keys 1 to 4)
+ *   film-path.mjs reject <slug> --quote "<words>" [--version v3]   note a version the user turned down
+ *   film-path.mjs premise <slug> --assumed "…" --test "…" --instead "…"
+ *                                                   after 2 rejections: what every version took for granted, how you
+ *                                                   checked it, what changes. No render, drafts included, until then
  *   film-path.mjs show <slug>                       write storyboard.html (the board as a page to approve)
  *   film-path.mjs animatic <slug>                   write animatic.html: the board played in time with the voice and music,
  *                                                   real footage where it exists, style frames (picture.preview) where not
@@ -35,8 +41,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const STEPS = ["brief", "story", "board", "sound", "assets", "edit", "review"];
-export const FILES = { brief: "brief.md", story: "story.md", board: "board.json", sound: "sound.json", assets: "assets.json", review: "review.md" };
+export const STEPS = ["brief", "story", "look", "board", "sound", "assets", "edit", "review"];
+export const FILES = { brief: "brief.md", story: "story.md", look: "look.md", board: "board.json", sound: "sound.json", assets: "assets.json", review: "review.md" };
 export const KINDS = ["archive", "ai", "work", "ui", "type", "3d", "live", "photo"];
 export const ARC_ROLES = ["intro", "build", "break", "drop", "ride", "outro", "silence"];
 export const ASSET_SOURCES = ["have", "archive", "generate", "capture", "shoot", "make"];
@@ -49,6 +55,7 @@ const MAX_VOICE_GAP = 3.5; // seconds without voice in a narrated film, outside 
 export const HEADINGS = {
   brief: ["Who", "Where it runs", "What it must do", "Proof", "Length", "Must say", "References"],
   story: ["Clichés", "Pitches", "Pick", "Story", "Reveal", "Replay moment", "Only us"],
+  look: ["Looks", "Pick"],
   review: ["Checks", "Against the board", "Against the references", "Against the notes", "Verdict"],
   qc: ["Picture", "AI tells", "Motion", "Type and layout", "Words", "Sound", "Verdict"],
   flow: ["Clarity", "Hook", "The question", "Escalation", "Surprises", "Payoff", "Replay moment", "Weakest moments", "Verdict"],
@@ -222,6 +229,84 @@ export function checkTruth(sound, board, facts) {
   const promise = /\b(\d+|one|two|three|four|five|six|seven)\s+(days?|weeks?|hours?)\b|overnight|guarantee/i;
   for (const x of [...spoken, ...shown]) if (promise.test(x.text) && !(x.facts || []).some((f) => f === "F4")) res.push(finding("FAIL", "truth", `${x.where} "${x.text}" promises a time; only F4 covers timing, and it forbids numbers`));
   return res;
+}
+
+// ── names, sound sources, looks and rejections: corrections that used to be notes, now checks ────────
+
+/** How the brand's name is written: content-studio/brand/names.json, { "names": [{ "write": "ACME", "allow": ["acme the world"] }] }. */
+export function loadNames(root) {
+  const p = path.join(root, "content-studio", "brand", "names.json");
+  return fs.existsSync(p) ? readJson(p).names || [] : [];
+}
+/** Every place a text writes the name another way. "allow" holds phrases where the lowercase word is meant (a verb, a motto); handles and URLs are skipped. */
+export function nameErrors(text, names) {
+  const t = String(text ?? "").replace(/[|\n]/g, " "), out = [];
+  for (const { write, allow = [] } of names) {
+    const low = t.toLowerCase(), re = new RegExp(`(?<![\\w@/.#-])${write.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w/-]|\\.\\w)`, "gi");
+    for (const m of t.matchAll(re)) {
+      if (m[0] === write) continue;
+      if (allow.some((a) => { const i = a.toLowerCase().indexOf(write.toLowerCase()); return i >= 0 && low.startsWith(a.toLowerCase(), m.index - i); })) continue;
+      out.push({ found: m[0], write, near: t.slice(Math.max(0, m.index - 20), m.index + write.length + 20).trim() });
+    }
+  }
+  return out;
+}
+export function checkNames(board, names) {
+  const texts = (board?.shots || []).flatMap((s) => [s.words?.text, s.label?.text].filter(Boolean).map((t) => [s.id, t]));
+  return texts.flatMap(([id, t]) => nameErrors(t, names).map((e) => finding("FAIL", "name", `shot ${id}: "${e.near}" writes the brand as "${e.found}"; write "${e.write}"`)));
+}
+
+/** Every planned sound effect has a real recording behind it before the edit starts. */
+export function checkSfxSources(sound) {
+  return (sound?.sfx || []).flatMap((e, i) => {
+    const at = `sfx ${i + 1} (${e.role || "no role"})`;
+    if (!e.file || !e.source) return [finding("FAIL", "sfx-source", `${at}: needs "file" and "source" (the recording's page and licence)`)];
+    if (/synth|generated|in code|numpy|sine|white noise/i.test(e.source) && !e.approved) return [finding("FAIL", "sfx-source", `${at}: a made-up sound ("${e.source}"). Use a real recording of that object, or set "approved" to the client's words after they heard it`)];
+    return [];
+  });
+}
+
+const lookFolder = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+/** The style frames of one look, in order. */
+const lookFrames = (dir, name) => { const d = path.join(dir, "looks", lookFolder(name)); return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => /\.(png|jpe?g|webp)$/i.test(f)).sort().map((f) => `looks/${lookFolder(name)}/${f}`) : []; };
+export const lookNames = (md) => [...String(sections(md).Looks || "").matchAll(/^###\s+(.+?)\s*$/gm)].map((m) => m[1]);
+/** Two to four looks, three real frames each, and the client's pick, before anything is boarded. */
+export function checkLook(dir, md) {
+  const res = checkMarkdown("look", md), names = lookNames(md), pick = (sections(md).Pick || "").toLowerCase();
+  if (names.length < 2 || names.length > 4) res.push(finding("FAIL", "looks", `${names.length} look(s) under "## Looks": show 2 to 4 as "### " headings, so the client compares instead of reacting to one`));
+  for (const n of names) { const k = lookFrames(dir, n).length; if (k < 3) res.push(finding("FAIL", "looks", `"${n}" has ${k} frame(s) in looks/${lookFolder(n)}/: make 3 (the opening, the turn, the end), with the real words and pictures`)); }
+  if (names.length && pick.trim() && !names.some((n) => pick.includes(n.toLowerCase()))) res.push(finding("FAIL", "looks", `"## Pick" names none of the looks: ${names.join(", ")}`));
+  return res;
+}
+export function looksHtml(dir, md, title) {
+  const L = lookNames(md).map((n) => ({ n, f: lookFrames(dir, n) }));
+  return `<!doctype html><meta charset="utf-8"><title>${esc(title)}: pick a look</title><style>
+body{margin:0;background:#111;color:#eee;font:16px system-ui;height:100vh;display:flex;flex-direction:column}nav{display:flex;gap:8px;padding:14px;flex-wrap:wrap}button{font:600 16px system-ui;padding:10px 18px;border:0;border-radius:99px;background:#2a2a2a;color:#eee;cursor:pointer}button[aria-pressed=true]{background:#eee;color:#111}
+main{flex:1;min-height:0;display:flex;gap:14px;justify-content:center;padding:0 14px 14px}section{display:none;gap:14px;height:100%;min-width:0}section.on{display:flex}img{height:100%;max-width:32vw;object-fit:contain;min-width:0}</style>
+<nav>${L.map((l, i) => `<button data-i="${i}">${i + 1}. ${esc(l.n)}</button>`).join("")}</nav><main>${L.map((l) => `<section>${l.f.map((f) => `<img src="${f}" alt="${esc(l.n)}">`).join("")}</section>`).join("")}</main>
+<script>const b=[...document.querySelectorAll('button')],s=[...document.querySelectorAll('section')];let k=0;const go=i=>{k=(i+b.length)%b.length;b.forEach((x,j)=>x.setAttribute('aria-pressed',j===k));s.forEach((x,j)=>x.classList.toggle('on',j===k))};b.forEach((x,i)=>x.onclick=()=>go(i));addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(k+1);if(e.key==='ArrowLeft')go(k-1);if(+e.key>0&&+e.key<=b.length)go(e.key-1)});go(0)</script>`;
+}
+
+/** How many rejections of one film may share an assumption before it has to be written down and tested. */
+export const MAX_REJECTIONS = 2;
+/** Rejections since the last premise or the last approval. */
+export function openRejections(dir) {
+  const st = loadState(dir), last = Math.max(0, ...(st.premises || []).map((p) => Date.parse(p.at)), ...Object.values(st.approvals || {}).map((a) => Date.parse(a.at)));
+  return (st.rejections || []).filter((r) => Date.parse(r.at) >= last);
+}
+export const premiseDue = (dir) => openRejections(dir).length >= MAX_REJECTIONS;
+export function reject(dir, quote, version) {
+  if (!quote?.trim()) throw new UsageError("--quote is required: the client's own words");
+  const st = loadState(dir);
+  (st.rejections ||= []).push({ quote: quote.trim(), version: version || null, at: new Date().toISOString() });
+  saveState(dir, st);
+  return openRejections(dir).length;
+}
+export function premise(dir, { assumed, test, instead }) {
+  for (const [k, v] of Object.entries({ assumed, test, instead })) if (!v?.trim()) throw new UsageError(`--${k} is required: ${{ assumed: "the one sentence every rejected version took for granted", test: "what you looked at to check it, and what it showed", instead: "what changes because of it (the method, not the settings)" }[k]}`);
+  const st = loadState(dir);
+  (st.premises ||= []).push({ assumed, test, instead, after: openRejections(dir).map((r) => r.quote), at: new Date(Date.now() + 1).toISOString() });
+  saveState(dir, st);
 }
 
 /** The sound plan, checked against the board. */
@@ -404,11 +489,12 @@ export function checkStep(dir, step) {
     if (mus?.file && notCleared(mus.licence)) res.push(finding("FAIL", "licence", "the music is not cleared for publishing (music.licence): license it, or swap in a cleared track, before the film goes out"));
     return res;
   }
+  if (step === "look") return checkLook(dir, fs.readFileSync(p, "utf8"));
   if (file.endsWith(".md")) return checkMarkdown(step, fs.readFileSync(p, "utf8"));
   const board = fs.existsSync(path.join(dir, FILES.board)) ? readJson(path.join(dir, FILES.board)) : null;
   if (step === "board") {
     const b = readJson(p), sp = path.join(dir, FILES.sound);
-    const res = [...checkBoard(b), ...checkFlow(b, fs.existsSync(sp) ? readJson(sp) : null)];
+    const res = [...checkBoard(b), ...checkFlow(b, fs.existsSync(sp) ? readJson(sp) : null), ...checkNames(b, loadNames(path.resolve(dir, "..", "..", "..")))];
     const fr = path.join(dir, "flow-review.md");
     if (!fs.existsSync(fr)) res.push(finding("FAIL", "story-editor", "flow-review.md is missing: the story editor (a fresh reviewer) reviews the board before approval"));
     else for (const f of checkMarkdown("flow", fs.readFileSync(fr, "utf8"))) res.push(f);
@@ -419,7 +505,7 @@ export function checkStep(dir, step) {
     const root = path.resolve(dir, "..", "..", "..");
     return [...checkSound(readJson(p), board), ...checkTruth(readJson(p), board, loadFacts(root))];
   }
-  if (step === "assets") return checkAssets(readJson(p), board);
+  if (step === "assets") { const sp = path.join(dir, FILES.sound); return [...checkAssets(readJson(p), board), ...checkSfxSources(fs.existsSync(sp) ? readJson(sp) : null)]; }
   return [];
 }
 
@@ -430,7 +516,8 @@ export function stepStatus(dir) {
     const file = FILES[step];
     if (!file) return { step, state: "—" };
     const p = path.join(dir, file);
-    if (!fs.existsSync(p)) return { step, state: "missing" };
+    // films started before the look step existed go on without it
+    if (!fs.existsSync(p)) return { step, state: step === "look" && !st.looks ? "—" : "missing" };
     const ap = st.approvals[step];
     if (ap) return { step, state: ap.hash === hash(p) ? "approved" : "changed", approval: ap };
     let fails = 0;
@@ -444,6 +531,7 @@ export function gate(dir, step) {
   const i = STEPS.indexOf(step);
   if (i < 0) throw new UsageError(`unknown step "${step}": ${STEPS.join(", ")}`);
   const blocked = stepStatus(dir).slice(0, i).filter((s) => s.state !== "approved" && s.state !== "—");
+  if (i >= STEPS.indexOf("look") && premiseDue(dir)) blocked.push({ step: "premise", state: `due after ${openRejections(dir).length} rejections: run film-path.mjs premise` });
   return { open: blocked.length === 0, blocked };
 }
 
@@ -494,7 +582,7 @@ export function newFilm(root, slug) {
   fs.mkdirSync(dir, { recursive: true });
   const p = path.join(dir, FILES.brief);
   if (!fs.existsSync(p)) fs.writeFileSync(p, TEMPLATES.brief.replace("{slug}", slug));
-  if (!fs.existsSync(path.join(dir, "state.json"))) saveState(dir, { approvals: {} });
+  if (!fs.existsSync(path.join(dir, "state.json"))) saveState(dir, { looks: true, approvals: {} });
   return dir;
 }
 
@@ -807,6 +895,20 @@ async function main(argv) {
     console.log(out.ok ? `approved ${step}` : `not approved: ${out.why}`);
     return out.ok ? 0 : 1;
   }
+  if (cmd === "looks") {
+    const lp = path.join(dir, FILES.look);
+    if (!fs.existsSync(lp)) throw new UsageError('look.md is not written yet: "## Looks" with 2 to 4 "### " looks, and "## Pick"');
+    const md = fs.readFileSync(lp, "utf8"), out = path.join(dir, "looks.html");
+    fs.writeFileSync(out, looksHtml(dir, md, opt("--title") || slug));
+    console.log(`wrote ${path.relative(root, out)}: ${lookNames(md).map((n) => `${n} (${lookFrames(dir, n).length} frames)`).join(", ")}`);
+    return 0;
+  }
+  if (cmd === "reject") {
+    const n = reject(dir, opt("--quote"), opt("--version"));
+    console.log(`noted. ${n} rejection(s) since the last approval${n >= MAX_REJECTIONS ? ": stop. Before another version, write down what they all assumed and test it: film-path.mjs premise" : ""}`);
+    return 0;
+  }
+  if (cmd === "premise") { premise(dir, { assumed: opt("--assumed"), test: opt("--test"), instead: opt("--instead") }); console.log("premise recorded: rendering is open again"); return 0; }
   if (cmd === "animatic") {
     const board = readJson(path.join(dir, FILES.board)), sp = path.join(dir, FILES.sound);
     const snd = fs.existsSync(sp) ? readJson(sp) : null;

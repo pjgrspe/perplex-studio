@@ -11,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { Tab } from "./engine/browser.mjs";
 import { startServer } from "./engine/server.mjs";
 import { ffmpegPath, requireFfmpeg } from "./engine/ffmpeg.mjs";
-import { gate } from "./film-path.mjs";
+import { gate, loadNames, nameErrors, openRejections, premiseDue } from "./film-path.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const HELP = `PERPLEX Studio: drawn films (a film that is one function of time)
@@ -44,6 +44,15 @@ export function parseArgs(argv, known) {
   }
   return { pos, opt };
 }
+/** Words in the page that write the brand's name wrongly (see names.json). Comments and scripts' own paths are not words. */
+export function pageNames(page) {
+  let dir = path.dirname(path.resolve(page));
+  for (let i = 0; i < 8 && !fs.existsSync(path.join(dir, "content-studio", "brand", "names.json")); i++) dir = path.dirname(dir);
+  const src = fs.readFileSync(page, "utf8").replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|(^|[\s;{}])\/\/[^\n]*/g, "$1");
+  const said = [...src.matchAll(/"([^"\n]*)"|'([^'\n]*)'|>([^<>{}\n]+)</g)].map((m) => m[1] ?? m[2] ?? m[3]);
+  return nameErrors(said.join(" "), loadNames(dir)); // joined, because one sentence is often split across strings
+}
+const filmRoot = (page) => { let d = path.dirname(path.resolve(page)); for (let i = 0; i < 4; i++, d = path.dirname(d)) if (fs.existsSync(path.join(d, "state.json"))) return d; return null; };
 /** May this page be rendered as a finished film? Only inside a film-path folder whose plan the client approved. */
 export function renderGate(page) {
   let dir = path.dirname(path.resolve(page));
@@ -136,6 +145,10 @@ async function main(argv) {
     if (o.opt.at) o.opt.at = o.opt.at.split(",").map((x) => num(x.trim() || NaN, "at"));
   } catch (e) { console.error(e.message); return 2; }
   if (cmd === "render") {
+    const film = filmRoot(o.pos[0]);
+    if (film && premiseDue(film)) { console.error(`not rendered: ${openRejections(film).length} versions were turned down in a row (${openRejections(film).map((r) => `"${r.quote}"`).join(", ")}). Write down what they all assumed and test it first: film-path.mjs premise ${path.basename(film)}`); return 3; }
+    const bad = pageNames(o.pos[0]);
+    if (bad.length) { console.error(`not rendered: the brand's name is written wrongly:\n${bad.map((e) => `  "${e.near}": write ${e.write}`).join("\n")}`); return 1; }
     if (o.opt.draft !== undefined) console.log(`DRAFT render, not for posting: ${o.opt.draft}`);
     else { const g = renderGate(o.pos[0]); if (!g.ok) { console.error(`not rendered: ${g.why}`); return 3; } }
   }

@@ -125,6 +125,7 @@ install_skill_to_dir() {
     "references/type-craft.md" \
     "references/logo-craft.md" \
     "references/lessons.md" \
+    "references/rules.md" \
     "references/lessons-archive.md" \
     "references/spatial-3d.md" \
     "references/ai-cinema.md" \

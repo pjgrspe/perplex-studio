@@ -93,7 +93,7 @@ The rules for every role:
 |---|---|---|
 | brief | Strategist | Creative Director |
 | story | Creative Director | Story Editor, Strategist |
-| look | Art Director | Creative Director |
+| look | Art Director: 2 to 4 looks, three frames each | Creative Director only; the user picks before any other critic runs |
 | board | Creative Director + Story Editor + Copywriter (owns every word) + Art Director + Motion Designer; Audience test on the script | Story Editor (`flow-review.md`), fresh Art Director, fresh Motion Designer |
 | sound | Music Supervisor | Creative Director, Editor; user picks by ear |
 | assets | Producer | Art Director, Creative Director |

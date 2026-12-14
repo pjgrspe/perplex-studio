@@ -4,6 +4,8 @@ Read this before planning and again before delivering. Each line is a rule learn
 
 **Adding one:** when a review catches something new, fix it and add one line here in the same turn: the rule, then *the check*.
 
+Corrections that come up twice move to [rules](./rules.md), where a check enforces them.
+
 ## Concept and copy
 - Every piece names a real product or service, its audience and an action in the first 2 s, leading with a benefit (never a missing feature). *Cover the visuals: the copy alone names product, benefit and action.*
 - Every claim on screen is shown by the picture behind it, and every price, date or time appears at its real value (never counted up through false values). *Pause anywhere: every number is true.*

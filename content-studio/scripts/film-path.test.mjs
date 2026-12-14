@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import {
   checkBoard, checkSound, checkAssets, checkMarkdown, newFilm, approve, gate, stepStatus, storyboardHtml, filmDir,
+  checkLook, checkNames, checkSfxSources, looksHtml, nameErrors, openRejections, premise, premiseDue, reject,
 } from "../../.agents/skills/perplex-studio/scripts/film-path.mjs";
 
 const fails = (res, rule) => res.filter((f) => f.status === "FAIL" && (!rule || f.rule === rule));
@@ -274,4 +275,56 @@ test("assets: paid items with a null spend limit ask for a limit (null is not a 
   const f = fails(checkAssets(a, b), "spend");
   assert.equal(f.length, 1);
   assert.match(f[0].message ?? f[0].text ?? JSON.stringify(f[0]), /no spend\.limit/);
+});
+
+// ── corrections turned into checks: each one fails on the mistake that caused it ──────────────────
+
+const NAMES = [{ write: "ACME", allow: ["acme the world"] }];
+test("name: the brand is written one way; the same word as a verb, a handle or a URL is left alone", () => {
+  assert.deepEqual(nameErrors("Now Acme is back.", NAMES).map((e) => e.found), ["Acme"]);
+  for (const ok of ["Now ACME is back.", "Acme the world.", "Follow, and acme|the world with us.", "Follow @acmetheworld", "acme.com", "logo/acme-mark.png", "acmes"]) assert.deepEqual(nameErrors(ok, NAMES), [], ok);
+  const b = board(); b.shots[0].words.text = "Now Acme is back.";
+  assert.equal(fails(checkNames(b, NAMES), "name").length, 1);
+});
+
+test("sfx: no effect goes into the edit without a real recording, or the client's yes to a made-up one", () => {
+  const s = (e) => ({ sfx: [{ at: 1, role: "typing", shot: "s1", ...e }] });
+  assert.equal(fails(checkSfxSources(s({})), "sfx-source").length, 1);
+  assert.equal(fails(checkSfxSources(s({ file: "t.wav", source: "synthesized in code" })), "sfx-source").length, 1);
+  assert.equal(fails(checkSfxSources(s({ file: "t.wav", source: "synthesized in code", approved: "i like it" }))).length, 0);
+  assert.equal(fails(checkSfxSources(s({ file: "t.wav", source: "freesound.org/s/1, CC0" }))).length, 0);
+});
+
+const film = () => newFilm(fs.mkdtempSync(path.join(os.tmpdir(), "look-")), "x");
+test("look: 2 to 4 looks with 3 frames each and a pick; the board waits for it, older films don't", () => {
+  const dir = film(), md = "## Looks\n### Paper\na\n### One circle\nb\n## Pick\nOne circle\n";
+  assert.equal(stepStatus(dir).find((x) => x.step === "look").state, "missing");
+  assert.equal(fails(checkLook(dir, md), "looks").length, 2); // no frames yet
+  for (const l of ["paper", "one-circle"]) { fs.mkdirSync(path.join(dir, "looks", l), { recursive: true }); for (const n of [1, 2, 3]) fs.writeFileSync(path.join(dir, "looks", l, `${n}.jpg`), ""); }
+  assert.deepEqual(fails(checkLook(dir, md)), []);
+  assert.equal(fails(checkLook(dir, md.replace("Pick\nOne circle", "Pick\nthe third one")), "looks").length, 1);
+  assert.equal(fails(checkLook(dir, "## Looks\n### Paper\na\n## Pick\nPaper\n"), "looks").length, 1); // one look is not a choice
+  assert.match(looksHtml(dir, md, "x"), /looks\/one-circle\/3\.jpg/);
+  fs.writeFileSync(path.join(dir, "state.json"), JSON.stringify({ approvals: {} })); // a film from before this step
+  assert.equal(stepStatus(dir).find((x) => x.step === "look").state, "—");
+});
+
+test("premise: two rejections in a row close the gate until the shared assumption is written down", () => {
+  const dir = film();
+  assert.equal(reject(dir, "nahhh that sucks", "v9"), 1);
+  assert.equal(premiseDue(dir), false);
+  assert.equal(reject(dir, "feels like slideshow-y", "v10"), 2);
+  assert.equal(premiseDue(dir), true);
+  assert.ok(gate(dir, "board").blocked.some((b) => b.step === "premise"));
+  assert.throws(() => premise(dir, { assumed: "the old photos can carry a film" }), /--test is required/);
+  premise(dir, { assumed: "the old photos can carry a film", test: "measured them: 1080 px, soft past 2.5x", instead: "draw the shirts" });
+  assert.equal(premiseDue(dir), false);
+  assert.equal(openRejections(dir).length, 0);
+});
+
+test("rules: every check named in rules.md exists in the scripts", () => {
+  const skill = new URL("../../.agents/skills/perplex-studio/", import.meta.url);
+  const rules = fs.readFileSync(new URL("references/rules.md", skill), "utf8"), named = [...rules.matchAll(/`([\w-]+\.mjs)` `([\w-]+)`/g)];
+  assert.ok(named.length >= 10);
+  for (const [, file, rule] of named) assert.ok(fs.readFileSync(new URL(`scripts/${file}`, skill), "utf8").includes(rule), `${file} has no "${rule}"`);
 });
