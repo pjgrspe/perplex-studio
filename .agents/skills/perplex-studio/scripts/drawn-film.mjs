@@ -11,6 +11,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { Tab } from "./engine/browser.mjs";
 import { startServer } from "./engine/server.mjs";
 import { ffmpegPath, requireFfmpeg } from "./engine/ffmpeg.mjs";
+import { gate } from "./film-path.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const HELP = `PERPLEX Studio: drawn films (a film that is one function of time)
@@ -20,11 +21,15 @@ const HELP = `PERPLEX Studio: drawn films (a film that is one function of time)
                                                       photograph those seconds onto one contact sheet
   drawn-film.mjs render <page.html> --out film.mp4 [--audio mix.wav] [--fps 30] [--from 0] [--to <length>] [--workers 4] [--size 1920x1080]
                                                       render the film (H.264, bt709); --audio is measured to -14 LUFS
+                                                      only when the film's plan is approved: the page sits in a film-path folder
+                                                      (film-path.mjs new) whose brief, story, board, sound and assets the client approved
+  drawn-film.mjs render <page.html> --out x-draft.mp4 --draft "<what it is for>"
+                                                      a test or animatic render before approval; the file name must say "draft"
 
 The page loads drawn-kit.js and calls Kit.film({ length, fonts, files, setup, frame }).
 For tall versions pass --size 1080x1350 or 1080x1920; the page reads innerWidth and innerHeight and lays itself out.
 Open page.html?play in a browser (through any local server) to watch it, or ?t=12.5 for one moment.
-Exit codes: 0 ok · 1 the page or the encode failed · 2 bad arguments or missing files.`;
+Exit codes: 0 ok · 1 the page or the encode failed · 2 bad arguments or missing files · 3 the plan is not approved yet.`;
 
 /** Flags and positionals. Unknown flags are an error, so a typo never renders the wrong thing. */
 export function parseArgs(argv, known) {
@@ -38,6 +43,16 @@ export function parseArgs(argv, known) {
     opt[k] = argv[++i];
   }
   return { pos, opt };
+}
+/** May this page be rendered as a finished film? Only inside a film-path folder whose plan the client approved. */
+export function renderGate(page) {
+  let dir = path.dirname(path.resolve(page));
+  for (let i = 0; i < 4 && !fs.existsSync(path.join(dir, "state.json")); i++) dir = path.dirname(dir);
+  if (!fs.existsSync(path.join(dir, "state.json")))
+    return { ok: false, why: "this page is not part of a film path. Start one first (film-path.mjs new <slug>): brief, story, board, sound and assets, each critiqued by the studio team and approved by the client, then render. For a test or an animatic, add --draft \"<what it is for>\" and put \"draft\" in the file name." };
+  const g = gate(dir, "edit");
+  if (!g.open) return { ok: false, why: `the plan for ${path.basename(dir)} is not approved yet: ${g.blocked.map((b) => `${b.step} is ${b.state}`).join(", ")}. Run film-path.mjs status ${path.basename(dir)}, finish and approve those steps, then render. For a test or an animatic, use --draft.` };
+  return { ok: true, dir };
 }
 const num = (v, name) => { const n = Number(v); if (!Number.isFinite(n) || n < 0) throw new Error(`--${name} must be a number, got "${v}"`); return n; };
 
@@ -109,16 +124,21 @@ async function main(argv) {
   try {
     if (cmd === "start") { o = parseArgs(rest, []); if (!o.pos[0]) throw new Error("start needs a folder"); start(path.resolve(o.pos[0])).forEach((l) => console.log(l)); return 0; }
     if (cmd === "sheet") o = parseArgs(rest, ["at", "out", "cols", "size"]);
-    else if (cmd === "render") o = parseArgs(rest, ["out", "audio", "fps", "from", "to", "workers", "size"]);
+    else if (cmd === "render") o = parseArgs(rest, ["out", "audio", "fps", "from", "to", "workers", "size", "draft"]);
     else throw new Error(`unknown command "${cmd}"`);
     if (!o.pos[0] || !fs.existsSync(o.pos[0])) throw new Error(`page not found: ${o.pos[0] ?? "(none given)"}`);
     if (cmd === "sheet" && !o.opt.at) throw new Error("sheet needs --at 1,2.5,4");
     if (cmd === "render" && !o.opt.out) throw new Error("render needs --out film.mp4");
+    if (cmd === "render" && o.opt.draft !== undefined && !/draft/i.test(path.basename(o.opt.out))) throw new Error(`a --draft render must say "draft" in its file name, got ${path.basename(o.opt.out)}`);
     if (o.opt.audio && !fs.existsSync(o.opt.audio)) throw new Error(`audio not found: ${o.opt.audio}`);
     for (const k of ["fps", "from", "to", "workers", "cols"]) if (o.opt[k] !== undefined) o.opt[k] = num(o.opt[k], k);
     size = parseSize(o.opt.size);
     if (o.opt.at) o.opt.at = o.opt.at.split(",").map((x) => num(x.trim() || NaN, "at"));
   } catch (e) { console.error(e.message); return 2; }
+  if (cmd === "render") {
+    if (o.opt.draft !== undefined) console.log(`DRAFT render, not for posting: ${o.opt.draft}`);
+    else { const g = renderGate(o.pos[0]); if (!g.ok) { console.error(`not rendered: ${g.why}`); return 3; } }
+  }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "perplex-drawn-"));
   try {
     requireFfmpeg();

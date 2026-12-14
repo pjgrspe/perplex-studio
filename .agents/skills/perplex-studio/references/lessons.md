@@ -71,3 +71,8 @@ Read this before planning and again before delivering. Each line is a rule learn
 ## Truth
 - Every claim about the studio or the client (turnaround, numbers, style, who it's for) comes from a fact the client confirmed in `facts.md`; never invent a claim to make a hook land, and never trust an unapproved brief. *Every claim line cites a confirmed fact id.*
 - Showcase work is named, never described: no "real clients", "real brands" or "samples" unless `facts.md` says exactly that; pick pieces only from what the client's live site or gallery shows now, never from a raw media folder. *Labels are brand names only; the piece list matches the live gallery.*
+- A new piece never reuses the last piece's motifs, characters or beats; ban them in the cliché dump (check: no pitch names anything from the previous film).
+- Typing sounds are real recorded phone key clicks (letters softer; space, return and delete firmer), never synthesized tocks or a generic switch; the client picked a real iPhone recording over made-up sounds by ear (check: mix.py cuts hits from a recording).
+- Typing on screen runs at thumb speed: 6 to 9 keys a second, never two keys closer than 85 ms, longer gaps between words and after a full stop (check: the median gap in keys.json is 0.11 s or more).
+- A teaser built from flat vector cards with mask-rises, spring pops and a slow zoom reads as a template; shoot real objects (photo or AI still) with light and a camera move (check: name the physical material in every shot).
+- Every film or teaser goes through film-path: script, board, then an animatic cut to the real voice and music, approved before any final animation (check: an animatic file and the client's OK are in the log before the first final render).
