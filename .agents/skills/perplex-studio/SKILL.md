@@ -52,6 +52,7 @@ Before any of it, read [rules](./references/rules.md), the facts (`content-studi
 | `3d <target>` | 5C 3D & Spatial | [spatial-3d](./references/spatial-3d.md) | `templates/threejs-studio` (or Blender if `engines` finds it) |
 | `cinema <campaign>` | 5D AI Cinema | [ai-cinema](./references/ai-cinema.md) | `cinema-shots.json` (`gen-image.mjs`, `gen-video.mjs --chain`) |
 | `web <target>` | 5B Web & Brand Apps | [role-web-app](./references/role-web-app.md) | Token-locked site/app, checked on mobile + desktop |
+| `post <piece>` | 6 Social Manager | [role-social](./references/role-social.md), [lessons](./references/lessons.md) | match the idea to the right format (single photo, photo dump, carousel, TikTok Photo Mode, Reel, Story, LinkedIn document), then `post.md`: cover, caption per app, first comment, alt text, day and time; nothing posts without the user's yes |
 | `package <campaign>` | 6 Funnel Packager | [role-funnel](./references/role-funnel.md) | `06_funnel/` |
 | `verify <campaign>` | QA | [campaign-schema](./references/campaign-schema.md), [lessons](./references/lessons.md) | `validate-campaign.mjs <dir> --strict-assets` + `visual-critic.mjs audit <dir>` |
 | `beat <campaign>` | Optional real-sample score | [motion-choreography](./references/motion-choreography.md) §4 Mode R | `studio-beat.mjs check` then `render` → `soundtrack.wav`. Ask before `kit --yes` (20 MB) |
@@ -60,7 +61,7 @@ Before any of it, read [rules](./references/rules.md), the facts (`content-studi
 | `ship <topic>` | All | as each step needs | Full pipeline; stop for user approval after Art Direction and after Copy |
 | _(none)_ | | | Show this table and ask which command to run |
 
-**Which one?** "Make me a Reel, video, ad, poster or explainer" → `film`. A brand or launch film with a voice, where each step is approved → `film-path`. They ask for animation or illustration rather than footage → `draw`. A planned set of posts with captions and a funnel → the campaign steps (`scout` to `package`).
+**Which one?** "Make me a Reel, video, ad, poster or explainer" → `film`. A brand or launch film with a voice, where each step is approved → `film-path`. They ask for animation or illustration rather than footage → `draw`. A planned set of posts with captions and a funnel → the campaign steps (`scout` to `package`). One post, a photo or a carousel, or the captions for a finished piece → `post`.
 
 ## Running the Picker (Blocking Browser UI)
 `studio-picker.mjs --proposals <file>` (and `absorb-brand.mjs --open-picker`) serves a localhost page and **blocks until the user clicks LOCK**. It has no built-in directions: without `--proposals` it exits 2 (`--help` lists the flags). Run it as a background process, give the user the printed `http://127.0.0.1:<port>` URL (add `--no-open` on headless/SSH machines), then wait for the line starting `[locked]` before reading `brand.tokens.json`. Re-locking backs up the previous brand files to `<out>/.history/<timestamp>/`.
