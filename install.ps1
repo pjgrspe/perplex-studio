@@ -105,6 +105,7 @@ $SkillFiles = @(
     "references/role-editor.md",
     "references/role-web-app.md",
     "references/role-funnel.md",
+    "references/role-social.md",
     "templates/beat/kit.json",
     "templates/beat/example-trap.mjs",
     "templates/voices/voices.json",

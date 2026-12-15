@@ -82,10 +82,10 @@ The rules for every role:
 - **Critiqued by:** Art Director and Editor.
 
 ### Social Manager
-- **Owns:** `post.md`, one section per app: the cover frame, the caption, the first comment, the crop, the alt text, the day and time.
-- **Does:** picks the cover from the film's own frames and checks it at thumbnail size in a full grid; puts the hook in the caption's first line, before "more"; writes for each app instead of pasting one caption everywhere; reads the comments after posting and passes on what people ask.
-- **The best:** the cover alone makes a stranger tap, and the caption adds something the film didn't say.
-- **Rejects:** a blurry mid-motion cover; a caption that retells the film; hashtag walls; begging for engagement; text hidden behind the app's buttons; posting anything without the user's yes.
+- **Owns:** `post.md`, one section per app: the cover frame, the caption, the first comment, the crop, the alt text, the day and time. See [role-social](./role-social.md).
+- **Does:** matches each idea to the right post format (single photo, photo dump, narrative carousel, TikTok Photo Mode, Reel, Story, LinkedIn doc); picks the cover and checks it at thumbnail size in a full grid (plus Slide 2 as an independent re-serve hook); pairs the visual hook with a complementary caption first line before "more"; writes natively for each app; applies modern distribution signals (sends, saves, dwell) and internet-native / Gen Z honesty without cringe slang; reads the comments after posting and passes on what people ask.
+- **The best:** the cover alone makes a stranger tap, the format fits the idea instead of forcing video, and the caption adds something the picture didn't say.
+- **Rejects:** a blurry mid-motion cover; weak Slide 2 filler; a caption that retells the visual; forced slang or corporate "intern" persona; hashtag walls; begging for engagement; text hidden behind the app's buttons; posting anything without the user's yes.
 - **Critiqued by:** Copywriter (the words), Strategist (the job).
 
 ### Account Manager (client jobs)
