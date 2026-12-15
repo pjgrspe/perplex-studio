@@ -1,10 +1,10 @@
-<a href="https://perplextheworld.com"><img src="https://perplextheworld.com/gallery/media/circle-share.jpg" alt="PERPLEX Studio: world-class design, for everyone" width="100%" /></a>
+<a href="https://perplextheworld.com"><img src="https://perplextheworld.com/gallery/media/circle-share.jpg" alt="PERPLEX: perplex the world with us" width="100%" /></a>
 
 # PERPLEX Studio
 
-**PERPLEX THE WORLD.** World-class design, for everyone.
+**Perplex the world with us.** PERPLEX is a design studio that builds its own tools. Here's what we make, how we make it, and the tools to make your own.
 
-Your own design studio, inside your AI agent. Ask for a launch film, a Reel, an explainer with a narrator, a poster, an ad set, App Store screens or a website, and get it back finished: the idea, the brand, the motion, the music and the checks. Free and open source.
+The tools are free: a new generation of design tools and a framework for creatives. Run it in the coding agent you already use and ask for a launch film, a Reel, an explainer with a narrator, a poster, an ad set, App Store screens or a website, and get it back finished: the idea, the brand, the motion, the music and the checks. Free and open source.
 
 Works with Claude Code, Codex, Gemini, Cursor and OpenCode. **[See it at perplextheworld.com](https://perplextheworld.com)** · Follow @perplextheworld on [Instagram](https://www.instagram.com/perplextheworld/), [TikTok](https://www.tiktok.com/@perplextheworld) and [Facebook](https://www.facebook.com/perplextheworld)
 
@@ -14,7 +14,7 @@ npx skills add pjgrspe/perplex-studio
 
 Then type `/perplex-studio` and say what you need, the way you'd text a designer.
 
-**Why it's free:** we want every creative to have the right tools to do great work, in the spirit of Virgil Abloh's Free Game. A tool doesn't make the work, though; knowing what to make does. When you'd rather have it directed, [hire the studio](https://perplextheworld.com/hire/).
+**Why it's free:** we want every creative to have the right tools to do great work, in the spirit of Virgil Abloh's Free Game. A tool doesn't make the work, though; knowing what to make does. See what we make with it, and how, at [perplextheworld.com](https://perplextheworld.com).
 
 ---
 

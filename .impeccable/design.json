@@ -4,46 +4,188 @@
   "title": "Design System: PERPLEX Studio",
   "extensions": {
     "colorMeta": {
-      "lime": { "role": "primary", "displayName": "Signal Lime", "canonical": "#d4ff3a", "tonalRamp": ["#1d210a", "#2f3510", "#4d5c12", "#6f8516", "#94b01f", "#b5d92b", "#d4ff3a", "#f1ffc4"] },
-      "charcoal": { "role": "neutral", "displayName": "Charcoal", "canonical": "#0b0b0b", "tonalRamp": ["#0b0b0b", "#161616", "#2a2926", "#3a3935", "#4a4843", "#66645d", "#a5a297", "#d9d6cc"] },
-      "paper": { "role": "neutral", "displayName": "Warm Paper", "canonical": "#f5f4ef", "tonalRamp": ["#66645d", "#8f8b81", "#a9a59a", "#c9c5ba", "#d9d6cc", "#ebe9e1", "#f5f4ef", "#ffffff"] },
-      "stone": { "role": "neutral", "displayName": "Stone", "canonical": "#ebe9e1" },
-      "ink-grey": { "role": "neutral", "displayName": "Ink Grey", "canonical": "#66645d" },
-      "line": { "role": "neutral", "displayName": "Line", "canonical": "#d9d6cc" },
-      "dim": { "role": "neutral", "displayName": "Dim (secondary text on charcoal)", "canonical": "#a5a297" },
-      "ash": { "role": "neutral", "displayName": "Ash (same role as Dim)", "canonical": "#a9a59a" },
-      "rule-dark": { "role": "neutral", "displayName": "Rule Dark", "canonical": "#3a3935" },
-      "edge-dark": { "role": "neutral", "displayName": "Edge Dark", "canonical": "#4a4843" },
-      "field-dark": { "role": "neutral", "displayName": "Field Dark", "canonical": "#161616" },
-      "hover-dark": { "role": "neutral", "displayName": "Hover Dark", "canonical": "#2a2926" },
-      "hero-ink": { "role": "neutral", "displayName": "Hero Ink (per-world default)", "canonical": "#fff3df" },
-      "card-white": { "role": "neutral", "displayName": "Card White", "canonical": "#ffffff" },
-      "moss": { "role": "neutral", "displayName": "Moss (placeholder on lime)", "canonical": "#4d5c12" },
-      "alert-red": { "role": "neutral", "displayName": "Alert Red (admin only)", "canonical": "#b3261e" }
+      "lime": {
+        "role": "primary",
+        "displayName": "Signal Lime",
+        "canonical": "#d4ff3a",
+        "tonalRamp": [
+          "#1d210a",
+          "#2f3510",
+          "#4d5c12",
+          "#6f8516",
+          "#94b01f",
+          "#b5d92b",
+          "#d4ff3a",
+          "#f1ffc4"
+        ]
+      },
+      "charcoal": {
+        "role": "neutral",
+        "displayName": "Charcoal",
+        "canonical": "#0b0b0b",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#161616",
+          "#2a2926",
+          "#3a3935",
+          "#4a4843",
+          "#66645d",
+          "#a5a297",
+          "#d9d6cc"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "#f5f4ef",
+        "tonalRamp": [
+          "#66645d",
+          "#8f8b81",
+          "#a9a59a",
+          "#c9c5ba",
+          "#d9d6cc",
+          "#ebe9e1",
+          "#f5f4ef",
+          "#ffffff"
+        ]
+      },
+      "stone": {
+        "role": "neutral",
+        "displayName": "Stone",
+        "canonical": "#ebe9e1"
+      },
+      "ink-grey": {
+        "role": "neutral",
+        "displayName": "Ink Grey",
+        "canonical": "#66645d"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#d9d6cc"
+      },
+      "dim": {
+        "role": "neutral",
+        "displayName": "Dim (secondary text on charcoal)",
+        "canonical": "#a5a297"
+      },
+      "ash": {
+        "role": "neutral",
+        "displayName": "Ash (same role as Dim)",
+        "canonical": "#a9a59a"
+      },
+      "rule-dark": {
+        "role": "neutral",
+        "displayName": "Rule Dark",
+        "canonical": "#3a3935"
+      },
+      "edge-dark": {
+        "role": "neutral",
+        "displayName": "Edge Dark",
+        "canonical": "#4a4843"
+      },
+      "field-dark": {
+        "role": "neutral",
+        "displayName": "Field Dark",
+        "canonical": "#161616"
+      },
+      "hover-dark": {
+        "role": "neutral",
+        "displayName": "Hover Dark",
+        "canonical": "#2a2926"
+      },
+      "hero-ink": {
+        "role": "neutral",
+        "displayName": "Hero Ink (per-world default)",
+        "canonical": "#fff3df"
+      },
+      "card-white": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "canonical": "#ffffff"
+      },
+      "moss": {
+        "role": "neutral",
+        "displayName": "Moss (placeholder on lime)",
+        "canonical": "#4d5c12"
+      },
+      "alert-red": {
+        "role": "neutral",
+        "displayName": "Alert Red (admin only)",
+        "canonical": "#b3261e"
+      }
     },
     "typographyMeta": {
-      "hero": { "displayName": "Hero", "purpose": "Opening headline on home and gallery only: uppercase, normal width, over the worlds." },
-      "display": { "displayName": "Display", "purpose": "Every section headline; h1 on hire and the project page. Archivo 800 at 112% width." },
-      "price": { "displayName": "Price", "purpose": "Rate card prices, with the full price crossed out at 0.3em." },
-      "headline": { "displayName": "Headline", "purpose": "Package names on rate cards, case study names in the gallery." },
-      "title": { "displayName": "Title", "purpose": "Smaller headings inside sections." },
-      "lead": { "displayName": "Lead", "purpose": "The line under a section headline, max about 27em." },
-      "body": { "displayName": "Body", "purpose": "Running text." },
-      "label": { "displayName": "Label", "purpose": "Buttons and strong inline labels." },
-      "caption-mono": { "displayName": "Caption Mono", "purpose": "Contact-sheet captions and calendar day codes only; hidden below 560px." }
+      "hero": {
+        "displayName": "Hero",
+        "purpose": "Opening headline on home and gallery only: uppercase, normal width, over the worlds."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Every section headline; h1 on hire and the project page. Archivo 800 at 112% width."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Package names on rate cards, case study names in the gallery."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Smaller headings inside sections."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "The line under a section headline, max about 27em."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons and strong inline labels."
+      },
+      "caption-mono": {
+        "displayName": "Caption Mono",
+        "purpose": "Contact-sheet captions and calendar day codes only; hidden below 560px."
+      }
     },
     "shadows": [
-      { "name": "desk-lift", "value": "0 18px 40px -18px rgb(0 0 0 / 0.55)", "purpose": "The booking desk only, where it floats on the hero worlds." }
+      {
+        "name": "desk-lift",
+        "value": "0 18px 40px -18px rgb(0 0 0 / 0.55)",
+        "purpose": "The booking desk only, where it floats on the hero worlds."
+      }
     ],
     "motion": [
-      { "name": "chip-state", "value": "background-color 0.2s, border-color 0.2s, color 0.2s", "purpose": "Desk chip hover and selection." },
-      { "name": "world-ground", "value": "background-color 0.45s", "purpose": "Phone hero ground fading to each world's colour." },
-      { "name": "dial-nudge", "value": "nudge 1.6s ease-in-out infinite", "purpose": "Swipe arrows on the world label; off under reduced motion." }
+      {
+        "name": "chip-state",
+        "value": "background-color 0.2s, border-color 0.2s, color 0.2s",
+        "purpose": "Desk chip hover and selection."
+      },
+      {
+        "name": "world-ground",
+        "value": "background-color 0.45s",
+        "purpose": "Phone hero ground fading to each world's colour."
+      },
+      {
+        "name": "dial-nudge",
+        "value": "nudge 1.6s ease-in-out infinite",
+        "purpose": "Swipe arrows on the world label; off under reduced motion."
+      }
     ],
     "breakpoints": [
-      { "name": "sheet-caption-off", "value": "560px" },
-      { "name": "stacked-phone", "value": "760px or max-aspect-ratio 4/5" },
-      { "name": "one-column", "value": "900px" }
+      {
+        "name": "sheet-caption-off",
+        "value": "560px"
+      },
+      {
+        "name": "stacked-phone",
+        "value": "760px or max-aspect-ratio 4/5"
+      },
+      {
+        "name": "one-column",
+        "value": "900px"
+      }
     ]
   },
   "components": [
@@ -72,28 +214,12 @@
       "css": ".ds-btn-ghost { display: inline-flex; align-items: center; min-height: 60px; padding: 0 32px; border-radius: 30px; border: 0; font: 650 19px/1 Archivo, 'Helvetica Neue', Arial, sans-serif; background: none; color: #0b0b0b; box-shadow: inset 0 0 0 2px currentColor; cursor: pointer; } .ds-btn-ghost:hover { background: #ebe9e1; } .ds-btn-ghost:focus-visible { outline: 3px solid #0b0b0b; outline-offset: 4px; }"
     },
     {
-      "name": "Booking Desk",
-      "kind": "custom",
-      "refersTo": "booking-desk",
-      "description": "Signature: three package chips, the live next free start, and the Book button. The only shadowed element.",
-      "html": "<div class=\"ds-desk\"><div class=\"ds-packs\"><label><input type=\"radio\" name=\"p\"><span><b>Launch film</b><em>$250 · 3 days</em></span></label><label><input type=\"radio\" name=\"p\" checked><span><b>Launch kit</b><em>$650 · 7 days</em></span></label><label><input type=\"radio\" name=\"p\"><span><b>Monthly studio</b><em>$490/mo</em></span></label></div><div class=\"ds-go\"><p class=\"ds-next\"><span>Next free start</span><b>Mon 14 Dec</b></p><button class=\"ds-desk-btn\">Book the kit</button></div></div>",
-      "css": ".ds-desk { width: min(640px, 100%); background: #f5f4ef; color: #0b0b0b; border-radius: 22px; padding: 10px; box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.55); font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; } .ds-packs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .ds-packs label { position: relative; cursor: pointer; } .ds-packs input { position: absolute; opacity: 0; pointer-events: none; } .ds-packs span { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; border: 2px solid #d9d6cc; height: 100%; transition: background-color 0.2s, border-color 0.2s, color 0.2s; } .ds-packs b { font-weight: 750; font-size: 16px; } .ds-packs em { font-style: normal; color: #66645d; font-size: 15px; } .ds-packs label:hover span { border-color: #0b0b0b; } .ds-packs input:checked + span { background: #0b0b0b; color: #f5f4ef; border-color: #0b0b0b; } .ds-packs input:checked + span em { color: #c9c5ba; } .ds-packs input:checked + span::after { content: ''; position: absolute; top: 12px; right: 12px; width: 8px; height: 8px; border-radius: 50%; background: #d4ff3a; } .ds-packs input:focus-visible + span { outline: 3px solid #0b0b0b; outline-offset: 2px; } .ds-go { display: flex; align-items: center; gap: 14px; padding: 10px 4px 2px 12px; } .ds-next { margin: 0 auto 0 0; display: flex; flex-direction: column; font-size: 14px; line-height: 1.25; color: #66645d; } .ds-next b { font-size: 19px; color: #0b0b0b; font-weight: 750; } .ds-next b::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #d4ff3a; box-shadow: 0 0 0 1.5px #0b0b0b; margin-right: 8px; vertical-align: 2px; } .ds-desk-btn { min-height: 56px; padding: 0 32px; border-radius: 30px; border: 0; font: 650 19px/1 Archivo, 'Helvetica Neue', Arial, sans-serif; background: #0b0b0b; color: #f5f4ef; cursor: pointer; } .ds-desk-btn:hover { background: #2a2926; }"
-    },
-    {
       "name": "Package Tag",
       "kind": "chip",
       "refersTo": "package-tag",
       "description": "Outlined pill under a work piece naming its package; dashed for bigger jobs.",
       "html": "<div style=\"background:#0b0b0b;padding:20px;display:flex;gap:8px\"><em class=\"ds-pk\">Launch film</em><em class=\"ds-pk ds-pk-ask\">Bigger job, ask us</em></div>",
       "css": ".ds-pk { display: inline-block; font: normal 650 14px/1.4 Archivo, 'Helvetica Neue', Arial, sans-serif; padding: 3px 10px; border-radius: 99px; border: 1px solid #4a4843; color: #d8d5cb; } .ds-pk-ask { border-style: dashed; color: #a5a297; }"
-    },
-    {
-      "name": "Rate Card",
-      "kind": "card",
-      "refersTo": "rate-card-lead",
-      "description": "Package slab: name, what you get, price with crossed-out full price, days, book. The lead package is charcoal; others are stone.",
-      "html": "<div class=\"ds-rc\"><h3>Launch kit</h3><p class=\"ds-rc-what\">A film, 3 Reels and 6 posts from one world.</p><p class=\"ds-rc-price\"><s>$1,200</s>$650</p><p class=\"ds-rc-days\">7 days</p></div>",
-      "css": ".ds-rc { display: flex; flex-direction: column; padding: 40px; border-radius: 28px; background: #0b0b0b; color: #f5f4ef; font-family: Archivo, 'Helvetica Neue', Arial, sans-serif; max-width: 420px; } .ds-rc h3 { margin: 0; font-weight: 800; font-stretch: 112%; font-size: 44px; letter-spacing: -0.035em; line-height: 0.95; } .ds-rc-what { margin: 14px 0 0; color: #a9a59a; } .ds-rc-price { margin: 0; padding-top: 34px; font-weight: 800; font-stretch: 112%; font-size: 88px; letter-spacing: -0.045em; line-height: 0.9; } .ds-rc-price s { font-size: 0.3em; font-weight: 600; color: #8f8b81; vertical-align: 1.5em; margin-right: 0.1em; } .ds-rc-days { margin: 12px 0 0; font-weight: 650; color: #a9a59a; }"
     },
     {
       "name": "Dark Field",
@@ -130,11 +256,31 @@
       "One booking vocabulary everywhere: \"Book the film\", \"Book the kit\", \"Start monthly\"; nav \"Work, How it works, Free toolkit, Book a slot\"; five steps \"Book and pay, Send the photos, Pick an idea, Review the draft, Get the files\"."
     ],
     "rules": [
-      { "name": "The Live Light Rule", "body": "Lime means \"this is live, or this is yours, right now\": a free date, a chosen package, the current step, a running clock. If the element would still be true tomorrow, it is not lime. The lime closing band is the single structural exception, and it is where the desk returns.", "section": "colors" },
-      { "name": "The Two Grounds Rule", "body": "Sections alternate charcoal and paper (stone as the quiet third). A new surface picks one of those grounds; it does not introduce a fourth.", "section": "colors" },
-      { "name": "The Wide Voice Rule", "body": "Display, price and headline type is Archivo 800 at 112% width with negative tracking. Do not reach for another display face; the width axis is the brand.", "section": "typography" },
-      { "name": "The Standalone Heading Rule", "body": "A heading is never introduced by a small kicker or eyebrow line above it. Context goes in the lead line underneath.", "section": "typography" },
-      { "name": "The One Lift Rule", "body": "Only the booking desk casts a shadow. Everything else separates by ground colour.", "section": "elevation" }
+      {
+        "name": "The Live Light Rule",
+        "body": "Lime means \"this is live, or this is yours, right now\": a free date, a chosen package, the current step, a running clock. If the element would still be true tomorrow, it is not lime. The lime closing band is the single structural exception, and it is where the desk returns.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Grounds Rule",
+        "body": "Sections alternate charcoal and paper (stone as the quiet third). A new surface picks one of those grounds; it does not introduce a fourth.",
+        "section": "colors"
+      },
+      {
+        "name": "The Wide Voice Rule",
+        "body": "Display, price and headline type is Archivo 800 at 112% width with negative tracking. Do not reach for another display face; the width axis is the brand.",
+        "section": "typography"
+      },
+      {
+        "name": "The Standalone Heading Rule",
+        "body": "A heading is never introduced by a small kicker or eyebrow line above it. Context goes in the lead line underneath.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Lift Rule",
+        "body": "Only the booking desk casts a shadow. Everything else separates by ground colour.",
+        "section": "elevation"
+      }
     ],
     "dos": [
       "Do keep every surface on charcoal (#0b0b0b), paper (#f5f4ef) or stone (#ebe9e1), and reserve lime (#d4ff3a) for live state and the closing desk band.",

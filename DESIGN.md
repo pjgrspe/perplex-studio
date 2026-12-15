@@ -1,6 +1,6 @@
 ---
 name: PERPLEX Studio
-description: A one-person design studio that makes launch films, Reels and posts in days, at fixed prices.
+description: Perplex the world with us. A design studio that builds its own tools: what we make, how we make it, and the tools to make your own.
 colors:
   charcoal: "#0b0b0b"
   paper: "#f5f4ef"
@@ -246,6 +246,8 @@ Flat and tonal. Depth comes from alternating charcoal, paper and stone grounds a
 Soft, generous corners that scale with the object: 8px on contact-sheet thumbnails, 10px on media frames, 14px on chips and fields, 16 to 20px on command bars, promise panels and project cards, 22px on the desk, 28px on rate cards, and full pills (30px on a 60px button, 99px on tags). Borders are rare and functional: 2px on unselected desk chips (Line) and on the email field on lime, 1px on package tags, 4px top rules on the step track. Play marks are drawn as a CSS triangle, not an icon glyph.
 
 ## Components
+
+> **15 Dec 2026:** the site no longer sells. The booking desk, package chips, package tag, rate card, step track and the Price type role are retired (kept in the code, off the public site). The newsletter signup ("Follow along") is the one call to action. Rebuild this file from the shipped site after the redesign.
 
 ### Buttons
 Big, round and plain: one clear thing to press.
