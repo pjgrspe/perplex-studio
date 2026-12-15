@@ -74,7 +74,7 @@ function encoder({ fps, width, height, out, count, crf = 18, preset = process.en
   let gate = [];
   let stdin;
   let failed = null;
-  const vf = [width % 2 || height % 2 ? "pad=ceil(iw/2)*2:ceil(ih/2)*2" : null, "scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int+full_chroma_inp", "format=yuv420p"].filter(Boolean).join(",");
+  const vf = [width % 2 || height % 2 ? "pad=ceil(iw/2)*2:ceil(ih/2)*2" : null, "scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int+full_chroma_inp", "format=yuv420p", "setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv"].filter(Boolean).join(",");
   const done = ffmpeg(
     ["-v", "error", "-y", "-f", "image2pipe", "-framerate", String(fps), "-c:v", "mjpeg", "-i", "-",
       "-vf", vf, "-c:v", "libx264", "-crf", String(crf), "-preset", preset,

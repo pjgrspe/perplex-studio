@@ -124,7 +124,7 @@ function ffmpeg(args) {
   if (r.status !== 0) throw new Error(`ffmpeg: ${(r.stderr || r.error?.message || "failed").trim().slice(0, 800)}`);
 }
 // screenshots are full-range bt601 JPEGs; video players expect tv-range bt709. Skipping this turns brand colours harsh.
-const colour = ([W, H]) => `scale=${W}:${H}:in_range=pc:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709,format=yuv420p,setsar=1`;
+const colour = ([W, H]) => `scale=${W}:${H}:in_range=pc:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709,format=yuv420p,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv,setsar=1`; // tag every frame bt709, or players guess and the black turns faintly green
 
 async function main(argv) {
   const [cmd, ...rest] = argv;
