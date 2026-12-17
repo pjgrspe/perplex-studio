@@ -15,7 +15,7 @@ web
 PERPLEX is a design studio built in public, directed by its founder, a designer who writes software. It makes launch films, Reels, posts, logos, brand looks and websites, and shows how each one was made. The website's job is to show the work and the making, and to ask people to follow along (the newsletter). Success: people who follow, sign up, star the toolkit and make things with it. Money is not the goal.
 
 ## Positioning
-- The line, used across the site: Headline: "Perplex the world with us." Under it: "PERPLEX is a design studio that builds its own tools. Here's what we make, how we make it, and the tools to make your own."
+- The line, used across the site: Headline: "Perplex the world with us." Under it: "Make the world look twice. Films, brands and websites, and how we make each one. Free tools to make your own."
 - Tone: casual and confident. Here's cool stuff, here's how we made it, follow along.
 - The tools are a new generation of design tools and a framework that help creatives make better work. AI is one part, never the headline.
 

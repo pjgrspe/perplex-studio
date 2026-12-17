@@ -2,7 +2,7 @@
 
 # PERPLEX Studio
 
-**Perplex the world with us.** PERPLEX is a design studio that builds its own tools. Here's what we make, how we make it, and the tools to make your own.
+**Perplex the world with us.** Make the world look twice. Films, brands and websites, and how we make each one. Free tools to make your own.
 
 The tools are free: a new generation of design tools and a framework for creatives. Run it in the coding agent you already use and ask for a launch film, a Reel, an explainer with a narrator, a poster, an ad set, App Store screens or a website, and get it back finished: the idea, the brand, the motion, the music and the checks. Free and open source.
 

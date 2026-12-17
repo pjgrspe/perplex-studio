@@ -1,6 +1,6 @@
 ---
 name: PERPLEX Studio
-description: Perplex the world with us. A design studio that builds its own tools: what we make, how we make it, and the tools to make your own.
+description: Perplex the world with us. Make the world look twice. Films, brands and websites, and how we make each one. Free tools to make your own.
 colors:
   charcoal: "#0b0b0b"
   paper: "#f5f4ef"

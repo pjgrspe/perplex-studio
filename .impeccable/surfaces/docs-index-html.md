@@ -14,7 +14,7 @@ Memorable moment: the work playing on the globe, with how it was made one tap aw
 
 ## Direction contract
 (Rewritten 15 Dec 2026 for the open-studio direction; the old book-first contract is in git history.)
-THESIS: The site is a studio you can look into. The first screen says "Perplex the world with us. PERPLEX is a design studio that builds its own tools. Here's what we make, how we make it, and the tools to make your own." over the work; every page below shows a piece and how it was made, and ends in one ask: follow along.
+THESIS: The site is a studio you can look into. The first screen says "Perplex the world with us. Make the world look twice. Films, brands and websites, and how we make each one. Free tools to make your own." over the work; every page below shows a piece and how it was made, and ends in one ask: follow along.
 OWN-WORLD: Charcoal ground with the drawn globe and the work; lime only for the one ask; Archivo display at 800 / 112% width; no kickers.
 STORY: A visitor sees the work, opens how a piece was made, meets the founder in one quiet line, signs up to follow along, and finds the free tools as the second door.
 FIRST VIEWPORT: Nav (logo, Work, Free tools, Follow along). The line left, the globe and work right, buttons "Follow along" (primary) and "Free tools".
